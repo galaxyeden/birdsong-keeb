@@ -17,9 +17,9 @@
 #include <zmk/usb.h>
 #include <zmk/usb_hid.h>
 
-#if IS_ENABLED(BIRDSONG_VBUS_REPORTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
 #include <birdsong/hw_pwrmgmt.h>
-#endif // IS_ENABLED(BIRDSONG_VBUS_REPORTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -57,7 +57,7 @@ K_WORK_DEFINE(usb_status_notifier_work, raise_usb_status_changed_event);
 
 struct usbd_context *zmk_usb_get_context(void) { return &zmk_usbd; }
 
-#if IS_ENABLED(CONFIG_VBUS_REPORTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
 extern struct birdsong_pwr_stats* bird_pwr;
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
 
@@ -134,16 +134,19 @@ static void zmk_usbd_msg_cb(struct usbd_context *const ctx, const struct usbd_ms
     }
 }
 
-#if IS_ENABLED(BIRDSONG_VBUS_REPORTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
 int birdsong_report_vbus(bool vbus) {
-    if (vbus) {
+    enum zmk_usb_status usbstat = zmk_usb_get_status();
+    if (vbus && usbstat == ZMK_USB_STATUS_DISCONNECTED) {
         int ret = usbd_enable(&zmk_usbd);
         if (ret < 0 && ret != -EALREADY) {
             LOG_ERR("failed to enable USB device, error %d", ret);
             return ret;
         };
         set_usb_status(ZMK_USB_STATUS_POWERED);
-    }; else {
+    } else if (vbus) {
+        return 0;
+    } else {
         int ret = usbd_disable(&zmk_usbd);
         if (ret < 0 && ret != -EALREADY) {
             LOG_ERR("failed to disable USB device, error %d", ret);
@@ -153,7 +156,7 @@ int birdsong_report_vbus(bool vbus) {
     };
     return 0;
 }
-#endif // IS_ENABLED(BIRDSONG_VBUS_REPORTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
 
 static int add_configuration(const enum usbd_speed speed, struct usbd_config_node *config) {
     int ret = usbd_add_configuration(&zmk_usbd, speed, config);
@@ -231,10 +234,9 @@ static int zmk_usb_init(void) {
         return ret;
     }
 
-    // this step is needed when VBUS detection isn't possible – it may be worth disabling this to test VBUS
-    // detection in QA
     if (!usbd_can_detect_vbus(&zmk_usbd)) {
-#if IS_ENABLED(BIRDSONG_VBUS_REPORTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
+        k_msleep(500);
         if (bird_pwr->pg) {
             ret = usbd_enable(&zmk_usbd);
             if (ret < 0) {
@@ -242,13 +244,14 @@ static int zmk_usb_init(void) {
                 return ret;
             }
         }
+        return ret;
 #else
-        ret = usbd_disable(&zmk_usbd);
+        ret = usbd_enable(&zmk_usbd);
         if (ret < 0) {
-            LOG_ERR("failed to disable USB device, error %d", ret);
+            LOG_ERR("failed to enable USB device, error %d", ret);
             return ret;
         }
-#endif // IS_ENABLED(BIRDSONG_VBUS_REPORTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
     }
 
     return ret;
