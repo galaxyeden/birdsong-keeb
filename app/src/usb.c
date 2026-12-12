@@ -141,12 +141,15 @@ int birdsong_report_vbus(bool vbus) {
         if (ret < 0 && ret != -EALREADY) {
             LOG_ERR("failed to enable USB device, error %d", ret);
             return ret;
-        }; else
+        };
+        set_usb_status(ZMK_USB_STATUS_POWERED);
+    }; else {
         int ret = usbd_disable(&zmk_usbd);
         if (ret < 0 && ret != -EALREADY) {
             LOG_ERR("failed to disable USB device, error %d", ret);
             return ret;
         };
+        set_usb_status(ZMK_USB_STATUS_DISCONNECTED);
     };
     return 0;
 }
@@ -240,9 +243,9 @@ static int zmk_usb_init(void) {
             }
         }
 #else
-        ret = usbd_enable(&zmk_usbd);
+        ret = usbd_disable(&zmk_usbd);
         if (ret < 0) {
-            LOG_ERR("failed to enable USB device, error %d", ret);
+            LOG_ERR("failed to disable USB device, error %d", ret);
             return ret;
         }
 #endif // IS_ENABLED(BIRDSONG_VBUS_REPORTING)
