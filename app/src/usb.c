@@ -17,6 +17,10 @@
 #include <zmk/usb.h>
 #include <zmk/usb_hid.h>
 
+#if IS_ENABLED(BIRDSONG_VBUS_REPORTING)
+#include <birdsong/hw_pwrmgmt.h>
+#endif // IS_ENABLED(BIRDSONG_VBUS_REPORTING)
+
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 BUILD_ASSERT(DT_HAS_CHOSEN(zmk_usb_hid_device), "A zmk,usb-hid-device chosen node must be declared");
@@ -52,6 +56,10 @@ static void raise_usb_status_changed_event(struct k_work *_work) {
 K_WORK_DEFINE(usb_status_notifier_work, raise_usb_status_changed_event);
 
 struct usbd_context *zmk_usb_get_context(void) { return &zmk_usbd; }
+
+#if IS_ENABLED(CONFIG_VBUS_REPORTING)
+extern struct birdsong_pwr_stats* bird_pwr;
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
 
 enum zmk_usb_status zmk_usb_get_status(void) { return usb_status; }
 
@@ -125,6 +133,24 @@ static void zmk_usbd_msg_cb(struct usbd_context *const ctx, const struct usbd_ms
             break;
     }
 }
+
+#if IS_ENABLED(BIRDSONG_VBUS_REPORTING)
+int birdsong_report_vbus(bool vbus) {
+    if (vbus) {
+        int ret = usbd_enable(&zmk_usbd);
+        if (ret < 0 && ret != -EALREADY) {
+            LOG_ERR("failed to enable USB device, error %d", ret);
+            return ret;
+        }; else
+        int ret = usbd_disable(&zmk_usbd);
+        if (ret < 0 && ret != -EALREADY) {
+            LOG_ERR("failed to disable USB device, error %d", ret);
+            return ret;
+        };
+    };
+    return 0;
+}
+#endif // IS_ENABLED(BIRDSONG_VBUS_REPORTING)
 
 static int add_configuration(const enum usbd_speed speed, struct usbd_config_node *config) {
     int ret = usbd_add_configuration(&zmk_usbd, speed, config);
@@ -205,11 +231,21 @@ static int zmk_usb_init(void) {
     // this step is needed when VBUS detection isn't possible – it may be worth disabling this to test VBUS
     // detection in QA
     if (!usbd_can_detect_vbus(&zmk_usbd)) {
+#if IS_ENABLED(BIRDSONG_VBUS_REPORTING)
+        if (bird_pwr->pg) {
+            ret = usbd_enable(&zmk_usbd);
+            if (ret < 0) {
+                LOG_ERR("failed to enable USB device, error %d", ret);
+                return ret;
+            }
+        }
+#else
         ret = usbd_enable(&zmk_usbd);
         if (ret < 0) {
             LOG_ERR("failed to enable USB device, error %d", ret);
             return ret;
         }
+#endif // IS_ENABLED(BIRDSONG_VBUS_REPORTING)
     }
 
     return ret;
