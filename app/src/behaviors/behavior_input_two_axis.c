@@ -19,7 +19,7 @@
 #include <birdsong/pointing/resolution_multipliers.h>
 #endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
 
-LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 struct vector2d {
     float x;

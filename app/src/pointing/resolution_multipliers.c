@@ -11,7 +11,7 @@
 #include <birdsong/endpoints.h>
 #include <birdsong/pointing/resolution_multipliers.h>
 
-LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 static struct zmk_pointing_resolution_multipliers multipliers[ZMK_ENDPOINT_COUNT] = {
     [0 ... ZMK_ENDPOINT_COUNT - 1] =

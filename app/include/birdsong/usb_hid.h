@@ -10,7 +10,7 @@
 
 #include <zephyr/devicetree.h>
 
-#define DT_HID_CHOSEN DT_CHOSEN(birdsong_usb_hid_device)
+#define DT_HID_CHOSEN DT_CHOSEN(skji_usb_hid_device)
 #define HID_IN_REPORT_SIZE DT_PROP(DT_HID_CHOSEN, in_report_size)
 
 #define HID_MODE_DT_INDEX DT_ENUM_IDX_OR(DT_HID_CHOSEN, protocol_code, 0)

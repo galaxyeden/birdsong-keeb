@@ -11,7 +11,7 @@
 #include <birdsong/behavior_queue.h>
 #include <birdsong/keymap.h>
 
-LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 enum behavior_macro_mode {
     MACRO_MODE_TAP,

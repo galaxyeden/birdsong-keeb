@@ -9,7 +9,7 @@
 #include <zephyr/storage/flash_map.h>
 
 #include <zephyr/logging/log.h>
-LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 // SETTINGS_PARTITION must match settings_nvs.c
 #if DT_HAS_CHOSEN(zephyr_settings_partition)

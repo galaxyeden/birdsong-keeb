@@ -29,7 +29,7 @@
 #include <birdsong/workqueue.h>
 #include <zephyr/random/random.h>
 
-LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 BUILD_ASSERT(DT_HAS_CHOSEN(zmk_underglow), "A zmk,underglow chosen node must be declared");
 

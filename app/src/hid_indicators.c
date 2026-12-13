@@ -14,7 +14,7 @@
 #include <birdsong/events/endpoint_changed.h>
 #include <birdsong/split/central.h>
 
-LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 static birdsong_hid_indicators_t hid_indicators[ZMK_ENDPOINT_COUNT];
 

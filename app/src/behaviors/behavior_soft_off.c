@@ -13,7 +13,7 @@
 #include <birdsong/pm.h>
 #include <birdsong/behavior.h>
 
-LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 struct behavior_soft_off_config {
     bool split_peripheral_turn_off_on_press;

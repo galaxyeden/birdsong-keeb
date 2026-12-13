@@ -10,7 +10,7 @@
 #include <zephyr/settings/settings.h>
 
 #include <zephyr/logging/log.h>
-LOG_MODULE_REGISTER(zmk, CONFIG_ZMK_LOG_LEVEL);
+LOG_MODULE_REGISTER(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #if IS_ENABLED(CONFIG_ZMK_DISPLAY)
 

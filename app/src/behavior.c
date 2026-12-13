@@ -30,7 +30,7 @@
 #include <birdsong/events/position_state_changed.h>
 
 #include <zephyr/logging/log.h>
-LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 const struct device *zmk_behavior_get_binding(const char *name) {
     return behavior_get_binding(name);

@@ -20,7 +20,7 @@
 #include <birdsong/events/activity_state_changed.h>
 #include <birdsong/events/usb_conn_state_changed.h>
 
-LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 BUILD_ASSERT(DT_HAS_CHOSEN(zmk_backlight),
              "CONFIG_ZMK_BACKLIGHT is enabled but no zmk,backlight chosen node found");

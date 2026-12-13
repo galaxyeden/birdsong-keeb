@@ -25,7 +25,7 @@
 #include <zephyr/init.h>
 #include <zephyr/logging/log.h>
 
-LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 const struct zmk_split_transport_peripheral *active_transport;
 

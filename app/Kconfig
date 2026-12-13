@@ -548,14 +548,15 @@ endif # BIRDSONG_INPUT_SIDEBAND_BEHAVIORS
 
 menu "Logging"
 
-config ZMK_LOGGING_MINIMAL
+config BIRDSONG_LOGGING_MINIMAL
     bool "Suppress all ZMK debug log messages"
     default false
 
-if !ZMK_LOGGING_MINIMAL
+if !BIRDSONG_LOGGING_MINIMAL
 
-config ZMK_LOG_LEVEL
-    default 4
+config BIRDSONG_LOG_LEVEL
+    int "birdsong logging level"
+    default 3
 
 endif
 
@@ -696,8 +697,8 @@ choice CBPRINTF_IMPLEMENTATION
 
 endchoice
 
-module = ZMK
-module-str = zmk
+module = BIRDSONG_KEEB
+module-str = birdsong_keeb
 source "subsys/logging/Kconfig.template.log_config"
 
 # This loads ZMK's internal board and shield Kconfigs

@@ -7,7 +7,7 @@
 #include <drivers/behavior.h>
 #include <zephyr/logging/log.h>
 
-LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #include <birdsong/event_manager.h>
 #include <birdsong/events/keycode_state_changed.h>

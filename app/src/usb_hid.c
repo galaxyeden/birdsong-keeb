@@ -35,9 +35,9 @@
 
 #include <birdsong/event_manager.h>
 
-LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-BUILD_ASSERT(DT_HAS_CHOSEN(birdsong_usb_hid_device), "A zmk,usb-hid-device chosen node must be declared");
+BUILD_ASSERT(DT_HAS_CHOSEN(skji_usb_hid_device), "A skji,usb-hid-device chosen node must be declared");
 
 BUILD_ASSERT(CONFIG_BIRDSONG_USB_HID_INIT_PRIORITY < CONFIG_BIRDSONG_USB_INIT_PRIORITY,
              "USB HID device init must run before USB init");

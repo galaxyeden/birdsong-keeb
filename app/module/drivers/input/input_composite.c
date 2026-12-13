@@ -10,7 +10,7 @@
 #include <zephyr/pm/device.h>
 #include <zephyr/input/input.h>
 #include <zephyr/logging/log.h>
-LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #define MATRIX_NODE_ID DT_DRV_INST(0)
 #define MATRIX_ROWS DT_PROP(MATRIX_NODE_ID, rows)

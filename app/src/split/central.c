@@ -19,7 +19,7 @@
 #include <birdsong/events/position_state_changed.h>
 #include <birdsong/events/sensor_event.h>
 
-LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 const struct zmk_split_transport_central *active_transport;
 
