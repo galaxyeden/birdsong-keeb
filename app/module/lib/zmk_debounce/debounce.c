@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include <zmk/debounce.h>
+#include <birdsong/debounce.h>
 
 static uint32_t get_threshold(const struct zmk_debounce_state *state,
                               const struct zmk_debounce_config *config) {

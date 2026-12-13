@@ -11,7 +11,7 @@
 #include <zephyr/sys/ring_buffer.h>
 
 #include <zephyr/logging/log.h>
-#include <zmk/studio/rpc.h>
+#include <birdsong/studio/rpc.h>
 
 LOG_MODULE_DECLARE(zmk_studio, CONFIG_ZMK_STUDIO_LOG_LEVEL);
 

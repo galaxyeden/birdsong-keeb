@@ -18,10 +18,10 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#include <zmk/matrix.h>
-#include <zmk/physical_layouts.h>
-#include <zmk/event_manager.h>
-#include <zmk/events/position_state_changed.h>
+#include <birdsong/matrix.h>
+#include <birdsong/physical_layouts.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/position_state_changed.h>
 
 ZMK_EVENT_IMPL(zmk_physical_layout_selection_changed);
 
@@ -56,7 +56,7 @@ BUILD_ASSERT(
         .height = (int16_t)(int32_t)DT_INST_PHA_BY_IDX(n, keys, i, height),                        \
         .x = (int16_t)(int32_t)DT_INST_PHA_BY_IDX(n, keys, i, x),                                  \
         .y = (int16_t)(int32_t)DT_INST_PHA_BY_IDX(n, keys, i, y),                                  \
-        COND_CODE_1(IS_ENABLED(CONFIG_ZMK_PHYSICAL_LAYOUT_KEY_ROTATION),                           \
+        COND_CODE_1(IS_ENABLED(CONFIG_BIRDSONG_PHYS_LAYOUT_KEY_ROTATION),                           \
                     (.rx = (int16_t)(int32_t)DT_INST_PHA_BY_IDX(n, keys, i, rx),                   \
                      .ry = (int16_t)(int32_t)DT_INST_PHA_BY_IDX(n, keys, i, ry),                   \
                      .r = (int16_t)(int32_t)DT_INST_PHA_BY_IDX(n, keys, i, r), ),                  \
@@ -74,10 +74,10 @@ BUILD_ASSERT(
     static const struct zmk_key_physical_attrs _CONCAT(_zmk_physical_layout_keys_,                 \
                                                        n)[DT_INST_PROP_LEN_OR(n, keys, 0)] = {     \
         LISTIFY(DT_INST_PROP_LEN_OR(n, keys, 0), ZKPA_INIT, (, ), n)};                             \
-    ZMK_MATRIX_TRANSFORM_EXTERN(DT_INST_PHANDLE(n, transform));                                    \
+    BIRDSONG_KEEB_MATRIX_TRANSFORM_EXTERN(DT_INST_PHANDLE(n, transform));                                    \
     static const struct zmk_physical_layout _CONCAT(_zmk_physical_layout_, DT_DRV_INST(n)) = {     \
         .display_name = DT_INST_PROP_OR(n, display_name, "Layout #" #n),                           \
-        .matrix_transform = ZMK_MATRIX_TRANSFORM_T_FOR_NODE(DT_INST_PHANDLE(n, transform)),        \
+        .matrix_transform = BIRDSONG_KEEB_MATRIX_TRANSFORM_T_FOR_NODE(DT_INST_PHANDLE(n, transform)),        \
         .keys = _CONCAT(_zmk_physical_layout_keys_, n),                                            \
         .keys_len = DT_INST_PROP_LEN_OR(n, keys, 0),                                               \
         COND_CODE_1(UTIL_AND(MATRIX_INPUT_SUPPORT, UTIL_OR(DT_HAS_CHOSEN(zmk_matrix_input), DT_INST_PROP_LEN(n, input))),                    \
@@ -144,11 +144,11 @@ static const struct zmk_physical_layout *const layouts[] = {
 
 #endif
 
-ZMK_MATRIX_TRANSFORM_EXTERN(DT_CHOSEN(zmk_matrix_transform));
+BIRDSONG_KEEB_MATRIX_TRANSFORM_EXTERN(DT_CHOSEN(zmk_matrix_transform));
 
 static const struct zmk_physical_layout _CONCAT(_zmk_physical_layout_, chosen) = {
     .display_name = "Default",
-    .matrix_transform = ZMK_MATRIX_TRANSFORM_T_FOR_NODE(DT_CHOSEN(zmk_matrix_transform)),
+    .matrix_transform = BIRDSONG_KEEB_MATRIX_TRANSFORM_T_FOR_NODE(DT_CHOSEN(zmk_matrix_transform)),
 };
 
 static const struct zmk_physical_layout *const layouts[] = {
@@ -163,7 +163,7 @@ static const struct zmk_physical_layout *const layouts[] = {
 
 #endif
 
-ZMK_MATRIX_TRANSFORM_DEFAULT_EXTERN();
+BIRDSONG_KEEB_MATRIX_TRANSFORM_DEFAULT_EXTERN();
 static const struct zmk_physical_layout _CONCAT(_zmk_physical_layout_, chosen) = {
     .display_name = "Default",
     .matrix_transform = &zmk_matrix_transform_default,
@@ -203,7 +203,7 @@ static struct zmk_kscan_msg_processor {
 } msg_processor;
 
 K_MSGQ_DEFINE(physical_layouts_kscan_msgq, sizeof(struct zmk_kscan_event),
-              CONFIG_ZMK_MATRIX_INPUT_EVENT_QUEUE_SIZE, 4);
+              CONFIG_BIRDSONG_KEEB_MATRIX_INPUT_EVENT_QUEUE_SIZE, 4);
 
 #if MATRIX_INPUT_SUPPORT
 
@@ -300,11 +300,11 @@ static int get_index_of_layout(const struct zmk_physical_layout *layout) {
     return -ENODEV;
 }
 
-static uint32_t selected_to_stock_map[ZMK_KEYMAP_LEN];
+static uint32_t selected_to_stock_map[BIRDSONG_KEYMAP_LEN];
 
 int zmk_physical_layouts_get_selected_to_stock_position_map(uint32_t const **map) {
     *map = selected_to_stock_map;
-    return ZMK_KEYMAP_LEN;
+    return BIRDSONG_KEYMAP_LEN;
 }
 
 int zmk_physical_layouts_select_layout(const struct zmk_physical_layout *dest_layout) {
@@ -333,7 +333,7 @@ int zmk_physical_layouts_select_layout(const struct zmk_physical_layout *dest_la
 
     int new_idx = get_index_of_layout(dest_layout);
     int stock_idx = get_index_of_layout(get_default_layout());
-    int ret = zmk_physical_layouts_get_position_map(stock_idx, new_idx, ZMK_KEYMAP_LEN,
+    int ret = zmk_physical_layouts_get_position_map(stock_idx, new_idx, BIRDSONG_KEYMAP_LEN,
                                                     selected_to_stock_map);
     if (ret < 0) {
         LOG_ERR("Failed to refresh the selected to stock mapping (%d)", ret);
@@ -543,7 +543,7 @@ static int zmk_physical_layouts_init(void) {
 #endif // IS_ENABLED(CONFIG_PM_DEVICE)
 
     // Initialize a sane mapping
-    for (int i = 0; i < ZMK_KEYMAP_LEN; i++) {
+    for (int i = 0; i < BIRDSONG_KEYMAP_LEN; i++) {
         selected_to_stock_map[i] = i;
     }
 

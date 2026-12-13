@@ -13,12 +13,12 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/settings/settings.h>
 
-#include <zmk/activity.h>
-#include <zmk/backlight.h>
-#include <zmk/usb.h>
-#include <zmk/event_manager.h>
-#include <zmk/events/activity_state_changed.h>
-#include <zmk/events/usb_conn_state_changed.h>
+#include <birdsong/activity.h>
+#include <birdsong/backlight.h>
+#include <birdsong/usb.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/activity_state_changed.h>
+#include <birdsong/events/usb_conn_state_changed.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -107,7 +107,7 @@ static int zmk_backlight_update_and_save(void) {
     }
 
 #if IS_ENABLED(CONFIG_SETTINGS)
-    int ret = k_work_reschedule(&backlight_save_work, K_MSEC(CONFIG_ZMK_SETTINGS_SAVE_DEBOUNCE));
+    int ret = k_work_reschedule(&backlight_save_work, K_MSEC(CONFIG_BIRDSONG_SETTINGS_SAVE_DEBOUNCE));
     return MIN(ret, 0);
 #else
     return 0;

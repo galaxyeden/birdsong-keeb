@@ -8,12 +8,12 @@
 #include <zephyr/logging/log.h>
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#include <zmk/display.h>
-#include <zmk/display/widgets/layer_status.h>
-#include <zmk/events/layer_state_changed.h>
-#include <zmk/event_manager.h>
-#include <zmk/endpoints.h>
-#include <zmk/keymap.h>
+#include <birdsong/display.h>
+#include <birdsong/display/widgets/layer_status.h>
+#include <birdsong/events/layer_state_changed.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/endpoints.h>
+#include <birdsong/keymap.h>
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
 

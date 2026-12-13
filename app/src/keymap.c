@@ -11,18 +11,18 @@
 #include <zephyr/logging/log.h>
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#include <zmk/stdlib.h>
-#include <zmk/behavior.h>
-#include <zmk/keymap.h>
-#include <zmk/physical_layouts.h>
-#include <zmk/matrix.h>
-#include <zmk/sensors.h>
-#include <zmk/virtual_key_position.h>
+#include <birdsong/stdlib.h>
+#include <birdsong/behavior.h>
+#include <birdsong/keymap.h>
+#include <birdsong/physical_layouts.h>
+#include <birdsong/matrix.h>
+#include <birdsong/sensors.h>
+#include <birdsong/virtual_key_position.h>
 
-#include <zmk/event_manager.h>
-#include <zmk/events/position_state_changed.h>
-#include <zmk/events/layer_state_changed.h>
-#include <zmk/events/sensor_event.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/position_state_changed.h>
+#include <birdsong/events/layer_state_changed.h>
+#include <birdsong/events/sensor_event.h>
 
 static zmk_keymap_layers_state_t _zmk_keymap_layer_locks = 0;
 static zmk_keymap_layers_state_t _zmk_keymap_layer_state = 0;
@@ -38,10 +38,10 @@ static zmk_keymap_layer_id_t _zmk_keymap_layer_default = 0;
 
 #define TRANSFORMED_LAYER(node)                                                                    \
     {COND_CODE_1(DT_NODE_HAS_PROP(node, bindings),                                                 \
-                 (LISTIFY(DT_PROP_LEN(node, bindings), ZMK_KEYMAP_EXTRACT_BINDING, (, ), node)),   \
+                 (LISTIFY(DT_PROP_LEN(node, bindings), BIRDSONG_KEYMAP_EXTRACT_BINDING, (, ), node)),   \
                  ())}
 
-#if ZMK_KEYMAP_HAS_SENSORS
+#if BIRDSONG_KEYMAP_HAS_SENSORS
 #define _TRANSFORM_SENSOR_ENTRY(idx, layer)                                                        \
     {                                                                                              \
         .behavior_dev = DEVICE_DT_NAME(DT_PHANDLE_BY_IDX(layer, sensor_bindings, idx)),            \
@@ -57,7 +57,7 @@ static zmk_keymap_layer_id_t _zmk_keymap_layer_default = 0;
         ({LISTIFY(DT_PROP_LEN(node, sensor_bindings), _TRANSFORM_SENSOR_ENTRY, (, ), node)}),      \
         ({}))
 
-#endif /* ZMK_KEYMAP_HAS_SENSORS */
+#endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
 #define LAYER_NAME(node) DT_PROP_OR(node, display_name, DT_PROP_OR(node, label, ""))
 
@@ -66,60 +66,60 @@ static zmk_keymap_layer_id_t _zmk_keymap_layer_default = 0;
 // When a behavior handles a key position "down" event, we record the layer state
 // here so that even if that layer is deactivated before the "up", event, we
 // still send the release event to the behavior in that layer also.
-static uint32_t zmk_keymap_active_behavior_layer[ZMK_KEYMAP_LEN];
+static uint32_t zmk_keymap_active_behavior_layer[BIRDSONG_KEYMAP_LEN];
 
-#if IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)
+#if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
 
-static uint8_t keymap_layer_orders[ZMK_KEYMAP_LAYERS_LEN];
+static uint8_t keymap_layer_orders[BIRDSONG_KEYMAP_LAYERS_LEN];
 
-#endif // IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
 
 #define KEYMAP_VAR(_name, _opts, no_init)                                                          \
-    static _opts struct zmk_behavior_binding _name[ZMK_KEYMAP_LAYERS_LEN][ZMK_KEYMAP_LEN] = {      \
-        COND_CODE_0(no_init, (ZMK_KEYMAP_LAYERS_FOREACH_SEP(TRANSFORMED_LAYER, (, ))), (0))};
+    static _opts struct zmk_behavior_binding _name[BIRDSONG_KEYMAP_LAYERS_LEN][BIRDSONG_KEYMAP_LEN] = {      \
+        COND_CODE_0(no_init, (BIRDSONG_KEYMAP_LAYERS_FOREACH_SEP(TRANSFORMED_LAYER, (, ))), (0))};
 
-KEYMAP_VAR(zmk_keymap, COND_CODE_1(IS_ENABLED(CONFIG_ZMK_KEYMAP_SETTINGS_STORAGE), (), (const)),
+KEYMAP_VAR(zmk_keymap, COND_CODE_1(IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_SETTINGS_STORAGE), (), (const)),
            IS_ENABLED(CONFIG_ZMK_STUDIO))
 
-#if IS_ENABLED(CONFIG_ZMK_KEYMAP_SETTINGS_STORAGE)
+#if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_SETTINGS_STORAGE)
 
 KEYMAP_VAR(zmk_stock_keymap, const, 0)
 
-static char zmk_keymap_layer_names[ZMK_KEYMAP_LAYERS_LEN][CONFIG_ZMK_KEYMAP_LAYER_NAME_MAX_LEN] = {
-    ZMK_KEYMAP_LAYERS_FOREACH_SEP(LAYER_NAME, (, ))};
+static char zmk_keymap_layer_names[BIRDSONG_KEYMAP_LAYERS_LEN][CONFIG_BIRDSONG_KEYMAP_LAYER_NAME_MAX_LEN] = {
+    BIRDSONG_KEYMAP_LAYERS_FOREACH_SEP(LAYER_NAME, (, ))};
 
 static uint32_t changed_layer_names = 0;
 
 #else
 
-static const char *zmk_keymap_layer_names[ZMK_KEYMAP_LAYERS_LEN] = {
-    ZMK_KEYMAP_LAYERS_FOREACH_SEP(LAYER_NAME, (, ))};
+static const char *zmk_keymap_layer_names[BIRDSONG_KEYMAP_LAYERS_LEN] = {
+    BIRDSONG_KEYMAP_LAYERS_FOREACH_SEP(LAYER_NAME, (, ))};
 
 #endif
 
-#if ZMK_KEYMAP_HAS_SENSORS
+#if BIRDSONG_KEYMAP_HAS_SENSORS
 
 static struct zmk_behavior_binding
-    zmk_sensor_keymap[ZMK_KEYMAP_LAYERS_LEN][ZMK_KEYMAP_SENSORS_LEN] = {
+    zmk_sensor_keymap[BIRDSONG_KEYMAP_LAYERS_LEN][BIRDSONG_KEYMAP_SENSORS_LEN] = {
         DT_INST_FOREACH_CHILD_SEP(0, SENSOR_LAYER, (, ))};
 
-#endif /* ZMK_KEYMAP_HAS_SENSORS */
+#endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
 #define ASSERT_LAYER_VAL(_layer, _fail_ret)                                                        \
-    if ((_layer) >= ZMK_KEYMAP_LAYERS_LEN) {                                                       \
+    if ((_layer) >= BIRDSONG_KEYMAP_LAYERS_LEN) {                                                       \
         return (_fail_ret);                                                                        \
     }
 
-#if IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)
+#if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
 
 uint8_t map_layer_id_to_index(zmk_keymap_layer_id_t layer_id) {
-    for (uint8_t i = 0; i < ZMK_KEYMAP_LAYERS_LEN; i++) {
+    for (uint8_t i = 0; i < BIRDSONG_KEYMAP_LAYERS_LEN; i++) {
         if (keymap_layer_orders[i] == layer_id) {
             return i;
         }
     }
 
-    return ZMK_KEYMAP_LAYER_ID_INVAL;
+    return BIRDSONG_KEYMAP_LAYER_ID_INVAL;
 }
 
 #define LAYER_INDEX_TO_ID(_layer) keymap_layer_orders[_layer]
@@ -130,11 +130,11 @@ uint8_t map_layer_id_to_index(zmk_keymap_layer_id_t layer_id) {
 #define LAYER_INDEX_TO_ID(_layer) _layer
 #define LAYER_ID_TO_INDEX(_layer) _layer
 
-#endif // IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
 
 static inline int set_layer_state(zmk_keymap_layer_id_t layer_id, bool state, bool locking) {
     int ret = 0;
-    if (layer_id >= ZMK_KEYMAP_LAYERS_LEN) {
+    if (layer_id >= BIRDSONG_KEYMAP_LAYERS_LEN) {
         return -EINVAL;
     }
 
@@ -195,11 +195,11 @@ bool zmk_keymap_layer_locked(zmk_keymap_layer_id_t layer) {
 }
 
 zmk_keymap_layer_index_t zmk_keymap_highest_layer_active(void) {
-    for (int layer_idx = ZMK_KEYMAP_LAYERS_LEN - 1;
+    for (int layer_idx = BIRDSONG_KEYMAP_LAYERS_LEN - 1;
          layer_idx >= LAYER_ID_TO_INDEX(_zmk_keymap_layer_default); layer_idx--) {
         zmk_keymap_layer_id_t layer_id = LAYER_INDEX_TO_ID(layer_idx);
 
-        if (layer_id == ZMK_KEYMAP_LAYER_ID_INVAL) {
+        if (layer_id == BIRDSONG_KEYMAP_LAYER_ID_INVAL) {
             continue;
         }
         if (zmk_keymap_layer_active(layer_id)) {
@@ -227,7 +227,7 @@ int zmk_keymap_layer_toggle(zmk_keymap_layer_id_t layer, bool locking) {
 };
 
 int zmk_keymap_layer_to(zmk_keymap_layer_id_t layer, bool locking) {
-    for (int i = ZMK_KEYMAP_LAYERS_LEN - 1; i >= 0; i--) {
+    for (int i = BIRDSONG_KEYMAP_LAYERS_LEN - 1; i >= 0; i--) {
         zmk_keymap_layer_deactivate(i, locking);
     }
 
@@ -244,7 +244,7 @@ const char *zmk_keymap_layer_name(zmk_keymap_layer_id_t layer_id) {
 
 const struct zmk_behavior_binding *
 zmk_keymap_get_layer_binding_at_idx(zmk_keymap_layer_id_t layer_id, uint16_t binding_idx) {
-    if (binding_idx >= ZMK_KEYMAP_LEN) {
+    if (binding_idx >= BIRDSONG_KEYMAP_LEN) {
         return NULL;
     }
 
@@ -264,7 +264,7 @@ zmk_keymap_get_layer_binding_at_idx(zmk_keymap_layer_id_t layer_id, uint16_t bin
 
     uint32_t mapped_idx = pos_map[binding_idx];
 
-    if (mapped_idx >= ZMK_KEYMAP_LEN) {
+    if (mapped_idx >= BIRDSONG_KEYMAP_LEN) {
         LOG_WRN("Binding index %d mapped to an invalid key position %d", binding_idx, mapped_idx);
         return NULL;
     }
@@ -272,15 +272,15 @@ zmk_keymap_get_layer_binding_at_idx(zmk_keymap_layer_id_t layer_id, uint16_t bin
     return &zmk_keymap[layer_id][mapped_idx];
 }
 
-#if IS_ENABLED(CONFIG_ZMK_KEYMAP_SETTINGS_STORAGE)
+#if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_SETTINGS_STORAGE)
 
-#define PENDING_ARRAY_SIZE DIV_ROUND_UP(ZMK_KEYMAP_LEN, 8)
+#define PENDING_ARRAY_SIZE DIV_ROUND_UP(BIRDSONG_KEYMAP_LEN, 8)
 
-static uint8_t zmk_keymap_layer_pending_changes[ZMK_KEYMAP_LAYERS_LEN][PENDING_ARRAY_SIZE];
+static uint8_t zmk_keymap_layer_pending_changes[BIRDSONG_KEYMAP_LAYERS_LEN][PENDING_ARRAY_SIZE];
 
 int zmk_keymap_set_layer_binding_at_idx(zmk_keymap_layer_id_t layer_id, uint16_t binding_idx,
                                         struct zmk_behavior_binding binding) {
-    if (binding_idx >= ZMK_KEYMAP_LEN) {
+    if (binding_idx >= BIRDSONG_KEYMAP_LEN) {
         return -EINVAL;
     }
 
@@ -300,7 +300,7 @@ int zmk_keymap_set_layer_binding_at_idx(zmk_keymap_layer_id_t layer_id, uint16_t
 
     uint32_t storage_binding_idx = pos_map[binding_idx];
 
-    if (storage_binding_idx >= ZMK_KEYMAP_LEN) {
+    if (storage_binding_idx >= BIRDSONG_KEYMAP_LEN) {
         LOG_WRN("Can't set layer binding at unmapped/invalid index %d", binding_idx);
         return -EINVAL;
     }
@@ -328,12 +328,12 @@ int zmk_keymap_set_layer_binding_at_idx(zmk_keymap_layer_id_t layer_id, uint16_t
     return -ENOTSUP;
 }
 
-#endif // IS_ENABLED(CONFIG_ZMK_KEYMAP_SETTINGS_STORAGE)
-#if IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_SETTINGS_STORAGE)
+#if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
 
-#if IS_ENABLED(CONFIG_ZMK_KEYMAP_SETTINGS_STORAGE)
+#if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_SETTINGS_STORAGE)
 
-static uint8_t settings_layer_orders[ZMK_KEYMAP_LAYERS_LEN];
+static uint8_t settings_layer_orders[BIRDSONG_KEYMAP_LAYERS_LEN];
 
 #endif
 
@@ -366,17 +366,17 @@ int zmk_keymap_move_layer(zmk_keymap_layer_index_t start_idx, zmk_keymap_layer_i
 
 int zmk_keymap_add_layer(void) {
     uint32_t seen_layer_ids = 0;
-    LOG_HEXDUMP_DBG(keymap_layer_orders, ZMK_KEYMAP_LAYERS_LEN, "Order");
+    LOG_HEXDUMP_DBG(keymap_layer_orders, BIRDSONG_KEYMAP_LAYERS_LEN, "Order");
 
-    for (int index = 0; index < ZMK_KEYMAP_LAYERS_LEN; index++) {
+    for (int index = 0; index < BIRDSONG_KEYMAP_LAYERS_LEN; index++) {
         zmk_keymap_layer_id_t id = LAYER_INDEX_TO_ID(index);
 
-        if (id != ZMK_KEYMAP_LAYER_ID_INVAL) {
+        if (id != BIRDSONG_KEYMAP_LAYER_ID_INVAL) {
             WRITE_BIT(seen_layer_ids, id, 1);
             continue;
         }
 
-        for (int candidate_id = 0; candidate_id < ZMK_KEYMAP_LAYERS_LEN; candidate_id++) {
+        for (int candidate_id = 0; candidate_id < BIRDSONG_KEYMAP_LAYERS_LEN; candidate_id++) {
             if (!(seen_layer_ids & BIT(candidate_id))) {
                 keymap_layer_orders[index] = candidate_id;
                 return index;
@@ -390,21 +390,21 @@ int zmk_keymap_add_layer(void) {
 int zmk_keymap_remove_layer(zmk_keymap_layer_index_t index) {
     ASSERT_LAYER_VAL(index, -EINVAL);
 
-    if (keymap_layer_orders[index] == ZMK_KEYMAP_LAYER_ID_INVAL) {
+    if (keymap_layer_orders[index] == BIRDSONG_KEYMAP_LAYER_ID_INVAL) {
         return -EINVAL;
     }
 
     LOG_DBG("Removing layer index %d which is ID %d", index, keymap_layer_orders[index]);
-    LOG_HEXDUMP_DBG(keymap_layer_orders, ZMK_KEYMAP_LAYERS_LEN, "Order");
+    LOG_HEXDUMP_DBG(keymap_layer_orders, BIRDSONG_KEYMAP_LAYERS_LEN, "Order");
 
-    while (index < ZMK_KEYMAP_LAYERS_LEN - 1) {
+    while (index < BIRDSONG_KEYMAP_LAYERS_LEN - 1) {
         keymap_layer_orders[index] = keymap_layer_orders[index + 1];
         index++;
     }
 
-    keymap_layer_orders[ZMK_KEYMAP_LAYERS_LEN - 1] = ZMK_KEYMAP_LAYER_ID_INVAL;
+    keymap_layer_orders[BIRDSONG_KEYMAP_LAYERS_LEN - 1] = BIRDSONG_KEYMAP_LAYER_ID_INVAL;
 
-    LOG_HEXDUMP_DBG(keymap_layer_orders, ZMK_KEYMAP_LAYERS_LEN, "Order");
+    LOG_HEXDUMP_DBG(keymap_layer_orders, BIRDSONG_KEYMAP_LAYERS_LEN, "Order");
 
     return 0;
 }
@@ -413,7 +413,7 @@ int zmk_keymap_restore_layer(zmk_keymap_layer_id_t id, zmk_keymap_layer_index_t 
     ASSERT_LAYER_VAL(at_index, -EINVAL);
     ASSERT_LAYER_VAL(id, -ENODEV);
 
-    for (zmk_keymap_layer_index_t index = ZMK_KEYMAP_LAYERS_LEN - 1; index > at_index; index--) {
+    for (zmk_keymap_layer_index_t index = BIRDSONG_KEYMAP_LAYERS_LEN - 1; index > at_index; index--) {
         keymap_layer_orders[index] = keymap_layer_orders[index - 1];
     }
 
@@ -425,14 +425,14 @@ int zmk_keymap_restore_layer(zmk_keymap_layer_id_t id, zmk_keymap_layer_index_t 
 int zmk_keymap_set_layer_name(zmk_keymap_layer_id_t id, const char *name, size_t size) {
     ASSERT_LAYER_VAL(id, -EINVAL);
 
-    if (size >= CONFIG_ZMK_KEYMAP_LAYER_NAME_MAX_LEN) {
+    if (size >= CONFIG_BIRDSONG_KEYMAP_LAYER_NAME_MAX_LEN) {
         return -ENOSPC;
     }
 
-    strlcpy(zmk_keymap_layer_names[id], name, CONFIG_ZMK_KEYMAP_LAYER_NAME_MAX_LEN);
+    strlcpy(zmk_keymap_layer_names[id], name, CONFIG_BIRDSONG_KEYMAP_LAYER_NAME_MAX_LEN);
 
     // Ensure we properly null terminate our name if we previously had a longer one.
-    if (size < CONFIG_ZMK_KEYMAP_LAYER_NAME_MAX_LEN - 1) {
+    if (size < CONFIG_BIRDSONG_KEYMAP_LAYER_NAME_MAX_LEN - 1) {
         zmk_keymap_layer_names[id][size] = 0;
     }
 
@@ -459,13 +459,13 @@ int zmk_keymap_set_layer_name(zmk_keymap_layer_id_t id, const char *name, size_t
     return -ENOTSUP;
 }
 
-#endif // IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
 
-#if IS_ENABLED(CONFIG_ZMK_KEYMAP_SETTINGS_STORAGE)
+#if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_SETTINGS_STORAGE)
 
-#define PENDING_ARRAY_SIZE DIV_ROUND_UP(ZMK_KEYMAP_LEN, 8)
+#define PENDING_ARRAY_SIZE DIV_ROUND_UP(BIRDSONG_KEYMAP_LEN, 8)
 
-static uint8_t zmk_keymap_layer_pending_changes[ZMK_KEYMAP_LAYERS_LEN][PENDING_ARRAY_SIZE];
+static uint8_t zmk_keymap_layer_pending_changes[BIRDSONG_KEYMAP_LAYERS_LEN][PENDING_ARRAY_SIZE];
 
 struct zmk_behavior_binding_setting {
     zmk_behavior_local_id_t behavior_local_id;
@@ -474,19 +474,19 @@ struct zmk_behavior_binding_setting {
 } __packed;
 
 int zmk_keymap_check_unsaved_changes(void) {
-    for (int l = 0; l < ZMK_KEYMAP_LAYERS_LEN; l++) {
+    for (int l = 0; l < BIRDSONG_KEYMAP_LAYERS_LEN; l++) {
         uint8_t *pending = zmk_keymap_layer_pending_changes[l];
-        for (int kp = 0; kp < ZMK_KEYMAP_LEN; kp++) {
+        for (int kp = 0; kp < BIRDSONG_KEYMAP_LEN; kp++) {
             if (pending[kp / 8] & BIT(kp % 8)) {
                 return 1;
             }
         }
 
-#if IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)
+#if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
         if (settings_layer_orders[l] != keymap_layer_orders[l]) {
             return 1;
         }
-#endif // IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
     }
 
     return 0;
@@ -497,10 +497,10 @@ int zmk_keymap_check_unsaved_changes(void) {
 #define LAYER_BINDING_SETTINGS_KEY "keymap/l/%d/%d"
 
 static int save_bindings(void) {
-    for (int l = 0; l < ZMK_KEYMAP_LAYERS_LEN; l++) {
+    for (int l = 0; l < BIRDSONG_KEYMAP_LAYERS_LEN; l++) {
         uint8_t *pending = zmk_keymap_layer_pending_changes[l];
 
-        for (int kp = 0; kp < ZMK_KEYMAP_LEN; kp++) {
+        for (int kp = 0; kp < BIRDSONG_KEYMAP_LEN; kp++) {
             if (pending[kp / 8] & BIT(kp % 8)) {
 
                 const struct zmk_behavior_binding *binding = &zmk_keymap[l][kp];
@@ -541,7 +541,7 @@ static int save_bindings(void) {
     return 0;
 }
 
-#if IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)
+#if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
 static int save_layer_orders(void) {
     int ret = settings_save_one(LAYER_ORDER_SETTINGS_KEY, keymap_layer_orders,
                                 ARRAY_SIZE(keymap_layer_orders));
@@ -552,10 +552,10 @@ static int save_layer_orders(void) {
     memcpy(settings_layer_orders, keymap_layer_orders, ARRAY_SIZE(keymap_layer_orders));
     return 0;
 }
-#endif // IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
 
 static int save_layer_names(void) {
-    for (int id = 0; id < ZMK_KEYMAP_LAYERS_LEN; id++) {
+    for (int id = 0; id < BIRDSONG_KEYMAP_LAYERS_LEN; id++) {
         if (changed_layer_names & BIT(id)) {
             char setting_name[14];
             snprintk(setting_name, ARRAY_SIZE(setting_name), LAYER_NAME_SETTINGS_KEY, id);
@@ -577,17 +577,17 @@ int zmk_keymap_save_changes(void) {
         return ret;
     }
 
-#if IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)
+#if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
     ret = save_layer_orders();
     if (ret < 0) {
         return ret;
     }
-#endif // IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
 
     return save_layer_names();
 }
 
-#if IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)
+#if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
 
 #define KEYMAP_LAYER_ORDER_INIT(n)                                                                 \
     keymap_layer_orders[i] = i;                                                                    \
@@ -597,16 +597,16 @@ int zmk_keymap_save_changes(void) {
 static void load_stock_keymap_layer_ordering() {
     int i = 0;
     DT_INST_FOREACH_CHILD_STATUS_OKAY(0, KEYMAP_LAYER_ORDER_INIT)
-    while (i < ZMK_KEYMAP_LAYERS_LEN) {
-        keymap_layer_orders[i] = ZMK_KEYMAP_LAYER_ID_INVAL;
+    while (i < BIRDSONG_KEYMAP_LAYERS_LEN) {
+        keymap_layer_orders[i] = BIRDSONG_KEYMAP_LAYER_ID_INVAL;
         i++;
     }
 }
 #endif
 
 static void reload_from_stock_keymap(void) {
-    for (int l = 0; l < ZMK_KEYMAP_LAYERS_LEN; l++) {
-        for (int k = 0; k < ZMK_KEYMAP_LEN; k++) {
+    for (int l = 0; l < BIRDSONG_KEYMAP_LAYERS_LEN; l++) {
+        for (int k = 0; k < BIRDSONG_KEYMAP_LEN; k++) {
             zmk_keymap[l][k] = zmk_stock_keymap[l][k];
         }
     }
@@ -620,7 +620,7 @@ int zmk_keymap_discard_changes(void) {
     if (ret >= 0) {
         changed_layer_names = 0;
 
-        for (int l = 0; l < ZMK_KEYMAP_LAYERS_LEN; l++) {
+        for (int l = 0; l < BIRDSONG_KEYMAP_LAYERS_LEN; l++) {
             memset(zmk_keymap_layer_pending_changes[l], 0, PENDING_ARRAY_SIZE);
         }
     }
@@ -632,8 +632,8 @@ static int keymap_track_changed_bindings(const char *key, size_t len, settings_r
                                          void *cb_arg, void *param) {
     const char *next;
     if (settings_name_steq(key, "l", &next) && next) {
-        uint8_t(*state)[ZMK_KEYMAP_LAYERS_LEN][PENDING_ARRAY_SIZE] =
-            (uint8_t(*)[ZMK_KEYMAP_LAYERS_LEN][PENDING_ARRAY_SIZE])param;
+        uint8_t(*state)[BIRDSONG_KEYMAP_LAYERS_LEN][PENDING_ARRAY_SIZE] =
+            (uint8_t(*)[BIRDSONG_KEYMAP_LAYERS_LEN][PENDING_ARRAY_SIZE])param;
         char *endptr;
         uint8_t layer = strtoul(next, &endptr, 10);
         if (*endptr != '/') {
@@ -656,19 +656,19 @@ static int keymap_track_changed_bindings(const char *key, size_t len, settings_r
 int zmk_keymap_reset_settings(void) {
     settings_delete(LAYER_ORDER_SETTINGS_KEY);
 
-    uint8_t zmk_keymap_layer_changes[ZMK_KEYMAP_LAYERS_LEN][PENDING_ARRAY_SIZE];
+    uint8_t zmk_keymap_layer_changes[BIRDSONG_KEYMAP_LAYERS_LEN][PENDING_ARRAY_SIZE];
 
     settings_load_subtree_direct("keymap", keymap_track_changed_bindings,
                                  &zmk_keymap_layer_changes);
 
-    for (int l = 0; l < ZMK_KEYMAP_LAYERS_LEN; l++) {
+    for (int l = 0; l < BIRDSONG_KEYMAP_LAYERS_LEN; l++) {
         char layer_name_setting_name[14];
         snprintk(layer_name_setting_name, ARRAY_SIZE(layer_name_setting_name), LAYER_NAME_SETTINGS_KEY, l);
         settings_delete(layer_name_setting_name);
 
         uint8_t *changes = zmk_keymap_layer_changes[l];
 
-        for (int k = 0; k < ZMK_KEYMAP_LEN; k++) {
+        for (int k = 0; k < BIRDSONG_KEYMAP_LEN; k++) {
             if (memcmp(&zmk_keymap[l][k], &zmk_stock_keymap[l][k],
                        sizeof(struct zmk_behavior_binding_setting)) == 0) {
                 continue;
@@ -698,7 +698,7 @@ int zmk_keymap_discard_changes(void) { return -ENOTSUP; }
 
 int zmk_keymap_reset_settings(void) { return -ENOTSUP; }
 
-#endif // IS_ENABLED(CONFIG_ZMK_KEYMAP_SETTINGS_STORAGE)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_SETTINGS_STORAGE)
 
 int zmk_keymap_apply_position_state(uint8_t source, zmk_keymap_layer_id_t layer_id,
                                     uint32_t position, bool pressed, int64_t timestamp) {
@@ -726,11 +726,11 @@ int zmk_keymap_position_state_changed(uint8_t source, uint32_t position, bool pr
     }
 
     // We use int here to be sure we don't loop layer_idx back to UINT8_MAX
-    for (int layer_idx = ZMK_KEYMAP_LAYERS_LEN - 1;
+    for (int layer_idx = BIRDSONG_KEYMAP_LAYERS_LEN - 1;
          layer_idx >= LAYER_ID_TO_INDEX(_zmk_keymap_layer_default); layer_idx--) {
         zmk_keymap_layer_id_t layer_id = LAYER_INDEX_TO_ID(layer_idx);
 
-        if (layer_id == ZMK_KEYMAP_LAYER_ID_INVAL) {
+        if (layer_id == BIRDSONG_KEYMAP_LAYER_ID_INVAL) {
             continue;
         }
         if (zmk_keymap_layer_active_with_state(layer_id,
@@ -752,16 +752,16 @@ int zmk_keymap_position_state_changed(uint8_t source, uint32_t position, bool pr
     return -ENOTSUP;
 }
 
-#if ZMK_KEYMAP_HAS_SENSORS
+#if BIRDSONG_KEYMAP_HAS_SENSORS
 int zmk_keymap_sensor_event(uint8_t sensor_index,
                             const struct zmk_sensor_channel_data *channel_data,
                             size_t channel_data_size, int64_t timestamp) {
     bool opaque_response = false;
 
-    for (int layer_idx = ZMK_KEYMAP_LAYERS_LEN - 1; layer_idx >= 0; layer_idx--) {
+    for (int layer_idx = BIRDSONG_KEYMAP_LAYERS_LEN - 1; layer_idx >= 0; layer_idx--) {
         uint8_t layer_id = LAYER_INDEX_TO_ID(layer_idx);
 
-        if (layer_id >= ZMK_KEYMAP_LAYERS_LEN) {
+        if (layer_id >= BIRDSONG_KEYMAP_LAYERS_LEN) {
             continue;
         }
 
@@ -813,7 +813,7 @@ int zmk_keymap_sensor_event(uint8_t sensor_index,
     return 0;
 }
 
-#endif /* ZMK_KEYMAP_HAS_SENSORS */
+#endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
 int keymap_listener(const zmk_event_t *eh) {
     const struct zmk_position_state_changed *pos_ev;
@@ -822,13 +822,13 @@ int keymap_listener(const zmk_event_t *eh) {
                                                  pos_ev->timestamp);
     }
 
-#if ZMK_KEYMAP_HAS_SENSORS
+#if BIRDSONG_KEYMAP_HAS_SENSORS
     const struct zmk_sensor_event *sensor_ev;
     if ((sensor_ev = as_zmk_sensor_event(eh)) != NULL) {
         return zmk_keymap_sensor_event(sensor_ev->sensor_index, sensor_ev->channel_data,
                                        sensor_ev->channel_data_size, sensor_ev->timestamp);
     }
-#endif /* ZMK_KEYMAP_HAS_SENSORS */
+#endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
     return -ENOTSUP;
 }
@@ -836,11 +836,11 @@ int keymap_listener(const zmk_event_t *eh) {
 ZMK_LISTENER(keymap, keymap_listener);
 ZMK_SUBSCRIPTION(keymap, zmk_position_state_changed);
 
-#if ZMK_KEYMAP_HAS_SENSORS
+#if BIRDSONG_KEYMAP_HAS_SENSORS
 ZMK_SUBSCRIPTION(keymap, zmk_sensor_event);
-#endif /* ZMK_KEYMAP_HAS_SENSORS */
+#endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
-#if IS_ENABLED(CONFIG_ZMK_KEYMAP_SETTINGS_STORAGE)
+#if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_SETTINGS_STORAGE)
 
 static int keymap_handle_set(const char *name, size_t len, settings_read_cb read_cb, void *cb_arg) {
     const char *next;
@@ -856,12 +856,12 @@ static int keymap_handle_set(const char *name, size_t len, settings_read_cb read
             return -EINVAL;
         }
 
-        if (layer >= ZMK_KEYMAP_LAYERS_LEN) {
+        if (layer >= BIRDSONG_KEYMAP_LAYERS_LEN) {
             LOG_WRN("Found layer name for invalid layer ID %d", layer);
         }
 
         int ret = read_cb(cb_arg, zmk_keymap_layer_names[layer],
-                          MIN(len, CONFIG_ZMK_KEYMAP_LAYER_NAME_MAX_LEN - 1));
+                          MIN(len, CONFIG_BIRDSONG_KEYMAP_LAYER_NAME_MAX_LEN - 1));
         if (ret <= 0) {
             LOG_ERR("Failed to handle keymap layer name from settings (err %d)", ret);
             return ret;
@@ -889,13 +889,13 @@ static int keymap_handle_set(const char *name, size_t len, settings_read_cb read
             return -EINVAL;
         }
 
-        if (layer >= ZMK_KEYMAP_LAYERS_LEN) {
-            LOG_WRN("Layer %d is larger than max of %d", layer, ZMK_KEYMAP_LAYERS_LEN);
+        if (layer >= BIRDSONG_KEYMAP_LAYERS_LEN) {
+            LOG_WRN("Layer %d is larger than max of %d", layer, BIRDSONG_KEYMAP_LAYERS_LEN);
             return -EINVAL;
         }
 
-        if (key_position >= ZMK_KEYMAP_LEN) {
-            LOG_WRN("Key position %d is larger than max of %d", key_position, ZMK_KEYMAP_LEN);
+        if (key_position >= BIRDSONG_KEYMAP_LEN) {
+            LOG_WRN("Key position %d is larger than max of %d", key_position, BIRDSONG_KEYMAP_LEN);
             return -EINVAL;
         }
 
@@ -923,7 +923,7 @@ static int keymap_handle_set(const char *name, size_t len, settings_read_cb read
             .param2 = binding_setting.param2,
         };
     }
-#if IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)
+#if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
     else if (settings_name_steq(name, "layer_order", &next) && !next) {
         int err =
             read_cb(cb_arg, settings_layer_orders, MIN(len, ARRAY_SIZE(settings_layer_orders)));
@@ -938,15 +938,15 @@ static int keymap_handle_set(const char *name, size_t len, settings_read_cb read
         memcpy(keymap_layer_orders, settings_layer_orders,
                MIN(len, ARRAY_SIZE(settings_layer_orders)));
     }
-#endif // IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
 
     return 0;
 };
 
 static int keymap_handle_commit(void) {
 #if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_LOCAL_IDS_IN_BINDINGS)
-    for (int l = 0; l < ZMK_KEYMAP_LAYERS_LEN; l++) {
-        for (int p = 0; p < ZMK_KEYMAP_LEN; p++) {
+    for (int l = 0; l < BIRDSONG_KEYMAP_LAYERS_LEN; l++) {
+        for (int p = 0; p < BIRDSONG_KEYMAP_LEN; p++) {
             struct zmk_behavior_binding *binding = &zmk_keymap[l][p];
 
             if (binding->local_id > 0 && !binding->behavior_dev) {
@@ -968,10 +968,10 @@ static int keymap_handle_commit(void) {
 SETTINGS_STATIC_HANDLER_DEFINE(keymap, "keymap", NULL, keymap_handle_set, keymap_handle_commit,
                                NULL);
 
-#endif // IS_ENABLED(CONFIG_ZMK_KEYMAP_SETTINGS_STORAGE)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_SETTINGS_STORAGE)
 
 int keymap_init(void) {
-#if IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)
+#if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
     load_stock_keymap_layer_ordering();
 #endif
 #if IS_ENABLED(CONFIG_ZMK_STUDIO)

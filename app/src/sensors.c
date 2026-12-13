@@ -12,11 +12,11 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#include <zmk/sensors.h>
-#include <zmk/event_manager.h>
-#include <zmk/events/sensor_event.h>
+#include <birdsong/sensors.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/sensor_event.h>
 
-#if ZMK_KEYMAP_HAS_SENSORS
+#if BIRDSONG_KEYMAP_HAS_SENSORS
 
 struct sensors_item_cfg {
     const struct zmk_sensor_config *config;
@@ -30,30 +30,30 @@ struct sensors_item_cfg {
      .trigger = {.type = SENSOR_TRIG_DATA_READY, .chan = SENSOR_CHAN_ROTATION},                    \
      .config = &configs[idx],                                                                      \
      .sensor_index = idx}
-#define SENSOR_ITEM(idx, _i) _SENSOR_ITEM(idx, ZMK_KEYMAP_SENSORS_BY_IDX(idx))
+#define SENSOR_ITEM(idx, _i) _SENSOR_ITEM(idx, BIRDSONG_KEYMAP_SENSORS_BY_IDX(idx))
 
 #define PLUS_ONE(n) +1
-#define ZMK_KEYMAP_SENSORS_CHILD_COUNT (0 DT_FOREACH_CHILD(ZMK_KEYMAP_SENSORS_NODE, PLUS_ONE))
+#define BIRDSONG_KEYMAP_SENSORS_CHILD_COUNT (0 DT_FOREACH_CHILD(BIRDSONG_KEYMAP_SENSORS_NODE, PLUS_ONE))
 #define SENSOR_CHILD_ITEM(node)                                                                    \
     {.triggers_per_rotation =                                                                      \
          DT_PROP_OR(node, triggers_per_rotation,                                                   \
-                    DT_PROP_OR(ZMK_KEYMAP_SENSORS_NODE, triggers_per_rotation,                     \
-                               CONFIG_ZMK_KEYMAP_SENSORS_DEFAULT_TRIGGERS_PER_ROTATION))}
+                    DT_PROP_OR(BIRDSONG_KEYMAP_SENSORS_NODE, triggers_per_rotation,                     \
+                               CONFIG_BIRDSONG_KEYMAP_SENSORS_DEFAULT_TRIGGERS_PER_ROTATION))}
 #define SENSOR_CHILD_DEFAULTS(idx, arg)                                                            \
-    {.triggers_per_rotation = DT_PROP_OR(ZMK_KEYMAP_SENSORS_NODE, triggers_per_rotation,           \
-                                         CONFIG_ZMK_KEYMAP_SENSORS_DEFAULT_TRIGGERS_PER_ROTATION)}
+    {.triggers_per_rotation = DT_PROP_OR(BIRDSONG_KEYMAP_SENSORS_NODE, triggers_per_rotation,           \
+                                         CONFIG_BIRDSONG_KEYMAP_SENSORS_DEFAULT_TRIGGERS_PER_ROTATION)}
 
 static struct zmk_sensor_config configs[] = {
-#if ZMK_KEYMAP_SENSORS_CHILD_COUNT > 0
-    DT_FOREACH_CHILD_SEP(ZMK_KEYMAP_SENSORS_NODE, SENSOR_CHILD_ITEM, (, ))
+#if BIRDSONG_KEYMAP_SENSORS_CHILD_COUNT > 0
+    DT_FOREACH_CHILD_SEP(BIRDSONG_KEYMAP_SENSORS_NODE, SENSOR_CHILD_ITEM, (, ))
 #else
-    LISTIFY(ZMK_KEYMAP_SENSORS_LEN, SENSOR_CHILD_DEFAULTS, (, ), 0)
+    LISTIFY(BIRDSONG_KEYMAP_SENSORS_LEN, SENSOR_CHILD_DEFAULTS, (, ), 0)
 #endif
 };
 
-static struct sensors_item_cfg sensors[] = {LISTIFY(ZMK_KEYMAP_SENSORS_LEN, SENSOR_ITEM, (, ), 0)};
+static struct sensors_item_cfg sensors[] = {LISTIFY(BIRDSONG_KEYMAP_SENSORS_LEN, SENSOR_ITEM, (, ), 0)};
 
-static ATOMIC_DEFINE(pending_sensors, ZMK_KEYMAP_SENSORS_LEN);
+static ATOMIC_DEFINE(pending_sensors, BIRDSONG_KEYMAP_SENSORS_LEN);
 
 const struct zmk_sensor_config *zmk_sensors_get_config_at_index(uint8_t sensor_index) {
     if (sensor_index > ARRAY_SIZE(configs)) {
@@ -135,11 +135,11 @@ static void zmk_sensors_init_item(uint8_t i) {
 #define SENSOR_INIT(idx, _t) zmk_sensors_init_item(idx);
 
 static int zmk_sensors_init(void) {
-    LISTIFY(ZMK_KEYMAP_SENSORS_LEN, SENSOR_INIT, (), 0)
+    LISTIFY(BIRDSONG_KEYMAP_SENSORS_LEN, SENSOR_INIT, (), 0)
 
     return 0;
 }
 
 SYS_INIT(zmk_sensors_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
 
-#endif /* ZMK_KEYMAP_HAS_SENSORS */
+#endif /* BIRDSONG_KEYMAP_HAS_SENSORS */

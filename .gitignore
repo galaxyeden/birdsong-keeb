@@ -1,5 +1,6 @@
 /.west
 /bootloader
+/doc
 /modules
 /optional
 /tools

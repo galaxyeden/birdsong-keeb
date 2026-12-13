@@ -12,9 +12,9 @@
 #include <zephyr/devicetree.h>
 #include <zephyr/logging/log.h>
 
-#include <zmk/event_manager.h>
-#include <zmk/keymap.h>
-#include <zmk/events/layer_state_changed.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/keymap.h>
+#include <birdsong/events/layer_state_changed.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 

@@ -16,16 +16,16 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 
-#include <zmk/endpoints.h>
+#include <birdsong/endpoints.h>
 #include <drivers/input_processor.h>
-#include <zmk/pointing.h>
+#include <birdsong/pointing.h>
 
 #if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
-#include <zmk/pointing/resolution_multipliers.h>
+#include <birdsong/pointing/resolution_multipliers.h>
 #endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
 
-#include <zmk/hid.h>
-#include <zmk/keymap.h>
+#include <birdsong/hid.h>
+#include <birdsong/keymap.h>
 
 #define ONE_IF_DEV_OK(n)                                                                           \
     COND_CODE_1(DT_NODE_HAS_STATUS(DT_INST_PHANDLE(n, device), okay), (1 +), (0 +))
@@ -241,14 +241,14 @@ static int apply_config(uint8_t listener_index, const struct input_listener_conf
         int ret = zmk_input_processor_handle_event(proc_e->dev, evt, proc_e->param1, proc_e->param2,
                                                    &state);
         switch (ret) {
-        case ZMK_INPUT_PROC_CONTINUE:
+        case BIRDSONG_INPUT_PROC_CONTINUE:
             continue;
         default:
             return ret;
         }
     }
 
-    return ZMK_INPUT_PROC_CONTINUE;
+    return BIRDSONG_INPUT_PROC_CONTINUE;
 }
 
 static int filter_with_input_config(const struct input_listener_config *cfg,
@@ -321,7 +321,7 @@ static void input_handler(const struct input_listener_config *config,
     if (ret < 0) {
         LOG_ERR("Error applying input processors: %d", ret);
         return;
-    } else if (ret == ZMK_INPUT_PROC_STOP) {
+    } else if (ret == BIRDSONG_INPUT_PROC_STOP) {
         return;
     }
 
@@ -369,7 +369,7 @@ static void input_handler(const struct input_listener_config *config,
     static const struct zmk_input_processor_entry _CONCAT(                                         \
         processor_##id, scope)[DT_PROP_LEN_OR(n, input_processors, 0)] =                           \
         COND_CODE_1(DT_NODE_HAS_PROP(n, input_processors),                                         \
-                    ({LISTIFY(DT_PROP_LEN(n, input_processors), ZMK_INPUT_PROCESSOR_ENTRY_AT_IDX,  \
+                    ({LISTIFY(DT_PROP_LEN(n, input_processors), BIRDSONG_INPUT_PROCESSOR_ENTRY_AT_IDX,  \
                               (, ), n)}),                                                          \
                     ({}));
 

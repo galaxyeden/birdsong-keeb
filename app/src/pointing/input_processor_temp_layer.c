@@ -10,16 +10,16 @@
 #include <zephyr/device.h>
 #include <drivers/input_processor.h>
 #include <zephyr/logging/log.h>
-#include <zmk/keymap.h>
-#include <zmk/behavior.h>
-#include <zmk/events/position_state_changed.h>
-#include <zmk/events/keycode_state_changed.h>
-#include <zmk/events/layer_state_changed.h>
+#include <birdsong/keymap.h>
+#include <birdsong/behavior.h>
+#include <birdsong/events/position_state_changed.h>
+#include <birdsong/events/keycode_state_changed.h>
+#include <birdsong/events/layer_state_changed.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 /* Constants and Types */
-#define MAX_LAYERS ZMK_KEYMAP_LAYERS_LEN
+#define MAX_LAYERS BIRDSONG_KEYMAP_LAYERS_LEN
 
 struct temp_layer_config {
     int16_t require_prior_idle_ms;
@@ -86,7 +86,7 @@ struct layer_state_action {
 };
 
 K_MSGQ_DEFINE(temp_layer_action_msgq, sizeof(struct layer_state_action),
-              CONFIG_ZMK_INPUT_PROCESSOR_TEMP_LAYER_MAX_ACTION_EVENTS, 4);
+              CONFIG_BIRDSONG_INPUT_PROCESSOR_TEMP_LAYER_MAX_ACTION_EVENTS, 4);
 
 static void layer_action_work_cb(struct k_work *work) {
 
@@ -265,7 +265,7 @@ static int temp_layer_handle_event(const struct device *dev, struct input_event 
 
     k_mutex_unlock(&data->lock);
 
-    return ZMK_INPUT_PROC_CONTINUE;
+    return BIRDSONG_INPUT_PROC_CONTINUE;
 }
 
 static int temp_layer_init(const struct device *dev) {

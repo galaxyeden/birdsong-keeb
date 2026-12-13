@@ -12,7 +12,7 @@
 
 #include <drivers/behavior.h>
 
-#include <zmk/behavior.h>
+#include <birdsong/behavior.h>
 
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
 

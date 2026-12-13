@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include <zmk/behavior_queue.h>
-#include <zmk/behavior.h>
+#include <birdsong/behavior_queue.h>
+#include <birdsong/behavior.h>
 
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
@@ -23,7 +23,7 @@ struct q_item {
     uint32_t wait : 31;
 };
 
-K_MSGQ_DEFINE(zmk_behavior_queue_msgq, sizeof(struct q_item), CONFIG_ZMK_BEHAVIORS_QUEUE_SIZE, 4);
+K_MSGQ_DEFINE(zmk_behavior_queue_msgq, sizeof(struct q_item), CONFIG_BIRDSONG_BEHAVIORS_QUEUE_SIZE, 4);
 
 static void behavior_queue_process_next(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(queue_work, behavior_queue_process_next);

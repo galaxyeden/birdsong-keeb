@@ -34,6 +34,6 @@ config ZMK_WIDGET_WPM_STATUS
     bool "Widget for displaying typed words per minute"
     depends on !ZMK_SPLIT || ZMK_SPLIT_ROLE_CENTRAL
     select LV_USE_LABEL
-    select ZMK_WPM
+    select BIRDSONG_WPM
 
 endmenu

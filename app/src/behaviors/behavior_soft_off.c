@@ -10,8 +10,8 @@
 #include <drivers/behavior.h>
 #include <zephyr/logging/log.h>
 
-#include <zmk/pm.h>
-#include <zmk/behavior.h>
+#include <birdsong/pm.h>
+#include <birdsong/behavior.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 

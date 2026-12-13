@@ -7,12 +7,12 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
-#include <zmk/ble.h>
-#include <zmk/endpoints.h>
-#include <zmk/hid_indicators.h>
-#include <zmk/events/hid_indicators_changed.h>
-#include <zmk/events/endpoint_changed.h>
-#include <zmk/split/central.h>
+#include <birdsong/ble.h>
+#include <birdsong/endpoints.h>
+#include <birdsong/hid_indicators.h>
+#include <birdsong/events/hid_indicators_changed.h>
+#include <birdsong/events/endpoint_changed.h>
+#include <birdsong/split/central.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 

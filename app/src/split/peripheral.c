@@ -6,20 +6,20 @@
 
 #include <errno.h>
 
-#include <zmk/stdlib.h>
-#include <zmk/split/transport/peripheral.h>
+#include <birdsong/stdlib.h>
+#include <birdsong/split/transport/peripheral.h>
 
 #include <drivers/behavior.h>
-#include <zmk/behavior.h>
-#include <zmk/physical_layouts.h>
+#include <birdsong/behavior.h>
+#include <birdsong/physical_layouts.h>
 
-#include <zmk/event_manager.h>
-#include <zmk/events/position_state_changed.h>
-#include <zmk/events/sensor_event.h>
-#include <zmk/events/battery_state_changed.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/position_state_changed.h>
+#include <birdsong/events/sensor_event.h>
+#include <birdsong/events/battery_state_changed.h>
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
-#include <zmk/events/hid_indicators_changed.h>
+#include <birdsong/events/hid_indicators_changed.h>
 #endif
 
 #include <zephyr/init.h>
@@ -159,7 +159,7 @@ int split_peripheral_listener(const zmk_event_t *eh) {
         zmk_split_peripheral_report_event(&ev);
     }
 
-#if ZMK_KEYMAP_HAS_SENSORS
+#if BIRDSONG_KEYMAP_HAS_SENSORS
     const struct zmk_sensor_event *sensor_ev;
     if ((sensor_ev = as_zmk_sensor_event(eh)) != NULL) {
         if (sensor_ev->channel_data_size != 1) {
@@ -175,7 +175,7 @@ int split_peripheral_listener(const zmk_event_t *eh) {
 
         zmk_split_peripheral_report_event(&ev);
     }
-#endif /* ZMK_KEYMAP_HAS_SENSORS */
+#endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
 #if IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING)
     const struct zmk_battery_state_changed *battery_ev;
@@ -196,9 +196,9 @@ int split_peripheral_listener(const zmk_event_t *eh) {
 ZMK_LISTENER(split_peripheral, split_peripheral_listener);
 ZMK_SUBSCRIPTION(split_peripheral, zmk_position_state_changed);
 
-#if ZMK_KEYMAP_HAS_SENSORS
+#if BIRDSONG_KEYMAP_HAS_SENSORS
 ZMK_SUBSCRIPTION(split_peripheral, zmk_sensor_event);
-#endif /* ZMK_KEYMAP_HAS_SENSORS */
+#endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
 #if IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING)
 ZMK_SUBSCRIPTION(split_peripheral, zmk_battery_state_changed);

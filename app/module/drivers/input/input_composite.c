@@ -186,6 +186,6 @@ static void input_composite_input_event_cb(struct input_event *evt, void *user_d
     PM_DEVICE_DT_INST_DEFINE(n, input_composite_pm_action);                                        \
     DEVICE_DT_INST_DEFINE(n, input_composite_init, PM_DEVICE_DT_INST_GET(n), NULL,                 \
                           &input_composite_config_##n, POST_KERNEL,                                \
-                          CONFIG_ZMK_INPUT_COMPOSITE_INIT_PRIORITY, NULL);
+                          CONFIG_BIRDSONG_INPUT_COMPOSITE_INIT_PRIORITY, NULL);
 
 DT_INST_FOREACH_STATUS_OKAY(INPUT_COMP_DEV)

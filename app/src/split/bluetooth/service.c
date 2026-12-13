@@ -18,24 +18,24 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #include <zephyr/bluetooth/uuid.h>
 
 #include <drivers/behavior.h>
-#include <zmk/stdlib.h>
-#include <zmk/behavior.h>
-#include <zmk/matrix.h>
-#include <zmk/physical_layouts.h>
-#include <zmk/split/transport/peripheral.h>
-#include <zmk/split/bluetooth/uuid.h>
-#include <zmk/split/bluetooth/service.h>
+#include <birdsong/stdlib.h>
+#include <birdsong/behavior.h>
+#include <birdsong/matrix.h>
+#include <birdsong/physical_layouts.h>
+#include <birdsong/split/transport/peripheral.h>
+#include <birdsong/split/bluetooth/uuid.h>
+#include <birdsong/split/bluetooth/service.h>
 
 #include "peripheral.h"
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
-#include <zmk/events/hid_indicators_changed.h>
+#include <birdsong/events/hid_indicators_changed.h>
 #endif // IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
 
-#include <zmk/events/sensor_event.h>
-#include <zmk/sensors.h>
+#include <birdsong/events/sensor_event.h>
+#include <birdsong/sensors.h>
 
-#if ZMK_KEYMAP_HAS_SENSORS
+#if BIRDSONG_KEYMAP_HAS_SENSORS
 static struct sensor_event last_sensor_event;
 
 static ssize_t split_svc_sensor_state(struct bt_conn *conn, const struct bt_gatt_attr *attrs,
@@ -47,11 +47,11 @@ static ssize_t split_svc_sensor_state(struct bt_conn *conn, const struct bt_gatt
 static void split_svc_sensor_state_ccc(const struct bt_gatt_attr *attr, uint16_t value) {
     LOG_DBG("value %d", value);
 }
-#endif /* ZMK_KEYMAP_HAS_SENSORS */
+#endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
 #define POS_STATE_LEN 16
 
-static uint8_t num_of_positions = ZMK_KEYMAP_LEN;
+static uint8_t num_of_positions = BIRDSONG_KEYMAP_LEN;
 static uint8_t position_state[POS_STATE_LEN];
 
 static struct zmk_split_run_behavior_payload behavior_run_payload;
@@ -139,7 +139,7 @@ static ssize_t split_svc_get_selected_phys_layout(struct bt_conn *conn,
     return bt_gatt_attr_read(conn, attrs, buf, len, offset, &selected, sizeof(selected));
 }
 
-#if IS_ENABLED(CONFIG_ZMK_INPUT_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_INPUT_SPLIT)
 
 static void split_input_events_ccc(const struct bt_gatt_attr *attr, uint16_t value) {
     LOG_DBG("value %d", value);
@@ -189,12 +189,12 @@ BT_GATT_SERVICE_DEFINE(
                            split_svc_run_behavior, &behavior_run_payload),
     BT_GATT_DESCRIPTOR(BT_UUID_NUM_OF_DIGITALS, BT_GATT_PERM_READ, split_svc_num_of_positions, NULL,
                        &num_of_positions),
-#if ZMK_KEYMAP_HAS_SENSORS
+#if BIRDSONG_KEYMAP_HAS_SENSORS
     BT_GATT_CHARACTERISTIC(BT_UUID_DECLARE_128(ZMK_SPLIT_BT_CHAR_SENSOR_STATE_UUID),
                            BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY, BT_GATT_PERM_READ_ENCRYPT,
                            split_svc_sensor_state, NULL, &last_sensor_event),
     BT_GATT_CCC(split_svc_sensor_state_ccc, BT_GATT_PERM_READ_ENCRYPT | BT_GATT_PERM_WRITE_ENCRYPT),
-#endif /* ZMK_KEYMAP_HAS_SENSORS */
+#endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
     DT_FOREACH_STATUS_OKAY(zmk_input_split, INPUT_SPLIT_CHARS)
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
         BT_GATT_CHARACTERISTIC(BT_UUID_DECLARE_128(ZMK_SPLIT_BT_UPDATE_HID_INDICATORS_UUID),
@@ -258,7 +258,7 @@ static int zmk_split_bt_position_released(uint8_t position) {
     return send_position_state();
 }
 
-#if ZMK_KEYMAP_HAS_SENSORS
+#if BIRDSONG_KEYMAP_HAS_SENSORS
 K_MSGQ_DEFINE(sensor_state_msgq, sizeof(struct sensor_event),
               CONFIG_ZMK_SPLIT_BLE_PERIPHERAL_POSITION_QUEUE_SIZE, 4);
 
@@ -308,9 +308,9 @@ static int zmk_split_bt_sensor_triggered(uint8_t sensor_index,
            channel_data_size * sizeof(struct zmk_sensor_channel_data));
     return send_sensor_state(ev);
 }
-#endif /* ZMK_KEYMAP_HAS_SENSORS */
+#endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
-#if IS_ENABLED(CONFIG_ZMK_INPUT_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_INPUT_SPLIT)
 
 static int zmk_split_bt_report_input(uint8_t reg, uint8_t type, uint16_t code, int32_t value,
                                      bool sync) {
@@ -332,7 +332,7 @@ static int zmk_split_bt_report_input(uint8_t reg, uint8_t type, uint16_t code, i
     return -ENODEV;
 }
 
-#endif /* IS_ENABLED(CONFIG_ZMK_INPUT_SPLIT) */
+#endif /* IS_ENABLED(CONFIG_BIRDSONG_INPUT_SPLIT) */
 
 static int service_init(void) {
     static const struct k_work_queue_config queue_config = {
@@ -355,7 +355,7 @@ int zmk_split_transport_peripheral_bt_report_event(
             zmk_split_bt_position_released(ev->data.key_position_event.position);
         }
         break;
-#if ZMK_KEYMAP_HAS_SENSORS
+#if BIRDSONG_KEYMAP_HAS_SENSORS
     case ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_SENSOR_EVENT:
         zmk_split_bt_sensor_triggered(ev->data.sensor_event.sensor_index,
                                       &ev->data.sensor_event.channel_data, 1);
@@ -363,7 +363,7 @@ int zmk_split_transport_peripheral_bt_report_event(
         break;
 #endif
 
-#if IS_ENABLED(CONFIG_ZMK_INPUT_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_INPUT_SPLIT)
     case ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT:
         return zmk_split_bt_report_input(ev->data.input_event.reg, ev->data.input_event.type,
                                          ev->data.input_event.code, ev->data.input_event.value,

@@ -5,6 +5,6 @@
  */
 
 #include <zephyr/kernel.h>
-#include <zmk/events/usb_conn_state_changed.h>
+#include <birdsong/events/usb_conn_state_changed.h>
 
 ZMK_EVENT_IMPL(birdsong_usb_conn_state_changed);

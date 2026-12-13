@@ -12,11 +12,11 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#include <zmk/event_manager.h>
-#include <zmk/events/wpm_state_changed.h>
-#include <zmk/events/keycode_state_changed.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/wpm_state_changed.h>
+#include <birdsong/events/keycode_state_changed.h>
 
-#include <zmk/wpm.h>
+#include <birdsong/wpm.h>
 
 #define WPM_UPDATE_INTERVAL_SECONDS 1
 #define WPM_RESET_INTERVAL_SECONDS 5

@@ -1,0 +1,41 @@
+/*
+ * Copyright (c) 2026 The ZMK Contributors
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#pragma once
+
+#include <birdsong/keys.h>
+#include <birdsong/hid.h>
+
+#include <zephyr/usb/usbd.h>
+
+#define USB_ATTRIBUTES                                                                         \
+((IS_ENABLED(CONFIG_BIRDSONG_USB_SELF_POWERED) ? USB_SCD_SELF_POWERED : 0) |                        \
+(IS_ENABLED(CONFIG_BIRDSONG_USB_REMOTE_WAKEUP) ? USB_SCD_REMOTE_WAKEUP : 0))
+
+enum birdsong_usb_conn_state {
+    BIRDSONG_USB_CONN_NONE,
+    BIRDSONG_USB_CONN_POWERED,
+    BIRDSONG_USB_CONN_HID,
+};
+
+enum birdsong_usb_status {
+    BIRDSONG_USB_STATUS_DISCONNECTED,
+    BIRDSONG_USB_STATUS_POWERED,
+    BIRDSONG_USB_STATUS_CONFIGURED,
+    BIRDSONG_USB_STATUS_SUSPENDED,
+};
+
+enum birdsong_usb_conn_state birdsong_usb_get_conn_state(void);
+enum birdsong_usb_status birdsong_usb_get_status(void);
+
+static inline bool birdsong_usb_is_powered(void) {
+    return birdsong_usb_get_conn_state() != BIRDSONG_USB_CONN_NONE;
+}
+
+struct usbd_context *birdsong_usb_get_context(void);
+
+bool birdsong_usb_is_hid_ready(void);
+

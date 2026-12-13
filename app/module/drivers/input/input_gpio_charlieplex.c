@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include <zmk/debounce.h>
+#include <birdsong/debounce.h>
 
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
@@ -23,15 +23,15 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #define INST_LEN(n) DT_INST_PROP_LEN(n, gpios)
 #define INST_CHARLIEPLEX_LEN(n) (INST_LEN(n) * INST_LEN(n))
 
-#if CONFIG_ZMK_INPUT_DEBOUNCE_PRESS_MS >= 0
-#define INST_DEBOUNCE_PRESS_MS(n) CONFIG_ZMK_INPUT_DEBOUNCE_PRESS_MS
+#if CONFIG_BIRDSONG_INPUT_DEBOUNCE_PRESS_MS >= 0
+#define INST_DEBOUNCE_PRESS_MS(n) CONFIG_BIRDSONG_INPUT_DEBOUNCE_PRESS_MS
 #else
 #define INST_DEBOUNCE_PRESS_MS(n)                                                                  \
     DT_INST_PROP_OR(n, debounce_period, DT_INST_PROP(n, debounce_press_ms))
 #endif
 
-#if CONFIG_ZMK_INPUT_DEBOUNCE_RELEASE_MS >= 0
-#define INST_DEBOUNCE_RELEASE_MS(n) CONFIG_ZMK_INPUT_DEBOUNCE_RELEASE_MS
+#if CONFIG_BIRDSONG_INPUT_DEBOUNCE_RELEASE_MS >= 0
+#define INST_DEBOUNCE_RELEASE_MS(n) CONFIG_BIRDSONG_INPUT_DEBOUNCE_RELEASE_MS
 #else
 #define INST_DEBOUNCE_RELEASE_MS(n)                                                                \
     DT_INST_PROP_OR(n, debounce_period, DT_INST_PROP(n, debounce_release_ms))
@@ -265,8 +265,8 @@ static int input_charlieplex_read(const struct device *dev) {
             return err;
         }
 
-#if CONFIG_ZMK_INPUT_CHARLIEPLEX_WAIT_BEFORE_INPUTS > 0
-        k_busy_wait(CONFIG_ZMK_INPUT_CHARLIEPLEX_WAIT_BEFORE_INPUTS);
+#if CONFIG_BIRDSONG_INPUT_CHARLIEPLEX_WAIT_BEFORE_INPUTS > 0
+        k_busy_wait(CONFIG_BIRDSONG_INPUT_CHARLIEPLEX_WAIT_BEFORE_INPUTS);
 #endif
 
         for (int col = 0; col < config->cells.len; col++) {
@@ -297,8 +297,8 @@ static int input_charlieplex_read(const struct device *dev) {
         if (err) {
             return err;
         }
-#if CONFIG_ZMK_INPUT_CHARLIEPLEX_WAIT_BETWEEN_OUTPUTS > 0
-        k_busy_wait(CONFIG_ZMK_INPUT_CHARLIEPLEX_WAIT_BETWEEN_OUTPUTS);
+#if CONFIG_BIRDSONG_INPUT_CHARLIEPLEX_WAIT_BETWEEN_OUTPUTS > 0
+        k_busy_wait(CONFIG_BIRDSONG_INPUT_CHARLIEPLEX_WAIT_BETWEEN_OUTPUTS);
 #endif
     }
 
@@ -439,9 +439,9 @@ static const struct input_driver_api input_charlieplex_api = {
 
 #define INPUT_CHARLIEPLEX_INIT(n)                                                                  \
     BUILD_ASSERT(INST_DEBOUNCE_PRESS_MS(n) <= DEBOUNCE_COUNTER_MAX,                                \
-                 "ZMK_INPUT_DEBOUNCE_PRESS_MS or debounce-press-ms is too large");                 \
+                 "BIRDSONG_INPUT_DEBOUNCE_PRESS_MS or debounce-press-ms is too large");                 \
     BUILD_ASSERT(INST_DEBOUNCE_RELEASE_MS(n) <= DEBOUNCE_COUNTER_MAX,                              \
-                 "ZMK_INPUT_DEBOUNCE_RELEASE_MS or debounce-release-ms is too large");             \
+                 "BIRDSONG_INPUT_DEBOUNCE_RELEASE_MS or debounce-release-ms is too large");             \
                                                                                                    \
     static struct zmk_debounce_state input_charlieplex_state_##n[INST_CHARLIEPLEX_LEN(n)];         \
     static const struct gpio_dt_spec input_charlieplex_cells_##n[] = {                             \

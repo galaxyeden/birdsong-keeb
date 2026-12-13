@@ -14,9 +14,9 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #include <drivers/behavior.h>
 #include <dt-bindings/zmk/bt.h>
-#include <zmk/behavior.h>
+#include <birdsong/behavior.h>
 
-#include <zmk/ble.h>
+#include <birdsong/ble.h>
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 

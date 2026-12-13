@@ -16,11 +16,11 @@
 
 LOG_MODULE_REGISTER(zmk_studio, CONFIG_ZMK_STUDIO_LOG_LEVEL);
 
-#include <zmk/endpoints.h>
-#include <zmk/event_manager.h>
-#include <zmk/events/endpoint_changed.h>
-#include <zmk/studio/core.h>
-#include <zmk/studio/rpc.h>
+#include <birdsong/endpoints.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/endpoint_changed.h>
+#include <birdsong/studio/core.h>
+#include <birdsong/studio/rpc.h>
 
 ZMK_EVENT_IMPL(zmk_studio_rpc_notification);
 

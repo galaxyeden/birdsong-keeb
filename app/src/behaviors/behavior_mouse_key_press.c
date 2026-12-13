@@ -10,8 +10,8 @@
 #include <drivers/behavior.h>
 #include <zephyr/logging/log.h>
 
-#include <zmk/behavior.h>
-#include <zmk/hid.h>
+#include <birdsong/behavior.h>
+#include <birdsong/hid.h>
 #include <zephyr/input/input.h>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 

@@ -20,16 +20,16 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/uart.h>
 
-#include <zmk/stdlib.h>
-#include <zmk/behavior.h>
-#include <zmk/sensors.h>
-#include <zmk/split/transport/central.h>
-#include <zmk/event_manager.h>
-#include <zmk/events/position_state_changed.h>
-#include <zmk/events/sensor_event.h>
-#include <zmk/pointing/input_split.h>
-#include <zmk/hid_indicators_types.h>
-#include <zmk/physical_layouts.h>
+#include <birdsong/stdlib.h>
+#include <birdsong/behavior.h>
+#include <birdsong/sensors.h>
+#include <birdsong/split/transport/central.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/position_state_changed.h>
+#include <birdsong/events/sensor_event.h>
+#include <birdsong/pointing/input_split.h>
+#include <birdsong/hid_indicators_types.h>
+#include <birdsong/physical_layouts.h>
 
 #include "wired.h"
 

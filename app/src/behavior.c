@@ -19,15 +19,15 @@
 #endif
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT) && IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
-#include <zmk/split/central.h>
+#include <birdsong/split/central.h>
 #endif
 
 #include <drivers/behavior.h>
-#include <zmk/behavior.h>
-#include <zmk/hid.h>
-#include <zmk/matrix.h>
+#include <birdsong/behavior.h>
+#include <birdsong/hid.h>
+#include <birdsong/matrix.h>
 
-#include <zmk/events/position_state_changed.h>
+#include <birdsong/events/position_state_changed.h>
 
 #include <zephyr/logging/log.h>
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
@@ -169,7 +169,7 @@ static int check_param_matches_value(const struct behavior_parameter_value_metad
 
         break;
     case BEHAVIOR_PARAMETER_VALUE_TYPE_LAYER_ID:
-        if (param >= 0 && param < ZMK_KEYMAP_LEN) {
+        if (param >= 0 && param < BIRDSONG_KEYMAP_LEN) {
             return PARAM_MATCHES;
         }
         break;

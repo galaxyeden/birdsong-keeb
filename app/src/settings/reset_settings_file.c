@@ -6,7 +6,7 @@
 
 #include <zephyr/fs/fs.h>
 
-#include <zmk/settings.h>
+#include <birdsong/settings.h>
 
 #include <zephyr/logging/log.h>
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);

@@ -5,6 +5,6 @@
  */
 
 #include <zephyr/kernel.h>
-#include <zmk/events/wpm_state_changed.h>
+#include <birdsong/events/wpm_state_changed.h>
 
 ZMK_EVENT_IMPL(zmk_wpm_state_changed);

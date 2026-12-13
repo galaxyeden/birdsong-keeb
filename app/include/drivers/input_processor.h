@@ -13,8 +13,8 @@
 #include <zephyr/device.h>
 #include <zephyr/input/input.h>
 
-#define ZMK_INPUT_PROC_CONTINUE 0
-#define ZMK_INPUT_PROC_STOP 1
+#define BIRDSONG_INPUT_PROC_CONTINUE 0
+#define BIRDSONG_INPUT_PROC_STOP 1
 
 struct zmk_input_processor_entry {
     const struct device *dev;
@@ -23,7 +23,7 @@ struct zmk_input_processor_entry {
     bool track_remainders;
 };
 
-#define ZMK_INPUT_PROCESSOR_ENTRY_AT_IDX(idx, n)                                                   \
+#define BIRDSONG_INPUT_PROCESSOR_ENTRY_AT_IDX(idx, n)                                                   \
     {                                                                                              \
         .dev = DEVICE_DT_GET(DT_PHANDLE_BY_IDX(n, input_processors, idx)),                         \
         .param1 = COND_CODE_0(DT_PHA_HAS_CELL_AT_IDX(n, input_processors, idx, param1), (0),       \

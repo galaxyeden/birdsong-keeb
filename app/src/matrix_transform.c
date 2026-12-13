@@ -7,8 +7,8 @@
 #include <zephyr/init.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/util.h>
-#include <zmk/matrix_transform.h>
-#include <zmk/matrix.h>
+#include <birdsong/matrix_transform.h>
+#include <birdsong/matrix.h>
 #include <dt-bindings/zmk/matrix_transform.h>
 
 #define DT_DRV_COMPAT zmk_matrix_transform
@@ -28,7 +28,7 @@ struct zmk_matrix_transform {
  * row,column pair is associated with, using a single lookup.
  *
  * We do this by creating the `transform` array at compile time, which is
- * indexed by (row * ZMK_MATRIX_COLS) + column, and the value contains an
+ * indexed by (row * BIRDSONG_KEEB_MATRIX_COLS) + column, and the value contains an
  * encoded keymap index it is associated with. The keymap index is encoded
  * by adding INDEX_OFFSET to it, because not all row,column pairs have an
  * associated keymap index (some matrices are sparse), C globals are
@@ -59,12 +59,12 @@ struct zmk_matrix_transform {
 
 DT_INST_FOREACH_STATUS_OKAY(MATRIX_TRANSFORM_INIT);
 
-#elif (DT_HAS_CHOSEN(zmk_kscan) || DT_HAS_CHOSEN(zmk_matrix_input)) && defined(ZMK_MATRIX_COLS) && defined(ZMK_MATRIX_ROWS)
+#elif (DT_HAS_CHOSEN(zmk_kscan) || DT_HAS_CHOSEN(zmk_matrix_input)) && defined(BIRDSONG_KEEB_MATRIX_COLS) && defined(BIRDSONG_KEEB_MATRIX_ROWS)
 
 const struct zmk_matrix_transform zmk_matrix_transform_default = {
-    .rows = ZMK_MATRIX_ROWS,
-    .columns = ZMK_MATRIX_COLS,
-    .len = ZMK_KEYMAP_LEN,
+    .rows = BIRDSONG_KEEB_MATRIX_ROWS,
+    .columns = BIRDSONG_KEEB_MATRIX_COLS,
+    .len = BIRDSONG_KEYMAP_LEN,
 };
 
 #else

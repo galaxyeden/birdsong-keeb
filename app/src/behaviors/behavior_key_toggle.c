@@ -10,10 +10,10 @@
 #include <drivers/behavior.h>
 #include <zephyr/logging/log.h>
 
-#include <zmk/hid.h>
-#include <zmk/event_manager.h>
-#include <zmk/events/keycode_state_changed.h>
-#include <zmk/behavior.h>
+#include <birdsong/hid.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/keycode_state_changed.h>
+#include <birdsong/behavior.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 

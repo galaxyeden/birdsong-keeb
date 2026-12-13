@@ -5,6 +5,6 @@
  */
 
 #include <zephyr/kernel.h>
-#include <zmk/events/hid_indicators_changed.h>
+#include <birdsong/events/hid_indicators_changed.h>
 
 ZMK_EVENT_IMPL(zmk_hid_indicators_changed);

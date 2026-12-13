@@ -12,10 +12,10 @@
 #include <zephyr/bluetooth/gatt.h>
 #include <zephyr/sys/ring_buffer.h>
 
-#include <zmk/ble.h>
-#include <zmk/event_manager.h>
-#include <zmk/events/ble_active_profile_changed.h>
-#include <zmk/studio/rpc.h>
+#include <birdsong/ble.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/ble_active_profile_changed.h>
+#include <birdsong/studio/rpc.h>
 
 #include "uuid.h"
 

@@ -12,11 +12,11 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/sys/util.h> // CLAMP
 
-#include <zmk/behavior.h>
+#include <birdsong/behavior.h>
 #include <dt-bindings/zmk/pointing.h>
 
 #if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
-#include <zmk/pointing/resolution_multipliers.h>
+#include <birdsong/pointing/resolution_multipliers.h>
 #endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);

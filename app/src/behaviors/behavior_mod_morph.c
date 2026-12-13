@@ -9,15 +9,15 @@
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
 #include <zephyr/logging/log.h>
-#include <zmk/behavior.h>
+#include <birdsong/behavior.h>
 
-#include <zmk/matrix.h>
-#include <zmk/endpoints.h>
-#include <zmk/event_manager.h>
-#include <zmk/events/position_state_changed.h>
-#include <zmk/events/keycode_state_changed.h>
-#include <zmk/events/modifiers_state_changed.h>
-#include <zmk/hid.h>
+#include <birdsong/matrix.h>
+#include <birdsong/endpoints.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/position_state_changed.h>
+#include <birdsong/events/keycode_state_changed.h>
+#include <birdsong/events/modifiers_state_changed.h>
+#include <birdsong/hid.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 

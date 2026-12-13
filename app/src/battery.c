@@ -15,12 +15,12 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#include <zmk/battery.h>
-#include <zmk/event_manager.h>
-#include <zmk/events/battery_state_changed.h>
-#include <zmk/events/activity_state_changed.h>
-#include <zmk/activity.h>
-#include <zmk/workqueue.h>
+#include <birdsong/battery.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/battery_state_changed.h>
+#include <birdsong/events/activity_state_changed.h>
+#include <birdsong/activity.h>
+#include <birdsong/workqueue.h>
 
 static uint8_t last_state_of_charge = 0;
 

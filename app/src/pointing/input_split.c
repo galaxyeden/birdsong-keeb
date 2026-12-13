@@ -27,10 +27,10 @@ struct zis_entry {
 static const struct zis_entry proxy_inputs[] = {DT_INST_FOREACH_STATUS_OKAY(ZIS_ENTRY)};
 
 static uint16_t proxy_active_keys[DT_NUM_INST_STATUS_OKAY(DT_DRV_COMPAT)]
-                                 [CONFIG_ZMK_INPUT_SPLIT_MAX_TRACKED_KEYS];
+                                 [CONFIG_BIRDSONG_INPUT_SPLIT_MAX_TRACKED_KEYS];
 
 static int replace_active_key(size_t input, uint16_t find, uint16_t replace) {
-    for (size_t k = 0; k < CONFIG_ZMK_INPUT_SPLIT_MAX_TRACKED_KEYS; k++) {
+    for (size_t k = 0; k < CONFIG_BIRDSONG_INPUT_SPLIT_MAX_TRACKED_KEYS; k++) {
         if (proxy_active_keys[input][k] == find) {
             proxy_active_keys[input][k] = replace;
             return 0;
@@ -73,7 +73,7 @@ int zmk_input_split_peripheral_disconnected(uint8_t reg) {
     for (size_t i = 0; i < ARRAY_SIZE(proxy_inputs); i++) {
         if (reg == proxy_inputs[i].reg) {
             uint16_t prev = 0;
-            for (size_t k = 0; k < CONFIG_ZMK_INPUT_SPLIT_MAX_TRACKED_KEYS; k++) {
+            for (size_t k = 0; k < CONFIG_BIRDSONG_INPUT_SPLIT_MAX_TRACKED_KEYS; k++) {
                 if (proxy_active_keys[i][k] != 0) {
                     if (prev != 0) {
                         int ret = input_report(proxy_inputs[i].dev, INPUT_EV_KEY, prev, 0, false,
@@ -102,17 +102,17 @@ int zmk_input_split_peripheral_disconnected(uint8_t reg) {
 
 #define ZIS_INST(n)                                                                                \
     DEVICE_DT_INST_DEFINE(n, NULL, NULL, NULL, NULL, POST_KERNEL,                                  \
-                          CONFIG_ZMK_INPUT_SPLIT_INIT_PRIORITY, NULL);
+                          CONFIG_BIRDSONG_INPUT_SPLIT_INIT_PRIORITY, NULL);
 
 #else
 
-#include <zmk/split/peripheral.h>
+#include <birdsong/split/peripheral.h>
 
 #define ZIS_INST(n)                                                                                \
     static const struct zmk_input_processor_entry processors_##n[] =                               \
         COND_CODE_1(DT_INST_NODE_HAS_PROP(n, input_processors),                                    \
                     ({LISTIFY(DT_INST_PROP_LEN(n, input_processors),                               \
-                              ZMK_INPUT_PROCESSOR_ENTRY_AT_IDX, (, ), DT_DRV_INST(n))}),           \
+                              BIRDSONG_INPUT_PROCESSOR_ENTRY_AT_IDX, (, ), DT_DRV_INST(n))}),           \
                     ({}));                                                                         \
     BUILD_ASSERT(DT_INST_NODE_HAS_PROP(n, device),                                                 \
                  "Peripheral input splits need an `input` property set");                          \
@@ -121,7 +121,7 @@ int zmk_input_split_peripheral_disconnected(uint8_t reg) {
             int ret = zmk_input_processor_handle_event(processors_##n[i].dev, evt,                 \
                                                        processors_##n[i].param1,                   \
                                                        processors_##n[i].param2, NULL);            \
-            if (ret != ZMK_INPUT_PROC_CONTINUE) {                                                  \
+            if (ret != BIRDSONG_INPUT_PROC_CONTINUE) {                                                  \
                 return;                                                                            \
             }                                                                                      \
         }                                                                                          \

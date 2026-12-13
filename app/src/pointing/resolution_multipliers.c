@@ -7,9 +7,9 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
-#include <zmk/ble.h>
-#include <zmk/endpoints.h>
-#include <zmk/pointing/resolution_multipliers.h>
+#include <birdsong/ble.h>
+#include <birdsong/endpoints.h>
+#include <birdsong/pointing/resolution_multipliers.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 

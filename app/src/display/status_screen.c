@@ -4,12 +4,12 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include <zmk/display/widgets/output_status.h>
-#include <zmk/display/widgets/peripheral_status.h>
-#include <zmk/display/widgets/battery_status.h>
-#include <zmk/display/widgets/layer_status.h>
-#include <zmk/display/widgets/wpm_status.h>
-#include <zmk/display/status_screen.h>
+#include <birdsong/display/widgets/output_status.h>
+#include <birdsong/display/widgets/peripheral_status.h>
+#include <birdsong/display/widgets/battery_status.h>
+#include <birdsong/display/widgets/layer_status.h>
+#include <birdsong/display/widgets/wpm_status.h>
+#include <birdsong/display/status_screen.h>
 
 #if IS_ENABLED(CONFIG_BIRDSONG_DISPLAY_BATTERY)
 #include <birdbat_widget.h>

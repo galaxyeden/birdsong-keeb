@@ -9,7 +9,7 @@
 #include <zephyr/sys/ring_buffer.h>
 #include <zephyr/device.h>
 
-#include <zmk/split/transport/types.h>
+#include <birdsong/split/transport/types.h>
 
 #define ZMK_SPLIT_WIRED_ENVELOPE_MAGIC_PREFIX "ZmKw"
 

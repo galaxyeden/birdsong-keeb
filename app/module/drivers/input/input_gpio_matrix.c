@@ -16,7 +16,7 @@
 #include <zephyr/sys/__assert.h>
 #include <zephyr/sys/util.h>
 
-#include <zmk/debounce.h>
+#include <birdsong/debounce.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -31,26 +31,26 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #define INST_MATRIX_LEN(n) (INST_ROWS_LEN(n) * INST_COLS_LEN(n))
 #define INST_INPUTS_LEN(n) COND_DIODE_DIR(n, (INST_COLS_LEN(n)), (INST_ROWS_LEN(n)))
 
-#if CONFIG_ZMK_INPUT_DEBOUNCE_PRESS_MS >= 0
-#define INST_DEBOUNCE_PRESS_MS(n) CONFIG_ZMK_INPUT_DEBOUNCE_PRESS_MS
+#if CONFIG_BIRDSONG_INPUT_DEBOUNCE_PRESS_MS >= 0
+#define INST_DEBOUNCE_PRESS_MS(n) CONFIG_BIRDSONG_INPUT_DEBOUNCE_PRESS_MS
 #else
 #define INST_DEBOUNCE_PRESS_MS(n)                                                                  \
     DT_INST_PROP_OR(n, debounce_period, DT_INST_PROP(n, debounce_press_ms))
 #endif
 
-#if CONFIG_ZMK_INPUT_DEBOUNCE_RELEASE_MS >= 0
-#define INST_DEBOUNCE_RELEASE_MS(n) CONFIG_ZMK_INPUT_DEBOUNCE_RELEASE_MS
+#if CONFIG_BIRDSONG_INPUT_DEBOUNCE_RELEASE_MS >= 0
+#define INST_DEBOUNCE_RELEASE_MS(n) CONFIG_BIRDSONG_INPUT_DEBOUNCE_RELEASE_MS
 #else
 #define INST_DEBOUNCE_RELEASE_MS(n)                                                                \
     DT_INST_PROP_OR(n, debounce_period, DT_INST_PROP(n, debounce_release_ms))
 #endif
 
-#define USE_POLLING IS_ENABLED(CONFIG_ZMK_INPUT_MATRIX_POLLING)
+#define USE_POLLING IS_ENABLED(CONFIG_BIRDSONG_INPUT_MATRIX_POLLING)
 #define USE_INTERRUPTS (!USE_POLLING)
 
-#define COND_INTERRUPTS(code) COND_CODE_1(CONFIG_ZMK_INPUT_MATRIX_POLLING, (), code)
+#define COND_INTERRUPTS(code) COND_CODE_1(CONFIG_BIRDSONG_INPUT_MATRIX_POLLING, (), code)
 #define COND_POLL_OR_INTERRUPTS(pollcode, intcode)                                                 \
-    COND_CODE_1(CONFIG_ZMK_INPUT_MATRIX_POLLING, pollcode, intcode)
+    COND_CODE_1(CONFIG_BIRDSONG_INPUT_MATRIX_POLLING, pollcode, intcode)
 
 #define INPUT_GPIO_ROW_CFG_INIT(idx, inst_idx)                                                     \
     INPUT_GPIO_GET_BY_IDX(DT_DRV_INST(inst_idx), row_gpios, idx)
@@ -228,8 +228,8 @@ static int input_matrix_read(const struct device *dev) {
             return err;
         }
 
-#if CONFIG_ZMK_INPUT_MATRIX_WAIT_BEFORE_INPUTS > 0
-        k_busy_wait(CONFIG_ZMK_INPUT_MATRIX_WAIT_BEFORE_INPUTS);
+#if CONFIG_BIRDSONG_INPUT_MATRIX_WAIT_BEFORE_INPUTS > 0
+        k_busy_wait(CONFIG_BIRDSONG_INPUT_MATRIX_WAIT_BEFORE_INPUTS);
 #endif
         struct input_gpio_port_state state = {0};
 
@@ -253,8 +253,8 @@ static int input_matrix_read(const struct device *dev) {
             return err;
         }
 
-#if CONFIG_ZMK_INPUT_MATRIX_WAIT_BETWEEN_OUTPUTS > 0
-        k_busy_wait(CONFIG_ZMK_INPUT_MATRIX_WAIT_BETWEEN_OUTPUTS);
+#if CONFIG_BIRDSONG_INPUT_MATRIX_WAIT_BETWEEN_OUTPUTS > 0
+        k_busy_wait(CONFIG_BIRDSONG_INPUT_MATRIX_WAIT_BETWEEN_OUTPUTS);
 #endif
     }
 
@@ -478,9 +478,9 @@ static int input_matrix_pm_action(const struct device *dev, enum pm_device_actio
 
 #define INPUT_MATRIX_INIT(n)                                                                       \
     BUILD_ASSERT(INST_DEBOUNCE_PRESS_MS(n) <= DEBOUNCE_COUNTER_MAX,                                \
-                 "ZMK_INPUT_DEBOUNCE_PRESS_MS or debounce-press-ms is too large");                 \
+                 "BIRDSONG_INPUT_DEBOUNCE_PRESS_MS or debounce-press-ms is too large");                 \
     BUILD_ASSERT(INST_DEBOUNCE_RELEASE_MS(n) <= DEBOUNCE_COUNTER_MAX,                              \
-                 "ZMK_INPUT_DEBOUNCE_RELEASE_MS or debounce-release-ms is too large");             \
+                 "BIRDSONG_INPUT_DEBOUNCE_RELEASE_MS or debounce-release-ms is too large");             \
                                                                                                    \
     static struct input_gpio input_matrix_rows_##n[] = {                                           \
         LISTIFY(INST_ROWS_LEN(n), INPUT_GPIO_ROW_CFG_INIT, (, ), n)};                              \

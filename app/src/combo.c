@@ -14,14 +14,14 @@
 
 #include <drivers/behavior.h>
 
-#include <zmk/behavior.h>
-#include <zmk/event_manager.h>
-#include <zmk/events/position_state_changed.h>
-#include <zmk/events/keycode_state_changed.h>
-#include <zmk/hid.h>
-#include <zmk/matrix.h>
-#include <zmk/keymap.h>
-#include <zmk/virtual_key_position.h>
+#include <birdsong/behavior.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/position_state_changed.h>
+#include <birdsong/events/keycode_state_changed.h>
+#include <birdsong/hid.h>
+#include <birdsong/matrix.h>
+#include <birdsong/keymap.h>
+#include <birdsong/virtual_key_position.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -82,7 +82,7 @@ struct active_combo {
                         .require_prior_idle_ms = DT_PROP(n, require_prior_idle_ms),                \
                         .key_positions = DT_PROP(n, key_positions),                                \
                         .key_position_len = DT_PROP_LEN(n, key_positions),                         \
-                        .behavior = ZMK_KEYMAP_EXTRACT_BINDING(0, n),                              \
+                        .behavior = BIRDSONG_KEYMAP_EXTRACT_BINDING(0, n),                              \
                         .slow_release = DT_PROP(n, slow_release),                                  \
                         .layer_mask = NODE_PROP_BITMASK(n, layers),                                \
                     }, ),                                                                          \
@@ -115,7 +115,7 @@ uint32_t candidates[BYTES_FOR_COMBOS_MASK];
 // the last candidate that was completely pressed
 int16_t fully_pressed_combo = INT16_MAX;
 // a lookup dict that maps a key position to all combos on that position
-uint32_t combo_lookup[ZMK_KEYMAP_LEN][BYTES_FOR_COMBOS_MASK] = {};
+uint32_t combo_lookup[BIRDSONG_KEYMAP_LEN][BYTES_FOR_COMBOS_MASK] = {};
 // combos that have been activated and still have (some) keys pressed
 // this array is always contiguous from 0.
 struct active_combo active_combos[CONFIG_ZMK_COMBO_MAX_PRESSED_COMBOS] = {};

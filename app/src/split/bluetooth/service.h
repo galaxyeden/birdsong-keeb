@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <zmk/split/transport/types.h>
+#include <birdsong/split/transport/types.h>
 
 int zmk_split_transport_peripheral_bt_report_event(
     const struct zmk_split_transport_peripheral_event *ev);

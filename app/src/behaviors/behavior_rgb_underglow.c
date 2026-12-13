@@ -11,8 +11,8 @@
 #include <zephyr/logging/log.h>
 
 #include <dt-bindings/zmk/rgb.h>
-#include <zmk/rgb_underglow.h>
-#include <zmk/keymap.h>
+#include <birdsong/rgb_underglow.h>
+#include <birdsong/keymap.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 

@@ -15,10 +15,10 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#include <zmk/event_manager.h>
-#include <zmk/battery.h>
-#include <zmk/events/battery_state_changed.h>
-#include <zmk/split/central.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/battery.h>
+#include <birdsong/events/battery_state_changed.h>
+#include <birdsong/split/central.h>
 
 static void blvl_ccc_cfg_changed(const struct bt_gatt_attr *attr, uint16_t value) {
     ARG_UNUSED(attr);

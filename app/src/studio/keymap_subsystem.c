@@ -10,11 +10,11 @@ LOG_MODULE_DECLARE(zmk_studio, CONFIG_ZMK_STUDIO_LOG_LEVEL);
 
 #include <drivers/behavior.h>
 
-#include <zmk/behavior.h>
-#include <zmk/matrix.h>
-#include <zmk/keymap.h>
-#include <zmk/studio/rpc.h>
-#include <zmk/physical_layouts.h>
+#include <birdsong/behavior.h>
+#include <birdsong/matrix.h>
+#include <birdsong/keymap.h>
+#include <birdsong/studio/rpc.h>
+#include <birdsong/physical_layouts.h>
 
 #include <pb_encode.h>
 
@@ -26,7 +26,7 @@ ZMK_RPC_SUBSYSTEM(keymap)
 static bool encode_layer_bindings(pb_ostream_t *stream, const pb_field_t *field, void *const *arg) {
     const zmk_keymap_layer_id_t layer_id = *(uint8_t *)*arg;
 
-    for (int b = 0; b < ZMK_KEYMAP_LEN; b++) {
+    for (int b = 0; b < BIRDSONG_KEYMAP_LEN; b++) {
         const struct zmk_behavior_binding *binding =
             zmk_keymap_get_layer_binding_at_idx(layer_id, b);
 
@@ -67,7 +67,7 @@ static bool encode_layer_name(pb_ostream_t *stream, const pb_field_t *field, voi
 }
 
 static bool encode_keymap_layers(pb_ostream_t *stream, const pb_field_t *field, void *const *arg) {
-    for (zmk_keymap_layer_index_t l = 0; l < ZMK_KEYMAP_LAYERS_LEN; l++) {
+    for (zmk_keymap_layer_index_t l = 0; l < BIRDSONG_KEYMAP_LAYERS_LEN; l++) {
         zmk_keymap_layer_id_t layer_id = zmk_keymap_layer_index_to_id(l);
 
         if (layer_id == UINT8_MAX) {
@@ -98,15 +98,15 @@ static bool encode_keymap_layers(pb_ostream_t *stream, const pb_field_t *field, 
 }
 
 static void populate_keymap_extra_props(zmk_keymap_Keymap *keymap) {
-    keymap->max_layer_name_length = CONFIG_ZMK_KEYMAP_LAYER_NAME_MAX_LEN;
+    keymap->max_layer_name_length = CONFIG_BIRDSONG_KEYMAP_LAYER_NAME_MAX_LEN;
 
     keymap->available_layers = 0;
 
-    for (zmk_keymap_layer_index_t index = 0; index < ZMK_KEYMAP_LAYERS_LEN; index++) {
+    for (zmk_keymap_layer_index_t index = 0; index < BIRDSONG_KEYMAP_LAYERS_LEN; index++) {
         zmk_keymap_layer_id_t id = zmk_keymap_layer_index_to_id(index);
 
         if (id == UINT8_MAX) {
-            keymap->available_layers = ZMK_KEYMAP_LAYERS_LEN - index;
+            keymap->available_layers = BIRDSONG_KEYMAP_LAYERS_LEN - index;
             break;
         }
     }
@@ -278,7 +278,7 @@ static bool encode_layout_keys(pb_ostream_t *stream, const pb_field_t *field, vo
             .height = layout_kp->height,
             .x = layout_kp->x,
             .y = layout_kp->y,
-#if IS_ENABLED(CONFIG_ZMK_PHYSICAL_LAYOUT_KEY_ROTATION)
+#if IS_ENABLED(CONFIG_BIRDSONG_PHYS_LAYOUT_KEY_ROTATION)
             .r = layout_kp->r,
             .rx = layout_kp->rx,
             .ry = layout_kp->ry,

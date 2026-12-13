@@ -1,0 +1,18 @@
+/*
+ * Copyright (c) 2026 The ZMK Contributors
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#pragma once
+
+#include <zephyr/kernel.h>
+
+#include <birdsong/event_manager.h>
+#include <birdsong/usb.h>
+
+struct birdsong_usb_conn_state_changed {
+    enum birdsong_usb_conn_state conn_state;
+};
+
+ZMK_EVENT_DECLARE(birdsong_usb_conn_state_changed);

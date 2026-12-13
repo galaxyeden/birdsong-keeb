@@ -13,17 +13,17 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#include <zmk/event_manager.h>
-#include <zmk/events/activity_state_changed.h>
-#include <zmk/events/position_state_changed.h>
-#include <zmk/events/sensor_event.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/activity_state_changed.h>
+#include <birdsong/events/position_state_changed.h>
+#include <birdsong/events/sensor_event.h>
 
-#include <zmk/pm.h>
+#include <birdsong/pm.h>
 
-#include <zmk/activity.h>
+#include <birdsong/activity.h>
 
 #if IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT)
-#include <zmk/usb.h>
+#include <birdsong/usb.h>
 #endif
 
 #if IS_ENABLED(CONFIG_ZMK_POINTING)

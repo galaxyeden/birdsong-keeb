@@ -8,9 +8,9 @@
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #include <pb_encode.h>
-#include <zmk/studio/rpc.h>
+#include <birdsong/studio/rpc.h>
 #include <drivers/behavior.h>
-#include <zmk/hid.h>
+#include <birdsong/hid.h>
 
 ZMK_RPC_SUBSYSTEM(behaviors)
 

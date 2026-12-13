@@ -20,20 +20,20 @@
 #include <zephyr/usb/class/hid.h>
 #include <zephyr/usb/class/usbd_hid.h>
 
-#include <zmk/usb.h>
-#include <zmk/usb_hid.h>
-#include <zmk/hid.h>
-#include <zmk/keymap.h>
+#include <birdsong/usb.h>
+#include <birdsong/usb_hid.h>
+#include <birdsong/hid.h>
+#include <birdsong/keymap.h>
 
 #if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
-#include <zmk/pointing/resolution_multipliers.h>
+#include <birdsong/pointing/resolution_multipliers.h>
 #endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
 
 #if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
-#include <zmk/hid_indicators.h>
+#include <birdsong/hid_indicators.h>
 #endif // IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
 
-#include <zmk/event_manager.h>
+#include <birdsong/event_manager.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 

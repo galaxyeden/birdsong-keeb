@@ -6,18 +6,18 @@
 
 #include <errno.h>
 
-#include <zmk/stdlib.h>
-#include <zmk/split/transport/central.h>
-#include <zmk/split/central.h>
-#include <zmk/hid_indicators_types.h>
-#include <zmk/pointing/input_split.h>
+#include <birdsong/stdlib.h>
+#include <birdsong/split/transport/central.h>
+#include <birdsong/split/central.h>
+#include <birdsong/hid_indicators_types.h>
+#include <birdsong/pointing/input_split.h>
 
 #include <zephyr/logging/log.h>
 
-#include <zmk/event_manager.h>
-#include <zmk/events/battery_state_changed.h>
-#include <zmk/events/position_state_changed.h>
-#include <zmk/events/sensor_event.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/battery_state_changed.h>
+#include <birdsong/events/position_state_changed.h>
+#include <birdsong/events/sensor_event.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -46,7 +46,7 @@ int zmk_split_transport_central_peripheral_event_handler(
                                                       .timestamp = k_uptime_get()};
         return raise_zmk_position_state_changed(state_ev);
     }
-#if IS_ENABLED(CONFIG_ZMK_INPUT_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_INPUT_SPLIT)
     case ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT: {
         return zmk_input_split_report_peripheral_event(
             ev.data.input_event.reg, ev.data.input_event.type, ev.data.input_event.code,

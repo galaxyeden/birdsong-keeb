@@ -7,12 +7,12 @@
 #include <zephyr/logging/log.h>
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#include <zmk/display.h>
-#include <zmk/display/widgets/wpm_status.h>
-#include <zmk/events/wpm_state_changed.h>
-#include <zmk/event_manager.h>
-#include <zmk/endpoints.h>
-#include <zmk/wpm.h>
+#include <birdsong/display.h>
+#include <birdsong/display/widgets/wpm_status.h>
+#include <birdsong/events/wpm_state_changed.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/endpoints.h>
+#include <birdsong/wpm.h>
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
 

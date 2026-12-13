@@ -16,9 +16,9 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#include <zmk/keymap.h>
-#include <zmk/behavior.h>
-#include <zmk/virtual_key_position.h>
+#include <birdsong/keymap.h>
+#include <birdsong/behavior.h>
+#include <birdsong/virtual_key_position.h>
 
 struct ip_behaviors_config {
     uint8_t index;
@@ -51,13 +51,13 @@ static int ip_behaviors_handle_event(const struct device *dev, struct input_even
 
             LOG_DBG("FOUND A MATCHING CODE, invoke %s for position %d with %d listeners",
                     cfg->bindings[i].behavior_dev, behavior_event.position,
-                    ZMK_INPUT_LISTENERS_LEN);
+                    BIRDSONG_INPUT_LISTENERS_LEN);
             int ret = zmk_behavior_invoke_binding(&cfg->bindings[i], behavior_event, event->value);
             if (ret < 0) {
                 return ret;
             }
 
-            return ZMK_INPUT_PROC_STOP;
+            return BIRDSONG_INPUT_PROC_STOP;
         }
     }
 
@@ -70,12 +70,12 @@ static struct zmk_input_processor_driver_api ip_behaviors_driver_api = {
 
 static int ip_behaviors_init(const struct device *dev) { return 0; }
 
-#define ENTRY(i, node) ZMK_KEYMAP_EXTRACT_BINDING(i, node)
+#define ENTRY(i, node) BIRDSONG_KEYMAP_EXTRACT_BINDING(i, node)
 
 #define IP_BEHAVIORS_INST(n)                                                                       \
     static const uint16_t ip_behaviors_codes_##n[] = DT_INST_PROP(n, codes);                       \
     static const struct zmk_behavior_binding ip_behaviors_bindings_##n[] = {                       \
-        LISTIFY(DT_INST_PROP_LEN(n, bindings), ZMK_KEYMAP_EXTRACT_BINDING, (, ), DT_DRV_INST(n))}; \
+        LISTIFY(DT_INST_PROP_LEN(n, bindings), BIRDSONG_KEYMAP_EXTRACT_BINDING, (, ), DT_DRV_INST(n))}; \
     BUILD_ASSERT(ARRAY_SIZE(ip_behaviors_codes_##n) == ARRAY_SIZE(ip_behaviors_bindings_##n),      \
                  "codes and bindings need to be the same length");                                 \
     static const struct ip_behaviors_config ip_behaviors_config_##n = {                            \

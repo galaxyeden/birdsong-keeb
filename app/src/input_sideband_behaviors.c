@@ -12,9 +12,9 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/pm/device.h>
 
-#include <zmk/event_manager.h>
-#include <zmk/behavior.h>
-#include <zmk/keymap.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/behavior.h>
+#include <birdsong/keymap.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -181,7 +181,7 @@ static int ksbb_init(const struct device *dev) {
     {                                                                                              \
         .row = DT_PROP(e, row),                                                                    \
         .column = DT_PROP(e, column),                                                              \
-        .binding = ZMK_KEYMAP_EXTRACT_BINDING(0, e),                                               \
+        .binding = BIRDSONG_KEYMAP_EXTRACT_BINDING(0, e),                                               \
     }
 
 #define KSBB_INST(n)                                                                               \
@@ -208,6 +208,6 @@ static int ksbb_init(const struct device *dev) {
     PM_DEVICE_DT_INST_DEFINE(n, ksbb_pm_action);                                                   \
     DEVICE_DT_INST_DEFINE(n, ksbb_init, PM_DEVICE_DT_INST_GET(n), &ksbb_data_##n,                  \
                           &ksbb_config_##n, POST_KERNEL,                                           \
-                          CONFIG_ZMK_INPUT_SIDEBAND_BEHAVIORS_INIT_PRIORITY, NULL);
+                          CONFIG_BIRDSONG_INPUT_SIDEBAND_BEHAVIORS_INIT_PRIORITY, NULL);
 
 DT_INST_FOREACH_STATUS_OKAY(KSBB_INST)

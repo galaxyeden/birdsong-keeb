@@ -7,9 +7,9 @@
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
 #include <zephyr/logging/log.h>
-#include <zmk/behavior.h>
-#include <zmk/behavior_queue.h>
-#include <zmk/keymap.h>
+#include <birdsong/behavior.h>
+#include <birdsong/behavior_queue.h>
+#include <birdsong/keymap.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -313,13 +313,13 @@ static const struct behavior_driver_api behavior_macro_driver_api = {
 };
 
 #define TRANSFORMED_BEHAVIORS(n)                                                                   \
-    {LISTIFY(DT_PROP_LEN(n, bindings), ZMK_KEYMAP_EXTRACT_BINDING, (, ), n)},
+    {LISTIFY(DT_PROP_LEN(n, bindings), BIRDSONG_KEYMAP_EXTRACT_BINDING, (, ), n)},
 
 #define MACRO_INST(inst)                                                                           \
     static struct behavior_macro_state behavior_macro_state_##inst = {};                           \
     static struct behavior_macro_config behavior_macro_config_##inst = {                           \
-        .default_wait_ms = DT_PROP_OR(inst, wait_ms, CONFIG_ZMK_MACRO_DEFAULT_WAIT_MS),            \
-        .default_tap_ms = DT_PROP_OR(inst, tap_ms, CONFIG_ZMK_MACRO_DEFAULT_TAP_MS),               \
+        .default_wait_ms = DT_PROP_OR(inst, wait_ms, CONFIG_BIRDSONG_MACRO_DEFAULT_WAIT_MS),            \
+        .default_tap_ms = DT_PROP_OR(inst, tap_ms, CONFIG_BIRDSONG_MACRO_DEFAULT_TAP_MS),               \
         .count = DT_PROP_LEN(inst, bindings),                                                      \
         .bindings = TRANSFORMED_BEHAVIORS(inst)};                                                  \
     BEHAVIOR_DT_DEFINE(inst, behavior_macro_init, NULL, &behavior_macro_state_##inst,              \

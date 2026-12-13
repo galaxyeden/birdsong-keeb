@@ -10,12 +10,12 @@
 #include <drivers/behavior.h>
 #include <zephyr/logging/log.h>
 
-#include <zmk/keymap.h>
-#include <zmk/behavior.h>
+#include <birdsong/keymap.h>
+#include <birdsong/behavior.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#if (IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING)) && (DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT))
+#if (IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)) && (DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT))
 
 static int on_remove_layer_binding_pressed(struct zmk_behavior_binding *binding,
                                            struct zmk_behavior_binding_event event) {
@@ -45,5 +45,5 @@ static const struct behavior_driver_api behavior_remove_layer_driver_api = {
 
 BEHAVIOR_DT_INST_DEFINE(0, NULL, NULL, NULL, NULL, POST_KERNEL, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT,
                         &behavior_remove_layer_driver_api);
-#endif // IS_ENABLED(CONFIG_ZMK_KEYMAP_LAYER_REORDERING) AND
+#endif // IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING) AND
        // DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)

@@ -6,7 +6,7 @@
 
 #pragma once
 
-#define ZMK_INPUT_EXPLICIT_CODE(type, code) ((type << 16) & code)
+#define BIRDSONG_INPUT_EXPLICIT_CODE(type, code) ((type << 16) & code)
 
-#define ZMK_INPUT_EXPLICIT_CODE_TYPE(val) ((val >> 16) & 0xFF)
-#define ZMK_INPUT_EXPLICIT_CODE_CODE(val) (val & 0xFFFF)
+#define BIRDSONG_INPUT_EXPLICIT_CODE_TYPE(val) ((val >> 16) & 0xFF)
+#define BIRDSONG_INPUT_EXPLICIT_CODE_CODE(val) (val & 0xFFFF)

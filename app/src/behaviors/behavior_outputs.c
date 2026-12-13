@@ -12,8 +12,8 @@
 
 #include <dt-bindings/zmk/outputs.h>
 
-#include <zmk/behavior.h>
-#include <zmk/endpoints.h>
+#include <birdsong/behavior.h>
+#include <birdsong/endpoints.h>
 
 #include <zephyr/logging/log.h>
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);

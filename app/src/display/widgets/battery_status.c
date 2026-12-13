@@ -9,13 +9,13 @@
 #include <zephyr/logging/log.h>
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#include <zmk/battery.h>
-#include <zmk/display.h>
-#include <zmk/display/widgets/battery_status.h>
-#include <zmk/usb.h>
-#include <zmk/events/usb_conn_state_changed.h>
-#include <zmk/event_manager.h>
-#include <zmk/events/battery_state_changed.h>
+#include <birdsong/battery.h>
+#include <birdsong/display.h>
+#include <birdsong/display/widgets/battery_status.h>
+#include <birdsong/usb.h>
+#include <birdsong/events/usb_conn_state_changed.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/battery_state_changed.h>
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
 

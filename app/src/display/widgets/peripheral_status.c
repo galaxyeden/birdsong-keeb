@@ -9,11 +9,11 @@
 #include <zephyr/logging/log.h>
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#include <zmk/display.h>
-#include <zmk/display/widgets/peripheral_status.h>
-#include <zmk/event_manager.h>
-#include <zmk/split/bluetooth/peripheral.h>
-#include <zmk/events/split_peripheral_status_changed.h>
+#include <birdsong/display.h>
+#include <birdsong/display/widgets/peripheral_status.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/split/bluetooth/peripheral.h>
+#include <birdsong/events/split_peripheral_status_changed.h>
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
 

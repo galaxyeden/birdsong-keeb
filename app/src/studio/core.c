@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include <zmk/studio/core.h>
+#include <birdsong/studio/core.h>
 
 ZMK_EVENT_IMPL(zmk_studio_core_lock_state_changed);
 

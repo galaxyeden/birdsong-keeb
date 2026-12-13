@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#include <zmk/stdlib.h>
+#include <birdsong/stdlib.h>
 #include <string.h>
 
 /*

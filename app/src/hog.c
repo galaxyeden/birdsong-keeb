@@ -14,15 +14,15 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/gatt.h>
 
-#include <zmk/ble.h>
-#include <zmk/endpoints_types.h>
-#include <zmk/hog.h>
-#include <zmk/hid.h>
+#include <birdsong/ble.h>
+#include <birdsong/endpoints_types.h>
+#include <birdsong/hog.h>
+#include <birdsong/hid.h>
 #if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
-#include <zmk/pointing/resolution_multipliers.h>
+#include <birdsong/pointing/resolution_multipliers.h>
 #endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
 #if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
-#include <zmk/hid_indicators.h>
+#include <birdsong/hid_indicators.h>
 #endif // IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
 
 enum {

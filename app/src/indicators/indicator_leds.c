@@ -12,14 +12,14 @@
 #include <zephyr/drivers/led.h>
 #include <zephyr/pm/device.h>
 
-#include <zmk/endpoints.h>
-#include <zmk/event_manager.h>
-#include <zmk/hid_indicators.h>
-#include <zmk/usb.h>
-#include <zmk/events/activity_state_changed.h>
-#include <zmk/events/endpoint_changed.h>
-#include <zmk/events/hid_indicators_changed.h>
-#include <zmk/events/usb_conn_state_changed.h>
+#include <birdsong/endpoints.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/hid_indicators.h>
+#include <birdsong/usb.h>
+#include <birdsong/events/activity_state_changed.h>
+#include <birdsong/events/endpoint_changed.h>
+#include <birdsong/events/hid_indicators_changed.h>
+#include <birdsong/events/usb_conn_state_changed.h>
 
 #include <zephyr/logging/log.h>
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);

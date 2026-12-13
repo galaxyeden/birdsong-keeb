@@ -14,7 +14,7 @@ LOG_MODULE_REGISTER(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #if IS_ENABLED(CONFIG_ZMK_DISPLAY)
 
-#include <zmk/display.h>
+#include <birdsong/display.h>
 #include <lvgl.h>
 
 #endif

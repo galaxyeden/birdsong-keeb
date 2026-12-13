@@ -9,17 +9,17 @@
 
 #include <stdio.h>
 
-#include <zmk/ble.h>
-#include <zmk/endpoints.h>
-#include <zmk/hid.h>
+#include <birdsong/ble.h>
+#include <birdsong/endpoints.h>
+#include <birdsong/hid.h>
 #include <dt-bindings/zmk/hid_usage_pages.h>
-#include <zmk/usb_hid.h>
-#include <zmk/hog.h>
-#include <zmk/endpoints.h>
-#include <zmk/event_manager.h>
-#include <zmk/events/ble_active_profile_changed.h>
-#include <zmk/events/usb_conn_state_changed.h>
-#include <zmk/events/endpoint_changed.h>
+#include <birdsong/usb_hid.h>
+#include <birdsong/hog.h>
+#include <birdsong/endpoints.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/ble_active_profile_changed.h>
+#include <birdsong/events/usb_conn_state_changed.h>
+#include <birdsong/events/endpoint_changed.h>
 
 #include <zephyr/logging/log.h>
 
@@ -64,7 +64,7 @@ static struct k_work_delayable endpoints_save_work;
 
 static int endpoints_save_preferred(void) {
 #if IS_ENABLED(CONFIG_SETTINGS)
-    return k_work_reschedule(&endpoints_save_work, K_MSEC(CONFIG_ZMK_SETTINGS_SAVE_DEBOUNCE));
+    return k_work_reschedule(&endpoints_save_work, K_MSEC(CONFIG_BIRDSONG_SETTINGS_SAVE_DEBOUNCE));
 #else
     return 0;
 #endif

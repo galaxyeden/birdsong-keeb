@@ -33,10 +33,10 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#include <zmk/event_manager.h>
-#include <zmk/events/split_peripheral_status_changed.h>
-#include <zmk/ble.h>
-#include <zmk/split/bluetooth/uuid.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/split_peripheral_status_changed.h>
+#include <birdsong/ble.h>
+#include <birdsong/split/bluetooth/uuid.h>
 
 static const struct bt_data birdsong_ble_ad[] = {
     BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),

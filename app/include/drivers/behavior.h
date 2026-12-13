@@ -11,9 +11,9 @@
 #include <zephyr/sys/util.h>
 #include <string.h>
 #include <zephyr/device.h>
-#include <zmk/keys.h>
-#include <zmk/sensors.h>
-#include <zmk/behavior.h>
+#include <birdsong/keys.h>
+#include <birdsong/sensors.h>
+#include <birdsong/behavior.h>
 
 /**
  * @cond INTERNAL_HIDDEN
@@ -375,7 +375,7 @@ static inline int z_impl_behavior_keymap_binding_released(struct zmk_behavior_bi
  * @brief Handle the a sensor keymap binding processing any incoming data from the sensor
  * @param binding Sensor keymap binding which was triggered.
  * @param sensor Pointer to the sensor device structure for the sensor driver instance.
- * @param virtual_key_position ZMK_KEYMAP_LEN + sensor number
+ * @param virtual_key_position BIRDSONG_KEYMAP_LEN + sensor number
  * @param timestamp Time at which the binding was triggered.
  *
  * @retval 0 If successful.

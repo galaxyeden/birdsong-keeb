@@ -15,11 +15,11 @@
 #include <zephyr/usb/usbd.h>
 #include <zephyr/usb/class/hid.h>
 
-#include <zmk/event_manager.h>
-#include <zmk/events/usb_conn_state_changed.h>
-#include <zmk/keymap.h>
-#include <zmk/usb.h>
-#include <zmk/usb_hid.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/usb_conn_state_changed.h>
+#include <birdsong/keymap.h>
+#include <birdsong/usb.h>
+#include <birdsong/usb_hid.h>
 
 #if IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
 #include <birdsong/hw_pwrmgmt.h>

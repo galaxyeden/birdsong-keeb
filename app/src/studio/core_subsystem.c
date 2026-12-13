@@ -9,8 +9,8 @@
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #include <pb_encode.h>
-#include <zmk/studio/core.h>
-#include <zmk/studio/rpc.h>
+#include <birdsong/studio/core.h>
+#include <birdsong/studio/rpc.h>
 
 ZMK_RPC_SUBSYSTEM(core)
 

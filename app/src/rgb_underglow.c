@@ -20,13 +20,13 @@
 #include <nrfx_clock_hfclk.h>
 #endif // #if IS_ENABLED(CONFIG_SOC_NRF5340_CPUAPP)
 
-#include <zmk/rgb_underglow.h>
-#include <zmk/activity.h>
-#include <zmk/usb.h>
-#include <zmk/event_manager.h>
-#include <zmk/events/activity_state_changed.h>
-#include <zmk/events/usb_conn_state_changed.h>
-#include <zmk/workqueue.h>
+#include <birdsong/rgb_underglow.h>
+#include <birdsong/activity.h>
+#include <birdsong/usb.h>
+#include <birdsong/event_manager.h>
+#include <birdsong/events/activity_state_changed.h>
+#include <birdsong/events/usb_conn_state_changed.h>
+#include <birdsong/workqueue.h>
 #include <zephyr/random/random.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
@@ -447,7 +447,7 @@ static int zmk_rgb_underglow_init(void) {
 
 int zmk_rgb_underglow_save_state(void) {
 #if IS_ENABLED(CONFIG_SETTINGS)
-    int ret = k_work_reschedule(&underglow_save_work, K_MSEC(CONFIG_ZMK_SETTINGS_SAVE_DEBOUNCE));
+    int ret = k_work_reschedule(&underglow_save_work, K_MSEC(CONFIG_BIRDSONG_SETTINGS_SAVE_DEBOUNCE));
     return MIN(ret, 0);
 #else
     return 0;
