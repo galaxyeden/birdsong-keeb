@@ -157,30 +157,13 @@ menuconfig ZMK_BLE
 
 if ZMK_BLE
 
-config ZMK_BLE_EXPERIMENTAL_CONN
-    bool "Experimental BLE connection changes"
-    help
-      Enables settings that are planned to be default in future versions of ZMK
-      to improve connection stability.
-
-config ZMK_BLE_EXPERIMENTAL_SEC
-    bool "Experimental BLE security changes"
-    imply BT_SMP_ALLOW_UNAUTH_OVERWRITE
-    help
-      Enables security settings that are planned to be officially supported in the future.
-
-config ZMK_BLE_EXPERIMENTAL_FEATURES
-    bool "Experimental BLE connection and security settings/features"
-    select ZMK_BLE_EXPERIMENTAL_CONN
-    select ZMK_BLE_EXPERIMENTAL_SEC
-    help
-      Enables experimental connection changes and security features.
-
 config ZMK_BLE_PASSKEY_ENTRY
     bool "Require passkey entry on the keyboard to complete pairing"
+    imply BT_SMP_ALLOW_UNAUTH_OVERWRITE
+    default y
 
 config BT_SMP_ALLOW_UNAUTH_OVERWRITE
-    imply ZMK_BLE_PASSKEY_ENTRY
+    select ZMK_BLE_PASSKEY_ENTRY
 
 config ZMK_BLE_ADV_FAST_TIMEOUT
     int "Seconds of fast advertisement rate"
