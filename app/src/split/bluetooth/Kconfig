@@ -1,5 +1,8 @@
-# Copyright (c) 2022 The ZMK Contributors
-# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 the birdsong team
+#
+# Based on ZMK, which is MIT licensed and Copyright (c) 2022 The ZMK Contributors
+#
+# SPDX-License-Identifier: EUPL-1.2
 
 if ZMK_SPLIT && ZMK_SPLIT_BLE
 

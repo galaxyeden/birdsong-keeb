@@ -1,5 +1,7 @@
-# Copyright (c) 2026 The ZMK Contributors
-# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
+#
+# Based on ZMK, which is MIT licensed and Copyright (c) The ZMK Contributors
 
 mainmenu "ZMK Firmware"
 
