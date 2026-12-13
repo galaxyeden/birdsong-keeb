@@ -7,6 +7,7 @@ menu "BLE Transport"
 
 config ZMK_SPLIT_BLE_PRIORITY
     int "BLE transport priority"
+    default 1
     help
         Lower number priorities transports are favored over higher numbers.
 
@@ -29,6 +30,7 @@ if ZMK_SPLIT_ROLE_CENTRAL
 
 config ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS
     int "Number of peripherals that will connect to the central."
+    default 1
 
 menuconfig ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING
     bool "Fetch Peripheral Battery Level Info"

@@ -7,5 +7,4 @@ configdefault SYSTEM_WORKQUEUE_STACK_SIZE
 configdefault BT_DEVICE_APPEARANCE
     default 961
 
-rsource "src/boot/Kconfig.defaults"
 rsource "src/split/Kconfig.defaults"

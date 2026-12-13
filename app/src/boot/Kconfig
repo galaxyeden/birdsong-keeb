@@ -2,14 +2,17 @@
 config ZMK_DBL_TAP_BOOTLOADER
     bool "Double Tap To Enter Bootloader"
     depends on RETENTION_BOOT_MODE
+    default n
 
 if ZMK_DBL_TAP_BOOTLOADER
 
 config ZMK_DBL_TAP_BOOTLOADER_TIMEOUT_MS
     int "Double Tap Timeout (ms)"
+    default 500
 
 config ZMK_DBL_TAP_BOOTLOADER_INIT_PRIORITY
     int "Double Tap Init Priority"
+    default 20
 
 endif
 
@@ -20,31 +23,16 @@ config ZMK_BOOTMODE_TO_MAGIC_VALUE_MAPPER
 
 if ZMK_BOOTMODE_TO_MAGIC_VALUE_MAPPER
 
-choice ZMK_BOOTMODE_MAGIC_VALUE_BOOTLOADER_TYPE
-    prompt "Magic Value Bootloader Type"
-
-config ZMK_BOOTMODE_MAGIC_VALUE_BOOTLOADER_TYPE_UNKNOWN
-    bool "Unknown"
-
-config ZMK_BOOTMODE_MAGIC_VALUE_BOOTLOADER_TYPE_TINYUF2
-    bool "tinyuf2"
-
-config ZMK_BOOTMODE_MAGIC_VALUE_BOOTLOADER_TYPE_ADAFRUIT_BOSSA
-    bool "Adafruit BOSSA"
-
-config ZMK_BOOTMODE_MAGIC_VALUE_BOOTLOADER_TYPE_ADAFRUIT_NRF52
-    bool "Adafruit nRF52"
-
-endchoice
-
 config ZMK_BOOTMODE_BOOTLOADER_MAGIC_VALUE
-    hex
+    hex "magic value for bootloader"
+    default 0xf01669ef if ZMK_BOOTMODE_MAGIC_VALUE_BOOTLOADER_TYPE_TINYUF2 || ZMK_BOOTMODE_MAGIC_VALUE_BOOTLOADER_TYPE_ADAFRUIT_BOSSA || BOOTLOADER_BOSSA_ADAFRUIT_UF2
+    default 0x57 if ZMK_BOOTMODE_MAGIC_VALUE_BOOTLOADER_TYPE_ADAFRUIT_NRF52
 
-endif
+endif #ZMK_BOOTMODE_TO_MAGIC_VALUE_MAPPER
 
 config ZMK_BOOT_STM32_ENFORCE_NBOOT_SEL
     bool
-    default y
+    default n
     depends on FLASH && (SOC_STM32C071XX || SOC_STM32G0B1XX)
     select FLASH_EX_OP_ENABLED
     select FLASH_STM32_OPTION_BYTES
