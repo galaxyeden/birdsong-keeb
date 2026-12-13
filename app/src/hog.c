@@ -18,9 +18,9 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/endpoints_types.h>
 #include <birdsong/hog.h>
 #include <birdsong/hid.h>
-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 #include <birdsong/pointing/resolution_multipliers.h>
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 #if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
 #include <birdsong/hid_indicators.h>
 #endif // IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
@@ -72,23 +72,23 @@ static struct hids_report consumer_input = {
     .type = HIDS_INPUT,
 };
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 static struct hids_report mouse_input = {
     .id = ZMK_HID_REPORT_ID_MOUSE,
     .type = HIDS_INPUT,
 };
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
 static struct hids_report mouse_feature = {
     .id = ZMK_HID_REPORT_ID_MOUSE,
     .type = HIDS_FEATURE,
 };
 
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 static bool host_requests_notification = false;
 static uint8_t ctrl_point;
@@ -155,7 +155,7 @@ static ssize_t read_hids_consumer_input_report(struct bt_conn *conn,
                              sizeof(struct birdsong_hid_consumer_report_body));
 }
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 static ssize_t read_hids_mouse_input_report(struct bt_conn *conn, const struct bt_gatt_attr *attr,
                                             void *buf, uint16_t len, uint16_t offset) {
@@ -164,7 +164,7 @@ static ssize_t read_hids_mouse_input_report(struct bt_conn *conn, const struct b
                              sizeof(struct birdsong_hid_mouse_report_body));
 }
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
 static ssize_t read_hids_mouse_feature_report(struct bt_conn *conn, const struct bt_gatt_attr *attr,
                                               void *buf, uint16_t len, uint16_t offset) {
@@ -218,9 +218,9 @@ static ssize_t write_hids_mouse_feature_report(struct bt_conn *conn,
     return len;
 }
 
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 // static ssize_t write_proto_mode(struct bt_conn *conn,
 //                                 const struct bt_gatt_attr *attr,
@@ -270,23 +270,23 @@ BT_GATT_SERVICE_DEFINE(
     BT_GATT_DESCRIPTOR(BT_UUID_HIDS_REPORT_REF, BT_GATT_PERM_READ_ENCRYPT, read_hids_report_ref,
                        NULL, &consumer_input),
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
     BT_GATT_CHARACTERISTIC(BT_UUID_HIDS_REPORT, BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
                            BT_GATT_PERM_READ_ENCRYPT, read_hids_mouse_input_report, NULL, NULL),
     BT_GATT_CCC(input_ccc_changed, BT_GATT_PERM_READ_ENCRYPT | BT_GATT_PERM_WRITE_ENCRYPT),
     BT_GATT_DESCRIPTOR(BT_UUID_HIDS_REPORT_REF, BT_GATT_PERM_READ_ENCRYPT, read_hids_report_ref,
                        NULL, &mouse_input),
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
     BT_GATT_CHARACTERISTIC(BT_UUID_HIDS_REPORT,
                            BT_GATT_CHRC_READ | BT_GATT_CHRC_WRITE | BT_GATT_CHRC_WRITE_WITHOUT_RESP,
                            BT_GATT_PERM_READ_ENCRYPT | BT_GATT_PERM_WRITE_ENCRYPT,
                            read_hids_mouse_feature_report, write_hids_mouse_feature_report, NULL),
     BT_GATT_DESCRIPTOR(BT_UUID_HIDS_REPORT_REF, BT_GATT_PERM_READ_ENCRYPT, read_hids_report_ref,
                        NULL, &mouse_feature),
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 #if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
     BT_GATT_CHARACTERISTIC(BT_UUID_HIDS_REPORT,
@@ -414,7 +414,7 @@ int zmk_hog_send_consumer_report(struct birdsong_hid_consumer_report_body *repor
     return 0;
 };
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 K_MSGQ_DEFINE(zmk_hog_mouse_msgq, sizeof(struct birdsong_hid_mouse_report_body),
               CONFIG_BIRDSONG_BLE_MOUSE_REPORT_QUEUE_SIZE, 4);
@@ -467,7 +467,7 @@ int zmk_hog_send_mouse_report(struct birdsong_hid_mouse_report_body *report) {
 
     return 0;
 };
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 static int zmk_hog_init(void) {
     static const struct k_work_queue_config queue_config = {.name = "HID Over GATT Send Work"};

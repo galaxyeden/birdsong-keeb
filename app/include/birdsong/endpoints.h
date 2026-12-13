@@ -99,12 +99,12 @@ bool zmk_endpoint_is_connected(void);
  */
 int zmk_endpoint_send_report(uint16_t usage_page);
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 /**
  * Sends the HID mouse report to the selected endpoint.
  */
 int zmk_endpoint_send_mouse_report();
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 /**
  * Clears all HID reports for the selected endpoint.

@@ -15,9 +15,9 @@
 #include <birdsong/behavior.h>
 #include <dt-bindings/zmk/pointing.h>
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 #include <birdsong/pointing/resolution_multipliers.h>
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
@@ -81,7 +81,7 @@ static int64_t ticks_since_start(int64_t start, int64_t now, int64_t delay) {
     return move_duration;
 }
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
 static uint8_t get_acceleration_exponent(const struct behavior_input_two_axis_config *config,
                                          uint16_t code) {
@@ -106,7 +106,7 @@ static inline uint8_t get_acceleration_exponent(const struct behavior_input_two_
     return config->acceleration_exponent;
 }
 
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
 static float speed(const struct behavior_input_two_axis_config *config, uint16_t code,
                    float max_speed, int64_t duration_ticks) {

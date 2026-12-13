@@ -52,7 +52,7 @@ int zmk_split_transport_central_peripheral_event_handler(
             ev.data.input_event.reg, ev.data.input_event.type, ev.data.input_event.code,
             ev.data.input_event.value, ev.data.input_event.sync);
     }
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
     case BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT: {
         struct zmk_peripheral_battery_state_changed battery_ev = {

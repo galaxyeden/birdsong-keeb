@@ -25,9 +25,9 @@
 #include <birdsong/hid.h>
 #include <birdsong/keymap.h>
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 #include <birdsong/pointing/resolution_multipliers.h>
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
 #if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
 #include <birdsong/hid_indicators.h>
@@ -100,7 +100,7 @@ static int get_report_cb(const struct device *dev, const uint8_t type, const uin
     case HID_REPORT_TYPE_FEATURE:
         switch (id) {
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING) // this section hasn't been tested at all
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING) // this section hasn't been tested at all
         case ZMK_HID_REPORT_ID_MOUSE: {
             struct birdsong_hid_mouse_resolution_feature_report res_feature_report = {
                 .report_id = ZMK_HID_REPORT_ID_MOUSE,
@@ -115,7 +115,7 @@ static int get_report_cb(const struct device *dev, const uint8_t type, const uin
             res_feature_report.body.hwheel_res = mult.hor_wheel;
             return copy_report(buf, len, &res_feature_report, sizeof(res_feature_report));
         }
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
         default:
             return -ENOTSUP;
@@ -162,7 +162,7 @@ static int set_report_cb(const struct device *dev, const uint8_t type, const uin
     case HID_REPORT_TYPE_FEATURE:
         switch (id) {
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING) // again, this part is totally untested
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING) // again, this part is totally untested
         case ZMK_HID_REPORT_ID_MOUSE:
             if (len != sizeof(struct birdsong_hid_mouse_resolution_feature_report)) {
                 return -EINVAL;
@@ -175,7 +175,7 @@ static int set_report_cb(const struct device *dev, const uint8_t type, const uin
 
             zmk_pointing_resolution_multipliers_process_report(&report->body, endpoint);
             break;
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
         default:
             return -ENOTSUP;
@@ -270,7 +270,7 @@ int birdsong_usb_hid_send_consumer_report(void) {
     return birdsong_usb_hid_send_report((uint8_t *)report, sizeof(*report));
 }
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 int birdsong_usb_hid_send_mouse_report() {
 #if HID_MODE_KEYBOARD
     if (hid_protocol == HID_PROTOCOL_BOOT) {
@@ -281,7 +281,7 @@ int birdsong_usb_hid_send_mouse_report() {
     struct birdsong_hid_mouse_report *report = birdsong_hid_get_mouse_report();
     return birdsong_usb_hid_send_report((uint8_t *)report, sizeof(*report));
 }
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 static int birdsong_usb_hid_init(void) {
     if (!device_is_ready(hid_dev)) {

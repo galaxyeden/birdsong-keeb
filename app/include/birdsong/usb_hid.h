@@ -25,6 +25,6 @@
 int birdsong_usb_hid_send_keyboard_report(void);
 int birdsong_usb_hid_send_consumer_report(void);
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 int birdsong_usb_hid_send_mouse_report(void);
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)

@@ -8,17 +8,17 @@
 
 #include <zephyr/devicetree.h>
 
-#define ZMK_KSCAN_MATRIX_NODE_ID DT_CHOSEN(zmk_kscan)
+#define BIRDSONG_DANCE_MATRIX_NODE_ID DT_CHOSEN(birdsong_dance)
 #define BIRDSONG_INPUT_MATRIX_NODE_ID DT_CHOSEN(zmk_matrix_input)
 #define BIRDSONG_KEEB_MATRIX_HAS_TRANSFORM DT_HAS_CHOSEN(zmk_matrix_transform)
 
-#if DT_HAS_COMPAT_STATUS_OKAY(zmk_physical_layout)
+#if DT_HAS_COMPAT_STATUS_OKAY(birdsong_physical_layout)
 
 #define BIRDSONG_PHYS_LAYOUT_BYTE_ARRAY(node_id)                                                    \
     uint8_t _CONCAT(prop_, node_id)[DT_PROP_LEN(DT_PHANDLE(node_id, transform), map)];
 
 #define BIRDSONG_KEYMAP_LEN                                                                             \
-    sizeof(union {DT_FOREACH_STATUS_OKAY(zmk_physical_layout, BIRDSONG_PHYS_LAYOUT_BYTE_ARRAY)})
+    sizeof(union {DT_FOREACH_STATUS_OKAY(birdsong_physical_layout, BIRDSONG_PHYS_LAYOUT_BYTE_ARRAY)})
 
 #elif BIRDSONG_KEEB_MATRIX_HAS_TRANSFORM
 
@@ -30,7 +30,7 @@
 #if DT_HAS_CHOSEN(zmk_matrix_input)
 #define MATRIX_NODE BIRDSONG_INPUT_MATRIX_NODE_ID
 #else
-#define MATRIX_NODE ZMK_KSCAN_MATRIX_NODE_ID
+#define MATRIX_NODE BIRDSONG_DANCE_MATRIX_NODE_ID
 #endif
 
 #if DT_NODE_HAS_PROP(MATRIX_NODE, row_gpios)

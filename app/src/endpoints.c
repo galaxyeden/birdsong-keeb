@@ -261,7 +261,7 @@ int zmk_endpoint_send_report(uint16_t usage_page) {
     return -ENOTSUP;
 }
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 int zmk_endpoint_send_mouse_report() {
     switch (current_instance.transport) {
     case ZMK_TRANSPORT_NONE:
@@ -298,7 +298,7 @@ int zmk_endpoint_send_mouse_report() {
     LOG_ERR("Unhandled endpoint transport %d", current_instance.transport);
     return -ENOTSUP;
 }
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 #if IS_ENABLED(CONFIG_SETTINGS)
 
@@ -471,9 +471,9 @@ static int zmk_endpoints_init(void) {
 void zmk_endpoint_clear_reports(void) {
     birdsong_hid_keyboard_clear();
     birdsong_hid_consumer_clear();
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
     birdsong_hid_mouse_clear();
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
     zmk_endpoint_send_report(HID_USAGE_KEY);
     zmk_endpoint_send_report(HID_USAGE_CONSUMER);

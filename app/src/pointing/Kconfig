@@ -7,14 +7,14 @@ menu "Pointing Options"
 config ZMK_MOUSE
     bool "(Deprecated) Mouse Support"
 
-config ZMK_POINTING
+config BIRDSONG_MOUSEY
     bool "Pointing Device Support"
     default y if ZMK_MOUSE
     select INPUT
 
-if ZMK_POINTING
+if BIRDSONG_MOUSEY
 
-config ZMK_POINTING_EV_QUEUE_SIZE
+config BIRDSONG_MOUSEY_EV_QUEUE_SIZE
     int "Pointing Event Queue Size"
     default 8
     help
@@ -30,7 +30,7 @@ config INPUT_THREAD_STACK_SIZE
 
 if !BIRDSONG_SPLIT || BIRDSONG_SPLIT_ROLE_CENTRAL
 
-config ZMK_POINTING_SMOOTH_SCROLLING
+config BIRDSONG_MOUSEY_SMOOTH_SCROLLING
     bool "Smooth Scrolling"
     help
       Enable smooth scrolling, with hosts that support HID Resolution Multipliers
@@ -91,6 +91,6 @@ config BIRDSONG_INPUT_SPLIT_MAX_TRACKED_KEYS
 
 endif # BIRDSONG_INPUT_SPLIT
 
-endif # ZMK_POINTING
+endif # BIRDSONG_MOUSEY
 
 endmenu # Mouse Options

@@ -522,7 +522,7 @@ static int update_peripheral_selected_layout(struct peripheral_slot *slot, uint8
 }
 
 static void update_peripherals_selected_physical_layout(struct k_work *_work) {
-    uint8_t layout_idx = zmk_physical_layouts_get_selected();
+    uint8_t layout_idx = birdsong_physical_layouts_get_selected();
     for (int i = 0; i < BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT; i++) {
         if (peripherals[i].state != PERIPHERAL_SLOT_STATE_CONNECTED) {
             continue;
@@ -1158,14 +1158,14 @@ static int zmk_split_bt_central_init(void) {
 SYS_INIT(zmk_split_bt_central_init, APPLICATION, CONFIG_BIRDSONG_BLE_INIT_PRIORITY);
 
 static int zmk_split_bt_central_listener_cb(const zmk_event_t *eh) {
-    if (as_zmk_physical_layout_selection_changed(eh)) {
+    if (as_birdsong_physical_layout_selection_changed(eh)) {
         k_work_submit(&update_peripherals_selected_layouts_work);
     }
     return ZMK_EV_EVENT_BUBBLE;
 }
 
 BIRDSONG_LISTENER(zmk_split_bt_central, zmk_split_bt_central_listener_cb);
-BIRDSONG_SUBSCRIPTION(zmk_split_bt_central, zmk_physical_layout_selection_changed);
+BIRDSONG_SUBSCRIPTION(zmk_split_bt_central, birdsong_physical_layout_selection_changed);
 
 static int split_central_bt_send_command(uint8_t source,
                                          struct zmk_split_transport_central_command cmd) {

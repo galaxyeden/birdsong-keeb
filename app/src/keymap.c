@@ -251,7 +251,7 @@ zmk_keymap_get_layer_binding_at_idx(zmk_keymap_layer_id_t layer_id, uint16_t bin
     ASSERT_LAYER_VAL(layer_id, NULL)
 
     const uint32_t *pos_map;
-    int ret = zmk_physical_layouts_get_selected_to_stock_position_map(&pos_map);
+    int ret = birdsong_physical_layouts_get_selected_to_stock_position_map(&pos_map);
     if (ret < 0) {
         LOG_WRN("Failed to get the position map, can't find the right binding to return (%d)", ret);
         return NULL;
@@ -287,7 +287,7 @@ int zmk_keymap_set_layer_binding_at_idx(zmk_keymap_layer_id_t layer_id, uint16_t
     ASSERT_LAYER_VAL(layer_id, -EINVAL)
 
     const uint32_t *pos_map;
-    int ret = zmk_physical_layouts_get_selected_to_stock_position_map(&pos_map);
+    int ret = birdsong_physical_layouts_get_selected_to_stock_position_map(&pos_map);
     if (ret < 0) {
         LOG_WRN("Failed to get the mapping to determine where to set the binding (%d)", ret);
         return ret;

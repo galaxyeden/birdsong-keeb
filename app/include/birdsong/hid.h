@@ -13,9 +13,9 @@
 #include <birdsong/keys.h>
 #include <birdsong/usb_hid.h>
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 #include <birdsong/pointing.h>
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 #include <dt-bindings/zmk/hid_usage.h>
 #include <dt-bindings/zmk/hid_usage_pages.h>
@@ -182,7 +182,7 @@ static const uint8_t birdsong_hid_report_desc[] = {
     HID_INPUT(ZMK_HID_MAIN_VAL_DATA | ZMK_HID_MAIN_VAL_ARRAY | ZMK_HID_MAIN_VAL_ABS),
     HID_END_COLLECTION,
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
     HID_USAGE_PAGE(HID_USAGE_GD),
     HID_USAGE(HID_USAGE_GD_MOUSE),
     HID_COLLECTION(HID_COLLECTION_APPLICATION),
@@ -211,7 +211,7 @@ static const uint8_t birdsong_hid_report_desc[] = {
     HID_REPORT_COUNT(0x02),
     HID_INPUT(ZMK_HID_MAIN_VAL_DATA | ZMK_HID_MAIN_VAL_VAR | ZMK_HID_MAIN_VAL_REL),
     HID_COLLECTION(HID_COLLECTION_LOGICAL),
-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
     HID_USAGE(HID_USAGE_GD_RESOLUTION_MULTIPLIER),
     HID_LOGICAL_MIN8(0x00),
     HID_LOGICAL_MAX8(0x0F),
@@ -221,7 +221,7 @@ static const uint8_t birdsong_hid_report_desc[] = {
     HID_REPORT_COUNT(0x01),
     HID_PUSH,
     HID_FEATURE(ZMK_HID_MAIN_VAL_DATA | ZMK_HID_MAIN_VAL_VAR | ZMK_HID_MAIN_VAL_ABS),
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
     HID_USAGE(HID_USAGE_GD_WHEEL),
     HID_LOGICAL_MIN16(0x00, 0x80),
     HID_LOGICAL_MAX16(0xFF, 0x7F),
@@ -232,11 +232,11 @@ static const uint8_t birdsong_hid_report_desc[] = {
     HID_INPUT(ZMK_HID_MAIN_VAL_DATA | ZMK_HID_MAIN_VAL_VAR | ZMK_HID_MAIN_VAL_REL),
     HID_END_COLLECTION,
     HID_COLLECTION(HID_COLLECTION_LOGICAL),
-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
     HID_USAGE(HID_USAGE_GD_RESOLUTION_MULTIPLIER),
     HID_POP,
     HID_FEATURE(ZMK_HID_MAIN_VAL_DATA | ZMK_HID_MAIN_VAL_VAR | ZMK_HID_MAIN_VAL_ABS),
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
     HID_USAGE_PAGE(HID_USAGE_CONSUMER),
     HID_USAGE16(HID_USAGE_CONSUMER_AC_PAN),
     HID_LOGICAL_MIN16(0x00, 0x80),
@@ -249,7 +249,7 @@ static const uint8_t birdsong_hid_report_desc[] = {
     HID_END_COLLECTION,
     HID_END_COLLECTION,
     HID_END_COLLECTION,
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 };
 
 #if HID_MODE_KEYBOARD
@@ -308,7 +308,7 @@ struct birdsong_hid_consumer_report {
     struct birdsong_hid_consumer_report_body body;
 } __packed;
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 struct birdsong_hid_mouse_report_body {
     zmk_mouse_button_flags_t buttons;
     int16_t d_x;
@@ -322,7 +322,7 @@ struct birdsong_hid_mouse_report {
     struct birdsong_hid_mouse_report_body body;
 } __packed;
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
 struct birdsong_hid_mouse_resolution_feature_report_body {
     uint8_t wheel_res : 4;
@@ -334,9 +334,9 @@ struct birdsong_hid_mouse_resolution_feature_report {
     struct birdsong_hid_mouse_resolution_feature_report_body body;
 } __packed;
 
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 zmk_mod_flags_t birdsong_hid_get_explicit_mods(void);
 int birdsong_hid_register_mod(zmk_mod_t modifier);
@@ -364,7 +364,7 @@ int birdsong_hid_press(uint32_t usage);
 int birdsong_hid_release(uint32_t usage);
 bool birdsong_hid_is_pressed(uint32_t usage);
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 int birdsong_hid_mouse_button_press(zmk_mouse_button_t button);
 int birdsong_hid_mouse_button_release(zmk_mouse_button_t button);
 int birdsong_hid_mouse_buttons_press(zmk_mouse_button_flags_t buttons);
@@ -375,7 +375,7 @@ void birdsong_hid_mouse_movement_update(int16_t x, int16_t y);
 void birdsong_hid_mouse_scroll_update(int16_t x, int16_t y);
 void birdsong_hid_mouse_clear(void);
 
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 struct birdsong_hid_keyboard_report *birdsong_hid_get_keyboard_report(void);
 struct birdsong_hid_consumer_report *birdsong_hid_get_consumer_report(void);
@@ -390,8 +390,8 @@ BUILD_ASSERT(sizeof(struct birdsong_hid_keyboard_report) <= HID_IN_REPORT_SIZE,
 BUILD_ASSERT(sizeof(struct birdsong_hid_consumer_report) <= HID_IN_REPORT_SIZE,
              "HID in-report-size less than consumer report size");
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 struct birdsong_hid_mouse_report *birdsong_hid_get_mouse_report();
 BUILD_ASSERT(sizeof(struct birdsong_hid_mouse_report) <= HID_IN_REPORT_SIZE,
              "HID in-report-size less than mouse report size");
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)

@@ -10,11 +10,11 @@
 #include <birdsong/matrix_transform.h>
 #include <birdsong/event_manager.h>
 
-struct zmk_physical_layout_selection_changed {
+struct birdsong_physical_layout_selection_changed {
     uint8_t selection;
 };
 
-ZMK_EVENT_DECLARE(zmk_physical_layout_selection_changed);
+ZMK_EVENT_DECLARE(birdsong_physical_layout_selection_changed);
 
 struct zmk_key_physical_attrs {
     int16_t width;
@@ -28,7 +28,7 @@ struct zmk_key_physical_attrs {
 #endif
 };
 
-struct zmk_physical_layout {
+struct birdsong_physical_layout {
     const char *display_name;
     zmk_matrix_transform_t matrix_transform;
     const struct device *input;
@@ -36,18 +36,18 @@ struct zmk_physical_layout {
     size_t keys_len;
 };
 
-#define ZMK_PHYS_LAYOUTS_FOREACH(_ref) STRUCT_SECTION_FOREACH(zmk_physical_layout, _ref)
+#define ZMK_PHYS_LAYOUTS_FOREACH(_ref) STRUCT_SECTION_FOREACH(birdsong_physical_layout, _ref)
 
-size_t zmk_physical_layouts_get_list(struct zmk_physical_layout const *const **phys_layouts);
+size_t birdsong_physical_layouts_get_list(struct birdsong_physical_layout const *const **phys_layouts);
 
-int zmk_physical_layouts_select(uint8_t index);
-int zmk_physical_layouts_get_selected(void);
+int birdsong_physical_layouts_select(uint8_t index);
+int birdsong_physical_layouts_get_selected(void);
 
-int zmk_physical_layouts_check_unsaved_selection(void);
-int zmk_physical_layouts_save_selected(void);
-int zmk_physical_layouts_revert_selected(void);
+int birdsong_physical_layouts_check_unsaved_selection(void);
+int birdsong_physical_layouts_save_selected(void);
+int birdsong_physical_layouts_revert_selected(void);
 
-int zmk_physical_layouts_get_position_map(uint8_t source, uint8_t dest, size_t map_size,
+int birdsong_physical_layouts_get_position_map(uint8_t source, uint8_t dest, size_t map_size,
                                           uint32_t map[map_size]);
 
 /**
@@ -57,4 +57,4 @@ int zmk_physical_layouts_get_position_map(uint8_t source, uint8_t dest, size_t m
  * @retval a negative errno value in the case of errors
  * @retval a positive length of the position map array that map is updated to point to.
  */
-int zmk_physical_layouts_get_selected_to_stock_position_map(uint32_t const **map);
+int birdsong_physical_layouts_get_selected_to_stock_position_map(uint32_t const **map);

@@ -53,14 +53,14 @@ RING_BUF_DECLARE(passkey_entries, PASSKEY_DIGITS);
 #endif /* IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY) */
 
 enum advertising_type {
-    ZMK_ADV_NONE,
-    ZMK_ADV_DIR,
-    ZMK_ADV_CONN,
+    BIRDSONG_ADV_NONE,
+    BIRDSONG_ADV_DIR,
+    BIRDSONG_ADV_CONN,
 } advertising_status;
 
 #define CURR_ADV(adv) (adv << 4)
 
-#define ZMK_ADV_CONN_NAME                                                                          \
+#define BIRDSONG_ADV_CONN_NAME                                                                          \
     BT_LE_ADV_PARAM(BT_LE_ADV_OPT_CONN, CONFIG_BIRDSONG_BLE_ADV_INT_MIN, CONFIG_BIRDSONG_BLE_ADV_INT_MAX, NULL)
 
 static struct birdsong_ble_profile profiles[BIRDSONG_BLE_PROFILE_COUNT];
@@ -155,7 +155,7 @@ static inline int checked_adv_stop(void) {
         return err;
     }
 
-    advertising_status = ZMK_ADV_NONE;
+    advertising_status = BIRDSONG_ADV_NONE;
     return 0;
 }
 
@@ -186,7 +186,7 @@ static inline int checked_dir_adv(void) {
         LOG_ERR("Advertising failed to start (err %d)", err);
         return err;
     }
-    advertising_status = ZMK_ADV_DIR;
+    advertising_status = BIRDSONG_ADV_DIR;
 
     return err;
 }
@@ -205,44 +205,44 @@ static inline int checked_open_adv(void) {
     };
 
     err =
-        bt_le_adv_start(ZMK_ADV_CONN_NAME, birdsong_ble_ad, ARRAY_SIZE(birdsong_ble_ad), sd, ARRAY_SIZE(sd));
+        bt_le_adv_start(BIRDSONG_ADV_CONN_NAME, birdsong_ble_ad, ARRAY_SIZE(birdsong_ble_ad), sd, ARRAY_SIZE(sd));
     if (err) {
         LOG_ERR("Advertising failed to start (err %d)", err);
         return err;
     }
-    advertising_status = ZMK_ADV_CONN;
+    advertising_status = BIRDSONG_ADV_CONN;
 
     return err;
 }
 
 int update_advertising(void) {
     int err = 0;
-    enum advertising_type desired_adv = ZMK_ADV_NONE;
+    enum advertising_type desired_adv = BIRDSONG_ADV_NONE;
 
     if (birdsong_ble_active_profile_is_open()) {
-        desired_adv = ZMK_ADV_CONN;
+        desired_adv = BIRDSONG_ADV_CONN;
     } else if (!birdsong_ble_active_profile_is_connected()) {
-        desired_adv = ZMK_ADV_CONN;
+        desired_adv = BIRDSONG_ADV_CONN;
         // Need to fix directed advertising for privacy centrals. See
         // https://github.com/zephyrproject-rtos/zephyr/pull/14984 char
         // addr_str[BT_ADDR_LE_STR_LEN]; bt_addr_le_to_str(birdsong_ble_active_profile_addr(), addr_str,
         // sizeof(addr_str));
 
         // LOG_DBG("Directed advertising to %s", addr_str);
-        // desired_adv = ZMK_ADV_DIR;
+        // desired_adv = BIRDSONG_ADV_DIR;
     }
     LOG_DBG("advertising from %d to %d", advertising_status, desired_adv);
 
     switch (desired_adv + CURR_ADV(advertising_status)) {
-    case ZMK_ADV_NONE + CURR_ADV(ZMK_ADV_DIR):
-    case ZMK_ADV_NONE + CURR_ADV(ZMK_ADV_CONN):
+    case BIRDSONG_ADV_NONE + CURR_ADV(BIRDSONG_ADV_DIR):
+    case BIRDSONG_ADV_NONE + CURR_ADV(BIRDSONG_ADV_CONN):
         err = checked_adv_stop();
         if (err) {
             return err;
         }
         break;
-    case ZMK_ADV_DIR + CURR_ADV(ZMK_ADV_DIR):
-    case ZMK_ADV_DIR + CURR_ADV(ZMK_ADV_CONN):
+    case BIRDSONG_ADV_DIR + CURR_ADV(BIRDSONG_ADV_DIR):
+    case BIRDSONG_ADV_DIR + CURR_ADV(BIRDSONG_ADV_CONN):
         err = checked_adv_stop();
         if (err) {
             return err;
@@ -252,13 +252,13 @@ int update_advertising(void) {
             return err;
         }
         break;
-    case ZMK_ADV_DIR + CURR_ADV(ZMK_ADV_NONE):
+    case BIRDSONG_ADV_DIR + CURR_ADV(BIRDSONG_ADV_NONE):
         err = checked_dir_adv();
         if (err) {
             return err;
         }
         break;
-    case ZMK_ADV_CONN + CURR_ADV(ZMK_ADV_DIR):
+    case BIRDSONG_ADV_CONN + CURR_ADV(BIRDSONG_ADV_DIR):
         err = checked_adv_stop();
         if (err) {
             return err;
@@ -268,7 +268,7 @@ int update_advertising(void) {
             return err;
         }
         break;
-    case ZMK_ADV_CONN + CURR_ADV(ZMK_ADV_NONE):
+    case BIRDSONG_ADV_CONN + CURR_ADV(BIRDSONG_ADV_NONE):
         err = checked_open_adv();
         if (err) {
             return err;
@@ -423,10 +423,10 @@ int birdsong_ble_set_device_name(char *name) {
         LOG_ERR("Failed to set new device name (err %d)", err);
         return err;
     }
-    if (advertising_status == ZMK_ADV_CONN) {
+    if (advertising_status == BIRDSONG_ADV_CONN) {
         // Stop current advertising so it can restart with new name
         err = bt_le_adv_stop();
-        advertising_status = ZMK_ADV_NONE;
+        advertising_status = BIRDSONG_ADV_NONE;
         if (err) {
             LOG_ERR("Failed to stop advertising (err %d)", err);
             return err;
@@ -570,7 +570,7 @@ static void connected(struct bt_conn *conn, uint8_t err) {
     }
 
     bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
-    advertising_status = ZMK_ADV_NONE;
+    advertising_status = BIRDSONG_ADV_NONE;
 
     if (err) {
         LOG_WRN("Failed to connect to %s (%u)", addr, err);

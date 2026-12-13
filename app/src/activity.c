@@ -26,7 +26,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/usb.h>
 #endif
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 #include <zephyr/input/input.h>
 #endif
 
@@ -110,7 +110,7 @@ BIRDSONG_LISTENER(activity, activity_event_listener);
 BIRDSONG_SUBSCRIPTION(activity, zmk_position_state_changed);
 BIRDSONG_SUBSCRIPTION(activity, zmk_sensor_event);
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 static void note_activity_work_cb(struct k_work *_work) { note_activity(); }
 

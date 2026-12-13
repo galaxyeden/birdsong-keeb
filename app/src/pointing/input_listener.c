@@ -20,9 +20,9 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <drivers/input_processor.h>
 #include <birdsong/pointing.h>
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 #include <birdsong/pointing/resolution_multipliers.h>
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
 #include <birdsong/hid.h>
 #include <birdsong/keymap.h>
@@ -88,10 +88,10 @@ struct input_listener_mouse_payload {
 struct input_listener_data {
     struct input_listener_mouse_payload mouse;
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
     int16_t wheel_remainder;
     int16_t h_wheel_remainder;
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
     struct input_listener_processor_data base_processor_data;
     struct input_listener_processor_data layer_override_data[];
@@ -101,7 +101,7 @@ static void input_sync_cb(struct k_work *work);
 
 static K_WORK_DEFINE(input_sync_work, input_sync_cb);
 K_MSGQ_DEFINE(input_sync_msgq, sizeof(struct input_listener_mouse_payload),
-              CONFIG_ZMK_POINTING_EV_QUEUE_SIZE, 4);
+              CONFIG_BIRDSONG_MOUSEY_EV_QUEUE_SIZE, 4);
 
 static void input_sync_cb(struct k_work *work)
 {
@@ -288,7 +288,7 @@ static void clear_xy_data(struct input_listener_xy_data *data) {
     data->mode = INPUT_LISTENER_XY_DATA_MODE_NONE;
 }
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 static void apply_resolution_scaling(struct input_listener_data *data, struct input_event *evt) {
     int16_t *remainder;
     uint8_t div;
@@ -311,7 +311,7 @@ static void apply_resolution_scaling(struct input_listener_data *data, struct in
     *remainder = val - (scaled * (int16_t)div);
     evt->value = val;
 }
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
 static void input_handler(const struct input_listener_config *config,
                           struct input_listener_data *data, struct input_event *evt) {
@@ -325,9 +325,9 @@ static void input_handler(const struct input_listener_config *config,
         return;
     }
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
     apply_resolution_scaling(data, evt);
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
     switch (evt->type) {
     case INPUT_EV_REL:

@@ -58,7 +58,7 @@ int zmk_split_transport_peripheral_command_handler(
         return err;
     }
     case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_PHYSICAL_LAYOUT: {
-        return zmk_physical_layouts_select(cmd.data.set_physical_layout.layout_idx);
+        return birdsong_physical_layouts_select(cmd.data.set_physical_layout.layout_idx);
     }
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
     case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_HID_INDICATORS: {

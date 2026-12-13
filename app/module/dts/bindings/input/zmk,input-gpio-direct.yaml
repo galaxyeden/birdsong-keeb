@@ -35,7 +35,7 @@ properties:
   poll-period-ms:
     type: int
     default: 10
-    description: Time between reads in milliseconds when no key is pressed and ZMK_KSCAN_DIRECT_POLLING is enabled.
+    description: Time between reads in milliseconds when no key is pressed and BIRDSONG_DANCE_DIRECT_POLLING is enabled.
   toggle-mode:
     type: boolean
     description: Enable toggle-switch mode.

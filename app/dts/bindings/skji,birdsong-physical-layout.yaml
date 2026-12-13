@@ -1,13 +1,14 @@
+# birdsong keyboard physical layout device
+# Copyright (c) 2026 the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
 #
-# Copyright (c) 2024 The ZMK Contributors
-#
-# SPDX-License-Identifier: MIT
+# Based on ZMK, which is MIT licensed and Copyright (c) The ZMK Contributors
 
 description: |
   Describe the physical layout of a keyboard, including deps like the transform and kscan
   that are needed for that layout to work.
 
-compatible: "zmk,physical-layout"
+compatible: "skji,birdsong-physical-layout"
 
 properties:
   display-name:
@@ -18,9 +19,6 @@ properties:
     type: phandle
     required: true
     description: The matrix transform to use along with this layout.
-  kscan:
-    type: phandle
-    description: The kscan to use along with this layout. The `zmk,kscan` chosen will be used as a fallback if this property is omitted.
   input:
     type: phandle
     description: The input device to use along with this layout. The `zmk,matrix-input` chosen will be used as a fallback if this property is omitted.

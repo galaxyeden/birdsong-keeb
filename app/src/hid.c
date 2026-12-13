@@ -30,13 +30,13 @@ static uint8_t keys_held = 0;
 
 #endif /* HID_MODE_KEYBOARD */
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 static struct birdsong_hid_mouse_report mouse_report = {
     .report_id = ZMK_HID_REPORT_ID_MOUSE,
     .body = {.buttons = 0, .d_x = 0, .d_y = 0, .d_scroll_y = 0, .d_scroll_x = 0}};
 
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 // Keep track of how often a modifier was pressed.
 // Only release the modifier if the count is 0.
@@ -376,7 +376,7 @@ bool birdsong_hid_is_pressed(uint32_t usage) {
     return false;
 }
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 // Keep track of how often a button was pressed.
 // Only release the button if the count is 0.
@@ -471,14 +471,14 @@ void birdsong_hid_mouse_clear(void) {
     memset(&mouse_report.body, 0, sizeof(mouse_report.body));
 }
 
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 struct birdsong_hid_keyboard_report *birdsong_hid_get_keyboard_report(void) { return &keyboard_report; }
 
 struct birdsong_hid_consumer_report *birdsong_hid_get_consumer_report(void) { return &consumer_report; }
 
-#if IS_ENABLED(CONFIG_ZMK_POINTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 struct birdsong_hid_mouse_report *birdsong_hid_get_mouse_report(void) { return &mouse_report; }
 
-#endif // IS_ENABLED(CONFIG_ZMK_POINTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)

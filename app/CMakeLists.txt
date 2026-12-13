@@ -88,7 +88,7 @@ target_sources_ifdef(CONFIG_USB_DEVICE_STACK_NEXT app PRIVATE src/events/usb_con
 target_sources(app PRIVATE src/behaviors/behavior_reset.c)
 target_sources_ifdef(CONFIG_ZMK_EXT_POWER app PRIVATE src/behaviors/behavior_ext_power.c)
 target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_SOFT_OFF app PRIVATE src/behaviors/behavior_soft_off.c)
-add_subdirectory_ifdef(CONFIG_ZMK_POINTING src/pointing/)
+add_subdirectory_ifdef(CONFIG_BIRDSONG_MOUSEY src/pointing/)
 if ((NOT CONFIG_BIRDSONG_SPLIT) OR CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL)
   target_sources(app PRIVATE src/hid.c)
   target_sources(app PRIVATE src/behaviors/behavior_key_press.c)

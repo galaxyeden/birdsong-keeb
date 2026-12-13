@@ -107,7 +107,7 @@ static uint8_t selected_phys_layout = 0;
 
 static void split_svc_select_phys_layout_callback(struct k_work *work) {
     LOG_DBG("Selecting physical layout after GATT write of %d", selected_phys_layout);
-    zmk_physical_layouts_select(selected_phys_layout);
+    birdsong_physical_layouts_select(selected_phys_layout);
 }
 
 static K_WORK_DEFINE(split_svc_select_phys_layout_work, split_svc_select_phys_layout_callback);
@@ -129,7 +129,7 @@ static ssize_t split_svc_select_phys_layout(struct bt_conn *conn, const struct b
 static ssize_t split_svc_get_selected_phys_layout(struct bt_conn *conn,
                                                   const struct bt_gatt_attr *attrs, void *buf,
                                                   uint16_t len, uint16_t offset) {
-    int selected_ret = zmk_physical_layouts_get_selected();
+    int selected_ret = birdsong_physical_layouts_get_selected();
     if (selected_ret < 0) {
         return BT_GATT_ERR(BT_ATT_ERR_VALUE_NOT_ALLOWED);
     }
