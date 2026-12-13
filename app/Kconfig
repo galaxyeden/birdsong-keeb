@@ -3,9 +3,16 @@
 #
 # Based on ZMK, which is MIT licensed and Copyright (c) The ZMK Contributors
 
-mainmenu "ZMK Firmware"
+mainmenu "birdsong keeb firmware"
 
-menu "ZMK"
+menu "internal config"
+
+config BIRDSONG_KEEB
+    bool
+    select INPUT
+    imply FPU
+    depends on !MCUBOOT
+    default y
 
 config ZMK_BOARD_COMPAT
     bool
@@ -20,14 +27,11 @@ config ZMK_BOARD_COMPAT
 
 menu "Basic Keyboard Setup"
 
-config ZMK_KEYBOARD_NAME
-    string "Keyboard Name"
-
-config USB_DEVICE_PRODUCT
-    default ZMK_KEYBOARD_NAME
+config BIRDSONG_KEYBOARD_NAME
+    string "birdsong keeb"
 
 config BT_DEVICE_NAME
-    default ZMK_KEYBOARD_NAME
+    default BIRDSONG_KEYBOARD_NAME
 
 # Hardware specific overrides
 
@@ -129,7 +133,7 @@ config ZMK_USB_MANUFACTURER_STRING
 
 config ZMK_USB_PRODUCT_STRING
     string "USB product"
-    default "ZMK keyboard"
+    default BIRDSONG_KEYBOARD_NAME
 
 config ZMK_USB_MAX_POWER
     int "USB advertised max power in 2mA units"
@@ -163,9 +167,6 @@ config ZMK_BLE_PASSKEY_ENTRY
     bool "Require passkey entry on the keyboard to complete pairing"
     imply BT_SMP_ALLOW_UNAUTH_OVERWRITE
     default y
-
-config BT_SMP_ALLOW_UNAUTH_OVERWRITE
-    select ZMK_BLE_PASSKEY_ENTRY
 
 config ZMK_BLE_ADV_FAST_TIMEOUT
     int "Seconds of fast advertisement rate"
@@ -691,13 +692,10 @@ endmenu # Advanced
 endmenu # ZMK
 
 config KERNEL_BIN_NAME
-    default "zmk"
+    default "birdsong_keeb"
 
 config REBOOT
     default y
-
-config FPU
-    default CPU_HAS_FPU
 
 config ZMK_WPM
     bool "Calculate WPM"
@@ -731,19 +729,14 @@ module-str = zmk
 source "subsys/logging/Kconfig.template.log_config"
 
 # This loads ZMK's internal board and shield Kconfigs
-rsource "boards/Kconfig"
-rsource "boards/shields/*/Kconfig.defconfig"
-rsource "boards/shields/*/Kconfig.shield"
+#rsource "boards/Kconfig"
+#rsource "boards/shields/*/Kconfig.defconfig"
+#rsource "boards/shields/*/Kconfig.shield"
 
 # This loads custom shields defconfigs (from BOARD_ROOT)
 # Duplicated from Kconfig.zephyr
 osource "$(KCONFIG_BINARY_DIR)/Kconfig.shield.defconfig"
 
-# This loads board and shield Kconfigs found under zmk-config/config/
-osource "$(ZMK_CONFIG)/boards/shields/*/Kconfig.defconfig"
-osource "$(ZMK_CONFIG)/boards/shields/*/Kconfig.shield"
-
-# This loads ZMK's sensible defaults
 rsource "Kconfig.defaults"
 
 source "Kconfig.zephyr"
