@@ -24,10 +24,10 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 static uint8_t last_state_of_charge = 0;
 
-uint8_t zmk_battery_state_of_charge(void) { return last_state_of_charge; }
+uint8_t birdsong_battery_state_of_charge(void) { return last_state_of_charge; }
 
-#if DT_HAS_CHOSEN(zmk_battery)
-static const struct device *const battery = DEVICE_DT_GET(DT_CHOSEN(zmk_battery));
+#if DT_HAS_CHOSEN(birdsong_battery)
+static const struct device *const battery = DEVICE_DT_GET(DT_CHOSEN(birdsong_battery));
 #else
 #warning                                                                                           \
     "Using a node labeled BATTERY for the battery sensor is deprecated. Set a zmk,battery chosen node instead. (Ignore this if you don't have a battery sensor.)"
@@ -52,7 +52,7 @@ static uint8_t lithium_ion_mv_to_pct(int16_t bat_mv) {
 
 #endif // IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING_FETCH_MODE_LITHIUM_VOLTAGE)
 
-static int zmk_battery_update(const struct device *battery) {
+static int birdsong_battery_update(const struct device *battery) {
     struct sensor_value state_of_charge;
     int rc;
 
@@ -96,8 +96,8 @@ static int zmk_battery_update(const struct device *battery) {
     if (last_state_of_charge != state_of_charge.val1) {
         last_state_of_charge = state_of_charge.val1;
 
-        rc = raise_zmk_battery_state_changed(
-            (struct zmk_battery_state_changed){.state_of_charge = last_state_of_charge});
+        rc = raise_birdsong_battery_state_changed(
+            (struct birdsong_battery_state_changed){.state_of_charge = last_state_of_charge});
 
         if (rc != 0) {
             LOG_ERR("Failed to raise battery state changed event: %d", rc);
@@ -121,30 +121,30 @@ static int zmk_battery_update(const struct device *battery) {
     return rc;
 }
 
-static void zmk_battery_work(struct k_work *work) {
-    int rc = zmk_battery_update(battery);
+static void birdsong_battery_work(struct k_work *work) {
+    int rc = birdsong_battery_update(battery);
 
     if (rc != 0) {
         LOG_DBG("Failed to update battery value: %d.", rc);
     }
 }
 
-K_WORK_DEFINE(battery_work, zmk_battery_work);
+K_WORK_DEFINE(battery_work, birdsong_battery_work);
 
-static void zmk_battery_timer(struct k_timer *timer) {
+static void birdsong_battery_timer(struct k_timer *timer) {
     k_work_submit_to_queue(zmk_workqueue_lowprio_work_q(), &battery_work);
 }
 
-K_TIMER_DEFINE(battery_timer, zmk_battery_timer, NULL);
+K_TIMER_DEFINE(battery_timer, birdsong_battery_timer, NULL);
 
-static void zmk_battery_start_reporting() {
+static void birdsong_battery_start_reporting() {
     if (device_is_ready(battery)) {
         k_timer_start(&battery_timer, K_NO_WAIT, K_SECONDS(CONFIG_ZMK_BATTERY_REPORT_INTERVAL));
     }
 }
 
-static int zmk_battery_init(void) {
-#if !DT_HAS_CHOSEN(zmk_battery)
+static int birdsong_battery_init(void) {
+#if !DT_HAS_CHOSEN(birdsong_battery)
     battery = device_get_binding("BATTERY");
 
     if (battery == NULL) {
@@ -159,19 +159,19 @@ static int zmk_battery_init(void) {
         return -ENODEV;
     }
 
-    zmk_battery_start_reporting();
+    birdsong_battery_start_reporting();
     return 0;
 }
 
 static int battery_event_listener(const zmk_event_t *eh) {
 
-    if (as_zmk_activity_state_changed(eh)) {
-        switch (zmk_activity_get_state()) {
-        case ZMK_ACTIVITY_ACTIVE:
-            zmk_battery_start_reporting();
+    if (as_birdsong_activity_state_changed(eh)) {
+        switch (birdsong_activity_get_state()) {
+        case BIRDSONG_ACTIVITY_ACTIVE:
+            birdsong_battery_start_reporting();
             return 0;
-        case ZMK_ACTIVITY_IDLE:
-        case ZMK_ACTIVITY_SLEEP:
+        case BIRDSONG_ACTIVITY_IDLE:
+        case BIRDSONG_ACTIVITY_SLEEP:
             k_timer_stop(&battery_timer);
             return 0;
         default:
@@ -181,8 +181,8 @@ static int battery_event_listener(const zmk_event_t *eh) {
     return -ENOTSUP;
 }
 
-ZMK_LISTENER(battery, battery_event_listener);
+BIRDSONG_LISTENER(battery, battery_event_listener);
 
-ZMK_SUBSCRIPTION(battery, zmk_activity_state_changed);
+BIRDSONG_SUBSCRIPTION(battery, birdsong_activity_state_changed);
 
-SYS_INIT(zmk_battery_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
+SYS_INIT(birdsong_battery_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

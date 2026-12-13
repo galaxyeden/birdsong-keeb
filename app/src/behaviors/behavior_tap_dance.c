@@ -35,7 +35,7 @@ struct active_tap_dance {
     // Tap Dance Data
     int counter;
     uint32_t position;
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
     uint8_t source;
 #endif
     uint32_t param1;
@@ -70,7 +70,7 @@ static int new_tap_dance(struct zmk_behavior_binding_event *event,
         if (ref_dance->position == ZMK_BHV_TAP_DANCE_POSITION_FREE) {
             ref_dance->counter = 0;
             ref_dance->position = event->position;
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
             ref_dance->source = event->source;
 #endif
             ref_dance->config = config;
@@ -115,7 +115,7 @@ static inline int press_tap_dance_behavior(struct active_tap_dance *tap_dance, i
     struct zmk_behavior_binding_event event = {
         .position = tap_dance->position,
         .timestamp = timestamp,
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
         .source = tap_dance->source,
 #endif
     };
@@ -128,7 +128,7 @@ static inline int release_tap_dance_behavior(struct active_tap_dance *tap_dance,
     struct zmk_behavior_binding_event event = {
         .position = tap_dance->position,
         .timestamp = timestamp,
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
         .source = tap_dance->source,
 #endif
     };
@@ -209,8 +209,8 @@ static const struct behavior_driver_api behavior_tap_dance_driver_api = {
 
 static int tap_dance_position_state_changed_listener(const zmk_event_t *eh);
 
-ZMK_LISTENER(behavior_tap_dance, tap_dance_position_state_changed_listener);
-ZMK_SUBSCRIPTION(behavior_tap_dance, zmk_position_state_changed);
+BIRDSONG_LISTENER(behavior_tap_dance, tap_dance_position_state_changed_listener);
+BIRDSONG_SUBSCRIPTION(behavior_tap_dance, zmk_position_state_changed);
 
 static int tap_dance_position_state_changed_listener(const zmk_event_t *eh) {
     struct zmk_position_state_changed *ev = as_zmk_position_state_changed(eh);

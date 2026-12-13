@@ -659,8 +659,8 @@ static int rgb_underglow_auto_state(bool target_wake_state) {
 static int rgb_underglow_event_listener(const zmk_event_t *eh) {
 
 #if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_IDLE)
-    if (as_zmk_activity_state_changed(eh)) {
-        return rgb_underglow_auto_state(zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE);
+    if (as_birdsong_activity_state_changed(eh)) {
+        return rgb_underglow_auto_state(birdsong_activity_get_state() == BIRDSONG_ACTIVITY_ACTIVE);
     }
 #endif
 
@@ -673,16 +673,16 @@ static int rgb_underglow_event_listener(const zmk_event_t *eh) {
     return -ENOTSUP;
 }
 
-ZMK_LISTENER(rgb_underglow, rgb_underglow_event_listener);
+BIRDSONG_LISTENER(rgb_underglow, rgb_underglow_event_listener);
 #endif // IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_IDLE) ||
 // IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_USB)
 
 #if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_IDLE)
-ZMK_SUBSCRIPTION(rgb_underglow, zmk_activity_state_changed);
+BIRDSONG_SUBSCRIPTION(rgb_underglow, birdsong_activity_state_changed);
 #endif
 
 #if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_USB)
-ZMK_SUBSCRIPTION(rgb_underglow, birdsong_usb_conn_state_changed);
+BIRDSONG_SUBSCRIPTION(rgb_underglow, birdsong_usb_conn_state_changed);
 #endif
 
 SYS_INIT(zmk_rgb_underglow_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

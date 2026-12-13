@@ -18,7 +18,7 @@
 #include <birdsong/events/sensor_event.h>
 #include <birdsong/events/battery_state_changed.h>
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
 #include <birdsong/events/hid_indicators_changed.h>
 #endif
 
@@ -35,7 +35,7 @@ int zmk_split_transport_peripheral_command_handler(
     LOG_DBG("");
 
     switch (cmd.type) {
-    case ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_INVOKE_BEHAVIOR: {
+    case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_INVOKE_BEHAVIOR: {
         struct zmk_behavior_binding binding = {
             .param1 = cmd.data.invoke_behavior.param1,
             .param2 = cmd.data.invoke_behavior.param2,
@@ -57,12 +57,12 @@ int zmk_split_transport_peripheral_command_handler(
         }
         return err;
     }
-    case ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_PHYSICAL_LAYOUT: {
+    case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_PHYSICAL_LAYOUT: {
         return zmk_physical_layouts_select(cmd.data.set_physical_layout.layout_idx);
     }
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
-    case ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_HID_INDICATORS: {
-        return raise_zmk_hid_indicators_changed((struct zmk_hid_indicators_changed){
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
+    case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_HID_INDICATORS: {
+        return raise_birdsong_hid_indicators_changed((struct birdsong_hid_indicators_changed){
             .indicators = cmd.data.set_hid_indicators.indicators});
     }
 #endif
@@ -119,7 +119,7 @@ static int transport_status_changed_cb(const struct zmk_split_transport_peripher
     if (p == active_transport) {
         LOG_DBG("Peripheral at %p changed status: enabled %d, available %d, connections %d", p,
                 status.enabled, status.available, status.connections);
-        if (status.connections == ZMK_SPLIT_TRANSPORT_CONNECTIONS_STATUS_DISCONNECTED) {
+        if (status.connections == BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_DISCONNECTED) {
             LOG_DBG("Find us a new active transport!");
 
             return select_first_available_transport();
@@ -150,7 +150,7 @@ int split_peripheral_listener(const zmk_event_t *eh) {
     const struct zmk_position_state_changed *pos_ev;
     if ((pos_ev = as_zmk_position_state_changed(eh)) != NULL) {
         struct zmk_split_transport_peripheral_event ev = {
-            .type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT,
+            .type = BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT,
             .data = {.key_position_event = {
                          .position = pos_ev->position,
                          .pressed = pos_ev->state,
@@ -167,7 +167,7 @@ int split_peripheral_listener(const zmk_event_t *eh) {
         }
 
         struct zmk_split_transport_peripheral_event ev = {
-            .type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_SENSOR_EVENT,
+            .type = BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_SENSOR_EVENT,
             .data = {.sensor_event = {
                          .channel_data = sensor_ev->channel_data[0],
                          .sensor_index = sensor_ev->sensor_index,
@@ -178,10 +178,10 @@ int split_peripheral_listener(const zmk_event_t *eh) {
 #endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
 #if IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING)
-    const struct zmk_battery_state_changed *battery_ev;
-    if ((battery_ev = as_zmk_battery_state_changed(eh)) != NULL) {
+    const struct birdsong_battery_state_changed *battery_ev;
+    if ((battery_ev = as_birdsong_battery_state_changed(eh)) != NULL) {
         struct zmk_split_transport_peripheral_event ev = {
-            .type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT,
+            .type = BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT,
             .data = {.battery_event = {
                          .level = battery_ev->state_of_charge,
                      }}};
@@ -193,13 +193,13 @@ int split_peripheral_listener(const zmk_event_t *eh) {
     return ZMK_EV_EVENT_BUBBLE;
 }
 
-ZMK_LISTENER(split_peripheral, split_peripheral_listener);
-ZMK_SUBSCRIPTION(split_peripheral, zmk_position_state_changed);
+BIRDSONG_LISTENER(split_peripheral, split_peripheral_listener);
+BIRDSONG_SUBSCRIPTION(split_peripheral, zmk_position_state_changed);
 
 #if BIRDSONG_KEYMAP_HAS_SENSORS
-ZMK_SUBSCRIPTION(split_peripheral, zmk_sensor_event);
+BIRDSONG_SUBSCRIPTION(split_peripheral, zmk_sensor_event);
 #endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
 #if IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING)
-ZMK_SUBSCRIPTION(split_peripheral, zmk_battery_state_changed);
+BIRDSONG_SUBSCRIPTION(split_peripheral, birdsong_battery_state_changed);
 #endif

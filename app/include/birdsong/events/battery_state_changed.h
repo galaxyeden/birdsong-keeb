@@ -9,12 +9,12 @@
 #include <zephyr/kernel.h>
 #include <birdsong/event_manager.h>
 
-struct zmk_battery_state_changed {
+struct birdsong_battery_state_changed {
     // TODO: Other battery channels
     uint8_t state_of_charge;
 };
 
-ZMK_EVENT_DECLARE(zmk_battery_state_changed);
+ZMK_EVENT_DECLARE(birdsong_battery_state_changed);
 
 struct zmk_peripheral_battery_state_changed {
     uint8_t source;

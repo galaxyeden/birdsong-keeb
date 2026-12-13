@@ -113,7 +113,7 @@ menu "Output Types"
 
 config BIRDSONG_USB
     bool "USB"
-    depends on (!ZMK_SPLIT || (ZMK_SPLIT && ZMK_SPLIT_ROLE_CENTRAL))
+    depends on (!BIRDSONG_SPLIT || (BIRDSONG_SPLIT && BIRDSONG_SPLIT_ROLE_CENTRAL))
     select USB
     select USB_DEVICE_STACK_NEXT
     select USBD_HID_SUPPORT
@@ -218,7 +218,7 @@ config BT_GATT_NOTIFY_MULTIPLE
     default n
 
 config BT_GATT_AUTO_SEC_REQ
-    default (ZMK_SPLIT_BLE && !ZMK_SPLIT_ROLE_CENTRAL)
+    default (BIRDSONG_SPLIT_BLE && !BIRDSONG_SPLIT_ROLE_CENTRAL)
 
 config BT_PERIPHERAL_PREF_MIN_INT
     default 6
@@ -266,8 +266,6 @@ config BIRDSONG_KEYMAP_LAYER_NAME_MAX_LEN
 endif # BIRDSONG_KEYMAP_SETTINGS_STORAGE
 
 endmenu # Keymaps
-
-rsource "src/studio/Kconfig"
 
 menu "Display/LED Options"
 
@@ -462,7 +460,7 @@ endmenu
 
 menu "Behavior Options"
 
-config BIRDSONG_BEHAVIORS_QUEUE_SIZE
+config ZMK_BEHAVIORS_QUEUE_SIZE
     int "Maximum number of behaviors to allow queueing from a macro or other complex behavior"
     default 64
 
@@ -496,13 +494,13 @@ config BIRDSONG_USB_HID_INIT_PRIORITY
 
 endif # USB_DEVICE_STACK_NEXT
 
-if BIRDSONG_BLE || ZMK_SPLIT_BLE
+if BIRDSONG_BLE || BIRDSONG_SPLIT_BLE
 
 config BIRDSONG_BLE_INIT_PRIORITY
     int "BLE Init Priority"
     default 50
 
-endif # BIRDSONG_BLE || ZMK_SPLIT_BLE
+endif # BIRDSONG_BLE || BIRDSONG_SPLIT_BLE
 
 endmenu # Initialization Priorities
 

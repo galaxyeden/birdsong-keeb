@@ -74,8 +74,8 @@ static const struct behavior_driver_api behavior_key_repeat_driver_api = {
 
 static int key_repeat_keycode_state_changed_listener(const zmk_event_t *eh);
 
-ZMK_LISTENER(behavior_key_repeat, key_repeat_keycode_state_changed_listener);
-ZMK_SUBSCRIPTION(behavior_key_repeat, zmk_keycode_state_changed);
+BIRDSONG_LISTENER(behavior_key_repeat, key_repeat_keycode_state_changed_listener);
+BIRDSONG_SUBSCRIPTION(behavior_key_repeat, zmk_keycode_state_changed);
 
 #define GET_DEV(inst) DEVICE_DT_INST_GET(inst),
 static const struct device *devs[] = {DT_INST_FOREACH_STATUS_OKAY(GET_DEV)};
@@ -95,7 +95,7 @@ static int key_repeat_keycode_state_changed_listener(const zmk_event_t *eh) {
         for (int u = 0; u < config->usage_pages_count; u++) {
             if (config->usage_pages[u] == ev->usage_page) {
                 memcpy(&data->last_keycode_pressed, ev, sizeof(struct zmk_keycode_state_changed));
-                data->last_keycode_pressed.implicit_modifiers |= zmk_hid_get_explicit_mods();
+                data->last_keycode_pressed.implicit_modifiers |= birdsong_hid_get_explicit_mods();
                 break;
             }
         }

@@ -81,8 +81,8 @@ static const struct behavior_driver_api behavior_caps_word_driver_api = {
 
 static int caps_word_keycode_state_changed_listener(const zmk_event_t *eh);
 
-ZMK_LISTENER(behavior_caps_word, caps_word_keycode_state_changed_listener);
-ZMK_SUBSCRIPTION(behavior_caps_word, zmk_keycode_state_changed);
+BIRDSONG_LISTENER(behavior_caps_word, caps_word_keycode_state_changed_listener);
+BIRDSONG_SUBSCRIPTION(behavior_caps_word, zmk_keycode_state_changed);
 
 #define GET_DEV(inst) DEVICE_DT_INST_GET(inst),
 static const struct device *devs[] = {DT_INST_FOREACH_STATUS_OKAY(GET_DEV)};
@@ -97,7 +97,7 @@ static bool caps_word_is_caps_includelist(const struct behavior_caps_word_config
 
         if (continuation->page == usage_page && continuation->id == usage_id &&
             (continuation->implicit_modifiers &
-             (implicit_modifiers | zmk_hid_get_explicit_mods())) ==
+             (implicit_modifiers | birdsong_hid_get_explicit_mods())) ==
                 continuation->implicit_modifiers) {
             LOG_DBG("Continuing capsword, found included usage: 0x%02X - 0x%02X", usage_page,
                     usage_id);

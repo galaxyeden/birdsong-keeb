@@ -7,4 +7,4 @@
 #include <zephyr/kernel.h>
 #include <birdsong/events/activity_state_changed.h>
 
-ZMK_EVENT_IMPL(zmk_activity_state_changed);
+ZMK_EVENT_IMPL(birdsong_activity_state_changed);

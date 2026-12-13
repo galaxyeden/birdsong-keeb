@@ -2,22 +2,22 @@
 # SPDX-License-Identifier: MIT
 
 if BIRDSONG_BLE
-if ZMK_SPLIT_BLE && ZMK_SPLIT_ROLE_CENTRAL
+if BIRDSONG_SPLIT_BLE && BIRDSONG_SPLIT_ROLE_CENTRAL
 
 configdefault BT_MAX_CONN
     default 6
 configdefault BT_MAX_PAIRED
     default 6
 
-endif #ZMK_SPLIT_BLE && ZMK_SPLIT_ROLE_CENTRAL
+endif #BIRDSONG_SPLIT_BLE && BIRDSONG_SPLIT_ROLE_CENTRAL
 
-if !ZMK_SPLIT_BLE
+if !BIRDSONG_SPLIT_BLE
 
 configdefault BT_MAX_CONN
     default 5
 configdefault BT_MAX_PAIRED
     default 5
 
-endif #!ZMK_SPLIT_BLE
+endif #!BIRDSONG_SPLIT_BLE
 endif #BIRDSONG_BLE
 

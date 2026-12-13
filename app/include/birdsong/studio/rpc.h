@@ -182,7 +182,7 @@ struct zmk_rpc_event_mapper {
  * subscriptions to that one single registered listener.
  * @param _t The ZMK event type.
  */
-#define ZMK_RPC_EVENT_MAPPER_ADD_LISTENER(_t) ZMK_SUBSCRIPTION(studio_rpc, _t)
+#define ZMK_RPC_EVENT_MAPPER_ADD_LISTENER(_t) BIRDSONG_SUBSCRIPTION(studio_rpc, _t)
 
 /**
  * @brief Register a mapping function that can selectively map a given internal ZMK event type into

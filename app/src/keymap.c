@@ -708,7 +708,7 @@ int zmk_keymap_apply_position_state(uint8_t source, zmk_keymap_layer_id_t layer_
         .layer = layer_id,
         .position = position,
         .timestamp = timestamp,
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
         .source = source,
 #endif
     };
@@ -833,11 +833,11 @@ int keymap_listener(const zmk_event_t *eh) {
     return -ENOTSUP;
 }
 
-ZMK_LISTENER(keymap, keymap_listener);
-ZMK_SUBSCRIPTION(keymap, zmk_position_state_changed);
+BIRDSONG_LISTENER(keymap, keymap_listener);
+BIRDSONG_SUBSCRIPTION(keymap, zmk_position_state_changed);
 
 #if BIRDSONG_KEYMAP_HAS_SENSORS
-ZMK_SUBSCRIPTION(keymap, zmk_sensor_event);
+BIRDSONG_SUBSCRIPTION(keymap, zmk_sensor_event);
 #endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
 #if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_SETTINGS_STORAGE)

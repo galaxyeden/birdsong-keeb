@@ -40,10 +40,10 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #define RX_BUFFER_SIZE                                                                             \
     ((sizeof(struct event_envelope) + sizeof(struct msg_postfix)) *                                \
-     CONFIG_ZMK_SPLIT_WIRED_EVENT_BUFFER_ITEMS)
+     CONFIG_BIRDSONG_SPLIT_WIRED_EVENT_BUFFER_ITEMS)
 #define TX_BUFFER_SIZE                                                                             \
     ((sizeof(struct command_envelope) + sizeof(struct msg_postfix)) *                              \
-     CONFIG_ZMK_SPLIT_WIRED_CMD_BUFFER_ITEMS)
+     CONFIG_BIRDSONG_SPLIT_WIRED_CMD_BUFFER_ITEMS)
 
 #if IS_HALF_DUPLEX_MODE
 
@@ -85,7 +85,7 @@ static void publish_events_work(struct k_work *work);
 
 K_WORK_DEFINE(publish_events, publish_events_work);
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_ASYNC)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_ASYNC)
 
 uint8_t async_rx_buf[2][RX_BUFFER_SIZE / 2];
 
@@ -113,7 +113,7 @@ static inline int can_tx(void) { return 0; }
 
 #endif
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_POLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_POLLING)
 
 static void send_pending_tx_work_cb(struct k_work *work);
 
@@ -129,9 +129,9 @@ static K_TIMER_DEFINE(wired_central_read_timer, read_timer_cb, NULL);
 #endif
 
 static void begin_tx(void) {
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_INTERRUPT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_INTERRUPT)
     uart_irq_tx_enable(uart);
-#elif IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_ASYNC)
+#elif IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_ASYNC)
     zmk_split_wired_async_tx(&async_state);
 #else
     k_work_submit(&wired_central_tx_work);
@@ -145,22 +145,22 @@ static void begin_rx(void) {
     pm_device_action_run(uart, PM_DEVICE_ACTION_RESUME);
 #endif // IS_ENABLED(CONFIG_PM_DEVICE)
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_INTERRUPT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_INTERRUPT)
     uart_irq_rx_enable(uart);
-#elif IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_ASYNC)
+#elif IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_ASYNC)
     zmk_split_wired_async_rx(&async_state);
 #else
-    k_timer_start(&wired_central_read_timer, K_TICKS(CONFIG_ZMK_SPLIT_WIRED_POLLING_RX_PERIOD),
-                  K_TICKS(CONFIG_ZMK_SPLIT_WIRED_POLLING_RX_PERIOD));
+    k_timer_start(&wired_central_read_timer, K_TICKS(CONFIG_BIRDSONG_SPLIT_WIRED_POLLING_RX_PERIOD),
+                  K_TICKS(CONFIG_BIRDSONG_SPLIT_WIRED_POLLING_RX_PERIOD));
 #endif
 }
 
 #if HAS_DETECT_GPIO
 
 static void stop_rx(void) {
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_INTERRUPT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_INTERRUPT)
     uart_irq_rx_disable(uart);
-#elif IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_ASYNC)
+#elif IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_ASYNC)
     zmk_split_wired_async_rx_cancel(&async_state);
 #else
     k_timer_stop(&wired_central_read_timer);
@@ -177,13 +177,13 @@ static void stop_rx(void) {
 
 static ssize_t get_payload_data_size(const struct zmk_split_transport_central_command *cmd) {
     switch (cmd->type) {
-    case ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_POLL_EVENTS:
+    case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_POLL_EVENTS:
         return 0;
-    case ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_INVOKE_BEHAVIOR:
+    case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_INVOKE_BEHAVIOR:
         return sizeof(cmd->data.invoke_behavior);
-    case ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_PHYSICAL_LAYOUT:
+    case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_PHYSICAL_LAYOUT:
         return sizeof(cmd->data.set_physical_layout);
-    case ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_HID_INDICATORS:
+    case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_HID_INDICATORS:
         return sizeof(cmd->data.set_hid_indicators);
     default:
         return -ENOTSUP;
@@ -213,7 +213,7 @@ static int split_central_wired_send_command(uint8_t source,
 
     struct command_envelope env = {.prefix =
                                        {
-                                           .magic_prefix = ZMK_SPLIT_WIRED_ENVELOPE_MAGIC_PREFIX,
+                                           .magic_prefix = BIRDSONG_SPLIT_WIRED_ENVELOPE_MAGIC_PREFIX,
                                            .payload_size = payload_size,
                                        },
                                    .payload = {
@@ -246,15 +246,15 @@ void rx_done_cb(struct k_work *work) {
     // Poll for the next event data!
     split_central_wired_send_command(0,
                                      (struct zmk_split_transport_central_command){
-                                         .type = ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_POLL_EVENTS,
+                                         .type = BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_POLL_EVENTS,
                                      });
 
-    k_work_reschedule(&rx_done_work, K_MSEC(CONFIG_ZMK_SPLIT_WIRED_HALF_DUPLEX_RX_TIMEOUT));
+    k_work_reschedule(&rx_done_work, K_MSEC(CONFIG_BIRDSONG_SPLIT_WIRED_HALF_DUPLEX_RX_TIMEOUT));
 }
 
 #endif
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_INTERRUPT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_INTERRUPT)
 
 static void serial_cb(const struct device *dev, void *user_data) {
 
@@ -263,7 +263,7 @@ static void serial_cb(const struct device *dev, void *user_data) {
             zmk_split_wired_fifo_read(dev, &rx_buf, &publish_events, NULL);
 #if IS_HALF_DUPLEX_MODE
             k_work_reschedule(&rx_done_work,
-                              K_TICKS(CONFIG_ZMK_SPLIT_WIRED_HALF_DUPLEX_RX_COMPLETE_TIMEOUT));
+                              K_TICKS(CONFIG_BIRDSONG_SPLIT_WIRED_HALF_DUPLEX_RX_COMPLETE_TIMEOUT));
 #endif
         }
 
@@ -286,7 +286,7 @@ static void serial_cb(const struct device *dev, void *user_data) {
     }
 }
 
-#elif IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_POLLING)
+#elif IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_POLLING)
 
 static void send_pending_tx_work_cb(struct k_work *work) {
     zmk_split_wired_poll_out(&tx_buf, uart);
@@ -322,7 +322,7 @@ static int zmk_split_wired_central_init(void) {
     pm_device_action_run(uart, PM_DEVICE_ACTION_SUSPEND);
 #endif // IS_ENABLED(CONFIG_PM_DEVICE)
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_INTERRUPT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_INTERRUPT)
 
     int ret = uart_irq_callback_user_data_set(uart, serial_cb, NULL);
 
@@ -339,7 +339,7 @@ static int zmk_split_wired_central_init(void) {
 
     uart_irq_rx_enable(uart);
 
-#elif IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_ASYNC)
+#elif IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_ASYNC)
 
     async_state.uart = uart;
     int ret = zmk_split_wired_async_init(&async_state);
@@ -348,7 +348,7 @@ static int zmk_split_wired_central_init(void) {
         return ret;
     }
 
-#endif // IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_*)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_*)
 
 #if IS_HALF_DUPLEX_MODE
 
@@ -392,7 +392,7 @@ static int split_central_wired_set_enabled(bool enabled) {
     if (enabled) {
         begin_rx();
 #if IS_HALF_DUPLEX_MODE
-        k_work_schedule(&rx_done_work, K_MSEC(CONFIG_ZMK_SPLIT_WIRED_HALF_DUPLEX_RX_TIMEOUT));
+        k_work_schedule(&rx_done_work, K_MSEC(CONFIG_BIRDSONG_SPLIT_WIRED_HALF_DUPLEX_RX_TIMEOUT));
 #endif
         return 0;
 #if HAS_DETECT_GPIO
@@ -424,14 +424,14 @@ static struct zmk_split_transport_status split_central_wired_get_status() {
         return (struct zmk_split_transport_status){
             .available = true,
             .enabled = true, // Track this
-            .connections = ZMK_SPLIT_TRANSPORT_CONNECTIONS_STATUS_ALL_CONNECTED,
+            .connections = BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_ALL_CONNECTED,
 
         };
     } else {
         return (struct zmk_split_transport_status){
             .available = false,
             .enabled = true, // Track this
-            .connections = ZMK_SPLIT_TRANSPORT_CONNECTIONS_STATUS_DISCONNECTED,
+            .connections = BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_DISCONNECTED,
 
         };
     }
@@ -449,7 +449,7 @@ static const struct zmk_split_transport_central_api central_api = {
 #endif // HAS_DETECT_GPIO
 };
 
-ZMK_SPLIT_TRANSPORT_CENTRAL_REGISTER(wired_central, &central_api, CONFIG_ZMK_SPLIT_WIRED_PRIORITY);
+BIRDSONG_SPLIT_TRANSPORT_CENTRAL_REGISTER(wired_central, &central_api, CONFIG_BIRDSONG_SPLIT_WIRED_PRIORITY);
 
 #if HAS_DETECT_GPIO
 
@@ -465,7 +465,7 @@ static void publish_events_work(struct k_work *work) {
 
 #if IS_HALF_DUPLEX_MODE
     k_work_reschedule(&rx_done_work,
-                      K_MSEC(CONFIG_ZMK_SPLIT_WIRED_HALF_DUPLEX_RX_COMPLETE_TIMEOUT));
+                      K_MSEC(CONFIG_BIRDSONG_SPLIT_WIRED_HALF_DUPLEX_RX_COMPLETE_TIMEOUT));
 #endif // IS_HALF_DUPLEX_MODE
 
     while (ring_buf_size_get(&rx_buf) > MSG_EXTRA_SIZE) {

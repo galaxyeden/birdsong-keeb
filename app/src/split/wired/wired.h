@@ -11,10 +11,10 @@
 
 #include <birdsong/split/transport/types.h>
 
-#define ZMK_SPLIT_WIRED_ENVELOPE_MAGIC_PREFIX "ZmKw"
+#define BIRDSONG_SPLIT_WIRED_ENVELOPE_MAGIC_PREFIX "ZmKw"
 
 struct msg_prefix {
-    uint8_t magic_prefix[sizeof(ZMK_SPLIT_WIRED_ENVELOPE_MAGIC_PREFIX) - 1];
+    uint8_t magic_prefix[sizeof(BIRDSONG_SPLIT_WIRED_ENVELOPE_MAGIC_PREFIX) - 1];
     uint8_t payload_size;
 } __packed;
 
@@ -46,7 +46,7 @@ struct msg_postfix {
 
 typedef void (*zmk_split_wired_process_tx_callback_t)(void);
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_POLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_POLLING)
 
 void zmk_split_wired_poll_out(struct ring_buf *tx_buf, const struct device *uart);
 
@@ -56,7 +56,7 @@ int zmk_split_wired_poll_in(struct ring_buf *rx_buf, const struct device *uart,
 
 #endif
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_INTERRUPT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_INTERRUPT)
 
 void zmk_split_wired_fifo_read(const struct device *dev, struct ring_buf *buf,
                                struct k_work *process_work,
@@ -65,7 +65,7 @@ void zmk_split_wired_fifo_fill(const struct device *dev, struct ring_buf *tx_buf
 
 #endif
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_ASYNC)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_ASYNC)
 
 struct zmk_split_wired_async_state {
     atomic_t state;

@@ -40,7 +40,7 @@ struct behavior_sticky_key_config {
 
 struct active_sticky_key {
     uint32_t position;
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
     uint8_t source;
 #endif
     uint32_t param1;
@@ -67,7 +67,7 @@ static struct active_sticky_key *store_sticky_key(struct zmk_behavior_binding_ev
             continue;
         }
         sticky_key->position = event->position;
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
         sticky_key->source = event->source;
 #endif
         sticky_key->param1 = param1;
@@ -110,7 +110,7 @@ static inline int press_sticky_key_behavior(struct active_sticky_key *sticky_key
     struct zmk_behavior_binding_event event = {
         .position = sticky_key->position,
         .timestamp = timestamp,
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
         .source = sticky_key->source,
 #endif
     };
@@ -126,7 +126,7 @@ static inline int release_sticky_key_behavior(struct active_sticky_key *sticky_k
     struct zmk_behavior_binding_event event = {
         .position = sticky_key->position,
         .timestamp = timestamp,
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
         .source = sticky_key->source,
 #endif
     };
@@ -246,8 +246,8 @@ static const struct behavior_driver_api behavior_sticky_key_driver_api = {
 
 static int sticky_key_keycode_state_changed_listener(const zmk_event_t *eh);
 
-ZMK_LISTENER(behavior_sticky_key, sticky_key_keycode_state_changed_listener);
-ZMK_SUBSCRIPTION(behavior_sticky_key, zmk_keycode_state_changed);
+BIRDSONG_LISTENER(behavior_sticky_key, sticky_key_keycode_state_changed_listener);
+BIRDSONG_SUBSCRIPTION(behavior_sticky_key, zmk_keycode_state_changed);
 
 static int sticky_key_keycode_state_changed_listener(const zmk_event_t *eh) {
     struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);

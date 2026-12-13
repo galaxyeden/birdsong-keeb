@@ -81,11 +81,11 @@ static struct bt_data birdsong_ble_ad[] = {
                   ),
 };
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE) && IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE) && IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL)
 
-static bt_addr_le_t peripheral_addrs[ZMK_SPLIT_BLE_PERIPHERAL_COUNT];
+static bt_addr_le_t peripheral_addrs[BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT];
 
-#endif /* IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL) */
+#endif /* IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL) */
 
 static void raise_profile_changed_event(void) {
     raise_birdsong_ble_active_profile_changed((struct birdsong_ble_active_profile_changed){
@@ -435,10 +435,10 @@ int birdsong_ble_set_device_name(char *name) {
     return update_advertising();
 }
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE) && IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE) && IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL)
 
 int birdsong_ble_put_peripheral_addr(const bt_addr_le_t *addr) {
-    for (int i = 0; i < ZMK_SPLIT_BLE_PERIPHERAL_COUNT; i++) {
+    for (int i = 0; i < BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT; i++) {
         // If the address is recognized and already stored in settings, return
         // index and no additional action is necessary.
         if (bt_addr_le_cmp(&peripheral_addrs[i], addr) == 0) {
@@ -473,7 +473,7 @@ int birdsong_ble_put_peripheral_addr(const bt_addr_le_t *addr) {
     return -ENOMEM;
 }
 
-#endif /* IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL) */
+#endif /* IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL) */
 
 #if IS_ENABLED(CONFIG_SETTINGS)
 
@@ -524,14 +524,14 @@ static int ble_profiles_handle_set(const char *name, size_t len, settings_read_c
             return err;
         }
     }
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE) && IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE) && IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL)
     else if (settings_name_steq(name, "peripheral_addresses", &next) && next) {
         if (len != sizeof(bt_addr_le_t)) {
             return -EINVAL;
         }
 
         int i = atoi(next);
-        if (i < 0 || i >= ZMK_SPLIT_BLE_PERIPHERAL_COUNT) {
+        if (i < 0 || i >= BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT) {
             LOG_ERR("Failed to store peripheral address in memory");
         } else {
             int err = read_cb(cb_arg, &peripheral_addrs[i], sizeof(bt_addr_le_t));
@@ -887,8 +887,8 @@ static int birdsong_ble_listener(const zmk_event_t *eh) {
     return 0;
 }
 
-ZMK_LISTENER(birdsong_ble, birdsong_ble_listener);
-ZMK_SUBSCRIPTION(birdsong_ble, zmk_keycode_state_changed);
+BIRDSONG_LISTENER(birdsong_ble, birdsong_ble_listener);
+BIRDSONG_SUBSCRIPTION(birdsong_ble, zmk_keycode_state_changed);
 #endif /* IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY) */
 
 SYS_INIT(birdsong_ble_init, APPLICATION, CONFIG_BIRDSONG_BLE_INIT_PRIORITY);

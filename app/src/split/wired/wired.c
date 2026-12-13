@@ -13,7 +13,7 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_POLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_POLLING)
 
 void zmk_split_wired_poll_out(struct ring_buf *tx_buf, const struct device *uart) {
     uint8_t *buf;
@@ -63,9 +63,9 @@ int zmk_split_wired_poll_in(struct ring_buf *rx_buf, const struct device *uart,
     return (all_read ? 1 : 0);
 }
 
-#endif // IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_POLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_POLLING)
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_INTERRUPT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_INTERRUPT)
 
 void zmk_split_wired_fifo_read(const struct device *dev, struct ring_buf *buf,
                                struct k_work *process_work,
@@ -118,9 +118,9 @@ void zmk_split_wired_fifo_fill(const struct device *dev, struct ring_buf *tx_buf
     // }
 }
 
-#endif // IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_INTERRUPT)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_INTERRUPT)
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_ASYNC)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_ASYNC)
 
 enum ASYNC_STATE_BITS {
     ASYNC_STATE_BIT_RXBUF0_USED = 0,
@@ -139,7 +139,7 @@ void zmk_split_wired_async_tx(struct zmk_split_wired_async_state *state) {
         gpio_pin_set_dt(state->dir_gpio, 1);
     }
 
-#if !IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+#if !IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL)
     LOG_DBG("Sending %d", claim_len);
 #endif
     int err = uart_tx(state->uart, buf, claim_len, SYS_FOREVER_US);
@@ -154,7 +154,7 @@ int zmk_split_wired_async_rx(struct zmk_split_wired_async_state *state) {
     atomic_clear_bit(&state->state, ASYNC_STATE_BIT_RXBUF1_USED);
 
     int ret = uart_rx_enable(state->uart, state->rx_bufs[0], state->rx_bufs_len,
-                             CONFIG_ZMK_SPLIT_WIRED_ASYNC_RX_TIMEOUT);
+                             CONFIG_BIRDSONG_SPLIT_WIRED_ASYNC_RX_TIMEOUT);
     if (ret < 0) {
         LOG_ERR("Failed to enable RX (%d)", ret);
     }
@@ -259,7 +259,7 @@ int zmk_split_wired_async_init(struct zmk_split_wired_async_state *state) {
     // atomic_set_bit(&state->state, ASYNC_STATE_BIT_RXBUF0_USED);
 
     // ret = uart_rx_enable(state->uart, state->rx_bufs[0], state->rx_bufs_len,
-    //                      CONFIG_ZMK_SPLIT_WIRED_ASYNC_RX_TIMEOUT);
+    //                      CONFIG_BIRDSONG_SPLIT_WIRED_ASYNC_RX_TIMEOUT);
     // if (ret < 0) {
     //     LOG_ERR("Failed to enable RX (%d)", ret);
     //     return ret;
@@ -279,7 +279,7 @@ int zmk_split_wired_get_item(struct ring_buf *rx_buf, uint8_t *env, size_t env_s
             uint32_t peek_read = ring_buf_peek(rx_buf, (uint8_t *)&prefix, sizeof(prefix)),
             peek_read == sizeof(prefix), "Somehow read less than we expect from the RX buffer");
 
-        if (memcmp(&prefix.magic_prefix, &ZMK_SPLIT_WIRED_ENVELOPE_MAGIC_PREFIX,
+        if (memcmp(&prefix.magic_prefix, &BIRDSONG_SPLIT_WIRED_ENVELOPE_MAGIC_PREFIX,
                    sizeof(prefix.magic_prefix)) != 0) {
             uint8_t discarded_byte;
             ring_buf_get(rx_buf, &discarded_byte, 1);

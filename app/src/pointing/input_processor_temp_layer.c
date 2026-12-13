@@ -289,16 +289,16 @@ static const struct zmk_input_processor_driver_api temp_layer_driver_api = {
 #define NEEDS_KEYCODE_HANDLERS(n, ...) (DT_INST_PROP_OR(n, require_prior_idle_ms, 0) > 0)
 
 /* Event Handlers Registration */
-ZMK_LISTENER(processor_temp_layer, handle_event_dispatcher);
-ZMK_SUBSCRIPTION(processor_temp_layer, zmk_layer_state_changed);
+BIRDSONG_LISTENER(processor_temp_layer, handle_event_dispatcher);
+BIRDSONG_SUBSCRIPTION(processor_temp_layer, zmk_layer_state_changed);
 
 /* Individual Subscriptions */
 #if DT_INST_FOREACH_STATUS_OKAY_VARGS(NEEDS_POSITION_HANDLERS, ||)
-ZMK_SUBSCRIPTION(processor_temp_layer, zmk_position_state_changed);
+BIRDSONG_SUBSCRIPTION(processor_temp_layer, zmk_position_state_changed);
 #endif
 
 #if DT_INST_FOREACH_STATUS_OKAY_VARGS(NEEDS_KEYCODE_HANDLERS, ||)
-ZMK_SUBSCRIPTION(processor_temp_layer, zmk_keycode_state_changed);
+BIRDSONG_SUBSCRIPTION(processor_temp_layer, zmk_keycode_state_changed);
 #endif
 
 /* Device Instantiation */

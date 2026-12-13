@@ -7,7 +7,7 @@
  * the VDDHDIV5 channel of the &adc node and multiplies it by 5.
  */
 
-#define DT_DRV_COMPAT zmk_battery_nrf_vddh
+#define DT_DRV_COMPAT birdsong_battery_nrf_vddh
 
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>

@@ -57,4 +57,4 @@ int zmk_display_init(void);
         }                                                                                          \
         return ZMK_EV_EVENT_BUBBLE;                                                                \
     }                                                                                              \
-    ZMK_LISTENER(listener, listener##_cb);
+    BIRDSONG_LISTENER(listener, listener##_cb);

@@ -15,7 +15,7 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL)
 
 struct zis_entry {
     uint8_t reg;
@@ -126,7 +126,7 @@ int zmk_input_split_peripheral_disconnected(uint8_t reg) {
             }                                                                                      \
         }                                                                                          \
         struct zmk_split_transport_peripheral_event ev = {                                         \
-            .type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT,                         \
+            .type = BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT,                         \
             .data = {.input_event = {                                                              \
                          .reg = DT_INST_REG_ADDR(n),                                               \
                          .type = evt->type,                                                        \

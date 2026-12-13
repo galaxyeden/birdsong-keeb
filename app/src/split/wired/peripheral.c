@@ -41,10 +41,10 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #define TX_BUFFER_SIZE                                                                             \
     ((sizeof(struct event_envelope) + sizeof(struct msg_postfix)) *                                \
-     CONFIG_ZMK_SPLIT_WIRED_EVENT_BUFFER_ITEMS)
+     CONFIG_BIRDSONG_SPLIT_WIRED_EVENT_BUFFER_ITEMS)
 #define RX_BUFFER_SIZE                                                                             \
     ((sizeof(struct command_envelope) + sizeof(struct msg_postfix)) *                              \
-     CONFIG_ZMK_SPLIT_WIRED_CMD_BUFFER_ITEMS)
+     CONFIG_BIRDSONG_SPLIT_WIRED_CMD_BUFFER_ITEMS)
 
 RING_BUF_DECLARE(chosen_rx_buf, RX_BUFFER_SIZE);
 RING_BUF_DECLARE(chosen_tx_buf, TX_BUFFER_SIZE);
@@ -87,7 +87,7 @@ K_WORK_DEFINE(publish_commands, publish_commands_work);
 static void process_tx_cb(void);
 K_MSGQ_DEFINE(cmd_msg_queue, sizeof(struct zmk_split_transport_central_command), 3, 4);
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_ASYNC)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_ASYNC)
 
 uint8_t async_rx_buf[2][RX_BUFFER_SIZE / 2];
 
@@ -105,7 +105,7 @@ static struct zmk_split_wired_async_state async_state = {
 
 #endif
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_POLLING)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_POLLING)
 
 static void wired_peripheral_read_tick_cb(struct k_timer *timer) {
     zmk_split_wired_poll_in(&chosen_rx_buf, uart, NULL, process_tx_cb);
@@ -113,7 +113,7 @@ static void wired_peripheral_read_tick_cb(struct k_timer *timer) {
 
 static K_TIMER_DEFINE(wired_peripheral_read_timer, wired_peripheral_read_tick_cb, NULL);
 
-#endif // IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_POLLING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_POLLING)
 
 static void begin_rx(void) {
 #if IS_ENABLED(CONFIG_PM_DEVICE_RUNTIME)
@@ -122,22 +122,22 @@ static void begin_rx(void) {
     pm_device_action_run(uart, PM_DEVICE_ACTION_RESUME);
 #endif // IS_ENABLED(CONFIG_PM_DEVICE)
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_INTERRUPT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_INTERRUPT)
     uart_irq_rx_enable(uart);
-#elif IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_ASYNC)
+#elif IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_ASYNC)
     zmk_split_wired_async_rx(&async_state);
 #else
-    k_timer_start(&wired_peripheral_read_timer, K_TICKS(CONFIG_ZMK_SPLIT_WIRED_POLLING_RX_PERIOD),
-                  K_TICKS(CONFIG_ZMK_SPLIT_WIRED_POLLING_RX_PERIOD));
+    k_timer_start(&wired_peripheral_read_timer, K_TICKS(CONFIG_BIRDSONG_SPLIT_WIRED_POLLING_RX_PERIOD),
+                  K_TICKS(CONFIG_BIRDSONG_SPLIT_WIRED_POLLING_RX_PERIOD));
 #endif
 }
 
 #if HAS_DETECT_GPIO
 
 static void stop_rx(void) {
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_INTERRUPT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_INTERRUPT)
     uart_irq_rx_disable(uart);
-#elif IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_ASYNC)
+#elif IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_ASYNC)
     zmk_split_wired_async_rx_cancel(&async_state);
 #else
     k_timer_stop(&wired_peripheral_read_timer);
@@ -152,7 +152,7 @@ static void stop_rx(void) {
 
 #endif // HAS_DETECT_GPIO
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_INTERRUPT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_INTERRUPT)
 
 static void serial_cb(const struct device *dev, void *user_data) {
     while (uart_irq_update(dev) && uart_irq_is_pending(dev)) {
@@ -179,7 +179,7 @@ static void serial_cb(const struct device *dev, void *user_data) {
     }
 }
 
-#elif IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_POLLING)
+#elif IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_POLLING)
 
 static void send_pending_tx_work_cb(struct k_work *work) {
     zmk_split_wired_poll_out(&chosen_tx_buf, uart);
@@ -221,7 +221,7 @@ static int zmk_split_wired_peripheral_init(void) {
     gpio_pin_configure_dt(&dir_gpio, GPIO_OUTPUT_INACTIVE);
 #endif
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_INTERRUPT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_INTERRUPT)
     /* configure interrupt and callback to receive data */
     int ret = uart_irq_callback_user_data_set(uart, serial_cb, NULL);
 
@@ -236,14 +236,14 @@ static int zmk_split_wired_peripheral_init(void) {
         return ret;
     }
 
-#elif IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_ASYNC)
+#elif IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_ASYNC)
     async_state.uart = uart;
     int ret = zmk_split_wired_async_init(&async_state);
     if (ret < 0) {
         LOG_ERR("Failed to set up async wired split UART (%d)", ret);
         return ret;
     }
-#endif // IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_ASYNC)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_ASYNC)
 
 #if HAS_DETECT_GPIO
 
@@ -270,24 +270,24 @@ static int zmk_split_wired_peripheral_init(void) {
 SYS_INIT(zmk_split_wired_peripheral_init, APPLICATION, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT);
 
 static void begin_tx(void) {
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_INTERRUPT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_INTERRUPT)
     uart_irq_tx_enable(uart);
-#elif IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_ASYNC)
+#elif IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_ASYNC)
     zmk_split_wired_async_tx(&async_state);
-#elif IS_ENABLED(CONFIG_ZMK_SPLIT_WIRED_UART_MODE_POLLING)
+#elif IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_POLLING)
     k_work_submit(&send_pending_tx);
 #endif
 }
 
 static ssize_t get_payload_data_size(const struct zmk_split_transport_peripheral_event *evt) {
     switch (evt->type) {
-    case ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT:
+    case BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT:
         return sizeof(evt->data.input_event);
-    case ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT:
+    case BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT:
         return sizeof(evt->data.key_position_event);
-    case ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_SENSOR_EVENT:
+    case BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_SENSOR_EVENT:
         return sizeof(evt->data.sensor_event);
-    case ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT:
+    case BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT:
         return sizeof(evt->data.battery_event);
     default:
         return -ENOTSUP;
@@ -314,7 +314,7 @@ split_peripheral_wired_report_event(const struct zmk_split_transport_peripheral_
 
     struct event_envelope env = {.prefix =
                                      {
-                                         .magic_prefix = ZMK_SPLIT_WIRED_ENVELOPE_MAGIC_PREFIX,
+                                         .magic_prefix = BIRDSONG_SPLIT_WIRED_ENVELOPE_MAGIC_PREFIX,
                                          .payload_size = payload_size,
                                      },
                                  .payload = {
@@ -382,14 +382,14 @@ static struct zmk_split_transport_status split_peripheral_wired_get_status() {
         return (struct zmk_split_transport_status){
             .available = true,
             .enabled = true, // Track this
-            .connections = ZMK_SPLIT_TRANSPORT_CONNECTIONS_STATUS_ALL_CONNECTED,
+            .connections = BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_ALL_CONNECTED,
 
         };
     } else {
         return (struct zmk_split_transport_status){
             .available = false,
             .enabled = true, // Track this
-            .connections = ZMK_SPLIT_TRANSPORT_CONNECTIONS_STATUS_DISCONNECTED,
+            .connections = BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_DISCONNECTED,
 
         };
     }
@@ -406,8 +406,8 @@ static const struct zmk_split_transport_peripheral_api peripheral_api = {
 #endif // HAS_DETECT_GPIO
 };
 
-ZMK_SPLIT_TRANSPORT_PERIPHERAL_REGISTER(wired_peripheral, &peripheral_api,
-                                        CONFIG_ZMK_SPLIT_WIRED_PRIORITY);
+BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_REGISTER(wired_peripheral, &peripheral_api,
+                                        CONFIG_BIRDSONG_SPLIT_WIRED_PRIORITY);
 
 #if HAS_DETECT_GPIO
 
@@ -427,7 +427,7 @@ static void process_tx_cb(void) {
                                                 sizeof(struct command_envelope));
         switch (item_err) {
         case 0:
-            if (env.payload.cmd.type == ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_POLL_EVENTS) {
+            if (env.payload.cmd.type == BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_POLL_EVENTS) {
                 begin_tx();
             } else {
                 int ret = k_msgq_put(&cmd_msg_queue, &env.payload.cmd, K_NO_WAIT);

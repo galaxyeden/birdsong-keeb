@@ -52,13 +52,13 @@ struct peripheral_slot {
     struct bt_gatt_subscribe_params sensor_subscribe_params;
     struct bt_gatt_discover_params sub_discover_params;
     uint16_t run_behavior_handle;
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
     struct bt_gatt_subscribe_params batt_lvl_subscribe_params;
     struct bt_gatt_read_params batt_lvl_read_params;
-#endif /* IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING) */
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
+#endif /* IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING) */
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
     uint16_t update_hid_indicators;
-#endif // IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
     uint16_t selected_physical_layout_handle;
     uint8_t position_state[POSITION_STATE_DATA_LEN];
     uint8_t changed_positions[POSITION_STATE_DATA_LEN];
@@ -132,11 +132,11 @@ void release_peripheral_input_subs(struct bt_conn *conn) {
 static zmk_split_transport_central_status_changed_cb_t transport_status_cb;
 static bool is_enabled;
 
-static struct peripheral_slot peripherals[ZMK_SPLIT_BLE_PERIPHERAL_COUNT];
+static struct peripheral_slot peripherals[BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT];
 
 static bool is_scanning = false;
 
-static const struct bt_uuid_128 split_service_uuid = BT_UUID_INIT_128(ZMK_SPLIT_BT_SERVICE_UUID);
+static const struct bt_uuid_128 split_service_uuid = BT_UUID_INIT_128(BIRDSONG_SPLIT_BT_SERVICE_UUID);
 
 struct peripheral_event_wrapper {
     uint8_t source;
@@ -144,14 +144,14 @@ struct peripheral_event_wrapper {
 };
 
 K_MSGQ_DEFINE(peripheral_event_msgq, sizeof(struct peripheral_event_wrapper),
-              CONFIG_ZMK_SPLIT_BLE_CENTRAL_POSITION_QUEUE_SIZE, 4);
+              CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_POSITION_QUEUE_SIZE, 4);
 
 void peripheral_event_work_callback(struct k_work *work);
 
 K_WORK_DEFINE(peripheral_event_work, peripheral_event_work_callback);
 
 int peripheral_slot_index_for_conn(struct bt_conn *conn) {
-    for (int i = 0; i < ZMK_SPLIT_BLE_PERIPHERAL_COUNT; i++) {
+    for (int i = 0; i < BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT; i++) {
         if (peripherals[i].conn == conn) {
             return i;
         }
@@ -170,7 +170,7 @@ struct peripheral_slot *peripheral_slot_for_conn(struct bt_conn *conn) {
 }
 
 int release_peripheral_slot(int index) {
-    if (index < 0 || index >= ZMK_SPLIT_BLE_PERIPHERAL_COUNT) {
+    if (index < 0 || index >= BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT) {
         return -EINVAL;
     }
 
@@ -195,7 +195,7 @@ int release_peripheral_slot(int index) {
                 uint32_t position = (i * 8) + j;
                 struct peripheral_event_wrapper ev = {
                     .source = index,
-                    .event = {.type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT,
+                    .event = {.type = BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT,
                               .data = {.key_position_event = {
                                            .position = position,
                                            .pressed = false,
@@ -216,9 +216,9 @@ int release_peripheral_slot(int index) {
     slot->subscribe_params.value_handle = 0;
     slot->run_behavior_handle = 0;
     slot->selected_physical_layout_handle = 0;
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
     slot->update_hid_indicators = 0;
-#endif // IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
 
     return 0;
 }
@@ -288,7 +288,7 @@ static uint8_t split_central_sensor_notify_func(struct bt_conn *conn,
 
     struct peripheral_event_wrapper event_wrapper = {
         .source = peripheral_slot_index_for_conn(conn),
-        .event = {.type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_SENSOR_EVENT,
+        .event = {.type = BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_SENSOR_EVENT,
                   .data = {.sensor_event = {
                                .channel_data = sensor_event.channel_data[0],
                                .sensor_index = sensor_event.sensor_index,
@@ -326,7 +326,7 @@ static uint8_t peripheral_input_event_notify_cb(struct bt_conn *conn,
         if (&peripheral_input_slots[i].sub == params) {
             struct peripheral_event_wrapper event_wrapper = {
                 .source = peripheral_slot_index_for_conn(conn),
-                .event = {.type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT,
+                .event = {.type = BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT,
                           .data = {.input_event = {
                                        .reg = peripheral_input_slots[i].reg,
                                        .sync = payload.sync,
@@ -377,7 +377,7 @@ static uint8_t split_central_notify_func(struct bt_conn *conn,
                 bool pressed = slot->position_state[i] & BIT(j);
                 struct peripheral_event_wrapper ev = {
                     .source = peripheral_slot_index_for_conn(conn),
-                    .event = {.type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT,
+                    .event = {.type = BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT,
                               .data = {.key_position_event = {
                                            .position = position,
                                            .pressed = pressed,
@@ -391,7 +391,7 @@ static uint8_t split_central_notify_func(struct bt_conn *conn,
     return BT_GATT_ITER_CONTINUE;
 }
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
 
 static uint8_t split_central_battery_level_notify_func(struct bt_conn *conn,
                                                        struct bt_gatt_subscribe_params *params,
@@ -420,7 +420,7 @@ static uint8_t split_central_battery_level_notify_func(struct bt_conn *conn,
 
     struct peripheral_event_wrapper ev = {
         .source = peripheral_slot_index_for_conn(conn),
-        .event = {.type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT,
+        .event = {.type = BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT,
                   .data = {.battery_event = {
                                .level = battery_level,
                            }}}};
@@ -464,7 +464,7 @@ static uint8_t split_central_battery_level_read_func(struct bt_conn *conn, uint8
 
     struct peripheral_event_wrapper ev = {
         .source = peripheral_slot_index_for_conn(conn),
-        .event = {.type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT,
+        .event = {.type = BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT,
                   .data = {.battery_event = {
                                .level = battery_level,
                            }}}};
@@ -475,7 +475,7 @@ static uint8_t split_central_battery_level_read_func(struct bt_conn *conn, uint8
     return BT_GATT_ITER_CONTINUE;
 }
 
-#endif /* IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING) */
+#endif /* IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING) */
 
 static int split_central_subscribe(struct bt_conn *conn, struct bt_gatt_subscribe_params *params) {
     atomic_set(params->flags, BT_GATT_SUBSCRIBE_FLAG_NO_RESUB);
@@ -523,7 +523,7 @@ static int update_peripheral_selected_layout(struct peripheral_slot *slot, uint8
 
 static void update_peripherals_selected_physical_layout(struct k_work *_work) {
     uint8_t layout_idx = zmk_physical_layouts_get_selected();
-    for (int i = 0; i < ZMK_SPLIT_BLE_PERIPHERAL_COUNT; i++) {
+    for (int i = 0; i < BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT; i++) {
         if (peripherals[i].state != PERIPHERAL_SLOT_STATE_CONNECTED) {
             continue;
         }
@@ -559,7 +559,7 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
     case BT_GATT_DISCOVER_CHARACTERISTIC: {
         const struct bt_uuid *chrc_uuid = ((struct bt_gatt_chrc *)attr->user_data)->uuid;
 
-        if (bt_uuid_cmp(chrc_uuid, BT_UUID_DECLARE_128(ZMK_SPLIT_BT_CHAR_POSITION_STATE_UUID)) ==
+        if (bt_uuid_cmp(chrc_uuid, BT_UUID_DECLARE_128(BIRDSONG_SPLIT_BT_CHAR_POSITION_STATE_UUID)) ==
             0) {
             LOG_DBG("Found position state characteristic");
             slot->subscribe_params.disc_params = &slot->sub_discover_params;
@@ -570,7 +570,7 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
             split_central_subscribe(conn, &slot->subscribe_params);
 #if BIRDSONG_KEYMAP_HAS_SENSORS
         } else if (bt_uuid_cmp(chrc_uuid,
-                               BT_UUID_DECLARE_128(ZMK_SPLIT_BT_CHAR_SENSOR_STATE_UUID)) == 0) {
+                               BT_UUID_DECLARE_128(BIRDSONG_SPLIT_BT_CHAR_SENSOR_STATE_UUID)) == 0) {
             slot->discover_params.uuid = NULL;
             slot->discover_params.start_handle = attr->handle + 2;
             slot->discover_params.type = BT_GATT_DISCOVER_CHARACTERISTIC;
@@ -583,7 +583,7 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
             split_central_subscribe(conn, &slot->sensor_subscribe_params);
 #endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 #if IS_ENABLED(CONFIG_BIRDSONG_INPUT_SPLIT)
-        } else if (bt_uuid_cmp(chrc_uuid, BT_UUID_DECLARE_128(ZMK_SPLIT_BT_INPUT_EVENT_UUID)) ==
+        } else if (bt_uuid_cmp(chrc_uuid, BT_UUID_DECLARE_128(BIRDSONG_SPLIT_BT_INPUT_EVENT_UUID)) ==
                    0) {
             LOG_DBG("Found an input characteristic");
             struct peripheral_input_slot *input_slot;
@@ -604,23 +604,23 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
             }
 #endif // IS_ENABLED(CONFIG_BIRDSONG_INPUT_SPLIT)
         } else if (bt_uuid_cmp(chrc_uuid,
-                               BT_UUID_DECLARE_128(ZMK_SPLIT_BT_CHAR_RUN_BEHAVIOR_UUID)) == 0) {
+                               BT_UUID_DECLARE_128(BIRDSONG_SPLIT_BT_CHAR_RUN_BEHAVIOR_UUID)) == 0) {
             LOG_DBG("Found run behavior handle");
             slot->discover_params.uuid = NULL;
             slot->discover_params.start_handle = attr->handle + 2;
             slot->run_behavior_handle = bt_gatt_attr_value_handle(attr);
         } else if (!bt_uuid_cmp(((struct bt_gatt_chrc *)attr->user_data)->uuid,
-                                BT_UUID_DECLARE_128(ZMK_SPLIT_BT_SELECT_PHYS_LAYOUT_UUID))) {
+                                BT_UUID_DECLARE_128(BIRDSONG_SPLIT_BT_SELECT_PHYS_LAYOUT_UUID))) {
             LOG_DBG("Found select physical layout handle");
             slot->selected_physical_layout_handle = bt_gatt_attr_value_handle(attr);
             k_work_submit(&update_peripherals_selected_layouts_work);
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
         } else if (!bt_uuid_cmp(((struct bt_gatt_chrc *)attr->user_data)->uuid,
-                                BT_UUID_DECLARE_128(ZMK_SPLIT_BT_UPDATE_HID_INDICATORS_UUID))) {
+                                BT_UUID_DECLARE_128(BIRDSONG_SPLIT_BT_UPDATE_HID_INDICATORS_UUID))) {
             LOG_DBG("Found update HID indicators handle");
             slot->update_hid_indicators = bt_gatt_attr_value_handle(attr);
-#endif // IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
         } else if (!bt_uuid_cmp(((struct bt_gatt_chrc *)attr->user_data)->uuid,
                                 BT_UUID_BAS_BATTERY_LEVEL)) {
             LOG_DBG("Found battery level characteristics");
@@ -636,7 +636,7 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
             slot->batt_lvl_read_params.single.handle = bt_gatt_attr_value_handle(attr);
             slot->batt_lvl_read_params.single.offset = 0;
             bt_gatt_read(conn, &slot->batt_lvl_read_params);
-#endif /* IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING) */
+#endif /* IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING) */
         }
         break;
     }
@@ -692,12 +692,12 @@ static uint8_t split_central_chrc_discovery_func(struct bt_conn *conn,
     subscribed = subscribed && slot->sensor_subscribe_params.value_handle;
 #endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
     subscribed = subscribed && slot->update_hid_indicators;
-#endif // IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
     subscribed = subscribed && slot->batt_lvl_subscribe_params.value_handle;
-#endif /* IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING) */
+#endif /* IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING) */
 #if IS_ENABLED(CONFIG_BIRDSONG_INPUT_SPLIT)
     for (size_t i = 0; i < ARRAY_SIZE(peripheral_input_slots); i++) {
         if (input_slot_is_open(i) || input_slot_is_pending(i)) {
@@ -727,7 +727,7 @@ static uint8_t split_central_service_discovery_func(struct bt_conn *conn,
         return BT_GATT_ITER_STOP;
     }
 
-    if (bt_uuid_cmp(slot->discover_params.uuid, BT_UUID_DECLARE_128(ZMK_SPLIT_BT_SERVICE_UUID)) !=
+    if (bt_uuid_cmp(slot->discover_params.uuid, BT_UUID_DECLARE_128(BIRDSONG_SPLIT_BT_SERVICE_UUID)) !=
         0) {
         LOG_DBG("Found other service");
         return BT_GATT_ITER_CONTINUE;
@@ -815,8 +815,8 @@ static bool split_central_eir_found(const bt_addr_le_t *addr) {
 
     LOG_DBG("Initiating new connection");
     struct bt_le_conn_param *param =
-        BT_LE_CONN_PARAM(CONFIG_ZMK_SPLIT_BLE_PREF_INT, CONFIG_ZMK_SPLIT_BLE_PREF_INT,
-                         CONFIG_ZMK_SPLIT_BLE_PREF_LATENCY, CONFIG_ZMK_SPLIT_BLE_PREF_TIMEOUT);
+        BT_LE_CONN_PARAM(CONFIG_BIRDSONG_SPLIT_BLE_PREF_INT, CONFIG_BIRDSONG_SPLIT_BLE_PREF_INT,
+                         CONFIG_BIRDSONG_SPLIT_BLE_PREF_LATENCY, CONFIG_BIRDSONG_SPLIT_BLE_PREF_TIMEOUT);
     err = bt_conn_le_create(addr, BT_CONN_LE_CREATE_CONN, param, &slot->conn);
     if (err < 0) {
         LOG_ERR("Create conn failed (err %d) (create conn? 0x%04x)", err, BT_HCI_OP_LE_CREATE_CONN);
@@ -849,12 +849,12 @@ static bool split_central_eir_parse(struct bt_data *data, void *user_data) {
                 continue;
             }
 
-            if (bt_uuid_cmp(&uuid.uuid, BT_UUID_DECLARE_128(ZMK_SPLIT_BT_SERVICE_UUID)) != 0) {
+            if (bt_uuid_cmp(&uuid.uuid, BT_UUID_DECLARE_128(BIRDSONG_SPLIT_BT_SERVICE_UUID)) != 0) {
                 char uuid_str[BT_UUID_STR_LEN];
                 char service_uuid_str[BT_UUID_STR_LEN];
 
                 bt_uuid_to_str(&uuid.uuid, uuid_str, sizeof(uuid_str));
-                bt_uuid_to_str(BT_UUID_DECLARE_128(ZMK_SPLIT_BT_SERVICE_UUID), service_uuid_str,
+                bt_uuid_to_str(BT_UUID_DECLARE_128(BIRDSONG_SPLIT_BT_SERVICE_UUID), service_uuid_str,
                                sizeof(service_uuid_str));
                 LOG_DBG("UUID %s does not match split UUID: %s", uuid_str, service_uuid_str);
                 continue;
@@ -896,7 +896,7 @@ static int start_scanning(void) {
 
     // If all the devices are connected, there is no need to scan.
     bool has_unconnected = false;
-    for (int i = 0; i < CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS; i++) {
+    for (int i = 0; i < CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_PERIPHERALS; i++) {
         if (peripherals[i].conn == NULL) {
             has_unconnected = true;
             break;
@@ -956,17 +956,17 @@ static void split_central_disconnected(struct bt_conn *conn, uint8_t reason) {
 
     LOG_DBG("Disconnected: %s (reason %d)", addr, reason);
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
     struct peripheral_event_wrapper ev = {
         .source = peripheral_slot_index_for_conn(conn),
-        .event = {.type = ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT,
+        .event = {.type = BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT,
                   .data = {.battery_event = {
                                .level = 0,
                            }}}};
 
     k_msgq_put(&peripheral_event_msgq, &ev, K_NO_WAIT);
     k_work_submit(&peripheral_event_work);
-#endif // IS_ENABLED(CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
 
 #if IS_ENABLED(CONFIG_BIRDSONG_INPUT_SPLIT)
     release_peripheral_input_subs(conn);
@@ -1010,7 +1010,7 @@ static struct bt_conn_cb conn_callbacks = {
 };
 
 K_THREAD_STACK_DEFINE(split_central_split_run_q_stack,
-                      CONFIG_ZMK_SPLIT_BLE_CENTRAL_SPLIT_RUN_STACK_SIZE);
+                      CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_SPLIT_RUN_STACK_SIZE);
 
 struct k_work_q split_central_split_run_q;
 
@@ -1020,7 +1020,7 @@ struct central_cmd_wrapper {
 };
 
 K_MSGQ_DEFINE(zmk_split_central_split_run_msgq, sizeof(struct central_cmd_wrapper),
-              CONFIG_ZMK_SPLIT_BLE_CENTRAL_SPLIT_RUN_QUEUE_SIZE, 4);
+              CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_SPLIT_RUN_QUEUE_SIZE, 4);
 
 void split_central_split_run_callback(struct k_work *work) {
     struct central_cmd_wrapper payload_wrapper;
@@ -1034,7 +1034,7 @@ void split_central_split_run_callback(struct k_work *work) {
         }
 
         switch (payload_wrapper.cmd.type) {
-        case ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_INVOKE_BEHAVIOR: {
+        case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_INVOKE_BEHAVIOR: {
             if (!peripherals[payload_wrapper.source].run_behavior_handle) {
                 LOG_ERR("Run behavior handle not found");
                 continue;
@@ -1066,13 +1066,13 @@ void split_central_split_run_callback(struct k_work *work) {
             }
             break;
         }
-        case ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_PHYSICAL_LAYOUT:
+        case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_PHYSICAL_LAYOUT:
             update_peripheral_selected_layout(
                 &peripherals[payload_wrapper.source],
                 payload_wrapper.cmd.data.set_physical_layout.layout_idx);
             break;
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
-        case ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_HID_INDICATORS:
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
+        case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_HID_INDICATORS:
             LOG_WRN("do the indicators dance");
             if (peripherals[payload_wrapper.source].update_hid_indicators == 0) {
                 // It appears that sometimes the peripheral is considered connected
@@ -1092,7 +1092,7 @@ void split_central_split_run_callback(struct k_work *work) {
                 LOG_ERR("Failed to write HID indicator characteristic (err %d)", err);
             }
             break;
-#endif // IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
         default:
             LOG_WRN("Unsupported wrapped central command type %d", payload_wrapper.cmd.type);
             return;
@@ -1164,8 +1164,8 @@ static int zmk_split_bt_central_listener_cb(const zmk_event_t *eh) {
     return ZMK_EV_EVENT_BUBBLE;
 }
 
-ZMK_LISTENER(zmk_split_bt_central, zmk_split_bt_central_listener_cb);
-ZMK_SUBSCRIPTION(zmk_split_bt_central, zmk_physical_layout_selection_changed);
+BIRDSONG_LISTENER(zmk_split_bt_central, zmk_split_bt_central_listener_cb);
+BIRDSONG_SUBSCRIPTION(zmk_split_bt_central, zmk_physical_layout_selection_changed);
 
 static int split_central_bt_send_command(uint8_t source,
                                          struct zmk_split_transport_central_command cmd) {
@@ -1174,13 +1174,13 @@ static int split_central_bt_send_command(uint8_t source,
     }
 
     switch (cmd.type) {
-    case ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_HID_INDICATORS:
-    case ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_PHYSICAL_LAYOUT:
-    case ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_INVOKE_BEHAVIOR: {
+    case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_HID_INDICATORS:
+    case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_PHYSICAL_LAYOUT:
+    case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_INVOKE_BEHAVIOR: {
         struct central_cmd_wrapper wrapper = {.source = source, .cmd = cmd};
         return split_bt_invoke_behavior_payload(wrapper);
     }
-    case ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_POLL_EVENTS:
+    case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_POLL_EVENTS:
         return -ENOTSUP;
     default:
         return -ENOTSUP;
@@ -1191,7 +1191,7 @@ static int split_central_bt_send_command(uint8_t source,
 
 static int split_central_bt_get_available_source_ids(uint8_t *sources) {
     int count = 0;
-    for (int i = 0; i < ZMK_SPLIT_BLE_PERIPHERAL_COUNT; i++) {
+    for (int i = 0; i < BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT; i++) {
         if (peripherals[i].state != PERIPHERAL_SLOT_STATE_CONNECTED) {
             continue;
         }
@@ -1212,7 +1212,7 @@ static int split_central_bt_set_enabled(bool enabled) {
             LOG_WRN("Failed to stop scanning for peripherals (%d)", err);
         }
 
-        for (int i = 0; i < ZMK_SPLIT_BLE_PERIPHERAL_COUNT; i++) {
+        for (int i = 0; i < BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT; i++) {
             if (peripherals[i].state != PERIPHERAL_SLOT_STATE_CONNECTED) {
                 continue;
             }
@@ -1234,18 +1234,18 @@ split_central_bt_set_status_callback(zmk_split_transport_central_status_changed_
 }
 
 static struct zmk_split_transport_status split_central_bt_get_status() {
-    uint8_t _source_ids[ZMK_SPLIT_BLE_PERIPHERAL_COUNT];
+    uint8_t _source_ids[BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT];
 
     int count = split_central_bt_get_available_source_ids(_source_ids);
 
     enum zmk_split_transport_connections_status conn_status;
 
     if (count == 0) {
-        conn_status = ZMK_SPLIT_TRANSPORT_CONNECTIONS_STATUS_DISCONNECTED;
-    } else if (count == ZMK_SPLIT_BLE_PERIPHERAL_COUNT) {
-        conn_status = ZMK_SPLIT_TRANSPORT_CONNECTIONS_STATUS_ALL_CONNECTED;
+        conn_status = BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_DISCONNECTED;
+    } else if (count == BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT) {
+        conn_status = BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_ALL_CONNECTED;
     } else {
-        conn_status = ZMK_SPLIT_TRANSPORT_CONNECTIONS_STATUS_SOME_CONNECTED;
+        conn_status = BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_SOME_CONNECTED;
     }
 
     return (struct zmk_split_transport_status){
@@ -1263,7 +1263,7 @@ static const struct zmk_split_transport_central_api central_api = {
     .get_status = split_central_bt_get_status,
 };
 
-ZMK_SPLIT_TRANSPORT_CENTRAL_REGISTER(bt_central, &central_api, CONFIG_ZMK_SPLIT_BLE_PRIORITY);
+BIRDSONG_SPLIT_TRANSPORT_CENTRAL_REGISTER(bt_central, &central_api, CONFIG_BIRDSONG_SPLIT_BLE_PRIORITY);
 
 static void notify_transport_status(void) {
     if (transport_status_cb) {

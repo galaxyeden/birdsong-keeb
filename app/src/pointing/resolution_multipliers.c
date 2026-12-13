@@ -43,7 +43,7 @@ void zmk_pointing_resolution_multipliers_set_profile(struct zmk_pointing_resolut
 }
 
 void zmk_pointing_resolution_multipliers_process_report(
-    struct zmk_hid_mouse_resolution_feature_report_body *report,
+    struct birdsong_hid_mouse_resolution_feature_report_body *report,
     struct zmk_endpoint_instance endpoint) {
     struct zmk_pointing_resolution_multipliers vals = {
         .wheel = report->wheel_res,

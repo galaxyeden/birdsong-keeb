@@ -28,7 +28,7 @@ struct indicator_led_child_config {
     size_t leds_len;
     const struct led_dt_spec *leds;
 
-    zmk_hid_indicators_t indicator;
+    birdsong_hid_indicators_t indicator;
     uint8_t active_brightness;
     uint8_t inactive_brightness;
     uint8_t disconnected_brightness;
@@ -41,8 +41,8 @@ struct indicator_led_config {
 };
 
 struct indicator_led_data {
-    enum zmk_activity_state activity_state;
-    zmk_hid_indicators_t indicators;
+    enum birdsong_activity_state activity_state;
+    birdsong_hid_indicators_t indicators;
     bool usb_powered;
     bool pm_suspended;
     bool endpoint_connected;
@@ -61,13 +61,13 @@ static bool is_led_disabled(const struct indicator_led_child_config *config,
     }
 
     switch (data->activity_state) {
-    case ZMK_ACTIVITY_ACTIVE:
+    case BIRDSONG_ACTIVITY_ACTIVE:
         return false;
 
-    case ZMK_ACTIVITY_IDLE:
+    case BIRDSONG_ACTIVITY_IDLE:
         return !config->on_while_idle;
 
-    case ZMK_ACTIVITY_SLEEP:
+    case BIRDSONG_ACTIVITY_SLEEP:
         return true;
     }
 
@@ -111,8 +111,8 @@ static int update_device(const struct device *dev) {
     const struct indicator_led_config *config = dev->config;
     struct indicator_led_data *data = dev->data;
 
-    data->activity_state = zmk_activity_get_state();
-    data->indicators = zmk_hid_indicators_get_current_profile();
+    data->activity_state = birdsong_activity_get_state();
+    data->indicators = birdsong_hid_indicators_get_current_profile();
     data->usb_powered = birdsong_usb_is_powered();
     data->endpoint_connected = zmk_endpoint_is_connected();
 
@@ -151,11 +151,11 @@ static int indicator_led_event_listener(const zmk_event_t *eh) {
 
 static int indicator_led_init(const struct device *dev) { return update_device(dev); }
 
-ZMK_LISTENER(indicator_led, indicator_led_event_listener);
-ZMK_SUBSCRIPTION(indicator_led, zmk_activity_state_changed);
-ZMK_SUBSCRIPTION(indicator_led, zmk_hid_indicators_changed);
-ZMK_SUBSCRIPTION(indicator_led, birdsong_usb_conn_state_changed);
-ZMK_SUBSCRIPTION(indicator_led, zmk_endpoint_changed);
+BIRDSONG_LISTENER(indicator_led, indicator_led_event_listener);
+BIRDSONG_SUBSCRIPTION(indicator_led, birdsong_activity_state_changed);
+BIRDSONG_SUBSCRIPTION(indicator_led, birdsong_hid_indicators_changed);
+BIRDSONG_SUBSCRIPTION(indicator_led, birdsong_usb_conn_state_changed);
+BIRDSONG_SUBSCRIPTION(indicator_led, zmk_endpoint_changed);
 
 #if IS_ENABLED(CONFIG_PM_DEVICE)
 
@@ -211,7 +211,7 @@ static int indicator_led_init_pm_action(const struct device *dev, enum pm_device
     };                                                                                             \
                                                                                                    \
     static struct indicator_led_data indicator_led_data_##n = {                                    \
-        .activity_state = ZMK_ACTIVITY_ACTIVE,                                                     \
+        .activity_state = BIRDSONG_ACTIVITY_ACTIVE,                                                     \
         .indicators = 0,                                                                           \
         .usb_powered = true,                                                                       \
         .pm_suspended = false,                                                                     \

@@ -10,8 +10,8 @@
 #include <birdsong/event_manager.h>
 #include <birdsong/activity.h>
 
-struct zmk_activity_state_changed {
-    enum zmk_activity_state state;
+struct birdsong_activity_state_changed {
+    enum birdsong_activity_state state;
 };
 
-ZMK_EVENT_DECLARE(zmk_activity_state_changed);
+ZMK_EVENT_DECLARE(birdsong_activity_state_changed);

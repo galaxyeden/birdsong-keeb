@@ -283,7 +283,7 @@ static inline int press_combo_behavior(int combo_idx, const struct combo_cfg *co
     struct zmk_behavior_binding_event event = {
         .position = ZMK_VIRTUAL_KEY_POSITION_COMBO(combo_idx),
         .timestamp = timestamp,
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
         .source = ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL,
 #endif
     };
@@ -298,7 +298,7 @@ static inline int release_combo_behavior(int combo_idx, const struct combo_cfg *
     struct zmk_behavior_binding_event event = {
         .position = ZMK_VIRTUAL_KEY_POSITION_COMBO(combo_idx),
         .timestamp = timestamp,
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
         .source = ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL,
 #endif
     };
@@ -516,9 +516,9 @@ int behavior_combo_listener(const zmk_event_t *eh) {
     return ZMK_EV_EVENT_BUBBLE;
 }
 
-ZMK_LISTENER(combo, behavior_combo_listener);
-ZMK_SUBSCRIPTION(combo, zmk_position_state_changed);
-ZMK_SUBSCRIPTION(combo, zmk_keycode_state_changed);
+BIRDSONG_LISTENER(combo, behavior_combo_listener);
+BIRDSONG_SUBSCRIPTION(combo, zmk_position_state_changed);
+BIRDSONG_SUBSCRIPTION(combo, zmk_keycode_state_changed);
 
 static int combo_init(void) {
     for (size_t i = 0; i < CONFIG_ZMK_COMBO_MAX_PRESSED_COMBOS; i++) {

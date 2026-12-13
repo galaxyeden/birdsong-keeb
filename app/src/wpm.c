@@ -79,7 +79,7 @@ static int wpm_init(void) {
     return 0;
 }
 
-ZMK_LISTENER(wpm, wpm_event_listener);
-ZMK_SUBSCRIPTION(wpm, zmk_keycode_state_changed);
+BIRDSONG_LISTENER(wpm, wpm_event_listener);
+BIRDSONG_SUBSCRIPTION(wpm, zmk_keycode_state_changed);
 
 SYS_INIT(wpm_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

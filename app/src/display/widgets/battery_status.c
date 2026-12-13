@@ -68,10 +68,10 @@ void battery_status_update_cb(struct battery_status_state state) {
 }
 
 static struct battery_status_state battery_status_get_state(const zmk_event_t *eh) {
-    const struct zmk_battery_state_changed *ev = as_zmk_battery_state_changed(eh);
+    const struct birdsong_battery_state_changed *ev = as_birdsong_battery_state_changed(eh);
 
     return (struct battery_status_state){
-        .level = (ev != NULL) ? ev->state_of_charge : zmk_battery_state_of_charge(),
+        .level = (ev != NULL) ? ev->state_of_charge : birdsong_battery_state_of_charge(),
 #if IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT)
         .usb_present = birdsong_usb_is_powered(),
 #endif /* IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT) */
@@ -81,9 +81,9 @@ static struct battery_status_state battery_status_get_state(const zmk_event_t *e
 ZMK_DISPLAY_WIDGET_LISTENER(widget_battery_status, struct battery_status_state,
                             battery_status_update_cb, battery_status_get_state)
 
-ZMK_SUBSCRIPTION(widget_battery_status, zmk_battery_state_changed);
+BIRDSONG_SUBSCRIPTION(widget_battery_status, birdsong_battery_state_changed);
 #if IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT)
-ZMK_SUBSCRIPTION(widget_battery_status, birdsong_usb_conn_state_changed);
+BIRDSONG_SUBSCRIPTION(widget_battery_status, birdsong_usb_conn_state_changed);
 #endif /* IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT) */
 
 int zmk_widget_battery_status_init(struct zmk_widget_battery_status *widget, lv_obj_t *parent) {

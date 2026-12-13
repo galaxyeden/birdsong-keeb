@@ -38,7 +38,7 @@ bool is_usb_power_present(void) {
 #endif /* IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT) */
 }
 
-static enum zmk_activity_state activity_state;
+static enum birdsong_activity_state activity_state;
 
 static uint32_t activity_last_uptime;
 
@@ -49,11 +49,11 @@ static uint32_t activity_last_uptime;
 #endif
 
 int raise_event(void) {
-    return raise_zmk_activity_state_changed(
-        (struct zmk_activity_state_changed){.state = activity_state});
+    return raise_birdsong_activity_state_changed(
+        (struct birdsong_activity_state_changed){.state = activity_state});
 }
 
-int set_state(enum zmk_activity_state state) {
+int set_state(enum birdsong_activity_state state) {
     if (activity_state == state)
         return 0;
 
@@ -61,12 +61,12 @@ int set_state(enum zmk_activity_state state) {
     return raise_event();
 }
 
-enum zmk_activity_state zmk_activity_get_state(void) { return activity_state; }
+enum birdsong_activity_state birdsong_activity_get_state(void) { return activity_state; }
 
 static int note_activity(void) {
     activity_last_uptime = k_uptime_get();
 
-    return set_state(ZMK_ACTIVITY_ACTIVE);
+    return set_state(BIRDSONG_ACTIVITY_ACTIVE);
 }
 
 static int activity_event_listener(const zmk_event_t *eh) { return note_activity(); }
@@ -77,7 +77,7 @@ void activity_work_handler(struct k_work *work) {
 #if IS_ENABLED(CONFIG_ZMK_SLEEP)
     if (inactive_time > MAX_SLEEP_MS && !is_usb_power_present()) {
         // Put devices in suspend power mode before sleeping
-        set_state(ZMK_ACTIVITY_SLEEP);
+        set_state(BIRDSONG_ACTIVITY_SLEEP);
 
         if (zmk_pm_suspend_devices() < 0) {
             LOG_ERR("Failed to suspend all the devices");
@@ -89,7 +89,7 @@ void activity_work_handler(struct k_work *work) {
     } else
 #endif /* IS_ENABLED(CONFIG_ZMK_SLEEP) */
         if (inactive_time > MAX_IDLE_MS) {
-            set_state(ZMK_ACTIVITY_IDLE);
+            set_state(BIRDSONG_ACTIVITY_IDLE);
         }
 }
 
@@ -106,9 +106,9 @@ static int activity_init(void) {
     return 0;
 }
 
-ZMK_LISTENER(activity, activity_event_listener);
-ZMK_SUBSCRIPTION(activity, zmk_position_state_changed);
-ZMK_SUBSCRIPTION(activity, zmk_sensor_event);
+BIRDSONG_LISTENER(activity, activity_event_listener);
+BIRDSONG_SUBSCRIPTION(activity, zmk_position_state_changed);
+BIRDSONG_SUBSCRIPTION(activity, zmk_sensor_event);
 
 #if IS_ENABLED(CONFIG_ZMK_POINTING)
 

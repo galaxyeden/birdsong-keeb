@@ -65,7 +65,7 @@ static const struct bt_gatt_cpf aux_level_cpf = {
         BT_GATT_CPF(&aux_level_cpf), BT_GATT_CUD(PERIPH_CUD(i), BT_GATT_PERM_READ),
 
 BT_GATT_SERVICE_DEFINE(bas_aux, BT_GATT_PRIMARY_SERVICE(BT_UUID_BAS),
-                       LISTIFY(CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS, PERIPH_BATT_LEVEL_ATTRS,
+                       LISTIFY(CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_PERIPHERALS, PERIPH_BATT_LEVEL_ATTRS,
                                ()));
 
 int peripheral_batt_lvl_listener(const zmk_event_t *eh) {
@@ -75,7 +75,7 @@ int peripheral_batt_lvl_listener(const zmk_event_t *eh) {
         return ZMK_EV_EVENT_BUBBLE;
     };
 
-    if (ev->source >= CONFIG_ZMK_SPLIT_BLE_CENTRAL_PERIPHERALS) {
+    if (ev->source >= CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_PERIPHERALS) {
         LOG_WRN("Got battery level event for an out of range peripheral index");
         return ZMK_EV_EVENT_BUBBLE;
     }
@@ -94,5 +94,5 @@ int peripheral_batt_lvl_listener(const zmk_event_t *eh) {
     return ZMK_EV_EVENT_BUBBLE;
 };
 
-ZMK_LISTENER(peripheral_batt_lvl_listener, peripheral_batt_lvl_listener);
-ZMK_SUBSCRIPTION(peripheral_batt_lvl_listener, zmk_peripheral_battery_state_changed);
+BIRDSONG_LISTENER(peripheral_batt_lvl_listener, peripheral_batt_lvl_listener);
+BIRDSONG_SUBSCRIPTION(peripheral_batt_lvl_listener, zmk_peripheral_battery_state_changed);

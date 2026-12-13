@@ -98,7 +98,7 @@
 #define HID_PHYSICAL_MAX8(a) HID_ITEM(HID_ITEM_TAG_PHYSICAL_MAX, HID_ITEM_TYPE_GLOBAL, 1), a
 #endif
 
-static const uint8_t zmk_hid_report_desc[] = {
+static const uint8_t birdsong_hid_report_desc[] = {
     HID_USAGE_PAGE(HID_USAGE_GEN_DESKTOP),
     HID_USAGE(HID_USAGE_GD_KEYBOARD),
     HID_COLLECTION(HID_COLLECTION_APPLICATION),
@@ -259,19 +259,19 @@ static const uint8_t zmk_hid_report_desc[] = {
 
 #if IS_ENABLED(CONFIG_ZMK_HID_REPORT_TYPE_HKRO) &&                                                 \
     CONFIG_ZMK_HID_KEYBOARD_REPORT_SIZE == HID_BOOT_KEY_LEN
-typedef struct zmk_hid_keyboard_report_body zmk_hid_boot_report_t;
+typedef struct birdsong_hid_keyboard_report_body birdsong_hid_boot_report_t;
 #else
-struct zmk_hid_boot_report {
+struct birdsong_hid_boot_report {
     zmk_mod_flags_t modifiers;
     uint8_t _reserved;
     uint8_t keys[HID_BOOT_KEY_LEN];
 } __packed;
 
-typedef struct zmk_hid_boot_report zmk_hid_boot_report_t;
+typedef struct birdsong_hid_boot_report birdsong_hid_boot_report_t;
 #endif
 #endif // HID_MODE_KEYBOARD
 
-struct zmk_hid_keyboard_report_body {
+struct birdsong_hid_keyboard_report_body {
     zmk_mod_flags_t modifiers;
     uint8_t _reserved;
 #if IS_ENABLED(CONFIG_ZMK_HID_REPORT_TYPE_NKRO)
@@ -281,21 +281,21 @@ struct zmk_hid_keyboard_report_body {
 #endif
 } __packed;
 
-struct zmk_hid_keyboard_report {
+struct birdsong_hid_keyboard_report {
     uint8_t report_id;
-    struct zmk_hid_keyboard_report_body body;
+    struct birdsong_hid_keyboard_report_body body;
 } __packed;
 
-struct zmk_hid_led_report_body {
+struct birdsong_hid_led_report_body {
     uint8_t leds;
 } __packed;
 
-struct zmk_hid_led_report {
+struct birdsong_hid_led_report {
     uint8_t report_id;
-    struct zmk_hid_led_report_body body;
+    struct birdsong_hid_led_report_body body;
 } __packed;
 
-struct zmk_hid_consumer_report_body {
+struct birdsong_hid_consumer_report_body {
 #if IS_ENABLED(CONFIG_ZMK_HID_CONSUMER_REPORT_USAGES_BASIC)
     uint8_t keys[CONFIG_ZMK_HID_CONSUMER_REPORT_SIZE];
 #elif IS_ENABLED(CONFIG_ZMK_HID_CONSUMER_REPORT_USAGES_FULL)
@@ -303,13 +303,13 @@ struct zmk_hid_consumer_report_body {
 #endif
 } __packed;
 
-struct zmk_hid_consumer_report {
+struct birdsong_hid_consumer_report {
     uint8_t report_id;
-    struct zmk_hid_consumer_report_body body;
+    struct birdsong_hid_consumer_report_body body;
 } __packed;
 
 #if IS_ENABLED(CONFIG_ZMK_POINTING)
-struct zmk_hid_mouse_report_body {
+struct birdsong_hid_mouse_report_body {
     zmk_mouse_button_flags_t buttons;
     int16_t d_x;
     int16_t d_y;
@@ -317,81 +317,81 @@ struct zmk_hid_mouse_report_body {
     int16_t d_scroll_x;
 } __packed;
 
-struct zmk_hid_mouse_report {
+struct birdsong_hid_mouse_report {
     uint8_t report_id;
-    struct zmk_hid_mouse_report_body body;
+    struct birdsong_hid_mouse_report_body body;
 } __packed;
 
 #if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
 
-struct zmk_hid_mouse_resolution_feature_report_body {
+struct birdsong_hid_mouse_resolution_feature_report_body {
     uint8_t wheel_res : 4;
     uint8_t hwheel_res : 4;
 } __packed;
 
-struct zmk_hid_mouse_resolution_feature_report {
+struct birdsong_hid_mouse_resolution_feature_report {
     uint8_t report_id;
-    struct zmk_hid_mouse_resolution_feature_report_body body;
+    struct birdsong_hid_mouse_resolution_feature_report_body body;
 } __packed;
 
 #endif // IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
 
 #endif // IS_ENABLED(CONFIG_ZMK_POINTING)
 
-zmk_mod_flags_t zmk_hid_get_explicit_mods(void);
-int zmk_hid_register_mod(zmk_mod_t modifier);
-int zmk_hid_unregister_mod(zmk_mod_t modifier);
-bool zmk_hid_mod_is_pressed(zmk_mod_t modifier);
+zmk_mod_flags_t birdsong_hid_get_explicit_mods(void);
+int birdsong_hid_register_mod(zmk_mod_t modifier);
+int birdsong_hid_unregister_mod(zmk_mod_t modifier);
+bool birdsong_hid_mod_is_pressed(zmk_mod_t modifier);
 
-int zmk_hid_register_mods(zmk_mod_flags_t explicit_modifiers);
-int zmk_hid_unregister_mods(zmk_mod_flags_t explicit_modifiers);
-int zmk_hid_implicit_modifiers_press(zmk_mod_flags_t implicit_modifiers);
-int zmk_hid_implicit_modifiers_release(void);
-int zmk_hid_masked_modifiers_set(zmk_mod_flags_t masked_modifiers);
-int zmk_hid_masked_modifiers_clear(void);
+int birdsong_hid_register_mods(zmk_mod_flags_t explicit_modifiers);
+int birdsong_hid_unregister_mods(zmk_mod_flags_t explicit_modifiers);
+int birdsong_hid_implicit_modifiers_press(zmk_mod_flags_t implicit_modifiers);
+int birdsong_hid_implicit_modifiers_release(void);
+int birdsong_hid_masked_modifiers_set(zmk_mod_flags_t masked_modifiers);
+int birdsong_hid_masked_modifiers_clear(void);
 
-int zmk_hid_keyboard_press(zmk_key_t key);
-int zmk_hid_keyboard_release(zmk_key_t key);
-void zmk_hid_keyboard_clear(void);
-bool zmk_hid_keyboard_is_pressed(zmk_key_t key);
+int birdsong_hid_keyboard_press(zmk_key_t key);
+int birdsong_hid_keyboard_release(zmk_key_t key);
+void birdsong_hid_keyboard_clear(void);
+bool birdsong_hid_keyboard_is_pressed(zmk_key_t key);
 
-int zmk_hid_consumer_press(zmk_key_t key);
-int zmk_hid_consumer_release(zmk_key_t key);
-void zmk_hid_consumer_clear(void);
-bool zmk_hid_consumer_is_pressed(zmk_key_t key);
+int birdsong_hid_consumer_press(zmk_key_t key);
+int birdsong_hid_consumer_release(zmk_key_t key);
+void birdsong_hid_consumer_clear(void);
+bool birdsong_hid_consumer_is_pressed(zmk_key_t key);
 
-int zmk_hid_press(uint32_t usage);
-int zmk_hid_release(uint32_t usage);
-bool zmk_hid_is_pressed(uint32_t usage);
+int birdsong_hid_press(uint32_t usage);
+int birdsong_hid_release(uint32_t usage);
+bool birdsong_hid_is_pressed(uint32_t usage);
 
 #if IS_ENABLED(CONFIG_ZMK_POINTING)
-int zmk_hid_mouse_button_press(zmk_mouse_button_t button);
-int zmk_hid_mouse_button_release(zmk_mouse_button_t button);
-int zmk_hid_mouse_buttons_press(zmk_mouse_button_flags_t buttons);
-int zmk_hid_mouse_buttons_release(zmk_mouse_button_flags_t buttons);
-void zmk_hid_mouse_movement_set(int16_t x, int16_t y);
-void zmk_hid_mouse_scroll_set(int16_t x, int16_t y);
-void zmk_hid_mouse_movement_update(int16_t x, int16_t y);
-void zmk_hid_mouse_scroll_update(int16_t x, int16_t y);
-void zmk_hid_mouse_clear(void);
+int birdsong_hid_mouse_button_press(zmk_mouse_button_t button);
+int birdsong_hid_mouse_button_release(zmk_mouse_button_t button);
+int birdsong_hid_mouse_buttons_press(zmk_mouse_button_flags_t buttons);
+int birdsong_hid_mouse_buttons_release(zmk_mouse_button_flags_t buttons);
+void birdsong_hid_mouse_movement_set(int16_t x, int16_t y);
+void birdsong_hid_mouse_scroll_set(int16_t x, int16_t y);
+void birdsong_hid_mouse_movement_update(int16_t x, int16_t y);
+void birdsong_hid_mouse_scroll_update(int16_t x, int16_t y);
+void birdsong_hid_mouse_clear(void);
 
 #endif // IS_ENABLED(CONFIG_ZMK_POINTING)
 
-struct zmk_hid_keyboard_report *zmk_hid_get_keyboard_report(void);
-struct zmk_hid_consumer_report *zmk_hid_get_consumer_report(void);
+struct birdsong_hid_keyboard_report *birdsong_hid_get_keyboard_report(void);
+struct birdsong_hid_consumer_report *birdsong_hid_get_consumer_report(void);
 
 #if HID_MODE_KEYBOARD
-zmk_hid_boot_report_t *zmk_hid_get_boot_report();
+birdsong_hid_boot_report_t *birdsong_hid_get_boot_report();
 #endif // HID_MODE_KEYBOARD
 
 // check that reports will fit inside the report size defined by the devicetree
-BUILD_ASSERT(sizeof(struct zmk_hid_keyboard_report) <= HID_IN_REPORT_SIZE,
+BUILD_ASSERT(sizeof(struct birdsong_hid_keyboard_report) <= HID_IN_REPORT_SIZE,
              "HID in-report-size less than keyboard report size");
-BUILD_ASSERT(sizeof(struct zmk_hid_consumer_report) <= HID_IN_REPORT_SIZE,
+BUILD_ASSERT(sizeof(struct birdsong_hid_consumer_report) <= HID_IN_REPORT_SIZE,
              "HID in-report-size less than consumer report size");
 
 #if IS_ENABLED(CONFIG_ZMK_POINTING)
-struct zmk_hid_mouse_report *zmk_hid_get_mouse_report();
-BUILD_ASSERT(sizeof(struct zmk_hid_mouse_report) <= HID_IN_REPORT_SIZE,
+struct birdsong_hid_mouse_report *birdsong_hid_get_mouse_report();
+BUILD_ASSERT(sizeof(struct birdsong_hid_mouse_report) <= HID_IN_REPORT_SIZE,
              "HID in-report-size less than mouse report size");
 #endif // IS_ENABLED(CONFIG_ZMK_POINTING)

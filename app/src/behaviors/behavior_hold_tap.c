@@ -75,7 +75,7 @@ struct behavior_hold_tap_data {
 // this data is specific for each hold-tap
 struct active_hold_tap {
     int32_t position;
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
     uint8_t source;
 #endif
     uint32_t param_hold;
@@ -259,7 +259,7 @@ static struct active_hold_tap *store_hold_tap(struct zmk_behavior_binding_event 
             continue;
         }
         active_hold_taps[i].position = event->position;
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
         active_hold_taps[i].source = event->source;
 #endif
         active_hold_taps[i].status = STATUS_UNDECIDED;
@@ -404,7 +404,7 @@ static int press_hold_binding(struct active_hold_tap *hold_tap) {
     struct zmk_behavior_binding_event event = {
         .position = hold_tap->position,
         .timestamp = hold_tap->timestamp,
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
         .source = hold_tap->source,
 #endif
     };
@@ -418,7 +418,7 @@ static int press_tap_binding(struct active_hold_tap *hold_tap) {
     struct zmk_behavior_binding_event event = {
         .position = hold_tap->position,
         .timestamp = hold_tap->timestamp,
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
         .source = hold_tap->source,
 #endif
     };
@@ -433,7 +433,7 @@ static int release_hold_binding(struct active_hold_tap *hold_tap) {
     struct zmk_behavior_binding_event event = {
         .position = hold_tap->position,
         .timestamp = hold_tap->timestamp,
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
         .source = hold_tap->source,
 #endif
     };
@@ -447,7 +447,7 @@ static int release_tap_binding(struct active_hold_tap *hold_tap) {
     struct zmk_behavior_binding_event event = {
         .position = hold_tap->position,
         .timestamp = hold_tap->timestamp,
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
         .source = hold_tap->source,
 #endif
     };
@@ -827,10 +827,10 @@ int behavior_hold_tap_listener(const zmk_event_t *eh) {
     return ZMK_EV_EVENT_BUBBLE;
 }
 
-ZMK_LISTENER(behavior_hold_tap, behavior_hold_tap_listener);
-ZMK_SUBSCRIPTION(behavior_hold_tap, zmk_position_state_changed);
+BIRDSONG_LISTENER(behavior_hold_tap, behavior_hold_tap_listener);
+BIRDSONG_SUBSCRIPTION(behavior_hold_tap, zmk_position_state_changed);
 // this should be modifiers_state_changed, but unfrotunately that's not implemented yet.
-ZMK_SUBSCRIPTION(behavior_hold_tap, zmk_keycode_state_changed);
+BIRDSONG_SUBSCRIPTION(behavior_hold_tap, zmk_keycode_state_changed);
 
 void behavior_hold_tap_timer_work_handler(struct k_work *item) {
     struct k_work_delayable *d_work = k_work_delayable_from_work(item);

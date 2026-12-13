@@ -11,9 +11,9 @@
 #include <zephyr/sys/util.h>
 
 enum zmk_split_transport_connections_status {
-    ZMK_SPLIT_TRANSPORT_CONNECTIONS_STATUS_DISCONNECTED = 0,
-    ZMK_SPLIT_TRANSPORT_CONNECTIONS_STATUS_SOME_CONNECTED,
-    ZMK_SPLIT_TRANSPORT_CONNECTIONS_STATUS_ALL_CONNECTED,
+    BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_DISCONNECTED = 0,
+    BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_SOME_CONNECTED,
+    BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_ALL_CONNECTED,
 };
 
 struct zmk_split_transport_status {
@@ -26,10 +26,10 @@ typedef struct zmk_split_transport_status (*zmk_split_transport_get_status_t)(vo
 typedef int (*zmk_split_transport_set_enabled_t)(bool enabled);
 
 enum zmk_split_transport_peripheral_event_type {
-    ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT,
-    ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_SENSOR_EVENT,
-    ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT,
-    ZMK_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT,
+    BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT,
+    BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_SENSOR_EVENT,
+    BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT,
+    BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT,
 };
 
 struct zmk_split_transport_peripheral_event {
@@ -62,10 +62,10 @@ struct zmk_split_transport_peripheral_event {
 } __packed;
 
 enum zmk_split_transport_central_command_type {
-    ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_POLL_EVENTS,
-    ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_INVOKE_BEHAVIOR,
-    ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_PHYSICAL_LAYOUT,
-    ZMK_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_HID_INDICATORS,
+    BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_POLL_EVENTS,
+    BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_INVOKE_BEHAVIOR,
+    BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_PHYSICAL_LAYOUT,
+    BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_HID_INDICATORS,
 } __packed;
 
 struct zmk_split_transport_central_command {
@@ -85,7 +85,7 @@ struct zmk_split_transport_central_command {
         } set_physical_layout;
 
         struct {
-            zmk_hid_indicators_t indicators;
+            birdsong_hid_indicators_t indicators;
         } set_hid_indicators;
     } data;
 } __packed;

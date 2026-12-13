@@ -109,18 +109,18 @@ static void input_sync_cb(struct k_work *work)
 
     while (k_msgq_get(&input_sync_msgq, &ev, K_NO_WAIT) == 0) {
         if (ev.wheel_data.mode == INPUT_LISTENER_XY_DATA_MODE_REL) {
-            zmk_hid_mouse_scroll_set(ev.wheel_data.x.value,
+            birdsong_hid_mouse_scroll_set(ev.wheel_data.x.value,
                                      ev.wheel_data.y.value);
         }
 
         if (ev.data.mode == INPUT_LISTENER_XY_DATA_MODE_REL) {
-            zmk_hid_mouse_movement_set(ev.data.x.value, ev.data.y.value);
+            birdsong_hid_mouse_movement_set(ev.data.x.value, ev.data.y.value);
         }
 
         if (ev.button_set != 0) {
             for (int i = 0; i < ZMK_HID_MOUSE_NUM_BUTTONS; i++) {
                 if ((ev.button_set & BIT(i)) != 0) {
-                    zmk_hid_mouse_button_press(i);
+                    birdsong_hid_mouse_button_press(i);
                 }
             }
         }
@@ -128,14 +128,14 @@ static void input_sync_cb(struct k_work *work)
         if (ev.button_clear != 0) {
             for (int i = 0; i < ZMK_HID_MOUSE_NUM_BUTTONS; i++) {
                 if ((ev.button_clear & BIT(i)) != 0) {
-                    zmk_hid_mouse_button_release(i);
+                    birdsong_hid_mouse_button_release(i);
                 }
             }
         }
 
         zmk_endpoint_send_mouse_report();
-        zmk_hid_mouse_scroll_set(0, 0);
-        zmk_hid_mouse_movement_set(0, 0);
+        birdsong_hid_mouse_scroll_set(0, 0);
+        birdsong_hid_mouse_movement_set(0, 0);
     }
 }
 

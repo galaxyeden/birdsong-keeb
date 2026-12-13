@@ -73,7 +73,7 @@ shopt -u nullglob
 extra_cmake_args=""
 if ls $(pwd)/$testcase/peripheral*.overlay >/dev/null 2>&1; then
     echo "Found peripheral overlays, building the test as a split central"
-    extra_cmake_args="-DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=y"
+    extra_cmake_args="-DCONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL=y"
 fi
 
 west build -d build/$testcase -b nrf52_bsim//zmk_test_mock -- -DZMK_CONFIG="$(pwd)/$testcase" ${extra_cmake_args} > /dev/null 2>&1

@@ -90,7 +90,7 @@ int zmk_behavior_sensor_rotate_common_process(struct zmk_behavior_binding *bindi
 
     LOG_DBG("Sensor binding: %s", binding->behavior_dev);
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
     // set this value so that it always triggers on central, can be handled more properly later
     event.source = ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL;
 #endif

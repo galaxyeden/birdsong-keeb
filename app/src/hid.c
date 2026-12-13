@@ -16,23 +16,23 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #include <birdsong/hid.h>
 #include <dt-bindings/zmk/modifiers.h>
 
-static struct zmk_hid_keyboard_report keyboard_report = {
+static struct birdsong_hid_keyboard_report keyboard_report = {
 
     .report_id = ZMK_HID_REPORT_ID_KEYBOARD, .body = {.modifiers = 0, ._reserved = 0, .keys = {0}}};
 
-static struct zmk_hid_consumer_report consumer_report = {.report_id = ZMK_HID_REPORT_ID_CONSUMER,
+static struct birdsong_hid_consumer_report consumer_report = {.report_id = ZMK_HID_REPORT_ID_CONSUMER,
                                                          .body = {.keys = {0}}};
 
 #if HID_MODE_KEYBOARD
 
-static zmk_hid_boot_report_t boot_report = {.modifiers = 0, ._reserved = 0, .keys = {0}};
+static birdsong_hid_boot_report_t boot_report = {.modifiers = 0, ._reserved = 0, .keys = {0}};
 static uint8_t keys_held = 0;
 
 #endif /* HID_MODE_KEYBOARD */
 
 #if IS_ENABLED(CONFIG_ZMK_POINTING)
 
-static struct zmk_hid_mouse_report mouse_report = {
+static struct birdsong_hid_mouse_report mouse_report = {
     .report_id = ZMK_HID_REPORT_ID_MOUSE,
     .body = {.buttons = 0, .d_x = 0, .d_y = 0, .d_scroll_y = 0, .d_scroll_x = 0}};
 
@@ -53,9 +53,9 @@ static zmk_mod_flags_t masked_modifiers = 0;
 
 #define GET_MODIFIERS (keyboard_report.body.modifiers)
 
-zmk_mod_flags_t zmk_hid_get_explicit_mods(void) { return explicit_modifiers; }
+zmk_mod_flags_t birdsong_hid_get_explicit_mods(void) { return explicit_modifiers; }
 
-int zmk_hid_register_mod(zmk_mod_t modifier) {
+int birdsong_hid_register_mod(zmk_mod_t modifier) {
     explicit_modifier_counts[modifier]++;
     LOG_DBG("Modifier %d count %d", modifier, explicit_modifier_counts[modifier]);
     WRITE_BIT(explicit_modifiers, modifier, true);
@@ -64,7 +64,7 @@ int zmk_hid_register_mod(zmk_mod_t modifier) {
     return current == GET_MODIFIERS ? 0 : 1;
 }
 
-int zmk_hid_unregister_mod(zmk_mod_t modifier) {
+int birdsong_hid_unregister_mod(zmk_mod_t modifier) {
     if (explicit_modifier_counts[modifier] <= 0) {
         LOG_ERR("Tried to unregister modifier %d too often", modifier);
         return -EINVAL;
@@ -80,26 +80,26 @@ int zmk_hid_unregister_mod(zmk_mod_t modifier) {
     return current == GET_MODIFIERS ? 0 : 1;
 }
 
-bool zmk_hid_mod_is_pressed(zmk_mod_t modifier) {
+bool birdsong_hid_mod_is_pressed(zmk_mod_t modifier) {
     zmk_mod_flags_t mod_flag = 1 << modifier;
-    return (zmk_hid_get_explicit_mods() & mod_flag) == mod_flag;
+    return (birdsong_hid_get_explicit_mods() & mod_flag) == mod_flag;
 }
 
-int zmk_hid_register_mods(zmk_mod_flags_t modifiers) {
+int birdsong_hid_register_mods(zmk_mod_flags_t modifiers) {
     int ret = 0;
     for (zmk_mod_t i = 0; i < 8; i++) {
         if (modifiers & (1 << i)) {
-            ret += zmk_hid_register_mod(i);
+            ret += birdsong_hid_register_mod(i);
         }
     }
     return ret;
 }
 
-int zmk_hid_unregister_mods(zmk_mod_flags_t modifiers) {
+int birdsong_hid_unregister_mods(zmk_mod_flags_t modifiers) {
     int ret = 0;
     for (zmk_mod_t i = 0; i < 8; i++) {
         if (modifiers & (1 << i)) {
-            ret += zmk_hid_unregister_mod(i);
+            ret += birdsong_hid_unregister_mod(i);
         }
     }
 
@@ -108,7 +108,7 @@ int zmk_hid_unregister_mods(zmk_mod_flags_t modifiers) {
 
 #if HID_MODE_KEYBOARD
 
-static zmk_hid_boot_report_t *boot_report_rollover(uint8_t modifiers) {
+static birdsong_hid_boot_report_t *boot_report_rollover(uint8_t modifiers) {
     boot_report.modifiers = modifiers;
     for (int i = 0; i < HID_BOOT_KEY_LEN; i++) {
         boot_report.keys[i] = HID_ERROR_ROLLOVER;
@@ -123,7 +123,7 @@ static zmk_hid_boot_report_t *boot_report_rollover(uint8_t modifiers) {
 #define TOGGLE_KEYBOARD(code, val) WRITE_BIT(keyboard_report.body.keys[code / 8], code % 8, val)
 
 #if HID_MODE_KEYBOARD
-zmk_hid_boot_report_t *zmk_hid_get_boot_report(void) {
+birdsong_hid_boot_report_t *birdsong_hid_get_boot_report(void) {
     if (keys_held > HID_BOOT_KEY_LEN) {
         return boot_report_rollover(keyboard_report.body.modifiers);
     }
@@ -193,7 +193,7 @@ static inline bool check_keyboard_usage(zmk_key_t usage) {
     }
 
 #if HID_MODE_KEYBOARD
-zmk_hid_boot_report_t *zmk_hid_get_boot_report(void) {
+birdsong_hid_boot_report_t *birdsong_hid_get_boot_report(void) {
     if (keys_held > HID_BOOT_KEY_LEN) {
         return boot_report_rollover(keyboard_report.body.modifiers);
     }
@@ -268,76 +268,76 @@ static inline int check_keyboard_usage(zmk_key_t usage) {
         }                                                                                          \
     }
 
-int zmk_hid_implicit_modifiers_press(zmk_mod_flags_t new_implicit_modifiers) {
+int birdsong_hid_implicit_modifiers_press(zmk_mod_flags_t new_implicit_modifiers) {
     implicit_modifiers = new_implicit_modifiers;
     zmk_mod_flags_t current = GET_MODIFIERS;
     SET_MODIFIERS(explicit_modifiers);
     return current == GET_MODIFIERS ? 0 : 1;
 }
 
-int zmk_hid_implicit_modifiers_release(void) {
+int birdsong_hid_implicit_modifiers_release(void) {
     implicit_modifiers = 0;
     zmk_mod_flags_t current = GET_MODIFIERS;
     SET_MODIFIERS(explicit_modifiers);
     return current == GET_MODIFIERS ? 0 : 1;
 }
 
-int zmk_hid_masked_modifiers_set(zmk_mod_flags_t new_masked_modifiers) {
+int birdsong_hid_masked_modifiers_set(zmk_mod_flags_t new_masked_modifiers) {
     masked_modifiers = new_masked_modifiers;
     zmk_mod_flags_t current = GET_MODIFIERS;
     SET_MODIFIERS(explicit_modifiers);
     return current == GET_MODIFIERS ? 0 : 1;
 }
 
-int zmk_hid_masked_modifiers_clear(void) {
+int birdsong_hid_masked_modifiers_clear(void) {
     masked_modifiers = 0;
     zmk_mod_flags_t current = GET_MODIFIERS;
     SET_MODIFIERS(explicit_modifiers);
     return current == GET_MODIFIERS ? 0 : 1;
 }
 
-int zmk_hid_keyboard_press(zmk_key_t code) {
+int birdsong_hid_keyboard_press(zmk_key_t code) {
     if (code >= HID_USAGE_KEY_KEYBOARD_LEFTCONTROL && code <= HID_USAGE_KEY_KEYBOARD_RIGHT_GUI) {
-        return zmk_hid_register_mod(code - HID_USAGE_KEY_KEYBOARD_LEFTCONTROL);
+        return birdsong_hid_register_mod(code - HID_USAGE_KEY_KEYBOARD_LEFTCONTROL);
     }
     select_keyboard_usage(code);
     return 0;
 };
 
-int zmk_hid_keyboard_release(zmk_key_t code) {
+int birdsong_hid_keyboard_release(zmk_key_t code) {
     if (code >= HID_USAGE_KEY_KEYBOARD_LEFTCONTROL && code <= HID_USAGE_KEY_KEYBOARD_RIGHT_GUI) {
-        return zmk_hid_unregister_mod(code - HID_USAGE_KEY_KEYBOARD_LEFTCONTROL);
+        return birdsong_hid_unregister_mod(code - HID_USAGE_KEY_KEYBOARD_LEFTCONTROL);
     }
     deselect_keyboard_usage(code);
     return 0;
 };
 
-bool zmk_hid_keyboard_is_pressed(zmk_key_t code) {
+bool birdsong_hid_keyboard_is_pressed(zmk_key_t code) {
     if (code >= HID_USAGE_KEY_KEYBOARD_LEFTCONTROL && code <= HID_USAGE_KEY_KEYBOARD_RIGHT_GUI) {
-        return zmk_hid_mod_is_pressed(code - HID_USAGE_KEY_KEYBOARD_LEFTCONTROL);
+        return birdsong_hid_mod_is_pressed(code - HID_USAGE_KEY_KEYBOARD_LEFTCONTROL);
     }
     return check_keyboard_usage(code);
 }
 
-void zmk_hid_keyboard_clear(void) {
+void birdsong_hid_keyboard_clear(void) {
     memset(&keyboard_report.body, 0, sizeof(keyboard_report.body));
 }
 
-int zmk_hid_consumer_press(zmk_key_t code) {
+int birdsong_hid_consumer_press(zmk_key_t code) {
     TOGGLE_CONSUMER(0U, code);
     return 0;
 };
 
-int zmk_hid_consumer_release(zmk_key_t code) {
+int birdsong_hid_consumer_release(zmk_key_t code) {
     TOGGLE_CONSUMER(code, 0U);
     return 0;
 };
 
-void zmk_hid_consumer_clear(void) {
+void birdsong_hid_consumer_clear(void) {
     memset(&consumer_report.body, 0, sizeof(consumer_report.body));
 }
 
-bool zmk_hid_consumer_is_pressed(zmk_key_t key) {
+bool birdsong_hid_consumer_is_pressed(zmk_key_t key) {
     for (int idx = 0; idx < CONFIG_ZMK_HID_CONSUMER_REPORT_SIZE; idx++) {
         if (consumer_report.body.keys[idx] == key) {
             return true;
@@ -346,32 +346,32 @@ bool zmk_hid_consumer_is_pressed(zmk_key_t key) {
     return false;
 }
 
-int zmk_hid_press(uint32_t usage) {
+int birdsong_hid_press(uint32_t usage) {
     switch (ZMK_HID_USAGE_PAGE(usage)) {
     case HID_USAGE_KEY:
-        return zmk_hid_keyboard_press(ZMK_HID_USAGE_ID(usage));
+        return birdsong_hid_keyboard_press(ZMK_HID_USAGE_ID(usage));
     case HID_USAGE_CONSUMER:
-        return zmk_hid_consumer_press(ZMK_HID_USAGE_ID(usage));
+        return birdsong_hid_consumer_press(ZMK_HID_USAGE_ID(usage));
     }
     return -EINVAL;
 }
 
-int zmk_hid_release(uint32_t usage) {
+int birdsong_hid_release(uint32_t usage) {
     switch (ZMK_HID_USAGE_PAGE(usage)) {
     case HID_USAGE_KEY:
-        return zmk_hid_keyboard_release(ZMK_HID_USAGE_ID(usage));
+        return birdsong_hid_keyboard_release(ZMK_HID_USAGE_ID(usage));
     case HID_USAGE_CONSUMER:
-        return zmk_hid_consumer_release(ZMK_HID_USAGE_ID(usage));
+        return birdsong_hid_consumer_release(ZMK_HID_USAGE_ID(usage));
     }
     return -EINVAL;
 }
 
-bool zmk_hid_is_pressed(uint32_t usage) {
+bool birdsong_hid_is_pressed(uint32_t usage) {
     switch (ZMK_HID_USAGE_PAGE(usage)) {
     case HID_USAGE_KEY:
-        return zmk_hid_keyboard_is_pressed(ZMK_HID_USAGE_ID(usage));
+        return birdsong_hid_keyboard_is_pressed(ZMK_HID_USAGE_ID(usage));
     case HID_USAGE_CONSUMER:
-        return zmk_hid_consumer_is_pressed(ZMK_HID_USAGE_ID(usage));
+        return birdsong_hid_consumer_is_pressed(ZMK_HID_USAGE_ID(usage));
     }
     return false;
 }
@@ -389,7 +389,7 @@ static zmk_mod_flags_t explicit_buttons = 0;
         LOG_DBG("Mouse buttons set to 0x%02X", mouse_report.body.buttons);                         \
     }
 
-int zmk_hid_mouse_button_press(zmk_mouse_button_t button) {
+int birdsong_hid_mouse_button_press(zmk_mouse_button_t button) {
     if (button >= ZMK_HID_MOUSE_NUM_BUTTONS) {
         return -EINVAL;
     }
@@ -401,7 +401,7 @@ int zmk_hid_mouse_button_press(zmk_mouse_button_t button) {
     return 0;
 }
 
-int zmk_hid_mouse_button_release(zmk_mouse_button_t button) {
+int birdsong_hid_mouse_button_release(zmk_mouse_button_t button) {
     if (button >= ZMK_HID_MOUSE_NUM_BUTTONS) {
         return -EINVAL;
     }
@@ -420,37 +420,37 @@ int zmk_hid_mouse_button_release(zmk_mouse_button_t button) {
     return 0;
 }
 
-int zmk_hid_mouse_buttons_press(zmk_mouse_button_flags_t buttons) {
+int birdsong_hid_mouse_buttons_press(zmk_mouse_button_flags_t buttons) {
     for (zmk_mouse_button_t i = 0; i < ZMK_HID_MOUSE_NUM_BUTTONS; i++) {
         if (buttons & BIT(i)) {
-            zmk_hid_mouse_button_press(i);
+            birdsong_hid_mouse_button_press(i);
         }
     }
     return 0;
 }
 
-int zmk_hid_mouse_buttons_release(zmk_mouse_button_flags_t buttons) {
+int birdsong_hid_mouse_buttons_release(zmk_mouse_button_flags_t buttons) {
     for (zmk_mouse_button_t i = 0; i < ZMK_HID_MOUSE_NUM_BUTTONS; i++) {
         if (buttons & BIT(i)) {
-            zmk_hid_mouse_button_release(i);
+            birdsong_hid_mouse_button_release(i);
         }
     }
     return 0;
 }
 
-void zmk_hid_mouse_movement_set(int16_t hwheel, int16_t wheel) {
+void birdsong_hid_mouse_movement_set(int16_t hwheel, int16_t wheel) {
     mouse_report.body.d_x = hwheel;
     mouse_report.body.d_y = wheel;
     LOG_DBG("Mouse movement set to %d/%d", mouse_report.body.d_x, mouse_report.body.d_y);
 }
 
-void zmk_hid_mouse_movement_update(int16_t hwheel, int16_t wheel) {
+void birdsong_hid_mouse_movement_update(int16_t hwheel, int16_t wheel) {
     mouse_report.body.d_x += hwheel;
     mouse_report.body.d_y += wheel;
     LOG_DBG("Mouse movement updated to %d/%d", mouse_report.body.d_x, mouse_report.body.d_y);
 }
 
-void zmk_hid_mouse_scroll_set(int16_t hwheel, int16_t wheel) {
+void birdsong_hid_mouse_scroll_set(int16_t hwheel, int16_t wheel) {
     mouse_report.body.d_scroll_x = hwheel;
     mouse_report.body.d_scroll_y = wheel;
 
@@ -458,7 +458,7 @@ void zmk_hid_mouse_scroll_set(int16_t hwheel, int16_t wheel) {
             mouse_report.body.d_scroll_y);
 }
 
-void zmk_hid_mouse_scroll_update(int16_t hwheel, int16_t wheel) {
+void birdsong_hid_mouse_scroll_update(int16_t hwheel, int16_t wheel) {
     mouse_report.body.d_scroll_x += hwheel;
     mouse_report.body.d_scroll_y += wheel;
 
@@ -466,19 +466,19 @@ void zmk_hid_mouse_scroll_update(int16_t hwheel, int16_t wheel) {
             mouse_report.body.d_scroll_y);
 }
 
-void zmk_hid_mouse_clear(void) {
+void birdsong_hid_mouse_clear(void) {
     LOG_DBG("Mouse report cleared");
     memset(&mouse_report.body, 0, sizeof(mouse_report.body));
 }
 
 #endif // IS_ENABLED(CONFIG_ZMK_POINTING)
 
-struct zmk_hid_keyboard_report *zmk_hid_get_keyboard_report(void) { return &keyboard_report; }
+struct birdsong_hid_keyboard_report *birdsong_hid_get_keyboard_report(void) { return &keyboard_report; }
 
-struct zmk_hid_consumer_report *zmk_hid_get_consumer_report(void) { return &consumer_report; }
+struct birdsong_hid_consumer_report *birdsong_hid_get_consumer_report(void) { return &consumer_report; }
 
 #if IS_ENABLED(CONFIG_ZMK_POINTING)
 
-struct zmk_hid_mouse_report *zmk_hid_get_mouse_report(void) { return &mouse_report; }
+struct birdsong_hid_mouse_report *birdsong_hid_get_mouse_report(void) { return &mouse_report; }
 
 #endif // IS_ENABLED(CONFIG_ZMK_POINTING)

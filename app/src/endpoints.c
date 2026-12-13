@@ -193,7 +193,7 @@ static int send_keyboard_report(void) {
 
     case ZMK_TRANSPORT_BLE: {
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
-        struct zmk_hid_keyboard_report *keyboard_report = zmk_hid_get_keyboard_report();
+        struct birdsong_hid_keyboard_report *keyboard_report = birdsong_hid_get_keyboard_report();
         int err = zmk_hog_send_keyboard_report(&keyboard_report->body);
         if (err) {
             LOG_ERR("FAILED TO SEND OVER HOG: %d", err);
@@ -230,7 +230,7 @@ static int send_consumer_report(void) {
 
     case ZMK_TRANSPORT_BLE: {
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
-        struct zmk_hid_consumer_report *consumer_report = zmk_hid_get_consumer_report();
+        struct birdsong_hid_consumer_report *consumer_report = birdsong_hid_get_consumer_report();
         int err = zmk_hog_send_consumer_report(&consumer_report->body);
         if (err) {
             LOG_ERR("FAILED TO SEND OVER HOG: %d", err);
@@ -282,7 +282,7 @@ int zmk_endpoint_send_mouse_report() {
 
     case ZMK_TRANSPORT_BLE: {
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
-        struct zmk_hid_mouse_report *mouse_report = zmk_hid_get_mouse_report();
+        struct birdsong_hid_mouse_report *mouse_report = birdsong_hid_get_mouse_report();
         int err = zmk_hog_send_mouse_report(&mouse_report->body);
         if (err) {
             LOG_ERR("FAILED TO SEND OVER HOG: %d", err);
@@ -469,10 +469,10 @@ static int zmk_endpoints_init(void) {
 }
 
 void zmk_endpoint_clear_reports(void) {
-    zmk_hid_keyboard_clear();
-    zmk_hid_consumer_clear();
+    birdsong_hid_keyboard_clear();
+    birdsong_hid_consumer_clear();
 #if IS_ENABLED(CONFIG_ZMK_POINTING)
-    zmk_hid_mouse_clear();
+    birdsong_hid_mouse_clear();
 #endif // IS_ENABLED(CONFIG_ZMK_POINTING)
 
     zmk_endpoint_send_report(HID_USAGE_KEY);
@@ -501,12 +501,12 @@ static int endpoint_listener(const zmk_event_t *eh) {
     return 0;
 }
 
-ZMK_LISTENER(endpoint_listener, endpoint_listener);
+BIRDSONG_LISTENER(endpoint_listener, endpoint_listener);
 #if IS_ENABLED(CONFIG_BIRDSONG_USB)
-ZMK_SUBSCRIPTION(endpoint_listener, birdsong_usb_conn_state_changed);
+BIRDSONG_SUBSCRIPTION(endpoint_listener, birdsong_usb_conn_state_changed);
 #endif
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
-ZMK_SUBSCRIPTION(endpoint_listener, birdsong_ble_active_profile_changed);
+BIRDSONG_SUBSCRIPTION(endpoint_listener, birdsong_ble_active_profile_changed);
 #endif
 
 SYS_INIT(zmk_endpoints_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

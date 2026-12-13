@@ -108,15 +108,15 @@ static ssize_t read_hids_report_ref(struct bt_conn *conn, const struct bt_gatt_a
 
 static ssize_t read_hids_report_map(struct bt_conn *conn, const struct bt_gatt_attr *attr,
                                     void *buf, uint16_t len, uint16_t offset) {
-    return bt_gatt_attr_read(conn, attr, buf, len, offset, zmk_hid_report_desc,
-                             sizeof(zmk_hid_report_desc));
+    return bt_gatt_attr_read(conn, attr, buf, len, offset, birdsong_hid_report_desc,
+                             sizeof(birdsong_hid_report_desc));
 }
 
 static ssize_t read_hids_input_report(struct bt_conn *conn, const struct bt_gatt_attr *attr,
                                       void *buf, uint16_t len, uint16_t offset) {
-    struct zmk_hid_keyboard_report_body *report_body = &zmk_hid_get_keyboard_report()->body;
+    struct birdsong_hid_keyboard_report_body *report_body = &birdsong_hid_get_keyboard_report()->body;
     return bt_gatt_attr_read(conn, attr, buf, len, offset, report_body,
-                             sizeof(struct zmk_hid_keyboard_report_body));
+                             sizeof(struct birdsong_hid_keyboard_report_body));
 }
 
 #if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
@@ -126,11 +126,11 @@ static ssize_t write_hids_leds_report(struct bt_conn *conn, const struct bt_gatt
     if (offset != 0) {
         return BT_GATT_ERR(BT_ATT_ERR_INVALID_OFFSET);
     }
-    if (len != sizeof(struct zmk_hid_led_report_body)) {
+    if (len != sizeof(struct birdsong_hid_led_report_body)) {
         return BT_GATT_ERR(BT_ATT_ERR_INVALID_ATTRIBUTE_LEN);
     }
 
-    struct zmk_hid_led_report_body *report = (struct zmk_hid_led_report_body *)buf;
+    struct birdsong_hid_led_report_body *report = (struct birdsong_hid_led_report_body *)buf;
     int profile = birdsong_ble_profile_index(bt_conn_get_dst(conn));
     if (profile < 0) {
         return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
@@ -140,7 +140,7 @@ static ssize_t write_hids_leds_report(struct bt_conn *conn, const struct bt_gatt
                                              .ble = {
                                                  .profile_index = profile,
                                              }};
-    zmk_hid_indicators_process_report(report, endpoint);
+    birdsong_hid_indicators_process_report(report, endpoint);
 
     return len;
 }
@@ -150,18 +150,18 @@ static ssize_t write_hids_leds_report(struct bt_conn *conn, const struct bt_gatt
 static ssize_t read_hids_consumer_input_report(struct bt_conn *conn,
                                                const struct bt_gatt_attr *attr, void *buf,
                                                uint16_t len, uint16_t offset) {
-    struct zmk_hid_consumer_report_body *report_body = &zmk_hid_get_consumer_report()->body;
+    struct birdsong_hid_consumer_report_body *report_body = &birdsong_hid_get_consumer_report()->body;
     return bt_gatt_attr_read(conn, attr, buf, len, offset, report_body,
-                             sizeof(struct zmk_hid_consumer_report_body));
+                             sizeof(struct birdsong_hid_consumer_report_body));
 }
 
 #if IS_ENABLED(CONFIG_ZMK_POINTING)
 
 static ssize_t read_hids_mouse_input_report(struct bt_conn *conn, const struct bt_gatt_attr *attr,
                                             void *buf, uint16_t len, uint16_t offset) {
-    struct zmk_hid_mouse_report_body *report_body = &zmk_hid_get_mouse_report()->body;
+    struct birdsong_hid_mouse_report_body *report_body = &birdsong_hid_get_mouse_report()->body;
     return bt_gatt_attr_read(conn, attr, buf, len, offset, report_body,
-                             sizeof(struct zmk_hid_mouse_report_body));
+                             sizeof(struct birdsong_hid_mouse_report_body));
 }
 
 #if IS_ENABLED(CONFIG_ZMK_POINTING_SMOOTH_SCROLLING)
@@ -183,13 +183,13 @@ static ssize_t read_hids_mouse_feature_report(struct bt_conn *conn, const struct
     struct zmk_pointing_resolution_multipliers mult =
         zmk_pointing_resolution_multipliers_get_profile(endpoint);
 
-    struct zmk_hid_mouse_resolution_feature_report_body report = {
+    struct birdsong_hid_mouse_resolution_feature_report_body report = {
         .wheel_res = mult.wheel,
         .hwheel_res = mult.hor_wheel,
     };
 
     return bt_gatt_attr_read(conn, attr, buf, len, offset, &report,
-                             sizeof(struct zmk_hid_mouse_resolution_feature_report_body));
+                             sizeof(struct birdsong_hid_mouse_resolution_feature_report_body));
 }
 
 static ssize_t write_hids_mouse_feature_report(struct bt_conn *conn,
@@ -198,12 +198,12 @@ static ssize_t write_hids_mouse_feature_report(struct bt_conn *conn,
     if (offset != 0) {
         return BT_GATT_ERR(BT_ATT_ERR_INVALID_OFFSET);
     }
-    if (len != sizeof(struct zmk_hid_mouse_resolution_feature_report_body)) {
+    if (len != sizeof(struct birdsong_hid_mouse_resolution_feature_report_body)) {
         return BT_GATT_ERR(BT_ATT_ERR_INVALID_ATTRIBUTE_LEN);
     }
 
-    struct zmk_hid_mouse_resolution_feature_report_body *report =
-        (struct zmk_hid_mouse_resolution_feature_report_body *)buf;
+    struct birdsong_hid_mouse_resolution_feature_report_body *report =
+        (struct birdsong_hid_mouse_resolution_feature_report_body *)buf;
     int profile = birdsong_ble_profile_index(bt_conn_get_dst(conn));
     if (profile < 0) {
         return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
@@ -304,7 +304,7 @@ K_THREAD_STACK_DEFINE(hog_q_stack, CONFIG_BIRDSONG_BLE_THREAD_STACK_SIZE);
 
 struct k_work_q hog_work_q;
 
-K_MSGQ_DEFINE(zmk_hog_keyboard_msgq, sizeof(struct zmk_hid_keyboard_report_body),
+K_MSGQ_DEFINE(zmk_hog_keyboard_msgq, sizeof(struct birdsong_hid_keyboard_report_body),
               CONFIG_BIRDSONG_BLE_KEYBOARD_REPORT_QUEUE_SIZE, 4);
 
 void send_report_callback(struct bt_conn *conn, void *user_data) {
@@ -312,7 +312,7 @@ void send_report_callback(struct bt_conn *conn, void *user_data) {
 }
 
 void send_keyboard_report_callback(struct k_work *work) {
-    struct zmk_hid_keyboard_report_body report;
+    struct birdsong_hid_keyboard_report_body report;
 
     while (k_msgq_get(&zmk_hog_keyboard_msgq, &report, K_NO_WAIT) == 0) {
         struct bt_conn *conn = birdsong_ble_active_profile_conn();
@@ -340,13 +340,13 @@ void send_keyboard_report_callback(struct k_work *work) {
 
 K_WORK_DEFINE(hog_keyboard_work, send_keyboard_report_callback);
 
-int zmk_hog_send_keyboard_report(struct zmk_hid_keyboard_report_body *report) {
+int zmk_hog_send_keyboard_report(struct birdsong_hid_keyboard_report_body *report) {
     int err = k_msgq_put(&zmk_hog_keyboard_msgq, report, K_MSEC(100));
     if (err) {
         switch (err) {
         case -EAGAIN: {
             LOG_WRN("Keyboard message queue full, popping first message and queueing again");
-            struct zmk_hid_keyboard_report_body discarded_report;
+            struct birdsong_hid_keyboard_report_body discarded_report;
             k_msgq_get(&zmk_hog_keyboard_msgq, &discarded_report, K_NO_WAIT);
             return zmk_hog_send_keyboard_report(report);
         }
@@ -361,11 +361,11 @@ int zmk_hog_send_keyboard_report(struct zmk_hid_keyboard_report_body *report) {
     return 0;
 };
 
-K_MSGQ_DEFINE(zmk_hog_consumer_msgq, sizeof(struct zmk_hid_consumer_report_body),
+K_MSGQ_DEFINE(zmk_hog_consumer_msgq, sizeof(struct birdsong_hid_consumer_report_body),
               CONFIG_BIRDSONG_BLE_CONSUMER_REPORT_QUEUE_SIZE, 4);
 
 void send_consumer_report_callback(struct k_work *work) {
-    struct zmk_hid_consumer_report_body report;
+    struct birdsong_hid_consumer_report_body report;
 
     while (k_msgq_get(&zmk_hog_consumer_msgq, &report, K_NO_WAIT) == 0) {
         struct bt_conn *conn = birdsong_ble_active_profile_conn();
@@ -393,13 +393,13 @@ void send_consumer_report_callback(struct k_work *work) {
 
 K_WORK_DEFINE(hog_consumer_work, send_consumer_report_callback);
 
-int zmk_hog_send_consumer_report(struct zmk_hid_consumer_report_body *report) {
+int zmk_hog_send_consumer_report(struct birdsong_hid_consumer_report_body *report) {
     int err = k_msgq_put(&zmk_hog_consumer_msgq, report, K_MSEC(100));
     if (err) {
         switch (err) {
         case -EAGAIN: {
             LOG_WRN("Consumer message queue full, popping first message and queueing again");
-            struct zmk_hid_consumer_report_body discarded_report;
+            struct birdsong_hid_consumer_report_body discarded_report;
             k_msgq_get(&zmk_hog_consumer_msgq, &discarded_report, K_NO_WAIT);
             return zmk_hog_send_consumer_report(report);
         }
@@ -416,11 +416,11 @@ int zmk_hog_send_consumer_report(struct zmk_hid_consumer_report_body *report) {
 
 #if IS_ENABLED(CONFIG_ZMK_POINTING)
 
-K_MSGQ_DEFINE(zmk_hog_mouse_msgq, sizeof(struct zmk_hid_mouse_report_body),
+K_MSGQ_DEFINE(zmk_hog_mouse_msgq, sizeof(struct birdsong_hid_mouse_report_body),
               CONFIG_BIRDSONG_BLE_MOUSE_REPORT_QUEUE_SIZE, 4);
 
 void send_mouse_report_callback(struct k_work *work) {
-    struct zmk_hid_mouse_report_body report;
+    struct birdsong_hid_mouse_report_body report;
     while (k_msgq_get(&zmk_hog_mouse_msgq, &report, K_NO_WAIT) == 0) {
         struct bt_conn *conn = birdsong_ble_active_profile_conn();
         if (conn == NULL) {
@@ -447,13 +447,13 @@ void send_mouse_report_callback(struct k_work *work) {
 
 K_WORK_DEFINE(hog_mouse_work, send_mouse_report_callback);
 
-int zmk_hog_send_mouse_report(struct zmk_hid_mouse_report_body *report) {
+int zmk_hog_send_mouse_report(struct birdsong_hid_mouse_report_body *report) {
     int err = k_msgq_put(&zmk_hog_mouse_msgq, report, K_MSEC(100));
     if (err) {
         switch (err) {
         case -EAGAIN: {
             LOG_WRN("Consumer message queue full, popping first message and queueing again");
-            struct zmk_hid_mouse_report_body discarded_report;
+            struct birdsong_hid_mouse_report_body discarded_report;
             k_msgq_get(&zmk_hog_mouse_msgq, &discarded_report, K_NO_WAIT);
             return zmk_hog_send_mouse_report(report);
         }

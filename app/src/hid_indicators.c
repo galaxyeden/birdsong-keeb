@@ -16,30 +16,30 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-static zmk_hid_indicators_t hid_indicators[ZMK_ENDPOINT_COUNT];
+static birdsong_hid_indicators_t hid_indicators[ZMK_ENDPOINT_COUNT];
 
-zmk_hid_indicators_t zmk_hid_indicators_get_current_profile(void) {
-    return zmk_hid_indicators_get_profile(zmk_endpoint_get_selected());
+birdsong_hid_indicators_t birdsong_hid_indicators_get_current_profile(void) {
+    return birdsong_hid_indicators_get_profile(zmk_endpoint_get_selected());
 }
 
-zmk_hid_indicators_t zmk_hid_indicators_get_profile(struct zmk_endpoint_instance endpoint) {
+birdsong_hid_indicators_t birdsong_hid_indicators_get_profile(struct zmk_endpoint_instance endpoint) {
     const int profile = zmk_endpoint_instance_to_index(endpoint);
     return hid_indicators[profile];
 }
 
 static void raise_led_changed_event(struct k_work *_work) {
-    const zmk_hid_indicators_t indicators = zmk_hid_indicators_get_current_profile();
+    const birdsong_hid_indicators_t indicators = birdsong_hid_indicators_get_current_profile();
 
-    raise_zmk_hid_indicators_changed((struct zmk_hid_indicators_changed){.indicators = indicators});
+    raise_birdsong_hid_indicators_changed((struct birdsong_hid_indicators_changed){.indicators = indicators});
 
-#if IS_ENABLED(CONFIG_ZMK_SPLIT_PERIPHERAL_HID_INDICATORS) && IS_ENABLED(CONFIG_ZMK_SPLIT)
+#if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS) && IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
     zmk_split_central_update_hid_indicator(indicators);
 #endif
 }
 
 static K_WORK_DEFINE(led_changed_work, raise_led_changed_event);
 
-void zmk_hid_indicators_set_profile(zmk_hid_indicators_t indicators,
+void birdsong_hid_indicators_set_profile(birdsong_hid_indicators_t indicators,
                                     struct zmk_endpoint_instance endpoint) {
     int profile = zmk_endpoint_instance_to_index(endpoint);
 
@@ -51,10 +51,10 @@ void zmk_hid_indicators_set_profile(zmk_hid_indicators_t indicators,
     k_work_submit(&led_changed_work);
 }
 
-void zmk_hid_indicators_process_report(struct zmk_hid_led_report_body *report,
+void birdsong_hid_indicators_process_report(struct birdsong_hid_led_report_body *report,
                                        struct zmk_endpoint_instance endpoint) {
-    const zmk_hid_indicators_t indicators = (zmk_hid_indicators_t)report->leds;
-    zmk_hid_indicators_set_profile(indicators, endpoint);
+    const birdsong_hid_indicators_t indicators = (birdsong_hid_indicators_t)report->leds;
+    birdsong_hid_indicators_set_profile(indicators, endpoint);
 
     LOG_DBG("Update HID indicators: endpoint=%d, indicators=%x", endpoint.transport, indicators);
 }
@@ -64,5 +64,5 @@ static int profile_listener(const zmk_event_t *eh) {
     return 0;
 }
 
-ZMK_LISTENER(profile_listener, profile_listener);
-ZMK_SUBSCRIPTION(profile_listener, zmk_endpoint_changed);
+BIRDSONG_LISTENER(profile_listener, profile_listener);
+BIRDSONG_SUBSCRIPTION(profile_listener, zmk_endpoint_changed);

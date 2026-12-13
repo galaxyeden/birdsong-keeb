@@ -167,17 +167,17 @@ int zmk_display_init() {
 
 #if IS_ENABLED(CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE)
 int display_event_handler(const zmk_event_t *eh) {
-    struct zmk_activity_state_changed *ev = as_zmk_activity_state_changed(eh);
+    struct birdsong_activity_state_changed *ev = as_birdsong_activity_state_changed(eh);
     if (ev == NULL) {
         return -ENOTSUP;
     }
 
     switch (ev->state) {
-    case ZMK_ACTIVITY_ACTIVE:
+    case BIRDSONG_ACTIVITY_ACTIVE:
         start_display_updates();
         break;
-    case ZMK_ACTIVITY_IDLE:
-    case ZMK_ACTIVITY_SLEEP:
+    case BIRDSONG_ACTIVITY_IDLE:
+    case BIRDSONG_ACTIVITY_SLEEP:
         stop_display_updates();
         break;
     default:
@@ -187,7 +187,7 @@ int display_event_handler(const zmk_event_t *eh) {
     return 0;
 }
 
-ZMK_LISTENER(display, display_event_handler);
-ZMK_SUBSCRIPTION(display, zmk_activity_state_changed);
+BIRDSONG_LISTENER(display, display_event_handler);
+BIRDSONG_SUBSCRIPTION(display, birdsong_activity_state_changed);
 
 #endif /* IS_ENABLED(CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE) */

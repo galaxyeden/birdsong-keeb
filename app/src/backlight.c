@@ -163,9 +163,9 @@ static int backlight_auto_state(bool *prev_state, bool new_state) {
 static int backlight_event_listener(const zmk_event_t *eh) {
 
 #if IS_ENABLED(CONFIG_ZMK_BACKLIGHT_AUTO_OFF_IDLE)
-    if (as_zmk_activity_state_changed(eh)) {
+    if (as_birdsong_activity_state_changed(eh)) {
         static bool prev_state = false;
-        return backlight_auto_state(&prev_state, zmk_activity_get_state() == ZMK_ACTIVITY_ACTIVE);
+        return backlight_auto_state(&prev_state, birdsong_activity_get_state() == BIRDSONG_ACTIVITY_ACTIVE);
     }
 #endif
 
@@ -179,16 +179,16 @@ static int backlight_event_listener(const zmk_event_t *eh) {
     return -ENOTSUP;
 }
 
-ZMK_LISTENER(backlight, backlight_event_listener);
+BIRDSONG_LISTENER(backlight, backlight_event_listener);
 #endif // IS_ENABLED(CONFIG_ZMK_BACKLIGHT_AUTO_OFF_IDLE) ||
        // IS_ENABLED(CONFIG_ZMK_BACKLIGHT_AUTO_OFF_USB)
 
 #if IS_ENABLED(CONFIG_ZMK_BACKLIGHT_AUTO_OFF_IDLE)
-ZMK_SUBSCRIPTION(backlight, zmk_activity_state_changed);
+BIRDSONG_SUBSCRIPTION(backlight, birdsong_activity_state_changed);
 #endif
 
 #if IS_ENABLED(CONFIG_ZMK_BACKLIGHT_AUTO_OFF_USB)
-ZMK_SUBSCRIPTION(backlight, birdsong_usb_conn_state_changed);
+BIRDSONG_SUBSCRIPTION(backlight, birdsong_usb_conn_state_changed);
 #endif
 
 SYS_INIT(zmk_backlight_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

@@ -20,10 +20,10 @@ static int hid_listener_keycode_pressed(const struct zmk_keycode_state_changed *
     int err, explicit_mods_changed, implicit_mods_changed;
 
     if (!is_mod(ev->usage_page, ev->keycode) &&
-        zmk_hid_is_pressed(ZMK_HID_USAGE(ev->usage_page, ev->keycode))) {
+        birdsong_hid_is_pressed(ZMK_HID_USAGE(ev->usage_page, ev->keycode))) {
         LOG_DBG("unregistering usage_page 0x%02X keycode 0x%02X since it was already pressed",
                 ev->usage_page, ev->keycode);
-        err = zmk_hid_release(ZMK_HID_USAGE(ev->usage_page, ev->keycode));
+        err = birdsong_hid_release(ZMK_HID_USAGE(ev->usage_page, ev->keycode));
         if (err < 0) {
             LOG_DBG("Unable to pre-release keycode (%d)", err);
             return err;
@@ -36,13 +36,13 @@ static int hid_listener_keycode_pressed(const struct zmk_keycode_state_changed *
 
     LOG_DBG("usage_page 0x%02X keycode 0x%02X implicit_mods 0x%02X explicit_mods 0x%02X",
             ev->usage_page, ev->keycode, ev->implicit_modifiers, ev->explicit_modifiers);
-    err = zmk_hid_press(ZMK_HID_USAGE(ev->usage_page, ev->keycode));
+    err = birdsong_hid_press(ZMK_HID_USAGE(ev->usage_page, ev->keycode));
     if (err < 0) {
         LOG_DBG("Unable to press keycode");
         return err;
     }
-    explicit_mods_changed = zmk_hid_register_mods(ev->explicit_modifiers);
-    implicit_mods_changed = zmk_hid_implicit_modifiers_press(ev->implicit_modifiers);
+    explicit_mods_changed = birdsong_hid_register_mods(ev->explicit_modifiers);
+    implicit_mods_changed = birdsong_hid_implicit_modifiers_press(ev->implicit_modifiers);
     if (ev->usage_page != HID_USAGE_KEY &&
         (explicit_mods_changed > 0 || implicit_mods_changed > 0)) {
         err = zmk_endpoint_send_report(HID_USAGE_KEY);
@@ -60,7 +60,7 @@ static int hid_listener_keycode_released(const struct zmk_keycode_state_changed 
 
     LOG_DBG("usage_page 0x%02X keycode 0x%02X implicit_mods 0x%02X explicit_mods 0x%02X",
             ev->usage_page, ev->keycode, ev->implicit_modifiers, ev->explicit_modifiers);
-    err = zmk_hid_release(ZMK_HID_USAGE(ev->usage_page, ev->keycode));
+    err = birdsong_hid_release(ZMK_HID_USAGE(ev->usage_page, ev->keycode));
     if (err < 0) {
         LOG_DBG("Unable to release keycode");
         return err;
@@ -77,13 +77,13 @@ static int hid_listener_keycode_released(const struct zmk_keycode_state_changed 
 
 #endif // IS_ENABLED(CONFIG_ZMK_HID_SEPARATE_MOD_RELEASE_REPORT)
 
-    explicit_mods_changed = zmk_hid_unregister_mods(ev->explicit_modifiers);
+    explicit_mods_changed = birdsong_hid_unregister_mods(ev->explicit_modifiers);
     // There is a minor issue with this code.
     // If LC(A) is pressed, then LS(B), then LC(A) is released, the shift for B will be released
     // prematurely. This causes if LS(B) to repeat like Bbbbbbbb when pressed for a long time.
     // Solving this would require keeping track of which key's implicit modifiers are currently
     // active and only releasing modifiers at that time.
-    implicit_mods_changed = zmk_hid_implicit_modifiers_release();
+    implicit_mods_changed = birdsong_hid_implicit_modifiers_release();
 
     if (ev->usage_page != HID_USAGE_KEY &&
         (explicit_mods_changed > 0 || implicit_mods_changed > 0)) {
@@ -108,5 +108,5 @@ int hid_listener(const zmk_event_t *eh) {
     return 0;
 }
 
-ZMK_LISTENER(hid_listener, hid_listener);
-ZMK_SUBSCRIPTION(hid_listener, zmk_keycode_state_changed);
+BIRDSONG_LISTENER(hid_listener, hid_listener);
+BIRDSONG_SUBSCRIPTION(hid_listener, zmk_keycode_state_changed);

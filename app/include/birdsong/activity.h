@@ -6,6 +6,6 @@
 
 #pragma once
 
-enum zmk_activity_state { ZMK_ACTIVITY_ACTIVE, ZMK_ACTIVITY_IDLE, ZMK_ACTIVITY_SLEEP };
+enum birdsong_activity_state { BIRDSONG_ACTIVITY_ACTIVE, BIRDSONG_ACTIVITY_IDLE, BIRDSONG_ACTIVITY_SLEEP };
 
-enum zmk_activity_state zmk_activity_get_state(void);
+enum birdsong_activity_state birdsong_activity_get_state(void);

@@ -42,7 +42,7 @@ static const struct bt_data birdsong_ble_ad[] = {
     BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),
     BT_DATA_BYTES(BT_DATA_UUID16_SOME, 0x0f, 0x18 /* Battery Service */
                   ),
-    BT_DATA_BYTES(BT_DATA_UUID128_ALL, ZMK_SPLIT_BT_SERVICE_UUID)};
+    BT_DATA_BYTES(BT_DATA_UUID128_ALL, BIRDSONG_SPLIT_BT_SERVICE_UUID)};
 
 static bool is_connected = false;
 
@@ -209,8 +209,8 @@ static struct zmk_split_transport_status split_peripheral_bt_get_status(void) {
         .available = !IS_ENABLED(CONFIG_BIRDSONG_BLE_CLEAR_BONDS_ON_START) && settings_loaded,
         .enabled = enabled,
         .connections = zmk_split_bt_peripheral_is_connected()
-                           ? ZMK_SPLIT_TRANSPORT_CONNECTIONS_STATUS_ALL_CONNECTED
-                           : ZMK_SPLIT_TRANSPORT_CONNECTIONS_STATUS_DISCONNECTED,
+                           ? BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_ALL_CONNECTED
+                           : BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_DISCONNECTED,
     };
 }
 
@@ -221,8 +221,8 @@ static const struct zmk_split_transport_peripheral_api peripheral_api = {
     .get_status = split_peripheral_bt_get_status,
 };
 
-ZMK_SPLIT_TRANSPORT_PERIPHERAL_REGISTER(bt_peripheral, &peripheral_api,
-                                        CONFIG_ZMK_SPLIT_BLE_PRIORITY);
+BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_REGISTER(bt_peripheral, &peripheral_api,
+                                        CONFIG_BIRDSONG_SPLIT_BLE_PRIORITY);
 
 struct zmk_split_transport_peripheral *zmk_split_transport_peripheral_bt(void) {
     return &bt_peripheral;

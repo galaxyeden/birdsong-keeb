@@ -10,10 +10,10 @@
 #include <birdsong/hid.h>
 #include <birdsong/hid_indicators_types.h>
 
-zmk_hid_indicators_t zmk_hid_indicators_get_current_profile(void);
-zmk_hid_indicators_t zmk_hid_indicators_get_profile(struct zmk_endpoint_instance endpoint);
-void zmk_hid_indicators_set_profile(zmk_hid_indicators_t indicators,
+birdsong_hid_indicators_t birdsong_hid_indicators_get_current_profile(void);
+birdsong_hid_indicators_t birdsong_hid_indicators_get_profile(struct zmk_endpoint_instance endpoint);
+void birdsong_hid_indicators_set_profile(birdsong_hid_indicators_t indicators,
                                     struct zmk_endpoint_instance endpoint);
 
-void zmk_hid_indicators_process_report(struct zmk_hid_led_report_body *report,
+void birdsong_hid_indicators_process_report(struct birdsong_hid_led_report_body *report,
                                        struct zmk_endpoint_instance endpoint);

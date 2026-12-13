@@ -9,7 +9,7 @@
 #include <birdsong/events/sensor_event.h>
 #include <birdsong/sensors.h>
 
-#define ZMK_SPLIT_RUN_BEHAVIOR_DEV_LEN 9
+#define BIRDSONG_SPLIT_RUN_BEHAVIOR_DEV_LEN 9
 
 struct sensor_event {
     uint8_t sensor_index;
@@ -28,7 +28,7 @@ struct zmk_split_run_behavior_data {
 
 struct zmk_split_run_behavior_payload {
     struct zmk_split_run_behavior_data data;
-    char behavior_dev[ZMK_SPLIT_RUN_BEHAVIOR_DEV_LEN];
+    char behavior_dev[BIRDSONG_SPLIT_RUN_BEHAVIOR_DEV_LEN];
 } __packed;
 
 struct zmk_split_input_event_payload {
