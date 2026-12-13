@@ -38,9 +38,9 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 // Full name of the deprecated setting which stored preferred_transport with an older type.
 #define SETTING_PREFERRED_TRANSPORT_V1 SETTING_SUBTREE "/" SETTING_PREFERRED_TRANSPORT_V1_KEY
 
-#if IS_ENABLED(CONFIG_ZMK_USB)
+#if IS_ENABLED(CONFIG_BIRDSONG_USB)
 #define DEFAULT_TRANSPORT ZMK_TRANSPORT_USB
-#elif IS_ENABLED(CONFIG_ZMK_BLE)
+#elif IS_ENABLED(CONFIG_BIRDSONG_BLE)
 #define DEFAULT_TRANSPORT ZMK_TRANSPORT_BLE
 #else
 #define DEFAULT_TRANSPORT ZMK_TRANSPORT_NONE
@@ -152,9 +152,9 @@ static struct zmk_endpoint_instance get_instance_from_transport(enum zmk_transpo
     struct zmk_endpoint_instance instance = {.transport = transport};
     switch (instance.transport) {
     case ZMK_TRANSPORT_BLE:
-#if IS_ENABLED(CONFIG_ZMK_BLE)
-        instance.ble.profile_index = zmk_ble_active_profile_index();
-#endif // IS_ENABLED(CONFIG_ZMK_BLE)
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE)
+        instance.ble.profile_index = birdsong_ble_active_profile_index();
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BLE)
         break;
 
     default:
@@ -179,8 +179,8 @@ static int send_keyboard_report(void) {
         return 0;
 
     case ZMK_TRANSPORT_USB: {
-#if IS_ENABLED(CONFIG_ZMK_USB)
-        int err = zmk_usb_hid_send_keyboard_report();
+#if IS_ENABLED(CONFIG_BIRDSONG_USB)
+        int err = birdsong_usb_hid_send_keyboard_report();
         if (err) {
             LOG_ERR("FAILED TO SEND OVER USB: %d", err);
         }
@@ -188,11 +188,11 @@ static int send_keyboard_report(void) {
 #else
         LOG_ERR("USB endpoint is not supported");
         return -ENOTSUP;
-#endif /* IS_ENABLED(CONFIG_ZMK_USB) */
+#endif /* IS_ENABLED(CONFIG_BIRDSONG_USB) */
     }
 
     case ZMK_TRANSPORT_BLE: {
-#if IS_ENABLED(CONFIG_ZMK_BLE)
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE)
         struct zmk_hid_keyboard_report *keyboard_report = zmk_hid_get_keyboard_report();
         int err = zmk_hog_send_keyboard_report(&keyboard_report->body);
         if (err) {
@@ -202,7 +202,7 @@ static int send_keyboard_report(void) {
 #else
         LOG_ERR("BLE HOG endpoint is not supported");
         return -ENOTSUP;
-#endif /* IS_ENABLED(CONFIG_ZMK_BLE) */
+#endif /* IS_ENABLED(CONFIG_BIRDSONG_BLE) */
     }
     }
 
@@ -216,8 +216,8 @@ static int send_consumer_report(void) {
         return 0;
 
     case ZMK_TRANSPORT_USB: {
-#if IS_ENABLED(CONFIG_ZMK_USB)
-        int err = zmk_usb_hid_send_consumer_report();
+#if IS_ENABLED(CONFIG_BIRDSONG_USB)
+        int err = birdsong_usb_hid_send_consumer_report();
         if (err) {
             LOG_ERR("FAILED TO SEND OVER USB: %d", err);
         }
@@ -225,11 +225,11 @@ static int send_consumer_report(void) {
 #else
         LOG_ERR("USB endpoint is not supported");
         return -ENOTSUP;
-#endif /* IS_ENABLED(CONFIG_ZMK_USB) */
+#endif /* IS_ENABLED(CONFIG_BIRDSONG_USB) */
     }
 
     case ZMK_TRANSPORT_BLE: {
-#if IS_ENABLED(CONFIG_ZMK_BLE)
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE)
         struct zmk_hid_consumer_report *consumer_report = zmk_hid_get_consumer_report();
         int err = zmk_hog_send_consumer_report(&consumer_report->body);
         if (err) {
@@ -239,7 +239,7 @@ static int send_consumer_report(void) {
 #else
         LOG_ERR("BLE HOG endpoint is not supported");
         return -ENOTSUP;
-#endif /* IS_ENABLED(CONFIG_ZMK_BLE) */
+#endif /* IS_ENABLED(CONFIG_BIRDSONG_BLE) */
     }
     }
 
@@ -268,8 +268,8 @@ int zmk_endpoint_send_mouse_report() {
         return 0;
 
     case ZMK_TRANSPORT_USB: {
-#if IS_ENABLED(CONFIG_ZMK_USB)
-        int err = zmk_usb_hid_send_mouse_report();
+#if IS_ENABLED(CONFIG_BIRDSONG_USB)
+        int err = birdsong_usb_hid_send_mouse_report();
         if (err) {
             LOG_ERR("FAILED TO SEND OVER USB: %d", err);
         }
@@ -277,11 +277,11 @@ int zmk_endpoint_send_mouse_report() {
 #else
         LOG_ERR("USB endpoint is not supported");
         return -ENOTSUP;
-#endif /* IS_ENABLED(CONFIG_ZMK_USB) */
+#endif /* IS_ENABLED(CONFIG_BIRDSONG_USB) */
     }
 
     case ZMK_TRANSPORT_BLE: {
-#if IS_ENABLED(CONFIG_ZMK_BLE)
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE)
         struct zmk_hid_mouse_report *mouse_report = zmk_hid_get_mouse_report();
         int err = zmk_hog_send_mouse_report(&mouse_report->body);
         if (err) {
@@ -291,7 +291,7 @@ int zmk_endpoint_send_mouse_report() {
 #else
         LOG_ERR("BLE HOG endpoint is not supported");
         return -ENOTSUP;
-#endif /* IS_ENABLED(CONFIG_ZMK_BLE) */
+#endif /* IS_ENABLED(CONFIG_BIRDSONG_BLE) */
     }
     }
 
@@ -406,16 +406,16 @@ SETTINGS_STATIC_HANDLER_DEFINE(endpoints, SETTING_SUBTREE, NULL, endpoint_settin
 #endif /* IS_ENABLED(CONFIG_SETTINGS) */
 
 static bool is_usb_ready(void) {
-#if IS_ENABLED(CONFIG_ZMK_USB)
-    return zmk_usb_is_hid_ready();
+#if IS_ENABLED(CONFIG_BIRDSONG_USB)
+    return birdsong_usb_is_hid_ready();
 #else
     return false;
 #endif
 }
 
 static bool is_ble_ready(void) {
-#if IS_ENABLED(CONFIG_ZMK_BLE)
-    return zmk_ble_active_profile_is_connected();
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE)
+    return birdsong_ble_active_profile_is_connected();
 #else
     return false;
 #endif
@@ -502,11 +502,11 @@ static int endpoint_listener(const zmk_event_t *eh) {
 }
 
 ZMK_LISTENER(endpoint_listener, endpoint_listener);
-#if IS_ENABLED(CONFIG_ZMK_USB)
-ZMK_SUBSCRIPTION(endpoint_listener, zmk_usb_conn_state_changed);
+#if IS_ENABLED(CONFIG_BIRDSONG_USB)
+ZMK_SUBSCRIPTION(endpoint_listener, birdsong_usb_conn_state_changed);
 #endif
-#if IS_ENABLED(CONFIG_ZMK_BLE)
-ZMK_SUBSCRIPTION(endpoint_listener, zmk_ble_active_profile_changed);
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE)
+ZMK_SUBSCRIPTION(endpoint_listener, birdsong_ble_active_profile_changed);
 #endif
 
 SYS_INIT(zmk_endpoints_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

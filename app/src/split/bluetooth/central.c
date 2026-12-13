@@ -224,7 +224,7 @@ int release_peripheral_slot(int index) {
 }
 
 int reserve_peripheral_slot(const bt_addr_le_t *addr) {
-    int i = zmk_ble_put_peripheral_addr(addr);
+    int i = birdsong_ble_put_peripheral_addr(addr);
     if (i >= 0) {
         if (peripherals[i].state == PERIPHERAL_SLOT_STATE_OPEN) {
             // Be sure the slot is fully reinitialized.
@@ -1144,7 +1144,7 @@ static struct settings_handler ble_central_settings_handler = {
 static int zmk_split_bt_central_init(void) {
     k_work_queue_start(&split_central_split_run_q, split_central_split_run_q_stack,
                        K_THREAD_STACK_SIZEOF(split_central_split_run_q_stack),
-                       CONFIG_ZMK_BLE_THREAD_PRIORITY, NULL);
+                       CONFIG_BIRDSONG_BLE_THREAD_PRIORITY, NULL);
     bt_conn_cb_register(&conn_callbacks);
 
 #if IS_ENABLED(CONFIG_SETTINGS)
@@ -1155,7 +1155,7 @@ static int zmk_split_bt_central_init(void) {
 #endif // IS_ENABLED(CONFIG_SETTINGS)
 }
 
-SYS_INIT(zmk_split_bt_central_init, APPLICATION, CONFIG_ZMK_BLE_INIT_PRIORITY);
+SYS_INIT(zmk_split_bt_central_init, APPLICATION, CONFIG_BIRDSONG_BLE_INIT_PRIORITY);
 
 static int zmk_split_bt_central_listener_cb(const zmk_event_t *eh) {
     if (as_zmk_physical_layout_selection_changed(eh)) {
@@ -1249,7 +1249,7 @@ static struct zmk_split_transport_status split_central_bt_get_status() {
     }
 
     return (struct zmk_split_transport_status){
-        .available = !IS_ENABLED(CONFIG_ZMK_BLE_CLEAR_BONDS_ON_START) && settings_loaded,
+        .available = !IS_ENABLED(CONFIG_BIRDSONG_BLE_CLEAR_BONDS_ON_START) && settings_loaded,
         .enabled = is_enabled,
         .connections = conn_status,
     };

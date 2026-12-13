@@ -131,7 +131,7 @@ static ssize_t write_hids_leds_report(struct bt_conn *conn, const struct bt_gatt
     }
 
     struct zmk_hid_led_report_body *report = (struct zmk_hid_led_report_body *)buf;
-    int profile = zmk_ble_profile_index(bt_conn_get_dst(conn));
+    int profile = birdsong_ble_profile_index(bt_conn_get_dst(conn));
     if (profile < 0) {
         return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
     }
@@ -169,7 +169,7 @@ static ssize_t read_hids_mouse_input_report(struct bt_conn *conn, const struct b
 static ssize_t read_hids_mouse_feature_report(struct bt_conn *conn, const struct bt_gatt_attr *attr,
                                               void *buf, uint16_t len, uint16_t offset) {
 
-    int profile = zmk_ble_profile_index(bt_conn_get_dst(conn));
+    int profile = birdsong_ble_profile_index(bt_conn_get_dst(conn));
     if (profile < 0) {
         LOG_DBG("   BT_ATT_ERR_UNLIKELY");
         return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
@@ -204,7 +204,7 @@ static ssize_t write_hids_mouse_feature_report(struct bt_conn *conn,
 
     struct zmk_hid_mouse_resolution_feature_report_body *report =
         (struct zmk_hid_mouse_resolution_feature_report_body *)buf;
-    int profile = zmk_ble_profile_index(bt_conn_get_dst(conn));
+    int profile = birdsong_ble_profile_index(bt_conn_get_dst(conn));
     if (profile < 0) {
         return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
     }
@@ -300,12 +300,12 @@ BT_GATT_SERVICE_DEFINE(
     BT_GATT_CHARACTERISTIC(BT_UUID_HIDS_CTRL_POINT, BT_GATT_CHRC_WRITE_WITHOUT_RESP,
                            BT_GATT_PERM_WRITE, NULL, write_ctrl_point, &ctrl_point));
 
-K_THREAD_STACK_DEFINE(hog_q_stack, CONFIG_ZMK_BLE_THREAD_STACK_SIZE);
+K_THREAD_STACK_DEFINE(hog_q_stack, CONFIG_BIRDSONG_BLE_THREAD_STACK_SIZE);
 
 struct k_work_q hog_work_q;
 
 K_MSGQ_DEFINE(zmk_hog_keyboard_msgq, sizeof(struct zmk_hid_keyboard_report_body),
-              CONFIG_ZMK_BLE_KEYBOARD_REPORT_QUEUE_SIZE, 4);
+              CONFIG_BIRDSONG_BLE_KEYBOARD_REPORT_QUEUE_SIZE, 4);
 
 void send_report_callback(struct bt_conn *conn, void *user_data) {
     LOG_DBG("GATT HID Report Send Completed");
@@ -315,7 +315,7 @@ void send_keyboard_report_callback(struct k_work *work) {
     struct zmk_hid_keyboard_report_body report;
 
     while (k_msgq_get(&zmk_hog_keyboard_msgq, &report, K_NO_WAIT) == 0) {
-        struct bt_conn *conn = zmk_ble_active_profile_conn();
+        struct bt_conn *conn = birdsong_ble_active_profile_conn();
         if (conn == NULL) {
             return;
         }
@@ -362,13 +362,13 @@ int zmk_hog_send_keyboard_report(struct zmk_hid_keyboard_report_body *report) {
 };
 
 K_MSGQ_DEFINE(zmk_hog_consumer_msgq, sizeof(struct zmk_hid_consumer_report_body),
-              CONFIG_ZMK_BLE_CONSUMER_REPORT_QUEUE_SIZE, 4);
+              CONFIG_BIRDSONG_BLE_CONSUMER_REPORT_QUEUE_SIZE, 4);
 
 void send_consumer_report_callback(struct k_work *work) {
     struct zmk_hid_consumer_report_body report;
 
     while (k_msgq_get(&zmk_hog_consumer_msgq, &report, K_NO_WAIT) == 0) {
-        struct bt_conn *conn = zmk_ble_active_profile_conn();
+        struct bt_conn *conn = birdsong_ble_active_profile_conn();
         if (conn == NULL) {
             return;
         }
@@ -417,12 +417,12 @@ int zmk_hog_send_consumer_report(struct zmk_hid_consumer_report_body *report) {
 #if IS_ENABLED(CONFIG_ZMK_POINTING)
 
 K_MSGQ_DEFINE(zmk_hog_mouse_msgq, sizeof(struct zmk_hid_mouse_report_body),
-              CONFIG_ZMK_BLE_MOUSE_REPORT_QUEUE_SIZE, 4);
+              CONFIG_BIRDSONG_BLE_MOUSE_REPORT_QUEUE_SIZE, 4);
 
 void send_mouse_report_callback(struct k_work *work) {
     struct zmk_hid_mouse_report_body report;
     while (k_msgq_get(&zmk_hog_mouse_msgq, &report, K_NO_WAIT) == 0) {
-        struct bt_conn *conn = zmk_ble_active_profile_conn();
+        struct bt_conn *conn = birdsong_ble_active_profile_conn();
         if (conn == NULL) {
             return;
         }
@@ -472,9 +472,9 @@ int zmk_hog_send_mouse_report(struct zmk_hid_mouse_report_body *report) {
 static int zmk_hog_init(void) {
     static const struct k_work_queue_config queue_config = {.name = "HID Over GATT Send Work"};
     k_work_queue_start(&hog_work_q, hog_q_stack, K_THREAD_STACK_SIZEOF(hog_q_stack),
-                       CONFIG_ZMK_BLE_THREAD_PRIORITY, &queue_config);
+                       CONFIG_BIRDSONG_BLE_THREAD_PRIORITY, &queue_config);
 
     return 0;
 }
 
-SYS_INIT(zmk_hog_init, APPLICATION, CONFIG_ZMK_BLE_INIT_PRIORITY);
+SYS_INIT(zmk_hog_init, APPLICATION, CONFIG_BIRDSONG_BLE_INIT_PRIORITY);

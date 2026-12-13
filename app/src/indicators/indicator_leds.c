@@ -113,7 +113,7 @@ static int update_device(const struct device *dev) {
 
     data->activity_state = zmk_activity_get_state();
     data->indicators = zmk_hid_indicators_get_current_profile();
-    data->usb_powered = zmk_usb_is_powered();
+    data->usb_powered = birdsong_usb_is_powered();
     data->endpoint_connected = zmk_endpoint_is_connected();
 
     for (int i = 0; i < config->indicators_len; i++) {
@@ -154,7 +154,7 @@ static int indicator_led_init(const struct device *dev) { return update_device(d
 ZMK_LISTENER(indicator_led, indicator_led_event_listener);
 ZMK_SUBSCRIPTION(indicator_led, zmk_activity_state_changed);
 ZMK_SUBSCRIPTION(indicator_led, zmk_hid_indicators_changed);
-ZMK_SUBSCRIPTION(indicator_led, zmk_usb_conn_state_changed);
+ZMK_SUBSCRIPTION(indicator_led, birdsong_usb_conn_state_changed);
 ZMK_SUBSCRIPTION(indicator_led, zmk_endpoint_changed);
 
 #if IS_ENABLED(CONFIG_PM_DEVICE)

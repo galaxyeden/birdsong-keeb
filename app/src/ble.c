@@ -42,7 +42,7 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #include <zmk/event_manager.h>
 #include <zmk/events/ble_active_profile_changed.h>
 
-#if IS_ENABLED(CONFIG_ZMK_BLE_PASSKEY_ENTRY)
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
 #include <zmk/events/keycode_state_changed.h>
 
 #define PASSKEY_DIGITS 6
@@ -50,7 +50,7 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 static struct bt_conn *auth_passkey_entry_conn;
 RING_BUF_DECLARE(passkey_entries, PASSKEY_DIGITS);
 
-#endif /* IS_ENABLED(CONFIG_ZMK_BLE_PASSKEY_ENTRY) */
+#endif /* IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY) */
 
 enum advertising_type {
     ZMK_ADV_NONE,
@@ -63,18 +63,18 @@ enum advertising_type {
 #define ZMK_ADV_CONN_NAME                                                                          \
     BT_LE_ADV_PARAM(BT_LE_ADV_OPT_CONN, BT_GAP_ADV_FAST_INT_MIN_1, BT_GAP_ADV_FAST_INT_MAX_1, NULL)
 
-#if CONFIG_ZMK_BLE_ADV_FAST_TIMEOUT > 0
+#if CONFIG_BIRDSONG_BLE_ADV_FAST_TIMEOUT > 0
 #define ZMK_ADV_CONN_NAME_SLOW                                                                     \
-    BT_LE_ADV_PARAM(BT_LE_ADV_OPT_CONN, CONFIG_ZMK_BLE_ADV_SLOW_INT_MIN,                          \
-                    CONFIG_ZMK_BLE_ADV_SLOW_INT_MAX, NULL)
+    BT_LE_ADV_PARAM(BT_LE_ADV_OPT_CONN, CONFIG_BIRDSONG_BLE_ADV_SLOW_INT_MIN,                          \
+                    CONFIG_BIRDSONG_BLE_ADV_SLOW_INT_MAX, NULL)
 
 static bool adv_slow;
 
 static void adv_slow_callback(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(adv_slow_work, adv_slow_callback);
-#endif // CONFIG_ZMK_BLE_ADV_FAST_TIMEOUT > 0
+#endif // CONFIG_BIRDSONG_BLE_ADV_FAST_TIMEOUT > 0
 
-static struct zmk_ble_profile profiles[ZMK_BLE_PROFILE_COUNT];
+static struct birdsong_ble_profile profiles[BIRDSONG_BLE_PROFILE_COUNT];
 static uint8_t active_profile;
 
 #define DEVICE_NAME CONFIG_BT_DEVICE_NAME
@@ -84,7 +84,7 @@ BUILD_ASSERT(
     DEVICE_NAME_LEN <= CONFIG_BT_DEVICE_NAME_MAX,
     "ERROR: BLE device name is too long. Max length: " STRINGIFY(CONFIG_BT_DEVICE_NAME_MAX));
 
-static struct bt_data zmk_ble_ad[] = {
+static struct bt_data birdsong_ble_ad[] = {
     BT_DATA_BYTES(BT_DATA_GAP_APPEARANCE, BT_BYTES_LIST_LE16(CONFIG_BT_DEVICE_APPEARANCE)),
     BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),
     BT_DATA_BYTES(BT_DATA_UUID16_SOME, BT_UUID_16_ENCODE(BT_UUID_HIDS_VAL), /* HID Service */
@@ -99,7 +99,7 @@ static bt_addr_le_t peripheral_addrs[ZMK_SPLIT_BLE_PERIPHERAL_COUNT];
 #endif /* IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL) */
 
 static void raise_profile_changed_event(void) {
-    raise_zmk_ble_active_profile_changed((struct zmk_ble_active_profile_changed){
+    raise_birdsong_ble_active_profile_changed((struct birdsong_ble_active_profile_changed){
         .index = active_profile, .profile = &profiles[active_profile]});
 }
 
@@ -109,10 +109,10 @@ static void raise_profile_changed_event_callback(struct k_work *work) {
 
 K_WORK_DEFINE(raise_profile_changed_event_work, raise_profile_changed_event_callback);
 
-bool zmk_ble_active_profile_is_open(void) { return zmk_ble_profile_is_open(active_profile); }
+bool birdsong_ble_active_profile_is_open(void) { return birdsong_ble_profile_is_open(active_profile); }
 
-bool zmk_ble_profile_is_open(uint8_t index) {
-    if (index >= ZMK_BLE_PROFILE_COUNT) {
+bool birdsong_ble_profile_is_open(uint8_t index) {
+    if (index >= BIRDSONG_BLE_PROFILE_COUNT) {
         return false;
     }
     return !bt_addr_le_cmp(&profiles[index].peer, BT_ADDR_LE_ANY);
@@ -128,17 +128,17 @@ void set_profile_address(uint8_t index, const bt_addr_le_t *addr) {
     sprintf(setting_name, "ble/profiles/%d", index);
     LOG_DBG("Setting profile addr for %s to %s", setting_name, addr_str);
 #if IS_ENABLED(CONFIG_SETTINGS)
-    settings_save_one(setting_name, &profiles[index], sizeof(struct zmk_ble_profile));
+    settings_save_one(setting_name, &profiles[index], sizeof(struct birdsong_ble_profile));
 #endif
     k_work_submit(&raise_profile_changed_event_work);
 }
 
-bool zmk_ble_active_profile_is_connected(void) {
-    return zmk_ble_profile_is_connected(active_profile);
+bool birdsong_ble_active_profile_is_connected(void) {
+    return birdsong_ble_profile_is_connected(active_profile);
 }
 
-bool zmk_ble_profile_is_connected(uint8_t index) {
-    if (index >= ZMK_BLE_PROFILE_COUNT) {
+bool birdsong_ble_profile_is_connected(uint8_t index) {
+    if (index >= BIRDSONG_BLE_PROFILE_COUNT) {
         return false;
     }
     struct bt_conn *conn;
@@ -173,7 +173,7 @@ static inline int checked_adv_stop(void) {
 static inline int checked_dir_adv(void) {
     int err;
     const char *name;
-    bt_addr_le_t *addr = zmk_ble_active_profile_addr();
+    bt_addr_le_t *addr = birdsong_ble_active_profile_addr();
     struct bt_conn *conn = bt_conn_lookup_addr_le(BT_ID_DEFAULT, addr);
 
     if (conn != NULL) { /* TODO: Check status of connection */
@@ -191,7 +191,7 @@ static inline int checked_dir_adv(void) {
         BT_DATA(BT_DATA_NAME_COMPLETE, name, strlen(name)),
     };
 
-    err = bt_le_adv_start(BT_LE_ADV_CONN_DIR_LOW_DUTY(addr), zmk_ble_ad, ARRAY_SIZE(zmk_ble_ad), sd,
+    err = bt_le_adv_start(BT_LE_ADV_CONN_DIR_LOW_DUTY(addr), birdsong_ble_ad, ARRAY_SIZE(birdsong_ble_ad), sd,
                           ARRAY_SIZE(sd));
     if (err) {
         LOG_ERR("Advertising failed to start (err %d)", err);
@@ -215,24 +215,24 @@ static inline int checked_open_adv(void) {
         BT_DATA(BT_DATA_NAME_COMPLETE, name, strlen(name)),
     };
 
-#if CONFIG_ZMK_BLE_ADV_FAST_TIMEOUT > 0
-    err = bt_le_adv_start(adv_slow ? ZMK_ADV_CONN_NAME_SLOW : ZMK_ADV_CONN_NAME, zmk_ble_ad,
-                          ARRAY_SIZE(zmk_ble_ad), sd, ARRAY_SIZE(sd));
+#if CONFIG_BIRDSONG_BLE_ADV_FAST_TIMEOUT > 0
+    err = bt_le_adv_start(adv_slow ? ZMK_ADV_CONN_NAME_SLOW : ZMK_ADV_CONN_NAME, birdsong_ble_ad,
+                          ARRAY_SIZE(birdsong_ble_ad), sd, ARRAY_SIZE(sd));
 #else
     err =
-        bt_le_adv_start(ZMK_ADV_CONN_NAME, zmk_ble_ad, ARRAY_SIZE(zmk_ble_ad), sd, ARRAY_SIZE(sd));
-#endif // CONFIG_ZMK_BLE_ADV_FAST_TIMEOUT > 0
+        bt_le_adv_start(ZMK_ADV_CONN_NAME, birdsong_ble_ad, ARRAY_SIZE(birdsong_ble_ad), sd, ARRAY_SIZE(sd));
+#endif // CONFIG_BIRDSONG_BLE_ADV_FAST_TIMEOUT > 0
     if (err) {
         LOG_ERR("Advertising failed to start (err %d)", err);
         return err;
     }
     advertising_status = ZMK_ADV_CONN;
 
-#if CONFIG_ZMK_BLE_ADV_FAST_TIMEOUT > 0
+#if CONFIG_BIRDSONG_BLE_ADV_FAST_TIMEOUT > 0
     if (!adv_slow) {
-        k_work_reschedule(&adv_slow_work, K_SECONDS(CONFIG_ZMK_BLE_ADV_FAST_TIMEOUT));
+        k_work_reschedule(&adv_slow_work, K_SECONDS(CONFIG_BIRDSONG_BLE_ADV_FAST_TIMEOUT));
     }
-#endif // CONFIG_ZMK_BLE_ADV_FAST_TIMEOUT > 0
+#endif // CONFIG_BIRDSONG_BLE_ADV_FAST_TIMEOUT > 0
 
     return err;
 }
@@ -241,13 +241,13 @@ int update_advertising(void) {
     int err = 0;
     enum advertising_type desired_adv = ZMK_ADV_NONE;
 
-    if (zmk_ble_active_profile_is_open()) {
+    if (birdsong_ble_active_profile_is_open()) {
         desired_adv = ZMK_ADV_CONN;
-    } else if (!zmk_ble_active_profile_is_connected()) {
+    } else if (!birdsong_ble_active_profile_is_connected()) {
         desired_adv = ZMK_ADV_CONN;
         // Need to fix directed advertising for privacy centrals. See
         // https://github.com/zephyrproject-rtos/zephyr/pull/14984 char
-        // addr_str[BT_ADDR_LE_STR_LEN]; bt_addr_le_to_str(zmk_ble_active_profile_addr(), addr_str,
+        // addr_str[BT_ADDR_LE_STR_LEN]; bt_addr_le_to_str(birdsong_ble_active_profile_addr(), addr_str,
         // sizeof(addr_str));
 
         // LOG_DBG("Directed advertising to %s", addr_str);
@@ -303,7 +303,7 @@ int update_advertising(void) {
 
 static void update_advertising_callback(struct k_work *work) { update_advertising(); }
 
-#if CONFIG_ZMK_BLE_ADV_FAST_TIMEOUT > 0
+#if CONFIG_BIRDSONG_BLE_ADV_FAST_TIMEOUT > 0
 // after the fast advertising window, restart advertising at the slow interval
 static void adv_slow_callback(struct k_work *work) {
     if (adv_slow || advertising_status != ZMK_ADV_CONN) {
@@ -316,11 +316,11 @@ static void adv_slow_callback(struct k_work *work) {
         update_advertising();
     }
 }
-#endif // CONFIG_ZMK_BLE_ADV_FAST_TIMEOUT > 0
+#endif // CONFIG_BIRDSONG_BLE_ADV_FAST_TIMEOUT > 0
 
 // the next advertising start uses the fast interval again
 static void reset_fast_advertising(void) {
-#if CONFIG_ZMK_BLE_ADV_FAST_TIMEOUT > 0
+#if CONFIG_BIRDSONG_BLE_ADV_FAST_TIMEOUT > 0
     k_work_cancel_delayable(&adv_slow_work);
     if (adv_slow) {
         adv_slow = false;
@@ -328,7 +328,7 @@ static void reset_fast_advertising(void) {
             checked_adv_stop();
         }
     }
-#endif // CONFIG_ZMK_BLE_ADV_FAST_TIMEOUT > 0
+#endif // CONFIG_BIRDSONG_BLE_ADV_FAST_TIMEOUT > 0
 }
 
 K_WORK_DEFINE(update_advertising_work, update_advertising_callback);
@@ -340,32 +340,32 @@ static void clear_profile_bond(uint8_t profile) {
     }
 }
 
-void zmk_ble_clear_bonds(void) {
-    LOG_DBG("zmk_ble_clear_bonds()");
+void birdsong_ble_clear_bonds(void) {
+    LOG_DBG("birdsong_ble_clear_bonds()");
 
     clear_profile_bond(active_profile);
     reset_fast_advertising();
     update_advertising();
 };
 
-void zmk_ble_clear_all_bonds(void) {
-    LOG_DBG("zmk_ble_clear_all_bonds()");
+void birdsong_ble_clear_all_bonds(void) {
+    LOG_DBG("birdsong_ble_clear_all_bonds()");
 
     // Unpair all profiles
-    for (int i = 0; i < ZMK_BLE_PROFILE_COUNT; i++) {
+    for (int i = 0; i < BIRDSONG_BLE_PROFILE_COUNT; i++) {
         clear_profile_bond(i);
     }
 
     // Automatically switch to profile 0
-    zmk_ble_prof_select(0);
+    birdsong_ble_prof_select(0);
     reset_fast_advertising();
     update_advertising();
 };
 
-int zmk_ble_active_profile_index(void) { return active_profile; }
+int birdsong_ble_active_profile_index(void) { return active_profile; }
 
-int zmk_ble_profile_index(const bt_addr_le_t *addr) {
-    for (int i = 0; i < ZMK_BLE_PROFILE_COUNT; i++) {
+int birdsong_ble_profile_index(const bt_addr_le_t *addr) {
+    for (int i = 0; i < BIRDSONG_BLE_PROFILE_COUNT; i++) {
         if (bt_addr_le_cmp(addr, &profiles[i].peer) == 0) {
             return i;
         }
@@ -373,8 +373,8 @@ int zmk_ble_profile_index(const bt_addr_le_t *addr) {
     return -ENODEV;
 }
 
-bt_addr_le_t *zmk_ble_profile_address(uint8_t index) {
-    if (index >= ZMK_BLE_PROFILE_COUNT) {
+bt_addr_le_t *birdsong_ble_profile_address(uint8_t index) {
+    if (index >= BIRDSONG_BLE_PROFILE_COUNT) {
         return (bt_addr_le_t *)(BT_ADDR_LE_NONE);
     }
     return &profiles[index].peer;
@@ -396,8 +396,8 @@ static int ble_save_profile(void) {
 #endif
 }
 
-int zmk_ble_prof_select(uint8_t index) {
-    if (index >= ZMK_BLE_PROFILE_COUNT) {
+int birdsong_ble_prof_select(uint8_t index) {
+    if (index >= BIRDSONG_BLE_PROFILE_COUNT) {
         return -ERANGE;
     }
 
@@ -417,19 +417,19 @@ int zmk_ble_prof_select(uint8_t index) {
     return 0;
 };
 
-int zmk_ble_prof_next(void) {
+int birdsong_ble_prof_next(void) {
     LOG_DBG("");
-    return zmk_ble_prof_select((active_profile + 1) % ZMK_BLE_PROFILE_COUNT);
+    return birdsong_ble_prof_select((active_profile + 1) % BIRDSONG_BLE_PROFILE_COUNT);
 };
 
-int zmk_ble_prof_prev(void) {
+int birdsong_ble_prof_prev(void) {
     LOG_DBG("");
-    return zmk_ble_prof_select((active_profile + ZMK_BLE_PROFILE_COUNT - 1) %
-                               ZMK_BLE_PROFILE_COUNT);
+    return birdsong_ble_prof_select((active_profile + BIRDSONG_BLE_PROFILE_COUNT - 1) %
+                               BIRDSONG_BLE_PROFILE_COUNT);
 };
 
-int zmk_ble_prof_disconnect(uint8_t index) {
-    if (index >= ZMK_BLE_PROFILE_COUNT)
+int birdsong_ble_prof_disconnect(uint8_t index) {
+    if (index >= BIRDSONG_BLE_PROFILE_COUNT)
         return -ERANGE;
 
     bt_addr_le_t *addr = &profiles[index].peer;
@@ -449,11 +449,11 @@ int zmk_ble_prof_disconnect(uint8_t index) {
     return result;
 }
 
-bt_addr_le_t *zmk_ble_active_profile_addr(void) { return &profiles[active_profile].peer; }
+bt_addr_le_t *birdsong_ble_active_profile_addr(void) { return &profiles[active_profile].peer; }
 
-struct bt_conn *zmk_ble_active_profile_conn(void) {
+struct bt_conn *birdsong_ble_active_profile_conn(void) {
     struct bt_conn *conn;
-    bt_addr_le_t *addr = zmk_ble_active_profile_addr();
+    bt_addr_le_t *addr = birdsong_ble_active_profile_addr();
 
     if (!bt_addr_le_cmp(addr, BT_ADDR_LE_ANY)) {
         LOG_WRN("Not sending, no active address for current profile");
@@ -466,9 +466,9 @@ struct bt_conn *zmk_ble_active_profile_conn(void) {
     return conn;
 }
 
-char *zmk_ble_active_profile_name(void) { return profiles[active_profile].name; }
+char *birdsong_ble_active_profile_name(void) { return profiles[active_profile].name; }
 
-int zmk_ble_set_device_name(char *name) {
+int birdsong_ble_set_device_name(char *name) {
     // Copy new name to advertising parameters
     int err = bt_set_name(name);
     LOG_DBG("New device name: %s", name);
@@ -490,7 +490,7 @@ int zmk_ble_set_device_name(char *name) {
 
 #if IS_ENABLED(CONFIG_ZMK_SPLIT_BLE) && IS_ENABLED(CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
 
-int zmk_ble_put_peripheral_addr(const bt_addr_le_t *addr) {
+int birdsong_ble_put_peripheral_addr(const bt_addr_le_t *addr) {
     for (int i = 0; i < ZMK_SPLIT_BLE_PERIPHERAL_COUNT; i++) {
         // If the address is recognized and already stored in settings, return
         // index and no additional action is necessary.
@@ -544,19 +544,19 @@ static int ble_profiles_handle_set(const char *name, size_t len, settings_read_c
             return -EINVAL;
         }
 
-        if (len != sizeof(struct zmk_ble_profile)) {
+        if (len != sizeof(struct birdsong_ble_profile)) {
             LOG_ERR("Invalid profile size (got %d expected %d)", len,
-                    sizeof(struct zmk_ble_profile));
+                    sizeof(struct birdsong_ble_profile));
             return -EINVAL;
         }
 
-        if (idx >= ZMK_BLE_PROFILE_COUNT) {
+        if (idx >= BIRDSONG_BLE_PROFILE_COUNT) {
             LOG_WRN("Profile address for index %d is larger than max of %d", idx,
-                    ZMK_BLE_PROFILE_COUNT);
+                    BIRDSONG_BLE_PROFILE_COUNT);
             return -EINVAL;
         }
 
-        int err = read_cb(cb_arg, &profiles[idx], sizeof(struct zmk_ble_profile));
+        int err = read_cb(cb_arg, &profiles[idx], sizeof(struct birdsong_ble_profile));
         if (err <= 0) {
             LOG_ERR("Failed to handle profile address from settings (err %d)", err);
             return err;
@@ -599,10 +599,10 @@ static int ble_profiles_handle_set(const char *name, size_t len, settings_read_c
     return 0;
 };
 
-static int zmk_ble_complete_startup(void);
+static int birdsong_ble_complete_startup(void);
 
 static struct settings_handler profiles_handler = {
-    .name = "ble", .h_set = ble_profiles_handle_set, .h_commit = zmk_ble_complete_startup};
+    .name = "ble", .h_set = ble_profiles_handle_set, .h_commit = birdsong_ble_complete_startup};
 
 #endif /* IS_ENABLED(CONFIG_SETTINGS) */
 
@@ -705,7 +705,7 @@ static void auth_passkey_display(struct bt_conn *conn, unsigned int passkey) {
 }
 */
 
-#if IS_ENABLED(CONFIG_ZMK_BLE_PASSKEY_ENTRY)
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
 
 static void auth_passkey_entry(struct bt_conn *conn) {
     char addr[BT_ADDR_LE_STR_LEN];
@@ -724,7 +724,7 @@ static void auth_cancel(struct bt_conn *conn) {
 
     bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
 
-#if IS_ENABLED(CONFIG_ZMK_BLE_PASSKEY_ENTRY)
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
     if (auth_passkey_entry_conn) {
         bt_conn_unref(auth_passkey_entry_conn);
         auth_passkey_entry_conn = NULL;
@@ -737,9 +737,9 @@ static void auth_cancel(struct bt_conn *conn) {
 }
 
 static bool pairing_allowed_for_current_profile(struct bt_conn *conn) {
-    return zmk_ble_active_profile_is_open() ||
+    return birdsong_ble_active_profile_is_open() ||
            (IS_ENABLED(CONFIG_BT_SMP_ALLOW_UNAUTH_OVERWRITE) &&
-            bt_addr_le_cmp(zmk_ble_active_profile_addr(), bt_conn_get_dst(conn)) == 0);
+            bt_addr_le_cmp(birdsong_ble_active_profile_addr(), bt_conn_get_dst(conn)) == 0);
 }
 
 static enum bt_security_err auth_pairing_accept(struct bt_conn *conn,
@@ -747,7 +747,7 @@ static enum bt_security_err auth_pairing_accept(struct bt_conn *conn,
     struct bt_conn_info info;
     bt_conn_get_info(conn, &info);
 
-    LOG_DBG("role %d, open? %s", info.role, zmk_ble_active_profile_is_open() ? "yes" : "no");
+    LOG_DBG("role %d, open? %s", info.role, birdsong_ble_active_profile_is_open() ? "yes" : "no");
     if (info.role == BT_CONN_ROLE_PERIPHERAL && !pairing_allowed_for_current_profile(conn)) {
         LOG_WRN("Rejecting pairing request to taken profile %d", active_profile);
         return BT_SECURITY_ERR_PAIR_NOT_ALLOWED;
@@ -779,21 +779,21 @@ static void auth_pairing_complete(struct bt_conn *conn, bool bonded) {
     update_advertising();
 };
 
-static struct bt_conn_auth_cb zmk_ble_auth_cb_display = {
+static struct bt_conn_auth_cb birdsong_ble_auth_cb_display = {
     .pairing_accept = auth_pairing_accept,
 // .passkey_display = auth_passkey_display,
 
-#if IS_ENABLED(CONFIG_ZMK_BLE_PASSKEY_ENTRY)
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
     .passkey_entry = auth_passkey_entry,
 #endif
     .cancel = auth_cancel,
 };
 
-static struct bt_conn_auth_info_cb zmk_ble_auth_info_cb_display = {
+static struct bt_conn_auth_info_cb birdsong_ble_auth_info_cb_display = {
     .pairing_complete = auth_pairing_complete,
 };
 
-static void zmk_ble_ready(int err) {
+static void birdsong_ble_ready(int err) {
     LOG_DBG("ready? %d", err);
     if (err) {
         LOG_ERR("Bluetooth init failed (err %d)", err);
@@ -803,9 +803,9 @@ static void zmk_ble_ready(int err) {
     update_advertising();
 }
 
-static int zmk_ble_complete_startup(void) {
+static int birdsong_ble_complete_startup(void) {
 
-#if IS_ENABLED(CONFIG_ZMK_BLE_CLEAR_BONDS_ON_START)
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE_CLEAR_BONDS_ON_START)
     LOG_WRN("Clearing all existing BLE bond information from the keyboard");
 
     bt_unpair(BT_ID_DEFAULT, NULL);
@@ -832,18 +832,18 @@ static int zmk_ble_complete_startup(void) {
         }
     }
 
-#endif // IS_ENABLED(CONFIG_ZMK_BLE_CLEAR_BONDS_ON_START)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BLE_CLEAR_BONDS_ON_START)
 
     bt_conn_cb_register(&conn_callbacks);
-    bt_conn_auth_cb_register(&zmk_ble_auth_cb_display);
-    bt_conn_auth_info_cb_register(&zmk_ble_auth_info_cb_display);
+    bt_conn_auth_cb_register(&birdsong_ble_auth_cb_display);
+    bt_conn_auth_info_cb_register(&birdsong_ble_auth_info_cb_display);
 
-    zmk_ble_ready(0);
+    birdsong_ble_ready(0);
 
     return 0;
 }
 
-static int zmk_ble_init(void) {
+static int birdsong_ble_init(void) {
     int err = bt_enable(NULL);
 
     if (err < 0 && err != -EALREADY) {
@@ -855,15 +855,15 @@ static int zmk_ble_init(void) {
     settings_register(&profiles_handler);
     k_work_init_delayable(&ble_save_work, ble_save_profile_work);
 #else
-    zmk_ble_complete_startup();
+    birdsong_ble_complete_startup();
 #endif
 
     return 0;
 }
 
-#if IS_ENABLED(CONFIG_ZMK_BLE_PASSKEY_ENTRY)
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
 
-static bool zmk_ble_numeric_usage_to_value(const zmk_key_t key, const zmk_key_t one,
+static bool birdsong_ble_numeric_usage_to_value(const zmk_key_t key, const zmk_key_t one,
                                            const zmk_key_t zero, uint8_t *value) {
     if (key < one || key > zero) {
         return false;
@@ -873,7 +873,7 @@ static bool zmk_ble_numeric_usage_to_value(const zmk_key_t key, const zmk_key_t 
     return true;
 }
 
-static int zmk_ble_handle_key_user(struct zmk_keycode_state_changed *event) {
+static int birdsong_ble_handle_key_user(struct zmk_keycode_state_changed *event) {
     zmk_key_t key = event->keycode;
 
     LOG_DBG("key %d", key);
@@ -910,9 +910,9 @@ static int zmk_ble_handle_key_user(struct zmk_keycode_state_changed *event) {
     }
 
     uint8_t val;
-    if (!(zmk_ble_numeric_usage_to_value(key, HID_USAGE_KEY_KEYBOARD_1_AND_EXCLAMATION,
+    if (!(birdsong_ble_numeric_usage_to_value(key, HID_USAGE_KEY_KEYBOARD_1_AND_EXCLAMATION,
                                          HID_USAGE_KEY_KEYBOARD_0_AND_RIGHT_PARENTHESIS, &val) ||
-          zmk_ble_numeric_usage_to_value(key, HID_USAGE_KEY_KEYPAD_1_AND_END,
+          birdsong_ble_numeric_usage_to_value(key, HID_USAGE_KEY_KEYPAD_1_AND_END,
                                          HID_USAGE_KEY_KEYPAD_0_AND_INSERT, &val))) {
         LOG_DBG("Key not a number, ignoring");
         return ZMK_EV_EVENT_HANDLED;
@@ -929,20 +929,20 @@ static int zmk_ble_handle_key_user(struct zmk_keycode_state_changed *event) {
     return ZMK_EV_EVENT_HANDLED;
 }
 
-static int zmk_ble_listener(const zmk_event_t *eh) {
+static int birdsong_ble_listener(const zmk_event_t *eh) {
     struct zmk_keycode_state_changed *kc_state;
 
     kc_state = as_zmk_keycode_state_changed(eh);
 
     if (kc_state != NULL) {
-        return zmk_ble_handle_key_user(kc_state);
+        return birdsong_ble_handle_key_user(kc_state);
     }
 
     return 0;
 }
 
-ZMK_LISTENER(zmk_ble, zmk_ble_listener);
-ZMK_SUBSCRIPTION(zmk_ble, zmk_keycode_state_changed);
-#endif /* IS_ENABLED(CONFIG_ZMK_BLE_PASSKEY_ENTRY) */
+ZMK_LISTENER(birdsong_ble, birdsong_ble_listener);
+ZMK_SUBSCRIPTION(birdsong_ble, zmk_keycode_state_changed);
+#endif /* IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY) */
 
-SYS_INIT(zmk_ble_init, APPLICATION, CONFIG_ZMK_BLE_INIT_PRIORITY);
+SYS_INIT(birdsong_ble_init, APPLICATION, CONFIG_BIRDSONG_BLE_INIT_PRIORITY);

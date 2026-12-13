@@ -37,9 +37,9 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-BUILD_ASSERT(DT_HAS_CHOSEN(zmk_usb_hid_device), "A zmk,usb-hid-device chosen node must be declared");
+BUILD_ASSERT(DT_HAS_CHOSEN(birdsong_usb_hid_device), "A zmk,usb-hid-device chosen node must be declared");
 
-BUILD_ASSERT(CONFIG_ZMK_USB_HID_INIT_PRIORITY < CONFIG_ZMK_USB_INIT_PRIORITY,
+BUILD_ASSERT(CONFIG_BIRDSONG_USB_HID_INIT_PRIORITY < CONFIG_BIRDSONG_USB_INIT_PRIORITY,
              "USB HID device init must run before USB init");
 
 static const struct device *const hid_dev = DEVICE_DT_GET(DT_HID_CHOSEN);
@@ -60,7 +60,7 @@ static void set_proto_cb(const struct device *dev, const uint8_t protocol) {
     hid_protocol = protocol;
 }
 
-void zmk_usb_hid_set_protocol(uint8_t protocol) { hid_protocol = protocol; }
+void birdsong_usb_hid_set_protocol(uint8_t protocol) { hid_protocol = protocol; }
 #endif // HID_MODE_KEYBOARD
 
 static bool is_boot_protocol(void) {
@@ -223,11 +223,11 @@ static const struct hid_device_ops ops = {
     .set_report = set_report_cb,
 };
 
-static int zmk_usb_hid_send_report(const uint8_t *report, size_t len) {
-    switch (zmk_usb_get_status()) {
-        case ZMK_USB_STATUS_SUSPENDED:
-            return usbd_wakeup_request(zmk_usb_get_context());
-        case ZMK_USB_STATUS_CONFIGURED:
+static int birdsong_usb_hid_send_report(const uint8_t *report, size_t len) {
+    switch (birdsong_usb_get_status()) {
+        case BIRDSONG_USB_STATUS_SUSPENDED:
+            return usbd_wakeup_request(birdsong_usb_get_context());
+        case BIRDSONG_USB_STATUS_CONFIGURED:
             break;
         default:
             return -ENODEV;
@@ -253,13 +253,13 @@ static int zmk_usb_hid_send_report(const uint8_t *report, size_t len) {
     return ret;
 }
 
-int zmk_usb_hid_send_keyboard_report(void) {
+int birdsong_usb_hid_send_keyboard_report(void) {
     size_t len;
     uint8_t *report = get_keyboard_report(&len);
-    return zmk_usb_hid_send_report(report, len);
+    return birdsong_usb_hid_send_report(report, len);
 }
 
-int zmk_usb_hid_send_consumer_report(void) {
+int birdsong_usb_hid_send_consumer_report(void) {
 #if HID_MODE_KEYBOARD
     if (hid_protocol == HID_PROTOCOL_BOOT) {
         return -ENOTSUP;
@@ -267,11 +267,11 @@ int zmk_usb_hid_send_consumer_report(void) {
 #endif // HID_MODE_KEYBOARD
 
     struct zmk_hid_consumer_report *report = zmk_hid_get_consumer_report();
-    return zmk_usb_hid_send_report((uint8_t *)report, sizeof(*report));
+    return birdsong_usb_hid_send_report((uint8_t *)report, sizeof(*report));
 }
 
 #if IS_ENABLED(CONFIG_ZMK_POINTING)
-int zmk_usb_hid_send_mouse_report() {
+int birdsong_usb_hid_send_mouse_report() {
 #if HID_MODE_KEYBOARD
     if (hid_protocol == HID_PROTOCOL_BOOT) {
         return -ENOTSUP;
@@ -279,11 +279,11 @@ int zmk_usb_hid_send_mouse_report() {
 #endif // HID_MODE_KEYBOARD
 
     struct zmk_hid_mouse_report *report = zmk_hid_get_mouse_report();
-    return zmk_usb_hid_send_report((uint8_t *)report, sizeof(*report));
+    return birdsong_usb_hid_send_report((uint8_t *)report, sizeof(*report));
 }
 #endif // IS_ENABLED(CONFIG_ZMK_POINTING)
 
-static int zmk_usb_hid_init(void) {
+static int birdsong_usb_hid_init(void) {
     if (!device_is_ready(hid_dev)) {
         LOG_ERR("USB HID device is not ready");
         return -ENODEV;
@@ -299,4 +299,4 @@ static int zmk_usb_hid_init(void) {
     return 0;
 }
 
-SYS_INIT(zmk_usb_hid_init, APPLICATION, CONFIG_ZMK_USB_HID_INIT_PRIORITY);
+SYS_INIT(birdsong_usb_hid_init, APPLICATION, CONFIG_BIRDSONG_USB_HID_INIT_PRIORITY);

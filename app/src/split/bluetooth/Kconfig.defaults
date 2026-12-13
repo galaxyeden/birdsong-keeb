@@ -1,7 +1,7 @@
 # Copyright (c) 2026 The ZMK Contributors
 # SPDX-License-Identifier: MIT
 
-if ZMK_BLE
+if BIRDSONG_BLE
 if ZMK_SPLIT_BLE && ZMK_SPLIT_ROLE_CENTRAL
 
 configdefault BT_MAX_CONN
@@ -19,5 +19,5 @@ configdefault BT_MAX_PAIRED
     default 5
 
 endif #!ZMK_SPLIT_BLE
-endif #ZMK_BLE
+endif #BIRDSONG_BLE
 

@@ -6,13 +6,13 @@
 
 / {
     chosen {
-        zephyr,console = &snippet_zmk_usb_logging_uart;
-        zephyr,shell-uart = &snippet_zmk_usb_logging_uart;
+        zephyr,console = &snippet_birdsong_usb_logging_uart;
+        zephyr,shell-uart = &snippet_birdsong_usb_logging_uart;
     };
 };
 
 &zephyr_udc0 {
-    snippet_zmk_usb_logging_uart: snippet_zmk_usb_logging_uart {
+    snippet_birdsong_usb_logging_uart: snippet_birdsong_usb_logging_uart {
         compatible = "zephyr,cdc-acm-uart";
     };
 };

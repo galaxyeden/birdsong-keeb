@@ -38,7 +38,7 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #include <zmk/ble.h>
 #include <zmk/split/bluetooth/uuid.h>
 
-static const struct bt_data zmk_ble_ad[] = {
+static const struct bt_data birdsong_ble_ad[] = {
     BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),
     BT_DATA_BYTES(BT_DATA_UUID16_SOME, 0x0f, 0x18 /* Battery Service */
                   ),
@@ -68,7 +68,7 @@ static int start_advertising(bool low_duty) {
         return bt_le_adv_start(&adv_param, NULL, 0, NULL, 0);
     } else {
         is_bonded = false;
-        return bt_le_adv_start(BT_LE_ADV_CONN_FAST_2, zmk_ble_ad, ARRAY_SIZE(zmk_ble_ad), NULL, 0);
+        return bt_le_adv_start(BT_LE_ADV_CONN_FAST_2, birdsong_ble_ad, ARRAY_SIZE(birdsong_ble_ad), NULL, 0);
     }
 };
 
@@ -206,7 +206,7 @@ static bool settings_loaded = false;
 
 static struct zmk_split_transport_status split_peripheral_bt_get_status(void) {
     return (struct zmk_split_transport_status){
-        .available = !IS_ENABLED(CONFIG_ZMK_BLE_CLEAR_BONDS_ON_START) && settings_loaded,
+        .available = !IS_ENABLED(CONFIG_BIRDSONG_BLE_CLEAR_BONDS_ON_START) && settings_loaded,
         .enabled = enabled,
         .connections = zmk_split_bt_peripheral_is_connected()
                            ? ZMK_SPLIT_TRANSPORT_CONNECTIONS_STATUS_ALL_CONNECTED
@@ -235,7 +235,7 @@ static void notify_transport_status(void) {
 }
 
 static int zmk_peripheral_ble_complete_startup(void) {
-#if IS_ENABLED(CONFIG_ZMK_BLE_CLEAR_BONDS_ON_START)
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE_CLEAR_BONDS_ON_START)
     LOG_WRN("Clearing all existing BLE bond information from the keyboard");
 
     bt_unpair(BT_ID_DEFAULT, NULL);
@@ -283,4 +283,4 @@ static int zmk_peripheral_ble_init(void) {
     return 0;
 }
 
-SYS_INIT(zmk_peripheral_ble_init, APPLICATION, CONFIG_ZMK_BLE_INIT_PRIORITY);
+SYS_INIT(zmk_peripheral_ble_init, APPLICATION, CONFIG_BIRDSONG_BLE_INIT_PRIORITY);

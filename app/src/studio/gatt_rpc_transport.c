@@ -36,7 +36,7 @@ static void rpc_ccc_cfg_changed(const struct bt_gatt_attr *attr, uint16_t value)
     LOG_INF("RPC Notifications %s", notif_enabled ? "enabled" : "disabled");
 
 #if CONFIG_ZMK_STUDIO_TRANSPORT_BLE_PREF_LATENCY < CONFIG_BT_PERIPHERAL_PREF_LATENCY
-    struct bt_conn *conn = zmk_ble_active_profile_conn();
+    struct bt_conn *conn = birdsong_ble_active_profile_conn();
     if (conn) {
         uint8_t latency = notif_enabled ? CONFIG_ZMK_STUDIO_TRANSPORT_BLE_PREF_LATENCY
                                         : CONFIG_BT_PERIPHERAL_PREF_LATENCY;
@@ -105,7 +105,7 @@ static uint16_t get_notify_size_for_conn(struct bt_conn *conn) {
 }
 
 static void refresh_notify_size(void) {
-    struct bt_conn *conn = zmk_ble_active_profile_conn();
+    struct bt_conn *conn = birdsong_ble_active_profile_conn();
 
     uint16_t ns = get_notify_size_for_conn(conn);
     if (conn) {
@@ -137,7 +137,7 @@ static struct bt_gatt_indicate_params rpc_indicate_params = {
 };
 
 static void notif_rpc_tx_cb(struct k_work *work) {
-    struct bt_conn *conn = zmk_ble_active_profile_conn();
+    struct bt_conn *conn = birdsong_ble_active_profile_conn();
     struct ring_buf *tx_buf = zmk_rpc_get_tx_buf();
 
     if (!conn) {
@@ -216,7 +216,7 @@ static int gatt_rpc_listener(const zmk_event_t *eh) {
     refresh_notify_size();
 
 #if IS_ENABLED(CONFIG_ZMK_STUDIO_LOCK_ON_DISCONNECT)
-    struct bt_conn *conn = zmk_ble_active_profile_conn();
+    struct bt_conn *conn = birdsong_ble_active_profile_conn();
 
     if (!conn) {
         zmk_studio_core_lock();
@@ -229,4 +229,4 @@ static int gatt_rpc_listener(const zmk_event_t *eh) {
 }
 
 ZMK_LISTENER(gatt_rpc_listener, gatt_rpc_listener);
-ZMK_SUBSCRIPTION(gatt_rpc_listener, zmk_ble_active_profile_changed);
+ZMK_SUBSCRIPTION(gatt_rpc_listener, birdsong_ble_active_profile_changed);

@@ -31,8 +31,8 @@ static struct output_status_state get_state(const zmk_event_t *_eh) {
     return (struct output_status_state){
         .selected_endpoint = zmk_endpoint_get_selected(),
         .preferred_endpoint = zmk_endpoint_get_preferred(),
-        .active_profile_connected = zmk_ble_active_profile_is_connected(),
-        .active_profile_bonded = !zmk_ble_active_profile_is_open(),
+        .active_profile_connected = birdsong_ble_active_profile_is_connected(),
+        .active_profile_bonded = !birdsong_ble_active_profile_is_open(),
     };
 }
 
@@ -88,8 +88,8 @@ ZMK_DISPLAY_WIDGET_LISTENER(widget_output_status, struct output_status_state,
 ZMK_SUBSCRIPTION(widget_output_status, zmk_endpoint_changed);
 // We don't get an endpoint changed event when the active profile connects/disconnects
 // but there wasn't another endpoint to switch from/to, so update on BLE events too.
-#if defined(CONFIG_ZMK_BLE)
-ZMK_SUBSCRIPTION(widget_output_status, zmk_ble_active_profile_changed);
+#if defined(CONFIG_BIRDSONG_BLE)
+ZMK_SUBSCRIPTION(widget_output_status, birdsong_ble_active_profile_changed);
 #endif
 
 int zmk_widget_output_status_init(struct zmk_widget_output_status *widget, lv_obj_t *parent) {

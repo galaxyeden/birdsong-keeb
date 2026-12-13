@@ -12,9 +12,9 @@
 
 #include <zmk/ble/profile.h>
 
-struct zmk_ble_active_profile_changed {
+struct birdsong_ble_active_profile_changed {
     uint8_t index;
-    struct zmk_ble_profile *profile;
+    struct birdsong_ble_profile *profile;
 };
 
-ZMK_EVENT_DECLARE(zmk_ble_active_profile_changed);
+ZMK_EVENT_DECLARE(birdsong_ble_active_profile_changed);

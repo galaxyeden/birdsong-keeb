@@ -77,7 +77,7 @@ config ZMK_STUDIO_TRANSPORT_BLE
     bool "BLE (GATT)"
     select RING_BUFFER
     select BT_USER_DATA_LEN_UPDATE
-    depends on ZMK_BLE
+    depends on BIRDSONG_BLE
     default y
 
 if ZMK_STUDIO_TRANSPORT_BLE

@@ -95,7 +95,7 @@ static int zmk_backlight_init(void) {
     k_work_init_delayable(&backlight_save_work, backlight_save_work_handler);
 #endif
 #if IS_ENABLED(CONFIG_ZMK_BACKLIGHT_AUTO_OFF_USB)
-    state.on = zmk_usb_is_powered();
+    state.on = birdsong_usb_is_powered();
 #endif
     return zmk_backlight_update();
 }
@@ -170,9 +170,9 @@ static int backlight_event_listener(const zmk_event_t *eh) {
 #endif
 
 #if IS_ENABLED(CONFIG_ZMK_BACKLIGHT_AUTO_OFF_USB)
-    if (as_zmk_usb_conn_state_changed(eh)) {
+    if (as_birdsong_usb_conn_state_changed(eh)) {
         static bool prev_state = false;
-        return backlight_auto_state(&prev_state, zmk_usb_is_powered());
+        return backlight_auto_state(&prev_state, birdsong_usb_is_powered());
     }
 #endif
 
@@ -188,7 +188,7 @@ ZMK_SUBSCRIPTION(backlight, zmk_activity_state_changed);
 #endif
 
 #if IS_ENABLED(CONFIG_ZMK_BACKLIGHT_AUTO_OFF_USB)
-ZMK_SUBSCRIPTION(backlight, zmk_usb_conn_state_changed);
+ZMK_SUBSCRIPTION(backlight, birdsong_usb_conn_state_changed);
 #endif
 
 SYS_INIT(zmk_backlight_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

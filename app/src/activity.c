@@ -32,7 +32,7 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 bool is_usb_power_present(void) {
 #if IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT)
-    return zmk_usb_is_powered();
+    return birdsong_usb_is_powered();
 #else
     return false;
 #endif /* IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT) */

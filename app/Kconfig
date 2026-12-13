@@ -109,7 +109,7 @@ config ZMK_HID_SEPARATE_MOD_RELEASE_REPORT
 
 menu "Output Types"
 
-config ZMK_USB
+config BIRDSONG_USB
     bool "USB"
     depends on (!ZMK_SPLIT || (ZMK_SPLIT && ZMK_SPLIT_ROLE_CENTRAL))
     select USB
@@ -119,36 +119,36 @@ config ZMK_USB
 config USB_DEVICE_INITIALIZE_AT_BOOT
     default n
 
-config ZMK_USB_VID
+config BIRDSONG_USB_VID
     hex "USB device Vendor ID"
     default 0x1d50
 
-config ZMK_USB_PID
+config BIRDSONG_USB_PID
     hex "USB device Product ID"
     default 0x615e
 
-config ZMK_USB_MANUFACTURER_STRING
+config BIRDSONG_USB_MANUFACTURER_STRING
     string "USB manufacturer"
     default "ZMK Project"
 
-config ZMK_USB_PRODUCT_STRING
+config BIRDSONG_USB_PRODUCT_STRING
     string "USB product"
     default BIRDSONG_KEYBOARD_NAME
 
-config ZMK_USB_MAX_POWER
+config BIRDSONG_USB_MAX_POWER
     int "USB advertised max power in 2mA units"
     range 0 250
     default 250
 
-config ZMK_USB_SELF_POWERED
+config BIRDSONG_USB_SELF_POWERED
     bool "set the self-powered flag"
     default n
 
-config ZMK_USB_REMOTE_WAKEUP
+config BIRDSONG_USB_REMOTE_WAKEUP
     bool "set the remote wakeup flag"
     default y
 
-menuconfig ZMK_BLE
+menuconfig BIRDSONG_BLE
     bool "BLE (HID over GATT)"
     select BT
     select BT_SMP
@@ -161,37 +161,37 @@ menuconfig ZMK_BLE
     imply SETTINGS if !ARCH_POSIX
     imply ZMK_BATTERY_REPORTING if !ARCH_POSIX
 
-if ZMK_BLE
+if BIRDSONG_BLE
 
-config ZMK_BLE_PASSKEY_ENTRY
+config BIRDSONG_BLE_PASSKEY_ENTRY
     bool "Require passkey entry on the keyboard to complete pairing"
     imply BT_SMP_ALLOW_UNAUTH_OVERWRITE
     default y
 
-config ZMK_BLE_ADV_FAST_TIMEOUT
+config BIRDSONG_BLE_ADV_FAST_TIMEOUT
     int "Seconds of fast advertisement rate"
     default 30
     help
       Sets a number of seconds to advertise at a higher interval when advertising starts
       and reduce radio activity. Set to 0 to always advertise at the fast interval.
 
-config ZMK_BLE_ADV_SLOW_INT_MIN
+config BIRDSONG_BLE_ADV_SLOW_INT_MIN
     int "Slow advertising minimum interval, in 0.625 ms units"
-    depends on ZMK_BLE_ADV_FAST_TIMEOUT > 0
+    depends on BIRDSONG_BLE_ADV_FAST_TIMEOUT > 0
     range 32 16384
     default 512
     help
       Minimum interval when advertising is slowed down while disconnected.
 
-config ZMK_BLE_ADV_SLOW_INT_MAX
+config BIRDSONG_BLE_ADV_SLOW_INT_MAX
     int "Slow advertising maximum interval, in 0.625 ms units"
-    depends on ZMK_BLE_ADV_FAST_TIMEOUT > 0
-    range ZMK_BLE_ADV_SLOW_INT_MIN 16384
+    depends on BIRDSONG_BLE_ADV_FAST_TIMEOUT > 0
+    range BIRDSONG_BLE_ADV_SLOW_INT_MIN 16384
     default 1024
     help
       Maximum interval when advertising is slowed down while disconnected.
 
-config ZMK_BLE_NRF53_NET_WATCHDOG
+config BIRDSONG_BLE_NRF53_NET_WATCHDOG
     bool "Reboot when the nRF5340 network core crashes"
     depends on SOC_NRF5340_CPUAPP && !BT_HCI_RAW
     default y
@@ -201,27 +201,27 @@ config ZMK_BLE_NRF53_NET_WATCHDOG
       Reboot nRF5340 when CPUNET reports a crash. The CPUNET firmware needs
       CONFIG_BT_HCI_VS_FATAL_ERROR enabled.
 
-config ZMK_BLE_THREAD_STACK_SIZE
+config BIRDSONG_BLE_THREAD_STACK_SIZE
     int "BLE notify thread stack size"
     default 1024
 
-config ZMK_BLE_THREAD_PRIORITY
+config BIRDSONG_BLE_THREAD_PRIORITY
     int "BLE notify thread priority"
     default 4
 
-config ZMK_BLE_KEYBOARD_REPORT_QUEUE_SIZE
+config BIRDSONG_BLE_KEYBOARD_REPORT_QUEUE_SIZE
     int "Max number of keyboard HID reports to queue for sending over BLE"
     default 20
 
-config ZMK_BLE_CONSUMER_REPORT_QUEUE_SIZE
+config BIRDSONG_BLE_CONSUMER_REPORT_QUEUE_SIZE
     int "Max number of consumer HID reports to queue for sending over BLE"
     default 5
 
-config ZMK_BLE_MOUSE_REPORT_QUEUE_SIZE
+config BIRDSONG_BLE_MOUSE_REPORT_QUEUE_SIZE
     int "Max number of mouse HID reports to queue for sending over BLE"
     default 20
 
-config ZMK_BLE_CLEAR_BONDS_ON_START
+config BIRDSONG_BLE_CLEAR_BONDS_ON_START
     bool "Configuration that clears all bond information from the keyboard on startup."
 
 # HID GATT notifications sent this way are *not* picked up by Linux, and possibly others.
@@ -248,7 +248,7 @@ config BT_PERIPHERAL_PREF_TIMEOUT
 config BT_DEVICE_NAME_MAX
     default 16
 
-endif # ZMK_BLE
+endif # BIRDSONG_BLE
 
 endmenu # Output Types
 
@@ -399,7 +399,7 @@ config ZMK_BATTERY_REPORTING
     bool "Battery level detection/reporting"
     select SENSOR
     select ZMK_LOW_PRIORITY_WORK_QUEUE
-    imply BT_BAS if ZMK_BLE
+    imply BT_BAS if BIRDSONG_BLE
 
 if ZMK_BATTERY_REPORTING
 
@@ -509,23 +509,23 @@ menu "Initialization Priorities"
 
 if USB_DEVICE_STACK_NEXT
 
-config ZMK_USB_INIT_PRIORITY
+config BIRDSONG_USB_INIT_PRIORITY
     int "USB Init Priority"
     default 96
 
-config ZMK_USB_HID_INIT_PRIORITY
+config BIRDSONG_USB_HID_INIT_PRIORITY
     int "USB HID Init Priority"
     default 95
 
 endif # USB_DEVICE_STACK_NEXT
 
-if ZMK_BLE || ZMK_SPLIT_BLE
+if BIRDSONG_BLE || ZMK_SPLIT_BLE
 
-config ZMK_BLE_INIT_PRIORITY
+config BIRDSONG_BLE_INIT_PRIORITY
     int "BLE Init Priority"
     default 50
 
-endif # ZMK_BLE || ZMK_SPLIT_BLE
+endif # BIRDSONG_BLE || ZMK_SPLIT_BLE
 
 endmenu # Initialization Priorities
 
@@ -584,7 +584,7 @@ config ZMK_LOG_LEVEL
 
 endif
 
-config ZMK_USB_LOGGING
+config BIRDSONG_USB_LOGGING
     bool "Enable USB CDC ACM logging to help debug"
     select LOG
     select USB
@@ -597,7 +597,7 @@ config ZMK_USB_LOGGING
     select UART_CONSOLE
 
 # the section below is removed to see if it's actually needed with the new USB device stack
-# if ZMK_USB_LOGGING
+# if BIRDSONG_USB_LOGGING
 #
 # choice USB_CDC_ACM_LOG_LEVEL_CHOICE
 #     default USB_CDC_ACM_LOG_LEVEL_OFF
@@ -615,7 +615,7 @@ config ZMK_USB_LOGGING
 # config LOG_PROCESS_THREAD_STARTUP_DELAY_MS
 #     default 1000
 #
-# endif # ZMK_USB_LOGGING
+# endif # BIRDSONG_USB_LOGGING
 
 config ZMK_RTT_LOGGING
     bool "Enable RTT logging to help debug"
@@ -633,7 +633,7 @@ config SEGGER_RTT_BUFFER_SIZE_UP
 
 endif # ZMK_RTT_LOGGING
 
-if ZMK_USB_LOGGING || ZMK_RTT_LOGGING
+if BIRDSONG_USB_LOGGING || ZMK_RTT_LOGGING
 
 config LOG_BUFFER_SIZE
     default 8192
@@ -641,7 +641,7 @@ config LOG_BUFFER_SIZE
 config LOG_PROCESS_THREAD_SLEEP_MS
     default 100
 
-endif # ZMK_USB_LOGGING || ZMK_RTT_LOGGING
+endif # BIRDSONG_USB_LOGGING || ZMK_RTT_LOGGING
 
 endmenu # Logging
 
