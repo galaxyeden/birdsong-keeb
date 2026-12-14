@@ -222,14 +222,14 @@ config BT_GATT_AUTO_SEC_REQ
     default (BIRDSONG_SPLIT_BLE && !BIRDSONG_SPLIT_ROLE_CENTRAL)
 
 config BT_PERIPHERAL_PREF_MIN_INT
-    default 7 if BT_STM32WBA #temp fix to get pref latency on macOS
+    default 7 if BT_STM32WBA # temporary workaround for latency
     default 6
 
 config BT_PERIPHERAL_PREF_MAX_INT
     default 12
 
 config BT_PERIPHERAL_PREF_LATENCY
-    default 4 if BT_STM32WBA #temp fix for radio latency for sending events
+    default 1 if BT_STM32WBA # temporary workaround for latency
     default 22
 
 config BT_PERIPHERAL_PREF_TIMEOUT
@@ -512,11 +512,11 @@ config BIRDSONG_PHYS_LAYOUT_KEY_ROTATION
     default y
 
 config BIRDSONG_KEEB_MATRIX_INPUT
-    bool "ZMK Matrix Input Integration"
+    bool "keyboard matrix input"
     default y
     select INPUT
-    # PM_DEVICE is used to resume/suspend the selected input device.
-    select PM_DEVICE
+    imply PM_DEVICE
+    imply PM_DEVICE_RUNTIME
 
 if BIRDSONG_KEEB_MATRIX_INPUT
 
@@ -552,7 +552,7 @@ endif # BIRDSONG_INPUT_SIDEBAND_BEHAVIORS
 menu "Logging"
 
 config BIRDSONG_LOGGING_MINIMAL
-    bool "Suppress all ZMK debug log messages"
+    bool "Suppress all debug log messages"
     default false
 
 if !BIRDSONG_LOGGING_MINIMAL
@@ -703,11 +703,6 @@ endchoice
 module = BIRDSONG_KEEB
 module-str = birdsong_keeb
 source "subsys/logging/Kconfig.template.log_config"
-
-# This loads ZMK's internal board and shield Kconfigs
-#rsource "boards/Kconfig"
-#rsource "boards/shields/*/Kconfig.defconfig"
-#rsource "boards/shields/*/Kconfig.shield"
 
 # This loads custom shields defconfigs (from BOARD_ROOT)
 # Duplicated from Kconfig.zephyr

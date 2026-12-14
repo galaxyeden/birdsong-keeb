@@ -4,11 +4,20 @@
 #
 # Based on ZMK, which is MIT licensed and Copyright (c) The ZMK Contributors
 
+if BIRDSONG_KEEB
 
 configdefault SYSTEM_WORKQUEUE_STACK_SIZE
     default 3072 if ZMK_DISPLAY
     default 2048
 configdefault BT_DEVICE_APPEARANCE
     default 961
+
+if BT_STM32WBA
+choice BT_STM32WBA_LIB_CONFIG
+    default BT_STM32WBA_FULL_LIB
+endchoice # BT_STM32WBA_LIB_CONFIG
+endif # BT_STM32WBA
+
+endif # BIRDSONG_KEEB
 
 rsource "src/split/Kconfig.defaults"
