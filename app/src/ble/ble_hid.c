@@ -228,15 +228,6 @@ static ssize_t write_hids_mouse_feature_report(struct bt_conn *conn,
 
 #endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
-// static ssize_t write_proto_mode(struct bt_conn *conn,
-//                                 const struct bt_gatt_attr *attr,
-//                                 const void *buf, uint16_t len, uint16_t offset,
-//                                 uint8_t flags)
-// {
-//     printk("PROTO CHANGED\n");
-//     return 0;
-// }
-
 static void input_ccc_changed(const struct bt_gatt_attr *attr, uint16_t value) {
     host_requests_notification = (value == BT_GATT_CCC_NOTIFY) ? 1 : 0;
 }
