@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <dt-bindings/zmk/hid_usage.h>
+#include <dt-bindings/birdsong/hid_usage.h>
 
 // hid.h defines HID_USAGE_LED_NUM_LOCK as the minimum value, so that is bit
 // zero in the report, and all other indicators are relative to that.

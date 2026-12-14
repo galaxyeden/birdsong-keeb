@@ -1,10 +1,3 @@
-# TODO: Check for env or command line "ZMK_CONFIG" setting.
-#  * That directory should load
-#    * defconfigs,
-#    * .conf file,
-#    * single overlay,
-#    * or per board/shield.
-
 list(APPEND BOARD_ROOT ${APPLICATION_SOURCE_DIR})
 list(APPEND DTS_ROOT ${APPLICATION_SOURCE_DIR})
 

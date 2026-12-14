@@ -13,7 +13,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/events/keycode_state_changed.h>
 #include <birdsong/events/modifiers_state_changed.h>
 #include <birdsong/hid.h>
-#include <dt-bindings/zmk/hid_usage_pages.h>
+#include <dt-bindings/birdsong/hid_usage_pages.h>
 #include <birdsong/endpoints.h>
 
 static int hid_listener_keycode_pressed(const struct zmk_keycode_state_changed *ev) {

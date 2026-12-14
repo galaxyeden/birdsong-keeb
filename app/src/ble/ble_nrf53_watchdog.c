@@ -1,8 +1,8 @@
 /*
- * Copyright (c) 2026 The ZMK Contributors
- * Watchdog to handle crash of nRF5340 CPUNET
+ * birdsong project nRF53 BLE watchdog
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #include <zephyr/bluetooth/hci.h>

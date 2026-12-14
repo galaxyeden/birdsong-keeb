@@ -1,5 +1,9 @@
-# Copyright (c) 2026 The ZMK Contributors
-# SPDX-License-Identifier: MIT
+# birdsong keyboard Kconfig defaults
+# Copyright (c) 2026 the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
+#
+# Based on ZMK, which is MIT licensed and Copyright (c) The ZMK Contributors
+
 
 configdefault SYSTEM_WORKQUEUE_STACK_SIZE
     default 3072 if ZMK_DISPLAY

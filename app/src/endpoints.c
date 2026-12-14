@@ -12,7 +12,7 @@
 #include <birdsong/ble/ble.h>
 #include <birdsong/endpoints.h>
 #include <birdsong/hid.h>
-#include <dt-bindings/zmk/hid_usage_pages.h>
+#include <dt-bindings/birdsong/hid_usage_pages.h>
 #include <birdsong/usb/usb_hid.h>
 #include <birdsong/ble/ble_hid.h>
 #include <birdsong/endpoints.h>

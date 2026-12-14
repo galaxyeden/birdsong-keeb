@@ -1,4 +1,11 @@
-BasedOnStyle: LLVM
-IndentWidth: 4
-ColumnLimit: 100
-SortIncludes: false
+BasedOnStyle: Google
+IndentPPDirectives: None
+AlignArrayOfStructures: Right
+AlignConsecutiveAssignments: Consecutive
+AlignConsecutiveDeclarations: Consecutive
+AlignConsecutiveMacros: AcrossEmptyLinesAndComments
+SpaceBeforeCaseColon: false
+IncludeBlocks: Preserve
+SortIncludes: {
+  Enabled: true
+}
