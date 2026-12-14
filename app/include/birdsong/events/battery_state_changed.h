@@ -14,7 +14,7 @@ struct birdsong_battery_state_changed {
     uint8_t state_of_charge;
 };
 
-ZMK_EVENT_DECLARE(birdsong_battery_state_changed);
+BIRDSONG_EVENT_DECLARE(birdsong_battery_state_changed);
 
 struct zmk_peripheral_battery_state_changed {
     uint8_t source;
@@ -22,4 +22,4 @@ struct zmk_peripheral_battery_state_changed {
     uint8_t state_of_charge;
 };
 
-ZMK_EVENT_DECLARE(zmk_peripheral_battery_state_changed);
+BIRDSONG_EVENT_DECLARE(zmk_peripheral_battery_state_changed);

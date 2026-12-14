@@ -7,4 +7,4 @@
 #include <zephyr/kernel.h>
 #include <birdsong/events/layer_state_changed.h>
 
-ZMK_EVENT_IMPL(zmk_layer_state_changed);
+BIRDSONG_EVENT_IMPL(zmk_layer_state_changed);

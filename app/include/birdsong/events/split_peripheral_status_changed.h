@@ -13,4 +13,4 @@ struct zmk_split_peripheral_status_changed {
     bool connected;
 };
 
-ZMK_EVENT_DECLARE(zmk_split_peripheral_status_changed);
+BIRDSONG_EVENT_DECLARE(zmk_split_peripheral_status_changed);

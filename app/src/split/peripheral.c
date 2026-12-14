@@ -145,7 +145,7 @@ static int peripheral_init(void) {
 
 SYS_INIT(peripheral_init, APPLICATION, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT);
 
-int split_peripheral_listener(const zmk_event_t *eh) {
+int split_peripheral_listener(const birdsong_event_t *eh) {
     LOG_DBG("");
     const struct zmk_position_state_changed *pos_ev;
     if ((pos_ev = as_zmk_position_state_changed(eh)) != NULL) {
@@ -190,7 +190,7 @@ int split_peripheral_listener(const zmk_event_t *eh) {
     }
 #endif // IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING)
 
-    return ZMK_EV_EVENT_BUBBLE;
+    return BIRDSONG_EV_EVENT_BUBBLE;
 }
 
 BIRDSONG_LISTENER(split_peripheral, split_peripheral_listener);

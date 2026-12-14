@@ -13,4 +13,4 @@ struct birdsong_hid_indicators_changed {
     birdsong_hid_indicators_t indicators;
 };
 
-ZMK_EVENT_DECLARE(birdsong_hid_indicators_changed);
+BIRDSONG_EVENT_DECLARE(birdsong_hid_indicators_changed);

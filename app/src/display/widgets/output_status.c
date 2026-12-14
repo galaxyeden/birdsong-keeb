@@ -27,7 +27,7 @@ struct output_status_state {
     bool active_profile_bonded;
 };
 
-static struct output_status_state get_state(const zmk_event_t *_eh) {
+static struct output_status_state get_state(const birdsong_event_t *_eh) {
     return (struct output_status_state){
         .selected_endpoint = zmk_endpoint_get_selected(),
         .preferred_endpoint = zmk_endpoint_get_preferred(),
@@ -40,7 +40,7 @@ static void set_status_symbol(lv_obj_t *label, struct output_status_state state)
     char text[20] = {};
 
     struct zmk_endpoint_instance endpoint = state.selected_endpoint;
-    bool connected = endpoint.transport != ZMK_TRANSPORT_NONE;
+    bool connected = endpoint.transport != BIRDSONG_TRANSPORT_NONE;
 
     // If we aren't connected, show what we're *trying* to connect to.
     if (!connected) {
@@ -48,18 +48,18 @@ static void set_status_symbol(lv_obj_t *label, struct output_status_state state)
     }
 
     switch (endpoint.transport) {
-    case ZMK_TRANSPORT_NONE:
+    case BIRDSONG_TRANSPORT_NONE:
         strcat(text, LV_SYMBOL_UPLOAD);
         break;
 
-    case ZMK_TRANSPORT_USB:
+    case BIRDSONG_TRANSPORT_USB:
         strcat(text, LV_SYMBOL_USB);
         if (!connected) {
             strcat(text, " " LV_SYMBOL_UPLOAD);
         }
         break;
 
-    case ZMK_TRANSPORT_BLE:
+    case BIRDSONG_TRANSPORT_BLE:
         if (state.active_profile_bonded) {
             if (state.active_profile_connected) {
                 snprintf(text, sizeof(text), LV_SYMBOL_RIGHT " %i " LV_SYMBOL_EYE_OPEN,

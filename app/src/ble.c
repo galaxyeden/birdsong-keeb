@@ -809,8 +809,8 @@ static int birdsong_ble_init(void) {
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
 
-static bool birdsong_ble_numeric_usage_to_value(const zmk_key_t key, const zmk_key_t one,
-                                           const zmk_key_t zero, uint8_t *value) {
+static bool birdsong_ble_numeric_usage_to_value(const birds_key_t key, const birds_key_t one,
+                                           const birds_key_t zero, uint8_t *value) {
     if (key < one || key > zero) {
         return false;
     }
@@ -820,23 +820,23 @@ static bool birdsong_ble_numeric_usage_to_value(const zmk_key_t key, const zmk_k
 }
 
 static int birdsong_ble_handle_key_user(struct zmk_keycode_state_changed *event) {
-    zmk_key_t key = event->keycode;
+    birds_key_t key = event->keycode;
 
     LOG_DBG("key %d", key);
 
     if (!auth_passkey_entry_conn) {
         LOG_DBG("No connection for passkey entry");
-        return ZMK_EV_EVENT_BUBBLE;
+        return BIRDSONG_EV_EVENT_BUBBLE;
     }
 
     if (event->state) {
         LOG_DBG("Key press, ignoring");
-        return ZMK_EV_EVENT_HANDLED;
+        return BIRDSONG_EV_EVENT_HANDLED;
     }
 
     if (key == HID_USAGE_KEY_KEYBOARD_ESCAPE) {
         bt_conn_auth_cancel(auth_passkey_entry_conn);
-        return ZMK_EV_EVENT_HANDLED;
+        return BIRDSONG_EV_EVENT_HANDLED;
     }
 
     if (key == HID_USAGE_KEY_KEYBOARD_RETURN || key == HID_USAGE_KEY_KEYBOARD_RETURN_ENTER) {
@@ -852,7 +852,7 @@ static int birdsong_ble_handle_key_user(struct zmk_keycode_state_changed *event)
         bt_conn_auth_passkey_entry(auth_passkey_entry_conn, passkey);
         bt_conn_unref(auth_passkey_entry_conn);
         auth_passkey_entry_conn = NULL;
-        return ZMK_EV_EVENT_HANDLED;
+        return BIRDSONG_EV_EVENT_HANDLED;
     }
 
     uint8_t val;
@@ -861,7 +861,7 @@ static int birdsong_ble_handle_key_user(struct zmk_keycode_state_changed *event)
           birdsong_ble_numeric_usage_to_value(key, HID_USAGE_KEY_KEYPAD_1_AND_END,
                                          HID_USAGE_KEY_KEYPAD_0_AND_INSERT, &val))) {
         LOG_DBG("Key not a number, ignoring");
-        return ZMK_EV_EVENT_HANDLED;
+        return BIRDSONG_EV_EVENT_HANDLED;
     }
 
     if (ring_buf_space_get(&passkey_entries) <= 0) {
@@ -872,10 +872,10 @@ static int birdsong_ble_handle_key_user(struct zmk_keycode_state_changed *event)
     LOG_DBG("value entered: %d, digits collected so far: %d", val,
             ring_buf_size_get(&passkey_entries));
 
-    return ZMK_EV_EVENT_HANDLED;
+    return BIRDSONG_EV_EVENT_HANDLED;
 }
 
-static int birdsong_ble_listener(const zmk_event_t *eh) {
+static int birdsong_ble_listener(const birdsong_event_t *eh) {
     struct zmk_keycode_state_changed *kc_state;
 
     kc_state = as_zmk_keycode_state_changed(eh);

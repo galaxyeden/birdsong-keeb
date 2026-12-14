@@ -166,7 +166,7 @@ int zmk_display_init() {
 }
 
 #if IS_ENABLED(CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE)
-int display_event_handler(const zmk_event_t *eh) {
+int display_event_handler(const birdsong_event_t *eh) {
     struct birdsong_activity_state_changed *ev = as_birdsong_activity_state_changed(eh);
     if (ev == NULL) {
         return -ENOTSUP;

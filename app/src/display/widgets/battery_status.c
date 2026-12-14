@@ -67,7 +67,7 @@ void battery_status_update_cb(struct battery_status_state state) {
     SYS_SLIST_FOR_EACH_CONTAINER(&widgets, widget, node) { set_battery_symbol(widget->obj, state); }
 }
 
-static struct battery_status_state battery_status_get_state(const zmk_event_t *eh) {
+static struct battery_status_state battery_status_get_state(const birdsong_event_t *eh) {
     const struct birdsong_battery_state_changed *ev = as_birdsong_battery_state_changed(eh);
 
     return (struct battery_status_state){

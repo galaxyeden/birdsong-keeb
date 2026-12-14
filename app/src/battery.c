@@ -132,7 +132,7 @@ static void birdsong_battery_work(struct k_work *work) {
 K_WORK_DEFINE(battery_work, birdsong_battery_work);
 
 static void birdsong_battery_timer(struct k_timer *timer) {
-    k_work_submit_to_queue(zmk_workqueue_lowprio_work_q(), &battery_work);
+    k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &battery_work);
 }
 
 K_TIMER_DEFINE(battery_timer, birdsong_battery_timer, NULL);
@@ -163,7 +163,7 @@ static int birdsong_battery_init(void) {
     return 0;
 }
 
-static int battery_event_listener(const zmk_event_t *eh) {
+static int battery_event_listener(const birdsong_event_t *eh) {
 
     if (as_birdsong_activity_state_changed(eh)) {
         switch (birdsong_activity_get_state()) {

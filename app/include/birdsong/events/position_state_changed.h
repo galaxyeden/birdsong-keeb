@@ -18,4 +18,4 @@ struct zmk_position_state_changed {
     int64_t timestamp;
 };
 
-ZMK_EVENT_DECLARE(zmk_position_state_changed);
+BIRDSONG_EVENT_DECLARE(zmk_position_state_changed);

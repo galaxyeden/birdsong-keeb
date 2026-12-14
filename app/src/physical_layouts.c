@@ -29,7 +29,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/event_manager.h>
 #include <birdsong/events/position_state_changed.h>
 
-ZMK_EVENT_IMPL(birdsong_physical_layout_selection_changed);
+BIRDSONG_EVENT_IMPL(birdsong_physical_layout_selection_changed);
 
 #define DT_DRV_COMPAT skji_birdsong_physical_layout
 

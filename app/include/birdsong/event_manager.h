@@ -1,7 +1,12 @@
 /*
- * Copyright (c) 2020 The ZMK Contributors
+ * birdsong project keyboard firmware
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #pragma once
@@ -10,78 +15,78 @@
 #include <zephyr/kernel.h>
 #include <zephyr/types.h>
 
-struct zmk_event_type {
+struct birdsong_event_type {
     const char *name;
 };
 
 typedef struct {
-    const struct zmk_event_type *event;
+    const struct birdsong_event_type *event;
     uint8_t last_listener_index;
-} zmk_event_t;
+} birdsong_event_t;
 
-#define ZMK_EV_EVENT_BUBBLE 0
-#define ZMK_EV_EVENT_HANDLED 1
-#define ZMK_EV_EVENT_CAPTURED 2
+#define BIRDSONG_EV_EVENT_BUBBLE 0
+#define BIRDSONG_EV_EVENT_HANDLED 1
+#define BIRDSONG_EV_EVENT_CAPTURED 2
 
-typedef int (*zmk_listener_callback_t)(const zmk_event_t *eh);
-struct zmk_listener {
-    zmk_listener_callback_t callback;
+typedef int (*birdsong_listener_callback_t)(const birdsong_event_t *eh);
+struct birdsong_listener {
+    birdsong_listener_callback_t callback;
 };
 
-struct zmk_event_subscription {
-    const struct zmk_event_type *event_type;
-    const struct zmk_listener *listener;
+struct birdsong_event_subscription {
+    const struct birdsong_event_type *event_type;
+    const struct birdsong_listener *listener;
 };
 
-#define ZMK_EVENT_DECLARE(event_type)                                                              \
+#define BIRDSONG_EVENT_DECLARE(event_type)                                                              \
     struct event_type##_event {                                                                    \
-        zmk_event_t header;                                                                        \
+        birdsong_event_t header;                                                                        \
         struct event_type data;                                                                    \
     };                                                                                             \
     struct event_type##_event copy_raised_##event_type(const struct event_type *ev);               \
     int raise_##event_type(struct event_type);                                                     \
-    struct event_type *as_##event_type(const zmk_event_t *eh);                                     \
-    extern const struct zmk_event_type zmk_event_##event_type;
+    struct event_type *as_##event_type(const birdsong_event_t *eh);                                     \
+    extern const struct birdsong_event_type birdsong_event_##event_type;
 
-#define ZMK_EVENT_IMPL(event_type)                                                                 \
-    const struct zmk_event_type zmk_event_##event_type = {.name = STRINGIFY(event_type)};          \
-    const struct zmk_event_type *zmk_event_ref_##event_type __used                                 \
-        __attribute__((__section__(".event_type"))) = &zmk_event_##event_type;                     \
+#define BIRDSONG_EVENT_IMPL(event_type)                                                                 \
+    const struct birdsong_event_type birdsong_event_##event_type = {.name = STRINGIFY(event_type)};          \
+    const struct birdsong_event_type *birdsong_event_ref_##event_type __used                                 \
+        __attribute__((__section__(".event_type"))) = &birdsong_event_##event_type;                     \
     struct event_type##_event copy_raised_##event_type(const struct event_type *ev) {              \
         struct event_type##_event *outer = CONTAINER_OF(ev, struct event_type##_event, data);      \
         return *outer;                                                                             \
     };                                                                                             \
     int raise_##event_type(struct event_type data) {                                               \
         struct event_type##_event ev = {.data = data,                                              \
-                                        .header = {.event = &zmk_event_##event_type}};             \
-        return ZMK_EVENT_RAISE(ev);                                                                \
+                                        .header = {.event = &birdsong_event_##event_type}};             \
+        return BIRDSONG_EVENT_RAISE(ev);                                                                \
     };                                                                                             \
-    struct event_type *as_##event_type(const zmk_event_t *eh) {                                    \
-        return (eh->event == &zmk_event_##event_type) ? &((struct event_type##_event *)eh)->data   \
+    struct event_type *as_##event_type(const birdsong_event_t *eh) {                                    \
+        return (eh->event == &birdsong_event_##event_type) ? &((struct event_type##_event *)eh)->data   \
                                                       : NULL;                                      \
     };
 
-#define BIRDSONG_LISTENER(mod, cb) const struct zmk_listener zmk_listener_##mod = {.callback = cb};
+#define BIRDSONG_LISTENER(mod, cb) const struct birdsong_listener birdsong_listener_##mod = {.callback = cb};
 
 #define BIRDSONG_SUBSCRIPTION(mod, ev_type)                                                             \
-    extern const struct zmk_listener zmk_listener_##mod;                                           \
-    const Z_DECL_ALIGN(struct zmk_event_subscription)                                              \
-        _CONCAT(_CONCAT(zmk_event_sub_, mod), ev_type) __used                                      \
+    extern const struct birdsong_listener birdsong_listener_##mod;                                           \
+    const Z_DECL_ALIGN(struct birdsong_event_subscription)                                              \
+        _CONCAT(_CONCAT(birdsong_event_sub_, mod), ev_type) __used                                      \
         __attribute__((__section__(".event_subscription"))) = {                                    \
-            .event_type = &zmk_event_##ev_type,                                                    \
-            .listener = &zmk_listener_##mod,                                                       \
+            .event_type = &birdsong_event_##ev_type,                                                    \
+            .listener = &birdsong_listener_##mod,                                                       \
     };
 
-#define ZMK_EVENT_RAISE(ev) zmk_event_manager_raise(&(ev).header)
+#define BIRDSONG_EVENT_RAISE(ev) birdsong_event_manager_raise(&(ev).header)
 
-#define ZMK_EVENT_RAISE_AFTER(ev, mod)                                                             \
-    zmk_event_manager_raise_after(&(ev).header, &zmk_listener_##mod)
+#define BIRDSONG_EVENT_RAISE_AFTER(ev, mod)                                                             \
+    birdsong_event_manager_raise_after(&(ev).header, &birdsong_listener_##mod)
 
-#define ZMK_EVENT_RAISE_AT(ev, mod) zmk_event_manager_raise_at(&(ev).header, &zmk_listener_##mod)
+#define BIRDSONG_EVENT_RAISE_AT(ev, mod) birdsong_event_manager_raise_at(&(ev).header, &birdsong_listener_##mod)
 
-#define ZMK_EVENT_RELEASE(ev) zmk_event_manager_release(&(ev).header)
+#define BIRDSONG_EVENT_RELEASE(ev) birdsong_event_manager_release(&(ev).header)
 
-int zmk_event_manager_raise(zmk_event_t *event);
-int zmk_event_manager_raise_after(zmk_event_t *event, const struct zmk_listener *listener);
-int zmk_event_manager_raise_at(zmk_event_t *event, const struct zmk_listener *listener);
-int zmk_event_manager_release(zmk_event_t *event);
+int birdsong_event_manager_raise(birdsong_event_t *event);
+int birdsong_event_manager_raise_after(birdsong_event_t *event, const struct birdsong_listener *listener);
+int birdsong_event_manager_raise_at(birdsong_event_t *event, const struct birdsong_listener *listener);
+int birdsong_event_manager_release(birdsong_event_t *event);

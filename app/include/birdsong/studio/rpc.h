@@ -24,7 +24,7 @@ struct zmk_studio_rpc_notification {
     zmk_studio_Notification notification;
 };
 
-ZMK_EVENT_DECLARE(zmk_studio_rpc_notification);
+BIRDSONG_EVENT_DECLARE(zmk_studio_rpc_notification);
 
 struct zmk_rpc_subsystem;
 
@@ -170,7 +170,7 @@ struct zmk_rpc_subsystem_settings_reset {
             },                                                                                     \
     })
 
-typedef int(zmk_rpc_event_mapper_cb)(const zmk_event_t *ev, zmk_studio_Notification *n);
+typedef int(zmk_rpc_event_mapper_cb)(const birdsong_event_t *ev, zmk_studio_Notification *n);
 
 struct zmk_rpc_event_mapper {
     zmk_rpc_event_mapper_cb *func;
@@ -203,7 +203,7 @@ typedef void (*zmk_rpc_tx_buffer_notify_func)(struct ring_buf *buf, size_t added
 typedef void *(*zmk_rpc_tx_user_data_func)(void);
 
 struct zmk_rpc_transport {
-    enum zmk_transport transport;
+    enum birdsong_transport transport;
 
     zmk_rpc_tx_user_data_func tx_user_data;
     zmk_rpc_tx_buffer_notify_func tx_notify;

@@ -96,7 +96,7 @@ static int hid_listener_keycode_released(const struct zmk_keycode_state_changed 
     return zmk_endpoint_send_report(ev->usage_page);
 }
 
-int hid_listener(const zmk_event_t *eh) {
+int hid_listener(const birdsong_event_t *eh) {
     const struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
     if (ev) {
         if (ev->state) {

@@ -1,7 +1,12 @@
 /*
- * Copyright (c) 2026 The ZMK Contributors
+ * birdsong project keyboard firmware
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #pragma once
@@ -11,14 +16,14 @@
 #include <dt-bindings/zmk/hid_usage_pages.h>
 #include <dt-bindings/zmk/modifiers.h>
 
-typedef uint32_t zmk_key_t;
-typedef uint8_t zmk_mod_t;
-typedef uint8_t zmk_mod_flags_t;
+typedef uint32_t birds_key_t;
+typedef uint8_t birds_mod_t;
+typedef uint8_t birds_mod_flags_t;
 
 struct zmk_key_event {
     uint32_t column;
     uint32_t row;
-    zmk_key_t key;
+    birds_key_t key;
     bool pressed;
 };
 

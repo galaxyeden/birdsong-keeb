@@ -19,7 +19,7 @@ struct zmk_studio_core_lock_state_changed {
 
 struct zmk_studio_core_unlock_requested {};
 
-ZMK_EVENT_DECLARE(zmk_studio_core_lock_state_changed);
+BIRDSONG_EVENT_DECLARE(zmk_studio_core_lock_state_changed);
 
 enum zmk_studio_core_lock_state zmk_studio_core_get_lock_state(void);
 

@@ -17,4 +17,4 @@ struct birdsong_ble_active_profile_changed {
     struct birdsong_ble_profile *profile;
 };
 
-ZMK_EVENT_DECLARE(birdsong_ble_active_profile_changed);
+BIRDSONG_EVENT_DECLARE(birdsong_ble_active_profile_changed);

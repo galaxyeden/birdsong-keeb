@@ -128,7 +128,7 @@ static void layer_disable_callback(struct k_work *work) {
 }
 
 /* Event Handlers */
-static int handle_layer_state_changed(const struct device *dev, const zmk_event_t *eh) {
+static int handle_layer_state_changed(const struct device *dev, const birdsong_event_t *eh) {
     struct temp_layer_data *data = (struct temp_layer_data *)dev->data;
     int ret = k_mutex_lock(&data->lock, K_FOREVER);
     if (ret < 0) {
@@ -144,13 +144,13 @@ static int handle_layer_state_changed(const struct device *dev, const zmk_event_
         return ret;
     }
 
-    return ZMK_EV_EVENT_BUBBLE;
+    return BIRDSONG_EV_EVENT_BUBBLE;
 }
 
-static int handle_position_state_changed(const struct device *dev, const zmk_event_t *eh) {
+static int handle_position_state_changed(const struct device *dev, const birdsong_event_t *eh) {
     const struct zmk_position_state_changed *ev = as_zmk_position_state_changed(eh);
     if (!ev->state) {
-        return ZMK_EV_EVENT_BUBBLE;
+        return BIRDSONG_EV_EVENT_BUBBLE;
     }
 
     struct temp_layer_data *data = (struct temp_layer_data *)dev->data;
@@ -171,13 +171,13 @@ static int handle_position_state_changed(const struct device *dev, const zmk_eve
 
     k_mutex_unlock(&data->lock);
 
-    return ZMK_EV_EVENT_BUBBLE;
+    return BIRDSONG_EV_EVENT_BUBBLE;
 }
 
-static int handle_keycode_state_changed(const struct device *dev, const zmk_event_t *eh) {
+static int handle_keycode_state_changed(const struct device *dev, const birdsong_event_t *eh) {
     const struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
     if (!ev->state) {
-        return ZMK_EV_EVENT_BUBBLE;
+        return BIRDSONG_EV_EVENT_BUBBLE;
     }
 
     struct temp_layer_data *data = (struct temp_layer_data *)dev->data;
@@ -195,10 +195,10 @@ static int handle_keycode_state_changed(const struct device *dev, const zmk_even
         return ret;
     }
 
-    return ZMK_EV_EVENT_BUBBLE;
+    return BIRDSONG_EV_EVENT_BUBBLE;
 }
 
-static int handle_state_changed_dispatcher(const struct device *dev, const zmk_event_t *eh) {
+static int handle_state_changed_dispatcher(const struct device *dev, const birdsong_event_t *eh) {
     if (as_zmk_layer_state_changed(eh) != NULL) {
         LOG_DBG("Dispatching handle_layer_state_changed");
         return handle_layer_state_changed(dev, eh);
@@ -210,7 +210,7 @@ static int handle_state_changed_dispatcher(const struct device *dev, const zmk_e
         return handle_keycode_state_changed(dev, eh);
     }
 
-    return ZMK_EV_EVENT_BUBBLE;
+    return BIRDSONG_EV_EVENT_BUBBLE;
 }
 
 #define DISPATCH_EVENT(inst)                                                                       \
@@ -221,7 +221,7 @@ static int handle_state_changed_dispatcher(const struct device *dev, const zmk_e
         }                                                                                          \
     }
 
-static int handle_event_dispatcher(const zmk_event_t *eh) {
+static int handle_event_dispatcher(const birdsong_event_t *eh) {
     DT_INST_FOREACH_STATUS_OKAY(DISPATCH_EVENT)
 
     return 0;

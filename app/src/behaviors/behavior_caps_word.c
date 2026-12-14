@@ -31,7 +31,7 @@ struct caps_word_continue_item {
 };
 
 struct behavior_caps_word_config {
-    zmk_mod_flags_t mods;
+    birds_mod_flags_t mods;
     uint8_t continuations_count;
     struct caps_word_continue_item continuations[];
 };
@@ -79,7 +79,7 @@ static const struct behavior_driver_api behavior_caps_word_driver_api = {
 #endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
 };
 
-static int caps_word_keycode_state_changed_listener(const zmk_event_t *eh);
+static int caps_word_keycode_state_changed_listener(const birdsong_event_t *eh);
 
 BIRDSONG_LISTENER(behavior_caps_word, caps_word_keycode_state_changed_listener);
 BIRDSONG_SUBSCRIPTION(behavior_caps_word, zmk_keycode_state_changed);
@@ -127,10 +127,10 @@ static void caps_word_enhance_usage(const struct behavior_caps_word_config *conf
     ev->implicit_modifiers |= config->mods;
 }
 
-static int caps_word_keycode_state_changed_listener(const zmk_event_t *eh) {
+static int caps_word_keycode_state_changed_listener(const birdsong_event_t *eh) {
     struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
     if (ev == NULL || !ev->state) {
-        return ZMK_EV_EVENT_BUBBLE;
+        return BIRDSONG_EV_EVENT_BUBBLE;
     }
 
     for (int i = 0; i < ARRAY_SIZE(devs); i++) {
@@ -154,7 +154,7 @@ static int caps_word_keycode_state_changed_listener(const zmk_event_t *eh) {
         }
     }
 
-    return ZMK_EV_EVENT_BUBBLE;
+    return BIRDSONG_EV_EVENT_BUBBLE;
 }
 
 #define CAPS_WORD_LABEL(i, _n) DT_INST_LABEL(i)

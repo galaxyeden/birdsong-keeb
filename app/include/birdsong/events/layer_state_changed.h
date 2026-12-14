@@ -16,7 +16,7 @@ struct zmk_layer_state_changed {
     int64_t timestamp;
 };
 
-ZMK_EVENT_DECLARE(zmk_layer_state_changed);
+BIRDSONG_EVENT_DECLARE(zmk_layer_state_changed);
 
 static inline int raise_layer_state_changed(uint8_t layer, bool state, bool locked) {
     return raise_zmk_layer_state_changed((struct zmk_layer_state_changed){

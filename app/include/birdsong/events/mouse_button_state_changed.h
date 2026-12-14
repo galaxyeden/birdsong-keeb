@@ -17,7 +17,7 @@ struct zmk_mouse_button_state_changed {
     int64_t timestamp;
 };
 
-ZMK_EVENT_DECLARE(zmk_mouse_button_state_changed);
+BIRDSONG_EVENT_DECLARE(zmk_mouse_button_state_changed);
 
 static inline int raise_zmk_mouse_button_state_changed_from_encoded(uint32_t encoded, bool pressed,
                                                                     int64_t timestamp) {

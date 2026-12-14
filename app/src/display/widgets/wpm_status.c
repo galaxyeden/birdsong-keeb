@@ -20,7 +20,7 @@ struct wpm_status_state {
     uint8_t wpm;
 };
 
-struct wpm_status_state wpm_status_get_state(const zmk_event_t *eh) {
+struct wpm_status_state wpm_status_get_state(const birdsong_event_t *eh) {
     return (struct wpm_status_state){.wpm = zmk_wpm_get_state()};
 };
 

@@ -73,7 +73,7 @@ static void conditional_layer_deactivate(int8_t layer, bool locking) {
     }
 }
 
-static int layer_state_changed_listener(const zmk_event_t *ev) {
+static int layer_state_changed_listener(const birdsong_event_t *ev) {
     conditional_layer_updates_needed = true;
 
     // Semaphore ensures we don't re-enter the loop in the middle of doing update, and

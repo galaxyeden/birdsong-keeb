@@ -72,7 +72,7 @@ static const struct behavior_driver_api behavior_key_repeat_driver_api = {
 #endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
 };
 
-static int key_repeat_keycode_state_changed_listener(const zmk_event_t *eh);
+static int key_repeat_keycode_state_changed_listener(const birdsong_event_t *eh);
 
 BIRDSONG_LISTENER(behavior_key_repeat, key_repeat_keycode_state_changed_listener);
 BIRDSONG_SUBSCRIPTION(behavior_key_repeat, zmk_keycode_state_changed);
@@ -80,10 +80,10 @@ BIRDSONG_SUBSCRIPTION(behavior_key_repeat, zmk_keycode_state_changed);
 #define GET_DEV(inst) DEVICE_DT_INST_GET(inst),
 static const struct device *devs[] = {DT_INST_FOREACH_STATUS_OKAY(GET_DEV)};
 
-static int key_repeat_keycode_state_changed_listener(const zmk_event_t *eh) {
+static int key_repeat_keycode_state_changed_listener(const birdsong_event_t *eh) {
     struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
     if (ev == NULL || !ev->state) {
-        return ZMK_EV_EVENT_BUBBLE;
+        return BIRDSONG_EV_EVENT_BUBBLE;
     }
 
     for (int i = 0; i < ARRAY_SIZE(devs); i++) {
@@ -101,7 +101,7 @@ static int key_repeat_keycode_state_changed_listener(const zmk_event_t *eh) {
         }
     }
 
-    return ZMK_EV_EVENT_BUBBLE;
+    return BIRDSONG_EV_EVENT_BUBBLE;
 }
 
 #define KR_INST(n)                                                                                 \

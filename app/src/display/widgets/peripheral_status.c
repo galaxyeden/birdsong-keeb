@@ -21,7 +21,7 @@ struct peripheral_status_state {
     bool connected;
 };
 
-static struct peripheral_status_state get_state(const zmk_event_t *_eh) {
+static struct peripheral_status_state get_state(const birdsong_event_t *_eh) {
     return (struct peripheral_status_state){.connected = zmk_split_bt_peripheral_is_connected()};
 }
 

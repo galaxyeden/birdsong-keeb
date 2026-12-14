@@ -376,7 +376,7 @@ static void zmk_rgb_underglow_tick_handler(struct k_timer *timer) {
         return;
     }
 
-    k_work_submit_to_queue(zmk_workqueue_lowprio_work_q(), &underglow_tick_work);
+    k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &underglow_tick_work);
 }
 
 K_TIMER_DEFINE(underglow_tick, zmk_rgb_underglow_tick_handler, NULL);
@@ -501,7 +501,7 @@ int zmk_rgb_underglow_off(void) {
     pm_device_runtime_put(argb_pwr);
 #endif // IS_ENABLED(CONFIG_PM_DEVICE_RUNTIME))
 
-    k_work_submit_to_queue(zmk_workqueue_lowprio_work_q(), &underglow_off_work);
+    k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &underglow_off_work);
 
     k_timer_stop(&underglow_tick);
     state.on = false;
@@ -656,7 +656,7 @@ static int rgb_underglow_auto_state(bool target_wake_state) {
     }
 }
 
-static int rgb_underglow_event_listener(const zmk_event_t *eh) {
+static int rgb_underglow_event_listener(const birdsong_event_t *eh) {
 
 #if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_IDLE)
     if (as_birdsong_activity_state_changed(eh)) {

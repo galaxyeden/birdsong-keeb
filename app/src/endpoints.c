@@ -39,17 +39,17 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #define SETTING_PREFERRED_TRANSPORT_V1 SETTING_SUBTREE "/" SETTING_PREFERRED_TRANSPORT_V1_KEY
 
 #if IS_ENABLED(CONFIG_BIRDSONG_USB)
-#define DEFAULT_TRANSPORT ZMK_TRANSPORT_USB
+#define DEFAULT_TRANSPORT BIRDSONG_TRANSPORT_USB
 #elif IS_ENABLED(CONFIG_BIRDSONG_BLE)
-#define DEFAULT_TRANSPORT ZMK_TRANSPORT_BLE
+#define DEFAULT_TRANSPORT BIRDSONG_TRANSPORT_BLE
 #else
-#define DEFAULT_TRANSPORT ZMK_TRANSPORT_NONE
+#define DEFAULT_TRANSPORT BIRDSONG_TRANSPORT_NONE
 #endif
 
 static struct zmk_endpoint_instance current_instance = {};
 
 // Transport to use if multiple endpoints are ready
-static enum zmk_transport preferred_transport = DEFAULT_TRANSPORT;
+static enum birdsong_transport preferred_transport = DEFAULT_TRANSPORT;
 
 static void update_current_endpoint(void);
 
@@ -76,11 +76,11 @@ bool zmk_endpoint_instance_eq(struct zmk_endpoint_instance a, struct zmk_endpoin
     }
 
     switch (a.transport) {
-    case ZMK_TRANSPORT_NONE:
-    case ZMK_TRANSPORT_USB:
+    case BIRDSONG_TRANSPORT_NONE:
+    case BIRDSONG_TRANSPORT_USB:
         return true;
 
-    case ZMK_TRANSPORT_BLE:
+    case BIRDSONG_TRANSPORT_BLE:
         return a.ble.profile_index == b.ble.profile_index;
     }
 
@@ -90,13 +90,13 @@ bool zmk_endpoint_instance_eq(struct zmk_endpoint_instance a, struct zmk_endpoin
 
 int zmk_endpoint_instance_to_str(struct zmk_endpoint_instance endpoint, char *str, size_t len) {
     switch (endpoint.transport) {
-    case ZMK_TRANSPORT_NONE:
+    case BIRDSONG_TRANSPORT_NONE:
         return snprintf(str, len, "None");
 
-    case ZMK_TRANSPORT_USB:
+    case BIRDSONG_TRANSPORT_USB:
         return snprintf(str, len, "USB");
 
-    case ZMK_TRANSPORT_BLE:
+    case BIRDSONG_TRANSPORT_BLE:
         return snprintf(str, len, "BLE:%d", endpoint.ble.profile_index);
 
     default:
@@ -110,13 +110,13 @@ int zmk_endpoint_instance_to_str(struct zmk_endpoint_instance endpoint, char *st
 
 int zmk_endpoint_instance_to_index(struct zmk_endpoint_instance endpoint) {
     switch (endpoint.transport) {
-    case ZMK_TRANSPORT_NONE:
+    case BIRDSONG_TRANSPORT_NONE:
         return INSTANCE_INDEX_OFFSET_NONE;
 
-    case ZMK_TRANSPORT_USB:
+    case BIRDSONG_TRANSPORT_USB:
         return INSTANCE_INDEX_OFFSET_USB;
 
-    case ZMK_TRANSPORT_BLE:
+    case BIRDSONG_TRANSPORT_BLE:
         return INSTANCE_INDEX_OFFSET_BLE + endpoint.ble.profile_index;
     }
 
@@ -124,7 +124,7 @@ int zmk_endpoint_instance_to_index(struct zmk_endpoint_instance endpoint) {
     return 0;
 }
 
-int zmk_endpoint_set_preferred_transport(enum zmk_transport transport) {
+int zmk_endpoint_set_preferred_transport(enum birdsong_transport transport) {
     LOG_DBG("Selected endpoint transport %d", transport);
 
     if (preferred_transport == transport) {
@@ -140,18 +140,18 @@ int zmk_endpoint_set_preferred_transport(enum zmk_transport transport) {
     return 0;
 }
 
-enum zmk_transport zmk_endpoint_get_preferred_transport(void) { return preferred_transport; }
+enum birdsong_transport zmk_endpoint_get_preferred_transport(void) { return preferred_transport; }
 
 int zmk_endpoint_toggle_preferred_transport(void) {
-    enum zmk_transport new_transport =
-        (preferred_transport == ZMK_TRANSPORT_USB) ? ZMK_TRANSPORT_BLE : ZMK_TRANSPORT_USB;
+    enum birdsong_transport new_transport =
+        (preferred_transport == BIRDSONG_TRANSPORT_USB) ? BIRDSONG_TRANSPORT_BLE : BIRDSONG_TRANSPORT_USB;
     return zmk_endpoint_set_preferred_transport(new_transport);
 }
 
-static struct zmk_endpoint_instance get_instance_from_transport(enum zmk_transport transport) {
+static struct zmk_endpoint_instance get_instance_from_transport(enum birdsong_transport transport) {
     struct zmk_endpoint_instance instance = {.transport = transport};
     switch (instance.transport) {
-    case ZMK_TRANSPORT_BLE:
+    case BIRDSONG_TRANSPORT_BLE:
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
         instance.ble.profile_index = birdsong_ble_active_profile_index();
 #endif // IS_ENABLED(CONFIG_BIRDSONG_BLE)
@@ -171,14 +171,14 @@ struct zmk_endpoint_instance zmk_endpoint_get_preferred(void) {
 
 struct zmk_endpoint_instance zmk_endpoint_get_selected(void) { return current_instance; }
 
-bool zmk_endpoint_is_connected(void) { return current_instance.transport != ZMK_TRANSPORT_NONE; }
+bool zmk_endpoint_is_connected(void) { return current_instance.transport != BIRDSONG_TRANSPORT_NONE; }
 
 static int send_keyboard_report(void) {
     switch (current_instance.transport) {
-    case ZMK_TRANSPORT_NONE:
+    case BIRDSONG_TRANSPORT_NONE:
         return 0;
 
-    case ZMK_TRANSPORT_USB: {
+    case BIRDSONG_TRANSPORT_USB: {
 #if IS_ENABLED(CONFIG_BIRDSONG_USB)
         int err = birdsong_usb_hid_send_keyboard_report();
         if (err) {
@@ -191,7 +191,7 @@ static int send_keyboard_report(void) {
 #endif /* IS_ENABLED(CONFIG_BIRDSONG_USB) */
     }
 
-    case ZMK_TRANSPORT_BLE: {
+    case BIRDSONG_TRANSPORT_BLE: {
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
         struct birdsong_hid_keyboard_report *keyboard_report = birdsong_hid_get_keyboard_report();
         int err = zmk_hog_send_keyboard_report(&keyboard_report->body);
@@ -212,10 +212,10 @@ static int send_keyboard_report(void) {
 
 static int send_consumer_report(void) {
     switch (current_instance.transport) {
-    case ZMK_TRANSPORT_NONE:
+    case BIRDSONG_TRANSPORT_NONE:
         return 0;
 
-    case ZMK_TRANSPORT_USB: {
+    case BIRDSONG_TRANSPORT_USB: {
 #if IS_ENABLED(CONFIG_BIRDSONG_USB)
         int err = birdsong_usb_hid_send_consumer_report();
         if (err) {
@@ -228,7 +228,7 @@ static int send_consumer_report(void) {
 #endif /* IS_ENABLED(CONFIG_BIRDSONG_USB) */
     }
 
-    case ZMK_TRANSPORT_BLE: {
+    case BIRDSONG_TRANSPORT_BLE: {
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
         struct birdsong_hid_consumer_report *consumer_report = birdsong_hid_get_consumer_report();
         int err = zmk_hog_send_consumer_report(&consumer_report->body);
@@ -264,10 +264,10 @@ int zmk_endpoint_send_report(uint16_t usage_page) {
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 int zmk_endpoint_send_mouse_report() {
     switch (current_instance.transport) {
-    case ZMK_TRANSPORT_NONE:
+    case BIRDSONG_TRANSPORT_NONE:
         return 0;
 
-    case ZMK_TRANSPORT_USB: {
+    case BIRDSONG_TRANSPORT_USB: {
 #if IS_ENABLED(CONFIG_BIRDSONG_USB)
         int err = birdsong_usb_hid_send_mouse_report();
         if (err) {
@@ -280,7 +280,7 @@ int zmk_endpoint_send_mouse_report() {
 #endif /* IS_ENABLED(CONFIG_BIRDSONG_USB) */
     }
 
-    case ZMK_TRANSPORT_BLE: {
+    case BIRDSONG_TRANSPORT_BLE: {
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
         struct birdsong_hid_mouse_report *mouse_report = birdsong_hid_get_mouse_report();
         int err = zmk_hog_send_mouse_report(&mouse_report->body);
@@ -303,7 +303,7 @@ int zmk_endpoint_send_mouse_report() {
 #if IS_ENABLED(CONFIG_SETTINGS)
 
 // Type for the deprecated SETTING_PREFERRED_TRANSPORT_V1 setting. To maintain backwards
-// compatibility when ZMK_TRANSPORT_NONE was inserted into the beginning of enum zmk_transport, the
+// compatibility when BIRDSONG_TRANSPORT_NONE was inserted into the beginning of enum birdsong_transport, the
 // setting was moved to SETTING_PREFERRED_TRANSPORT. If the deprecated setting exists, it must be
 // upgraded to the new type and setting name.
 enum transport_v1 {
@@ -311,17 +311,17 @@ enum transport_v1 {
     TRANSPORT_V1_BLE = 1,
 };
 
-static enum zmk_transport upgrade_transport_v1(enum transport_v1 value) {
+static enum birdsong_transport upgrade_transport_v1(enum transport_v1 value) {
     switch (value) {
     case TRANSPORT_V1_USB:
-        return ZMK_TRANSPORT_USB;
+        return BIRDSONG_TRANSPORT_USB;
 
     case TRANSPORT_V1_BLE:
-        return ZMK_TRANSPORT_BLE;
+        return BIRDSONG_TRANSPORT_BLE;
     };
 
     LOG_ERR("Invalid transport_v1 value: %d", value);
-    return ZMK_TRANSPORT_USB;
+    return BIRDSONG_TRANSPORT_USB;
 }
 
 /**
@@ -332,7 +332,7 @@ static int endpoint_settings_load_preferred_v1(size_t len, settings_read_cb read
     enum transport_v1 value;
 
     if (len != sizeof(value)) {
-        LOG_ERR("Invalid zmk_transport size (got %zu expected %zu)", len, sizeof(value));
+        LOG_ERR("Invalid birdsong_transport size (got %zu expected %zu)", len, sizeof(value));
         return -EINVAL;
     }
 
@@ -366,7 +366,7 @@ static int endpoint_settings_load_preferred_v1(size_t len, settings_read_cb read
  */
 static int endpoint_settings_load_preferred_v2(size_t len, settings_read_cb read_cb, void *cb_arg) {
     if (len != sizeof(preferred_transport)) {
-        LOG_ERR("Invalid zmk_transport size (got %zu expected %zu)", len,
+        LOG_ERR("Invalid birdsong_transport size (got %zu expected %zu)", len,
                 sizeof(preferred_transport));
         return -EINVAL;
     }
@@ -421,37 +421,37 @@ static bool is_ble_ready(void) {
 #endif
 }
 
-static enum zmk_transport get_selected_transport(void) {
+static enum birdsong_transport get_selected_transport(void) {
     switch (preferred_transport) {
-    case ZMK_TRANSPORT_NONE:
+    case BIRDSONG_TRANSPORT_NONE:
         LOG_DBG("No endpoint transport selected");
-        return ZMK_TRANSPORT_NONE;
+        return BIRDSONG_TRANSPORT_NONE;
 
-    case ZMK_TRANSPORT_USB:
+    case BIRDSONG_TRANSPORT_USB:
         if (is_usb_ready()) {
             LOG_DBG("USB is preferred and ready");
-            return ZMK_TRANSPORT_USB;
+            return BIRDSONG_TRANSPORT_USB;
         }
         if (is_ble_ready()) {
             LOG_DBG("USB is not ready. Falling back to BLE");
-            return ZMK_TRANSPORT_BLE;
+            return BIRDSONG_TRANSPORT_BLE;
         }
         break;
 
-    case ZMK_TRANSPORT_BLE:
+    case BIRDSONG_TRANSPORT_BLE:
         if (is_ble_ready()) {
             LOG_DBG("BLE is preferred and ready");
-            return ZMK_TRANSPORT_BLE;
+            return BIRDSONG_TRANSPORT_BLE;
         }
         if (is_usb_ready()) {
             LOG_DBG("BLE is not ready. Falling back to USB");
-            return ZMK_TRANSPORT_USB;
+            return BIRDSONG_TRANSPORT_USB;
         }
         break;
     }
 
     LOG_DBG("Preferred endpoint transport is %d but no transports are ready", preferred_transport);
-    return ZMK_TRANSPORT_NONE;
+    return BIRDSONG_TRANSPORT_NONE;
 }
 
 static struct zmk_endpoint_instance get_selected_instance(void) {
@@ -496,7 +496,7 @@ static void update_current_endpoint(void) {
     }
 }
 
-static int endpoint_listener(const zmk_event_t *eh) {
+static int endpoint_listener(const birdsong_event_t *eh) {
     update_current_endpoint();
     return 0;
 }

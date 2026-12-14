@@ -15,4 +15,4 @@ struct zmk_endpoint_changed {
     struct zmk_endpoint_instance endpoint;
 };
 
-ZMK_EVENT_DECLARE(zmk_endpoint_changed);
+BIRDSONG_EVENT_DECLARE(zmk_endpoint_changed);

@@ -251,14 +251,14 @@ static int filter_timed_out_candidates(int64_t timestamp) {
 
 static int capture_pressed_key(const struct zmk_position_state_changed *ev) {
     if (pressed_keys_count == MAX_COMBO_KEYS) {
-        return ZMK_EV_EVENT_BUBBLE;
+        return BIRDSONG_EV_EVENT_BUBBLE;
     }
 
     pressed_keys[pressed_keys_count++] = copy_raised_zmk_position_state_changed(ev);
-    return ZMK_EV_EVENT_CAPTURED;
+    return BIRDSONG_EV_EVENT_CAPTURED;
 }
 
-const struct zmk_listener zmk_listener_combo;
+const struct birdsong_listener birdsong_listener_combo;
 
 static int release_pressed_keys() {
     uint8_t count = pressed_keys_count;
@@ -267,11 +267,11 @@ static int release_pressed_keys() {
         struct zmk_position_state_changed_event *ev = &pressed_keys[i];
         if (i == 0) {
             LOG_DBG("combo: releasing position event %d", ev->data.position);
-            ZMK_EVENT_RELEASE(*ev);
+            BIRDSONG_EVENT_RELEASE(*ev);
         } else {
             // reprocess events (see tests/combo/fully-overlapping-combos-3 for why this is needed)
             LOG_DBG("combo: reraising position event %d", ev->data.position);
-            ZMK_EVENT_RAISE(*ev);
+            BIRDSONG_EVENT_RAISE(*ev);
         }
     }
 
@@ -418,12 +418,12 @@ static void update_timeout_task() {
     }
 }
 
-static int position_state_down(const zmk_event_t *ev, struct zmk_position_state_changed *data) {
+static int position_state_down(const birdsong_event_t *ev, struct zmk_position_state_changed *data) {
     int num_candidates;
     if (!pressed_keys_count) {
         num_candidates = setup_candidates_for_first_keypress(data->position, data->timestamp);
         if (num_candidates == 0) {
-            return ZMK_EV_EVENT_BUBBLE;
+            return BIRDSONG_EV_EVENT_BUBBLE;
         }
     } else {
         filter_timed_out_candidates(data->timestamp);
@@ -456,20 +456,20 @@ static int position_state_down(const zmk_event_t *ev, struct zmk_position_state_
     return -EINVAL;
 }
 
-static int position_state_up(const zmk_event_t *ev, struct zmk_position_state_changed *data) {
+static int position_state_up(const birdsong_event_t *ev, struct zmk_position_state_changed *data) {
     int released_keys = cleanup();
     if (release_combo_key(data->position, data->timestamp)) {
-        return ZMK_EV_EVENT_HANDLED;
+        return BIRDSONG_EV_EVENT_HANDLED;
     }
     if (released_keys > 1) {
         // The second and further key down events are re-raised. To preserve
         // correct order for e.g. hold-taps, reraise the key up event too.
         struct zmk_position_state_changed_event dupe_ev =
             copy_raised_zmk_position_state_changed(data);
-        ZMK_EVENT_RAISE(dupe_ev);
-        return ZMK_EV_EVENT_CAPTURED;
+        BIRDSONG_EVENT_RAISE(dupe_ev);
+        return BIRDSONG_EV_EVENT_CAPTURED;
     }
-    return ZMK_EV_EVENT_BUBBLE;
+    return BIRDSONG_EV_EVENT_BUBBLE;
 }
 
 static void combo_timeout_handler(struct k_work *item) {
@@ -486,10 +486,10 @@ static void combo_timeout_handler(struct k_work *item) {
     update_timeout_task();
 }
 
-static int position_state_changed_listener(const zmk_event_t *ev) {
+static int position_state_changed_listener(const birdsong_event_t *ev) {
     struct zmk_position_state_changed *data = as_zmk_position_state_changed(ev);
     if (data == NULL) {
-        return ZMK_EV_EVENT_BUBBLE;
+        return BIRDSONG_EV_EVENT_BUBBLE;
     }
 
     if (data->state) { // keydown
@@ -499,21 +499,21 @@ static int position_state_changed_listener(const zmk_event_t *ev) {
     }
 }
 
-static int keycode_state_changed_listener(const zmk_event_t *eh) {
+static int keycode_state_changed_listener(const birdsong_event_t *eh) {
     struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
     if (ev->state && !is_mod(ev->usage_page, ev->keycode)) {
         store_last_tapped(ev->timestamp);
     }
-    return ZMK_EV_EVENT_BUBBLE;
+    return BIRDSONG_EV_EVENT_BUBBLE;
 }
 
-int behavior_combo_listener(const zmk_event_t *eh) {
+int behavior_combo_listener(const birdsong_event_t *eh) {
     if (as_zmk_position_state_changed(eh) != NULL) {
         return position_state_changed_listener(eh);
     } else if (as_zmk_keycode_state_changed(eh) != NULL) {
         return keycode_state_changed_listener(eh);
     }
-    return ZMK_EV_EVENT_BUBBLE;
+    return BIRDSONG_EV_EVENT_BUBBLE;
 }
 
 BIRDSONG_LISTENER(combo, behavior_combo_listener);

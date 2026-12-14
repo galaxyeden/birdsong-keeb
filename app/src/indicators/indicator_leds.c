@@ -144,9 +144,9 @@ static void update_all_indicators(struct k_work *work) {
 // once per batch of events, so defer the updates with a work item.
 static K_WORK_DEFINE(update_all_indicators_work, update_all_indicators);
 
-static int indicator_led_event_listener(const zmk_event_t *eh) {
+static int indicator_led_event_listener(const birdsong_event_t *eh) {
     k_work_submit(&update_all_indicators_work);
-    return ZMK_EV_EVENT_BUBBLE;
+    return BIRDSONG_EV_EVENT_BUBBLE;
 }
 
 static int indicator_led_init(const struct device *dev) { return update_device(dev); }

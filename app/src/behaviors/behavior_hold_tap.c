@@ -177,7 +177,7 @@ static bool have_captured_keydown_event(uint32_t position) {
     return false;
 }
 
-const struct zmk_listener zmk_listener_behavior_hold_tap;
+const struct birdsong_listener birdsong_listener_behavior_hold_tap;
 
 static void release_captured_events() {
     if (undecided_hold_tap != NULL) {
@@ -227,13 +227,13 @@ static void release_captured_events() {
             LOG_DBG("Releasing mods changed event 0x%02X %s",
                     captured_event->data.keycode.data.keycode,
                     (captured_event->data.keycode.data.state ? "pressed" : "released"));
-            ZMK_EVENT_RAISE_AT(captured_event->data.keycode, behavior_hold_tap);
+            BIRDSONG_EVENT_RAISE_AT(captured_event->data.keycode, behavior_hold_tap);
             break;
         case ET_POS_CHANGED:
             LOG_DBG("Releasing key position event for position %d %s",
                     captured_event->data.position.data.position,
                     (captured_event->data.position.data.state ? "pressed" : "released"));
-            ZMK_EVENT_RAISE_AT(captured_event->data.position, behavior_hold_tap);
+            BIRDSONG_EVENT_RAISE_AT(captured_event->data.position, behavior_hold_tap);
             break;
         default:
             LOG_ERR("Unhandled captured event type");
@@ -723,14 +723,14 @@ static const struct behavior_driver_api behavior_hold_tap_driver_api = {
 #endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
 };
 
-static int position_state_changed_listener(const zmk_event_t *eh) {
+static int position_state_changed_listener(const birdsong_event_t *eh) {
     struct zmk_position_state_changed *ev = as_zmk_position_state_changed(eh);
 
     update_hold_status_for_retro_tap(ev->position);
 
     if (undecided_hold_tap == NULL) {
         LOG_DBG("%d bubble (no undecided hold_tap active)", ev->position);
-        return ZMK_EV_EVENT_BUBBLE;
+        return BIRDSONG_EV_EVENT_BUBBLE;
     }
 
     // Store the position of pressed key for positional hold-tap purposes.
@@ -746,10 +746,10 @@ static int position_state_changed_listener(const zmk_event_t *eh) {
     if (undecided_hold_tap->position == ev->position) {
         if (ev->state) { // keydown
             LOG_ERR("hold-tap listener should be called before before most other listeners!");
-            return ZMK_EV_EVENT_BUBBLE;
+            return BIRDSONG_EV_EVENT_BUBBLE;
         } else { // keyup
             LOG_DBG("%d bubble undecided hold-tap keyrelease event", undecided_hold_tap->position);
-            return ZMK_EV_EVENT_BUBBLE;
+            return BIRDSONG_EV_EVENT_BUBBLE;
         }
     }
 
@@ -762,7 +762,7 @@ static int position_state_changed_listener(const zmk_event_t *eh) {
     }
 
     if (undecided_hold_tap == NULL) {
-        return ZMK_EV_EVENT_BUBBLE;
+        return BIRDSONG_EV_EVENT_BUBBLE;
     }
 
     if (!ev->state && !have_captured_keydown_event(ev->position)) {
@@ -770,7 +770,7 @@ static int position_state_changed_listener(const zmk_event_t *eh) {
         // we'll catch modifiers later in modifier_state_changed_listener
         LOG_DBG("%d bubbling %d %s event", undecided_hold_tap->position, ev->position,
                 ev->state ? "down" : "up");
-        return ZMK_EV_EVENT_BUBBLE;
+        return BIRDSONG_EV_EVENT_BUBBLE;
     }
 
     LOG_DBG("%d capturing %d %s event", undecided_hold_tap->position, ev->position,
@@ -781,10 +781,10 @@ static int position_state_changed_listener(const zmk_event_t *eh) {
     };
     capture_event(&capture);
     decide_hold_tap(undecided_hold_tap, ev->state ? HT_OTHER_KEY_DOWN : HT_OTHER_KEY_UP);
-    return ZMK_EV_EVENT_CAPTURED;
+    return BIRDSONG_EV_EVENT_CAPTURED;
 }
 
-static int keycode_state_changed_listener(const zmk_event_t *eh) {
+static int keycode_state_changed_listener(const birdsong_event_t *eh) {
     // we want to catch layer-up events too... how?
     struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
 
@@ -794,18 +794,18 @@ static int keycode_state_changed_listener(const zmk_event_t *eh) {
 
     if (undecided_hold_tap == NULL) {
         // LOG_DBG("0x%02X bubble (no undecided hold_tap active)", ev->keycode);
-        return ZMK_EV_EVENT_BUBBLE;
+        return BIRDSONG_EV_EVENT_BUBBLE;
     }
 
     if (!is_mod(ev->usage_page, ev->keycode)) {
         // LOG_DBG("0x%02X bubble (not a mod)", ev->keycode);
-        return ZMK_EV_EVENT_BUBBLE;
+        return BIRDSONG_EV_EVENT_BUBBLE;
     }
 
     // hold-while-undecided can produce a mod, but we don't want to capture it.
     if (undecided_hold_tap->config->hold_while_undecided &&
         undecided_hold_tap->status == STATUS_UNDECIDED) {
-        return ZMK_EV_EVENT_BUBBLE;
+        return BIRDSONG_EV_EVENT_BUBBLE;
     }
 
     // only key-up events will bubble through position_state_changed_listener
@@ -815,16 +815,16 @@ static int keycode_state_changed_listener(const zmk_event_t *eh) {
     struct captured_event capture = {
         .tag = ET_CODE_CHANGED, .data = {.keycode = copy_raised_zmk_keycode_state_changed(ev)}};
     capture_event(&capture);
-    return ZMK_EV_EVENT_CAPTURED;
+    return BIRDSONG_EV_EVENT_CAPTURED;
 }
 
-int behavior_hold_tap_listener(const zmk_event_t *eh) {
+int behavior_hold_tap_listener(const birdsong_event_t *eh) {
     if (as_zmk_position_state_changed(eh) != NULL) {
         return position_state_changed_listener(eh);
     } else if (as_zmk_keycode_state_changed(eh) != NULL) {
         return keycode_state_changed_listener(eh);
     }
-    return ZMK_EV_EVENT_BUBBLE;
+    return BIRDSONG_EV_EVENT_BUBBLE;
 }
 
 BIRDSONG_LISTENER(behavior_hold_tap, behavior_hold_tap_listener);

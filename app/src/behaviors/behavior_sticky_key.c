@@ -244,15 +244,15 @@ static const struct behavior_driver_api behavior_sticky_key_driver_api = {
 #endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
 };
 
-static int sticky_key_keycode_state_changed_listener(const zmk_event_t *eh);
+static int sticky_key_keycode_state_changed_listener(const birdsong_event_t *eh);
 
 BIRDSONG_LISTENER(behavior_sticky_key, sticky_key_keycode_state_changed_listener);
 BIRDSONG_SUBSCRIPTION(behavior_sticky_key, zmk_keycode_state_changed);
 
-static int sticky_key_keycode_state_changed_listener(const zmk_event_t *eh) {
+static int sticky_key_keycode_state_changed_listener(const birdsong_event_t *eh) {
     struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
     if (ev == NULL) {
-        return ZMK_EV_EVENT_BUBBLE;
+        return BIRDSONG_EV_EVENT_BUBBLE;
     }
 
     // we want to make sure every sticky key is given a chance to lazy press their behavior before
@@ -348,13 +348,13 @@ static int sticky_key_keycode_state_changed_listener(const zmk_event_t *eh) {
         if (!event_reraised) {
             struct zmk_keycode_state_changed_event dupe_ev =
                 copy_raised_zmk_keycode_state_changed(ev);
-            ZMK_EVENT_RAISE_AFTER(dupe_ev, behavior_sticky_key);
+            BIRDSONG_EVENT_RAISE_AFTER(dupe_ev, behavior_sticky_key);
             event_reraised = true;
         }
         release_sticky_key_behavior(sticky_key, ev_copy.timestamp);
     }
 
-    return event_reraised ? ZMK_EV_EVENT_CAPTURED : ZMK_EV_EVENT_BUBBLE;
+    return event_reraised ? BIRDSONG_EV_EVENT_CAPTURED : BIRDSONG_EV_EVENT_BUBBLE;
 }
 
 void behavior_sticky_key_timer_handler(struct k_work *item) {

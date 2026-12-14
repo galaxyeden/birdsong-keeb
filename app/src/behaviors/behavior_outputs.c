@@ -67,11 +67,11 @@ static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
     case OUT_TOG:
         return zmk_endpoint_toggle_preferred_transport();
     case OUT_USB:
-        return zmk_endpoint_set_preferred_transport(ZMK_TRANSPORT_USB);
+        return zmk_endpoint_set_preferred_transport(BIRDSONG_TRANSPORT_USB);
     case OUT_BLE:
-        return zmk_endpoint_set_preferred_transport(ZMK_TRANSPORT_BLE);
+        return zmk_endpoint_set_preferred_transport(BIRDSONG_TRANSPORT_BLE);
     case OUT_NONE:
-        return zmk_endpoint_set_preferred_transport(ZMK_TRANSPORT_NONE);
+        return zmk_endpoint_set_preferred_transport(BIRDSONG_TRANSPORT_NONE);
     default:
         LOG_ERR("Unknown output command: %d", binding->param1);
     }

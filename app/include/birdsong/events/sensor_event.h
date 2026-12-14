@@ -24,4 +24,4 @@ struct zmk_sensor_event {
     uint8_t sensor_index;
 };
 
-ZMK_EVENT_DECLARE(zmk_sensor_event);
+BIRDSONG_EVENT_DECLARE(zmk_sensor_event);

@@ -14,4 +14,4 @@ struct birdsong_activity_state_changed {
     enum birdsong_activity_state state;
 };
 
-ZMK_EVENT_DECLARE(birdsong_activity_state_changed);
+BIRDSONG_EVENT_DECLARE(birdsong_activity_state_changed);

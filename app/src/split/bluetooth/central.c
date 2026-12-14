@@ -1157,11 +1157,11 @@ static int zmk_split_bt_central_init(void) {
 
 SYS_INIT(zmk_split_bt_central_init, APPLICATION, CONFIG_BIRDSONG_BLE_INIT_PRIORITY);
 
-static int zmk_split_bt_central_listener_cb(const zmk_event_t *eh) {
+static int zmk_split_bt_central_listener_cb(const birdsong_event_t *eh) {
     if (as_birdsong_physical_layout_selection_changed(eh)) {
         k_work_submit(&update_peripherals_selected_layouts_work);
     }
-    return ZMK_EV_EVENT_BUBBLE;
+    return BIRDSONG_EV_EVENT_BUBBLE;
 }
 
 BIRDSONG_LISTENER(zmk_split_bt_central, zmk_split_bt_central_listener_cb);

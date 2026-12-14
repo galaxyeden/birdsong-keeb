@@ -11,29 +11,29 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #include <birdsong/event_manager.h>
 
-extern struct zmk_event_type *__event_type_start[];
-extern struct zmk_event_type *__event_type_end[];
+extern struct birdsong_event_type *__event_type_start[];
+extern struct birdsong_event_type *__event_type_end[];
 
-extern struct zmk_event_subscription __event_subscriptions_start[];
-extern struct zmk_event_subscription __event_subscriptions_end[];
+extern struct birdsong_event_subscription __event_subscriptions_start[];
+extern struct birdsong_event_subscription __event_subscriptions_end[];
 
-int zmk_event_manager_handle_from(zmk_event_t *event, uint8_t start_index) {
+int birdsong_event_manager_handle_from(birdsong_event_t *event, uint8_t start_index) {
     int ret = 0;
     uint8_t len = __event_subscriptions_end - __event_subscriptions_start;
     for (int i = start_index; i < len; i++) {
-        struct zmk_event_subscription *ev_sub = __event_subscriptions_start + i;
+        struct birdsong_event_subscription *ev_sub = __event_subscriptions_start + i;
         if (ev_sub->event_type != event->event) {
             continue;
         }
         event->last_listener_index = i;
         ret = ev_sub->listener->callback(event);
         switch (ret) {
-        case ZMK_EV_EVENT_BUBBLE:
+        case BIRDSONG_EV_EVENT_BUBBLE:
             continue;
-        case ZMK_EV_EVENT_HANDLED:
+        case BIRDSONG_EV_EVENT_HANDLED:
             LOG_DBG("Listener handled the event");
             return 0;
-        case ZMK_EV_EVENT_CAPTURED:
+        case BIRDSONG_EV_EVENT_CAPTURED:
             LOG_DBG("Listener captured the event");
             return 0;
         default:
@@ -45,15 +45,15 @@ int zmk_event_manager_handle_from(zmk_event_t *event, uint8_t start_index) {
     return 0;
 }
 
-int zmk_event_manager_raise(zmk_event_t *event) { return zmk_event_manager_handle_from(event, 0); }
+int birdsong_event_manager_raise(birdsong_event_t *event) { return birdsong_event_manager_handle_from(event, 0); }
 
-int zmk_event_manager_raise_after(zmk_event_t *event, const struct zmk_listener *listener) {
+int birdsong_event_manager_raise_after(birdsong_event_t *event, const struct birdsong_listener *listener) {
     uint8_t len = __event_subscriptions_end - __event_subscriptions_start;
     for (int i = 0; i < len; i++) {
-        struct zmk_event_subscription *ev_sub = __event_subscriptions_start + i;
+        struct birdsong_event_subscription *ev_sub = __event_subscriptions_start + i;
 
         if (ev_sub->event_type == event->event && ev_sub->listener == listener) {
-            return zmk_event_manager_handle_from(event, i + 1);
+            return birdsong_event_manager_handle_from(event, i + 1);
         }
     }
 
@@ -62,13 +62,13 @@ int zmk_event_manager_raise_after(zmk_event_t *event, const struct zmk_listener 
     return -EINVAL;
 }
 
-int zmk_event_manager_raise_at(zmk_event_t *event, const struct zmk_listener *listener) {
+int birdsong_event_manager_raise_at(birdsong_event_t *event, const struct birdsong_listener *listener) {
     uint8_t len = __event_subscriptions_end - __event_subscriptions_start;
     for (int i = 0; i < len; i++) {
-        struct zmk_event_subscription *ev_sub = __event_subscriptions_start + i;
+        struct birdsong_event_subscription *ev_sub = __event_subscriptions_start + i;
 
         if (ev_sub->event_type == event->event && ev_sub->listener == listener) {
-            return zmk_event_manager_handle_from(event, i);
+            return birdsong_event_manager_handle_from(event, i);
         }
     }
 
@@ -77,6 +77,6 @@ int zmk_event_manager_raise_at(zmk_event_t *event, const struct zmk_listener *li
     return -EINVAL;
 }
 
-int zmk_event_manager_release(zmk_event_t *event) {
-    return zmk_event_manager_handle_from(event, event->last_listener_index + 1);
+int birdsong_event_manager_release(birdsong_event_t *event) {
+    return birdsong_event_manager_handle_from(event, event->last_listener_index + 1);
 }

@@ -59,7 +59,7 @@ void birdsong_hid_indicators_process_report(struct birdsong_hid_led_report_body 
     LOG_DBG("Update HID indicators: endpoint=%d, indicators=%x", endpoint.transport, indicators);
 }
 
-static int profile_listener(const zmk_event_t *eh) {
+static int profile_listener(const birdsong_event_t *eh) {
     raise_led_changed_event(NULL);
     return 0;
 }

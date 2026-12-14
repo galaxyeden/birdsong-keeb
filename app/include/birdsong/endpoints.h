@@ -65,9 +65,9 @@ int zmk_endpoint_instance_to_index(struct zmk_endpoint_instance endpoint);
  * If the preferred endpoint is not available, zmk_endpoint_get_selected() may
  * automatically fall back to another transport.
  */
-int zmk_endpoint_set_preferred_transport(enum zmk_transport transport);
+int zmk_endpoint_set_preferred_transport(enum birdsong_transport transport);
 
-enum zmk_transport zmk_endpoint_get_preferred_transport(void);
+enum birdsong_transport zmk_endpoint_get_preferred_transport(void);
 
 /**
  * If the preferred endpoint transport is USB, sets it to BLE, else sets it to USB.
@@ -83,14 +83,14 @@ struct zmk_endpoint_instance zmk_endpoint_get_preferred(void);
  * Gets the endpoint instance that is currently in use.
  *
  * This may differ from zmk_endpoint_get_preferred(), for example if the preferred
- * endpoint is not connected, then this will return an instance for ZMK_TRANSPORT_NONE.
+ * endpoint is not connected, then this will return an instance for BIRDSONG_TRANSPORT_NONE.
  */
 struct zmk_endpoint_instance zmk_endpoint_get_selected(void);
 
 /**
  * Returns whether the keyboard is connected to an endpoint.
  *
- * This is equivalent to zmk_endpoint_get_selected().transport != ZMK_TRANSPORT_NONE
+ * This is equivalent to zmk_endpoint_get_selected().transport != BIRDSONG_TRANSPORT_NONE
  */
 bool zmk_endpoint_is_connected(void);
 

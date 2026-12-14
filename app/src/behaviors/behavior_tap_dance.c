@@ -160,7 +160,7 @@ static int on_tap_dance_binding_pressed(struct zmk_behavior_binding *binding,
     if (tap_dance->counter == cfg->behavior_count) {
         // LOG_DBG("Tap dance has been decided via maximum counter value");
         press_tap_dance_behavior(tap_dance, event.timestamp);
-        return ZMK_EV_EVENT_BUBBLE;
+        return BIRDSONG_EV_EVENT_BUBBLE;
     }
     reset_timer(tap_dance, event);
     return ZMK_BEHAVIOR_OPAQUE;
@@ -207,19 +207,19 @@ static const struct behavior_driver_api behavior_tap_dance_driver_api = {
 #endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
 };
 
-static int tap_dance_position_state_changed_listener(const zmk_event_t *eh);
+static int tap_dance_position_state_changed_listener(const birdsong_event_t *eh);
 
 BIRDSONG_LISTENER(behavior_tap_dance, tap_dance_position_state_changed_listener);
 BIRDSONG_SUBSCRIPTION(behavior_tap_dance, zmk_position_state_changed);
 
-static int tap_dance_position_state_changed_listener(const zmk_event_t *eh) {
+static int tap_dance_position_state_changed_listener(const birdsong_event_t *eh) {
     struct zmk_position_state_changed *ev = as_zmk_position_state_changed(eh);
     if (ev == NULL) {
-        return ZMK_EV_EVENT_BUBBLE;
+        return BIRDSONG_EV_EVENT_BUBBLE;
     }
     if (!ev->state) {
         LOG_DBG("Ignore upstroke at position %d.", ev->position);
-        return ZMK_EV_EVENT_BUBBLE;
+        return BIRDSONG_EV_EVENT_BUBBLE;
     }
     for (int i = 0; i < ZMK_BHV_TAP_DANCE_MAX_HELD; i++) {
         struct active_tap_dance *tap_dance = &active_tap_dances[i];
@@ -236,10 +236,10 @@ static int tap_dance_position_state_changed_listener(const zmk_event_t *eh) {
             if (!tap_dance->is_pressed) {
                 release_tap_dance_behavior(tap_dance, ev->timestamp);
             }
-            return ZMK_EV_EVENT_BUBBLE;
+            return BIRDSONG_EV_EVENT_BUBBLE;
         }
     }
-    return ZMK_EV_EVENT_BUBBLE;
+    return BIRDSONG_EV_EVENT_BUBBLE;
 }
 
 static int behavior_tap_dance_init(const struct device *dev) {

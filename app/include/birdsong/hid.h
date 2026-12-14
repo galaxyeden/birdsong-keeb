@@ -1,7 +1,12 @@
 /*
- * Copyright (c) 2026 The ZMK Contributors
+ * birdsong project keyboard firmware
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #pragma once
@@ -262,7 +267,7 @@ static const uint8_t birdsong_hid_report_desc[] = {
 typedef struct birdsong_hid_keyboard_report_body birdsong_hid_boot_report_t;
 #else
 struct birdsong_hid_boot_report {
-    zmk_mod_flags_t modifiers;
+    birds_mod_flags_t modifiers;
     uint8_t _reserved;
     uint8_t keys[HID_BOOT_KEY_LEN];
 } __packed;
@@ -272,7 +277,7 @@ typedef struct birdsong_hid_boot_report birdsong_hid_boot_report_t;
 #endif // HID_MODE_KEYBOARD
 
 struct birdsong_hid_keyboard_report_body {
-    zmk_mod_flags_t modifiers;
+    birds_mod_flags_t modifiers;
     uint8_t _reserved;
 #if IS_ENABLED(CONFIG_ZMK_HID_REPORT_TYPE_NKRO)
     uint8_t keys[DIV_ROUND_UP(ZMK_HID_KEYBOARD_NKRO_MAX_USAGE + 1, 8)];
@@ -338,27 +343,27 @@ struct birdsong_hid_mouse_resolution_feature_report {
 
 #endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
-zmk_mod_flags_t birdsong_hid_get_explicit_mods(void);
-int birdsong_hid_register_mod(zmk_mod_t modifier);
-int birdsong_hid_unregister_mod(zmk_mod_t modifier);
-bool birdsong_hid_mod_is_pressed(zmk_mod_t modifier);
+birds_mod_flags_t birdsong_hid_get_explicit_mods(void);
+int birdsong_hid_register_mod(birds_mod_t modifier);
+int birdsong_hid_unregister_mod(birds_mod_t modifier);
+bool birdsong_hid_mod_is_pressed(birds_mod_t modifier);
 
-int birdsong_hid_register_mods(zmk_mod_flags_t explicit_modifiers);
-int birdsong_hid_unregister_mods(zmk_mod_flags_t explicit_modifiers);
-int birdsong_hid_implicit_modifiers_press(zmk_mod_flags_t implicit_modifiers);
+int birdsong_hid_register_mods(birds_mod_flags_t explicit_modifiers);
+int birdsong_hid_unregister_mods(birds_mod_flags_t explicit_modifiers);
+int birdsong_hid_implicit_modifiers_press(birds_mod_flags_t implicit_modifiers);
 int birdsong_hid_implicit_modifiers_release(void);
-int birdsong_hid_masked_modifiers_set(zmk_mod_flags_t masked_modifiers);
+int birdsong_hid_masked_modifiers_set(birds_mod_flags_t masked_modifiers);
 int birdsong_hid_masked_modifiers_clear(void);
 
-int birdsong_hid_keyboard_press(zmk_key_t key);
-int birdsong_hid_keyboard_release(zmk_key_t key);
+int birdsong_hid_keyboard_press(birds_key_t key);
+int birdsong_hid_keyboard_release(birds_key_t key);
 void birdsong_hid_keyboard_clear(void);
-bool birdsong_hid_keyboard_is_pressed(zmk_key_t key);
+bool birdsong_hid_keyboard_is_pressed(birds_key_t key);
 
-int birdsong_hid_consumer_press(zmk_key_t key);
-int birdsong_hid_consumer_release(zmk_key_t key);
+int birdsong_hid_consumer_press(birds_key_t key);
+int birdsong_hid_consumer_release(birds_key_t key);
 void birdsong_hid_consumer_clear(void);
-bool birdsong_hid_consumer_is_pressed(zmk_key_t key);
+bool birdsong_hid_consumer_is_pressed(birds_key_t key);
 
 int birdsong_hid_press(uint32_t usage);
 int birdsong_hid_release(uint32_t usage);

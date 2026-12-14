@@ -136,7 +136,7 @@ static ssize_t write_hids_leds_report(struct bt_conn *conn, const struct bt_gatt
         return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
     }
 
-    struct zmk_endpoint_instance endpoint = {.transport = ZMK_TRANSPORT_BLE,
+    struct zmk_endpoint_instance endpoint = {.transport = BIRDSONG_TRANSPORT_BLE,
                                              .ble = {
                                                  .profile_index = profile,
                                              }};
@@ -176,7 +176,7 @@ static ssize_t read_hids_mouse_feature_report(struct bt_conn *conn, const struct
     }
 
     struct zmk_endpoint_instance endpoint = {
-        .transport = ZMK_TRANSPORT_BLE,
+        .transport = BIRDSONG_TRANSPORT_BLE,
         .ble = {.profile_index = profile},
     };
 
@@ -209,7 +209,7 @@ static ssize_t write_hids_mouse_feature_report(struct bt_conn *conn,
         return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
     }
 
-    struct zmk_endpoint_instance endpoint = {.transport = ZMK_TRANSPORT_BLE,
+    struct zmk_endpoint_instance endpoint = {.transport = BIRDSONG_TRANSPORT_BLE,
                                              .ble = {
                                                  .profile_index = profile,
                                              }};

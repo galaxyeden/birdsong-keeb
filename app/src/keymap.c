@@ -820,7 +820,7 @@ int birdsong_keymap_sensor_event(uint8_t sensor_index,
 
 #endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
-int keymap_listener(const zmk_event_t *eh) {
+int keymap_listener(const birdsong_event_t *eh) {
     const struct zmk_position_state_changed *pos_ev;
     if ((pos_ev = as_zmk_position_state_changed(eh)) != NULL) {
         return birdsong_keymap_position_state_changed(pos_ev->source, pos_ev->position, pos_ev->state,

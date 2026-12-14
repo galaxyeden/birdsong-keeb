@@ -26,8 +26,8 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 struct behavior_mod_morph_config {
     struct zmk_behavior_binding normal_binding;
     struct zmk_behavior_binding morph_binding;
-    zmk_mod_flags_t mods;
-    zmk_mod_flags_t masked_mods;
+    birds_mod_flags_t mods;
+    birds_mod_flags_t masked_mods;
 };
 
 struct behavior_mod_morph_data {

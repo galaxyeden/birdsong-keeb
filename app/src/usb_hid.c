@@ -106,7 +106,7 @@ static int get_report_cb(const struct device *dev, const uint8_t type, const uin
                 .report_id = ZMK_HID_REPORT_ID_MOUSE,
             };
             struct zmk_endpoint_instance endpoint = {
-                .transport = ZMK_TRANSPORT_USB,
+                .transport = BIRDSONG_TRANSPORT_USB,
             };
             struct zmk_pointing_resolution_multipliers mult =
             zmk_pointing_resolution_multipliers_get_profile(endpoint);
@@ -149,7 +149,7 @@ static int get_report_cb(const struct device *dev, const uint8_t type, const uin
 #if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
 static void process_led_report(const struct birdsong_hid_led_report_body *report_body) {
     struct zmk_endpoint_instance endpoint = {
-        .transport = ZMK_TRANSPORT_USB,
+        .transport = BIRDSONG_TRANSPORT_USB,
     };
     struct birdsong_hid_led_report_body body = *report_body;
     birdsong_hid_indicators_process_report(&body, endpoint);
@@ -170,7 +170,7 @@ static int set_report_cb(const struct device *dev, const uint8_t type, const uin
             const struct birdsong_hid_mouse_resolution_feature_report *report =
             (const struct birdsong_hid_mouse_resolution_feature_report *)buf;
             struct zmk_endpoint_instance endpoint = {
-                .transport = ZMK_TRANSPORT_USB,
+                .transport = BIRDSONG_TRANSPORT_USB,
             };
 
             zmk_pointing_resolution_multipliers_process_report(&report->body, endpoint);

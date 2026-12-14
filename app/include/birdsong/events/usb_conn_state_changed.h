@@ -15,4 +15,4 @@ struct birdsong_usb_conn_state_changed {
     enum birdsong_usb_conn_state conn_state;
 };
 
-ZMK_EVENT_DECLARE(birdsong_usb_conn_state_changed);
+BIRDSONG_EVENT_DECLARE(birdsong_usb_conn_state_changed);

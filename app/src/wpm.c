@@ -34,7 +34,7 @@ static uint32_t key_pressed_count;
 
 int zmk_wpm_get_state(void) { return wpm_state; }
 
-int wpm_event_listener(const zmk_event_t *eh) {
+int wpm_event_listener(const birdsong_event_t *eh) {
     const struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
     if (ev) {
         // count only key up events

@@ -160,7 +160,7 @@ static int backlight_auto_state(bool *prev_state, bool new_state) {
     return zmk_backlight_update();
 }
 
-static int backlight_event_listener(const zmk_event_t *eh) {
+static int backlight_event_listener(const birdsong_event_t *eh) {
 
 #if IS_ENABLED(CONFIG_ZMK_BACKLIGHT_AUTO_OFF_IDLE)
     if (as_birdsong_activity_state_changed(eh)) {

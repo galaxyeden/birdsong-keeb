@@ -11,8 +11,8 @@
 #include <birdsong/event_manager.h>
 
 struct zmk_modifiers_state_changed {
-    zmk_mod_flags_t modifiers;
+    birds_mod_flags_t modifiers;
     bool state;
 };
 
-ZMK_EVENT_DECLARE(zmk_modifiers_state_changed);
+BIRDSONG_EVENT_DECLARE(zmk_modifiers_state_changed);

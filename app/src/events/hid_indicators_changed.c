@@ -7,4 +7,4 @@
 #include <zephyr/kernel.h>
 #include <birdsong/events/hid_indicators_changed.h>
 
-ZMK_EVENT_IMPL(birdsong_hid_indicators_changed);
+BIRDSONG_EVENT_IMPL(birdsong_hid_indicators_changed);

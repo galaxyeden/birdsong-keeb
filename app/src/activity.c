@@ -69,7 +69,7 @@ static int note_activity(void) {
     return set_state(BIRDSONG_ACTIVITY_ACTIVE);
 }
 
-static int activity_event_listener(const zmk_event_t *eh) { return note_activity(); }
+static int activity_event_listener(const birdsong_event_t *eh) { return note_activity(); }
 
 void activity_work_handler(struct k_work *work) {
     int32_t current = k_uptime_get();

@@ -14,4 +14,4 @@ struct zmk_wpm_state_changed {
     int state;
 };
 
-ZMK_EVENT_DECLARE(zmk_wpm_state_changed);
+BIRDSONG_EVENT_DECLARE(zmk_wpm_state_changed);

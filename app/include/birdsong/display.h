@@ -26,7 +26,7 @@ int zmk_display_init(void);
  * @param cb The callback to invoke in the display queue context to update the UI. Should be `void
  * func(state_type)` signature.
  * @param state_func The callback function to invoke to fetch the updated state from ZMK core.
- * Should be `state type func(const zmk_event_t *eh)` signature.
+ * Should be `state type func(const birdsong_event_t *eh)` signature.
  * @retval listener##_init Generates a function `listener##_init` that should be called by the
  * widget once ready to be updated.
  **/
@@ -41,7 +41,7 @@ int zmk_display_init(void);
     };                                                                                             \
     static void listener##_work_cb(struct k_work *work) { cb(listener##_get_local_state()); };     \
     K_WORK_DEFINE(listener##_work, listener##_work_cb);                                            \
-    static void listener##_refresh_state(const zmk_event_t *eh) {                                  \
+    static void listener##_refresh_state(const birdsong_event_t *eh) {                                  \
         k_mutex_lock(&listener##_mutex, K_FOREVER);                                                \
         __##listener##_state = state_func(eh);                                                     \
         k_mutex_unlock(&listener##_mutex);                                                         \
@@ -50,11 +50,11 @@ int zmk_display_init(void);
         listener##_refresh_state(NULL);                                                            \
         listener##_work_cb(NULL);                                                                  \
     }                                                                                              \
-    static int listener##_cb(const zmk_event_t *eh) {                                              \
+    static int listener##_cb(const birdsong_event_t *eh) {                                              \
         if (zmk_display_is_initialized()) {                                                        \
             listener##_refresh_state(eh);                                                          \
             k_work_submit_to_queue(zmk_display_work_q(), &listener##_work);                        \
         }                                                                                          \
-        return ZMK_EV_EVENT_BUBBLE;                                                                \
+        return BIRDSONG_EV_EVENT_BUBBLE;                                                                \
     }                                                                                              \
     BIRDSONG_LISTENER(listener, listener##_cb);
