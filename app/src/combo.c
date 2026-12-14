@@ -161,7 +161,7 @@ static bool is_quick_tap(const struct combo_cfg *combo, int64_t timestamp) {
 
 static int setup_candidates_for_first_keypress(int32_t position, int64_t timestamp) {
     int number_of_combo_candidates = 0;
-    uint8_t highest_active_layer = zmk_keymap_highest_layer_active();
+    uint8_t highest_active_layer = birdsong_keymap_highest_layer_active();
 
     for (size_t i = 0; i < ARRAY_SIZE(combos); i++) {
         if (sys_bitfield_test_bit((mem_addr_t)&combo_lookup[position], i)) {

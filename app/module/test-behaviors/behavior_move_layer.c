@@ -19,7 +19,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 static int on_move_layer_binding_pressed(struct zmk_behavior_binding *binding,
                                          struct zmk_behavior_binding_event event) {
-    int result = zmk_keymap_move_layer(binding->param1, binding->param2);
+    int result = birdsong_keymap_move_layer(binding->param1, binding->param2);
 
     if (result < 0) {
         LOG_ERR("Failed to move layer from index %d to index %d (err: %d)", binding->param1,

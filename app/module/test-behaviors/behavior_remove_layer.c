@@ -19,7 +19,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 static int on_remove_layer_binding_pressed(struct zmk_behavior_binding *binding,
                                            struct zmk_behavior_binding_event event) {
-    int result = zmk_keymap_remove_layer(binding->param1);
+    int result = birdsong_keymap_remove_layer(binding->param1);
     if (result >= 0) {
         LOG_DBG("Removed layer at index %d", binding->param1);
         return 0;

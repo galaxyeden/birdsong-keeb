@@ -40,7 +40,7 @@ static int on_set_layer_binding_at_idx_binding_pressed(struct zmk_behavior_bindi
     struct zmk_behavior_binding *binding_to_set = &cfg->bindings[data->current_idx];
 
     int result =
-        zmk_keymap_set_layer_binding_at_idx(binding->param1, binding->param2, *binding_to_set);
+        birdsong_keymap_set_layer_binding_at_idx(binding->param1, binding->param2, *binding_to_set);
 
     if (result < 0) {
         LOG_ERR("Failed to set binding at layer %d, index %d (err: %d)", binding->param1,

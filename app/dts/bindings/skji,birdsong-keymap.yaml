@@ -1,7 +1,7 @@
 description: |
   Allows defining a keymap composed of multiple layers
 
-compatible: "zmk,keymap"
+compatible: "skji,birdsong-keymap"
 
 child-binding:
   description: "A layer to be used in a keymap"

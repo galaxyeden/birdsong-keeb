@@ -19,7 +19,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 static int on_add_layer_binding_pressed(struct zmk_behavior_binding *binding,
                                         struct zmk_behavior_binding_event event) {
-    int new_layer = zmk_keymap_add_layer();
+    int new_layer = birdsong_keymap_add_layer();
     if (new_layer >= 0) {
         LOG_DBG("Added layer %d", new_layer);
         return 0;

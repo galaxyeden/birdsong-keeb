@@ -12,13 +12,13 @@
 
 #define BIRDSONG_KEYMAP_LAYERS_FOREACH(_fn)                                                             \
     COND_CODE_1(IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING),                                    \
-                (DT_FOREACH_CHILD(DT_INST(0, zmk_keymap), _fn)),                                   \
-                (DT_FOREACH_CHILD_STATUS_OKAY(DT_INST(0, zmk_keymap), _fn)))
+                (DT_FOREACH_CHILD(DT_INST(0, skji_birdsong_keymap), _fn)),                                   \
+                (DT_FOREACH_CHILD_STATUS_OKAY(DT_INST(0, skji_birdsong_keymap), _fn)))
 
 #define BIRDSONG_KEYMAP_LAYERS_FOREACH_SEP(_fn, _sep)                                                   \
     COND_CODE_1(IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING),                                    \
-                (DT_FOREACH_CHILD_SEP(DT_INST(0, zmk_keymap), _fn, _sep)),                         \
-                (DT_FOREACH_CHILD_STATUS_OKAY_SEP(DT_INST(0, zmk_keymap), _fn, _sep)))
+                (DT_FOREACH_CHILD_SEP(DT_INST(0, skji_birdsong_keymap), _fn, _sep)),                         \
+                (DT_FOREACH_CHILD_STATUS_OKAY_SEP(DT_INST(0, skji_birdsong_keymap), _fn, _sep)))
 
 #define ZMK_LAYER_CHILD_LEN_PLUS_ONE(node) 1 +
 #define BIRDSONG_KEYMAP_LAYERS_LEN (BIRDSONG_KEYMAP_LAYERS_FOREACH(ZMK_LAYER_CHILD_LEN_PLUS_ONE) 0)
@@ -26,7 +26,7 @@
 /**
  * @brief A layer ID is a stable identifier to refer to a layer, regardless of ordering.
  */
-typedef uint8_t zmk_keymap_layer_id_t;
+typedef uint8_t birdsong_keymap_layer_id_t;
 
 /**
  * @brief A way to return/reference a missing or invalid layer ID
@@ -36,38 +36,38 @@ typedef uint8_t zmk_keymap_layer_id_t;
 /**
  * @brief A layer index is a identifier to refer layer at a particular position in the order.
  */
-typedef uint8_t zmk_keymap_layer_index_t;
+typedef uint8_t birdsong_keymap_layer_index_t;
 
-typedef uint32_t zmk_keymap_layers_state_t;
+typedef uint32_t birdsong_keymap_layers_state_t;
 
-zmk_keymap_layer_id_t zmk_keymap_layer_index_to_id(zmk_keymap_layer_index_t layer_index);
+birdsong_keymap_layer_id_t birdsong_keymap_layer_index_to_id(birdsong_keymap_layer_index_t layer_index);
 
-zmk_keymap_layer_id_t zmk_keymap_layer_default(void);
-zmk_keymap_layers_state_t zmk_keymap_layer_state(void);
-zmk_keymap_layers_state_t zmk_keymap_layer_locks(void);
-bool zmk_keymap_layer_active(zmk_keymap_layer_id_t layer);
-bool zmk_keymap_layer_locked(zmk_keymap_layer_id_t layer);
-zmk_keymap_layer_index_t zmk_keymap_highest_layer_active(void);
-int zmk_keymap_layer_activate(zmk_keymap_layer_id_t layer, bool locking);
-int zmk_keymap_layer_deactivate(zmk_keymap_layer_id_t layer, bool locking);
-int zmk_keymap_layer_toggle(zmk_keymap_layer_id_t layer, bool locking);
-int zmk_keymap_layer_to(zmk_keymap_layer_id_t layer, bool locking);
-const char *zmk_keymap_layer_name(zmk_keymap_layer_id_t layer);
+birdsong_keymap_layer_id_t birdsong_keymap_layer_default(void);
+birdsong_keymap_layers_state_t birdsong_keymap_layer_state(void);
+birdsong_keymap_layers_state_t birdsong_keymap_layer_locks(void);
+bool birdsong_keymap_layer_active(birdsong_keymap_layer_id_t layer);
+bool birdsong_keymap_layer_locked(birdsong_keymap_layer_id_t layer);
+birdsong_keymap_layer_index_t birdsong_keymap_highest_layer_active(void);
+int birdsong_keymap_layer_activate(birdsong_keymap_layer_id_t layer, bool locking);
+int birdsong_keymap_layer_deactivate(birdsong_keymap_layer_id_t layer, bool locking);
+int birdsong_keymap_layer_toggle(birdsong_keymap_layer_id_t layer, bool locking);
+int birdsong_keymap_layer_to(birdsong_keymap_layer_id_t layer, bool locking);
+const char *birdsong_keymap_layer_name(birdsong_keymap_layer_id_t layer);
 
-const struct zmk_behavior_binding *zmk_keymap_get_layer_binding_at_idx(zmk_keymap_layer_id_t layer,
+const struct zmk_behavior_binding *birdsong_keymap_get_layer_binding_at_idx(birdsong_keymap_layer_id_t layer,
                                                                        uint16_t binding_idx);
-int zmk_keymap_set_layer_binding_at_idx(zmk_keymap_layer_id_t layer, uint16_t binding_idx,
+int birdsong_keymap_set_layer_binding_at_idx(birdsong_keymap_layer_id_t layer, uint16_t binding_idx,
                                         const struct zmk_behavior_binding binding);
 
 #if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
 
-int zmk_keymap_add_layer(void);
-int zmk_keymap_remove_layer(zmk_keymap_layer_index_t index);
-int zmk_keymap_restore_layer(zmk_keymap_layer_id_t id, zmk_keymap_layer_index_t at_index);
+int birdsong_keymap_add_layer(void);
+int birdsong_keymap_remove_layer(birdsong_keymap_layer_index_t index);
+int birdsong_keymap_restore_layer(birdsong_keymap_layer_id_t id, birdsong_keymap_layer_index_t at_index);
 
-int zmk_keymap_move_layer(zmk_keymap_layer_index_t start_idx, zmk_keymap_layer_index_t dest_idx);
+int birdsong_keymap_move_layer(birdsong_keymap_layer_index_t start_idx, birdsong_keymap_layer_index_t dest_idx);
 
-int zmk_keymap_set_layer_name(zmk_keymap_layer_id_t id, const char *name, size_t size);
+int birdsong_keymap_set_layer_name(birdsong_keymap_layer_id_t id, const char *name, size_t size);
 
 #endif
 
@@ -77,13 +77,13 @@ int zmk_keymap_set_layer_name(zmk_keymap_layer_id_t id, const char *name, size_t
  * @retval 0 if there are no changes.
  * @retval 1 if there are changes.
  */
-int zmk_keymap_check_unsaved_changes(void);
+int birdsong_keymap_check_unsaved_changes(void);
 
-int zmk_keymap_save_changes(void);
-int zmk_keymap_discard_changes(void);
-int zmk_keymap_reset_settings(void);
+int birdsong_keymap_save_changes(void);
+int birdsong_keymap_discard_changes(void);
+int birdsong_keymap_reset_settings(void);
 
-int zmk_keymap_position_state_changed(uint8_t source, uint32_t position, bool pressed,
+int birdsong_keymap_position_state_changed(uint8_t source, uint32_t position, bool pressed,
                                       int64_t timestamp);
 
 #define BIRDSONG_KEYMAP_EXTRACT_BINDING(idx, drv_inst)                                                  \

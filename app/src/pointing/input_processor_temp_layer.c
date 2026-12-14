@@ -72,10 +72,10 @@ static void update_layer_state(struct temp_layer_state *state, bool activate) {
 
     state->is_active = activate;
     if (activate) {
-        zmk_keymap_layer_activate(state->toggle_layer, false);
+        birdsong_keymap_layer_activate(state->toggle_layer, false);
         LOG_DBG("Layer %d activated", state->toggle_layer);
     } else {
-        zmk_keymap_layer_deactivate(state->toggle_layer, false);
+        birdsong_keymap_layer_deactivate(state->toggle_layer, false);
         LOG_DBG("Layer %d deactivated", state->toggle_layer);
     }
 }
@@ -103,7 +103,7 @@ static void layer_action_work_cb(struct k_work *work) {
 
     while (k_msgq_get(&temp_layer_action_msgq, &action, K_MSEC(10)) >= 0) {
         if (!action.activate) {
-            if (zmk_keymap_layer_active(action.layer)) {
+            if (birdsong_keymap_layer_active(action.layer)) {
                 update_layer_state(&data->state, false);
             }
         } else {
@@ -134,7 +134,7 @@ static int handle_layer_state_changed(const struct device *dev, const zmk_event_
     if (ret < 0) {
         return ret;
     }
-    if (!zmk_keymap_layer_active(zmk_keymap_layer_index_to_id(data->state.toggle_layer))) {
+    if (!birdsong_keymap_layer_active(birdsong_keymap_layer_index_to_id(data->state.toggle_layer))) {
         LOG_DBG("Deactivating layer that was activated by this processor");
         data->state.is_active = false;
         k_work_cancel_delayable(&layer_disable_works[data->state.toggle_layer]);
