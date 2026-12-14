@@ -7,7 +7,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
-#include <birdsong/ble.h>
+#include <birdsong/ble/ble.h>
 #include <birdsong/endpoints.h>
 #include <birdsong/hid_indicators.h>
 #include <birdsong/events/hid_indicators_changed.h>

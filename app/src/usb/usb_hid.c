@@ -20,8 +20,8 @@
 #include <zephyr/usb/class/hid.h>
 #include <zephyr/usb/class/usbd_hid.h>
 
-#include <birdsong/usb.h>
-#include <birdsong/usb_hid.h>
+#include <birdsong/usb/usb.h>
+#include <birdsong/usb/usb_hid.h>
 #include <birdsong/hid.h>
 #include <birdsong/keymap.h>
 

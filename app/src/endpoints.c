@@ -9,12 +9,12 @@
 
 #include <stdio.h>
 
-#include <birdsong/ble.h>
+#include <birdsong/ble/ble.h>
 #include <birdsong/endpoints.h>
 #include <birdsong/hid.h>
 #include <dt-bindings/zmk/hid_usage_pages.h>
-#include <birdsong/usb_hid.h>
-#include <birdsong/hog.h>
+#include <birdsong/usb/usb_hid.h>
+#include <birdsong/ble/ble_hid.h>
 #include <birdsong/endpoints.h>
 #include <birdsong/event_manager.h>
 #include <birdsong/events/ble_active_profile_changed.h>
@@ -194,7 +194,7 @@ static int send_keyboard_report(void) {
     case BIRDSONG_TRANSPORT_BLE: {
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
         struct birdsong_hid_keyboard_report *keyboard_report = birdsong_hid_get_keyboard_report();
-        int err = zmk_hog_send_keyboard_report(&keyboard_report->body);
+        int err = birdsong_ble_hid_send_keyboard_report(&keyboard_report->body);
         if (err) {
             LOG_ERR("FAILED TO SEND OVER HOG: %d", err);
         }
@@ -231,7 +231,7 @@ static int send_consumer_report(void) {
     case BIRDSONG_TRANSPORT_BLE: {
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
         struct birdsong_hid_consumer_report *consumer_report = birdsong_hid_get_consumer_report();
-        int err = zmk_hog_send_consumer_report(&consumer_report->body);
+        int err = birdsong_ble_hid_send_consumer_report(&consumer_report->body);
         if (err) {
             LOG_ERR("FAILED TO SEND OVER HOG: %d", err);
         }
@@ -283,7 +283,7 @@ int zmk_endpoint_send_mouse_report() {
     case BIRDSONG_TRANSPORT_BLE: {
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
         struct birdsong_hid_mouse_report *mouse_report = birdsong_hid_get_mouse_report();
-        int err = zmk_hog_send_mouse_report(&mouse_report->body);
+        int err = birdsong_ble_hid_send_mouse_report(&mouse_report->body);
         if (err) {
             LOG_ERR("FAILED TO SEND OVER HOG: %d", err);
         }

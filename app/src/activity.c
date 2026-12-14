@@ -23,7 +23,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/activity.h>
 
 #if IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT)
-#include <birdsong/usb.h>
+#include <birdsong/usb/usb.h>
 #endif
 
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)

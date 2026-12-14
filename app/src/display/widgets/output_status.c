@@ -14,8 +14,8 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/event_manager.h>
 #include <birdsong/events/ble_active_profile_changed.h>
 #include <birdsong/events/endpoint_changed.h>
-#include <birdsong/usb.h>
-#include <birdsong/ble.h>
+#include <birdsong/usb/usb.h>
+#include <birdsong/ble/ble.h
 #include <birdsong/endpoints.h>
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);

@@ -20,7 +20,7 @@
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #include <birdsong/stdlib.h>
-#include <birdsong/ble.h>
+#include <birdsong/ble/ble.h
 #include <birdsong/behavior.h>
 #include <birdsong/sensors.h>
 #include <birdsong/split/transport/central.h>

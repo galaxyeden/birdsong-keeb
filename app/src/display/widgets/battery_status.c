@@ -12,7 +12,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/battery.h>
 #include <birdsong/display.h>
 #include <birdsong/display/widgets/battery_status.h>
-#include <birdsong/usb.h>
+#include <birdsong/usb/usb.h>
 #include <birdsong/events/usb_conn_state_changed.h>
 #include <birdsong/event_manager.h>
 #include <birdsong/events/battery_state_changed.h>

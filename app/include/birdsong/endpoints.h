@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <birdsong/ble.h>
+#include <birdsong/ble/ble.h>
 #include <birdsong/endpoints_types.h>
 
 /**

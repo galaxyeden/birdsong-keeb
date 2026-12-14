@@ -16,7 +16,7 @@
 #include <zephyr/usb/class/hid.h>
 
 #include <birdsong/keys.h>
-#include <birdsong/usb_hid.h>
+#include <birdsong/usb/usb_hid.h>
 
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 #include <birdsong/pointing.h>

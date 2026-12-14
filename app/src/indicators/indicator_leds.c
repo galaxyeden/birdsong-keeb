@@ -15,7 +15,7 @@
 #include <birdsong/endpoints.h>
 #include <birdsong/event_manager.h>
 #include <birdsong/hid_indicators.h>
-#include <birdsong/usb.h>
+#include <birdsong/usb/usb.h>
 #include <birdsong/events/activity_state_changed.h>
 #include <birdsong/events/endpoint_changed.h>
 #include <birdsong/events/hid_indicators_changed.h>

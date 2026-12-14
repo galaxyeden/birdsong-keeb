@@ -1,8 +1,14 @@
 /*
- * Copyright (c) 2020 The ZMK Contributors
+ * birdsong project keyboard BLE HID support
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
+
 
 #include <zephyr/settings/settings.h>
 #include <zephyr/init.h>
@@ -14,9 +20,9 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/gatt.h>
 
-#include <birdsong/ble.h>
+#include <birdsong/ble/ble.h>
 #include <birdsong/endpoints_types.h>
-#include <birdsong/hog.h>
+#include <birdsong/ble/ble_hid.h>
 #include <birdsong/hid.h>
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 #include <birdsong/pointing/resolution_multipliers.h>
@@ -304,7 +310,7 @@ K_THREAD_STACK_DEFINE(hog_q_stack, CONFIG_BIRDSONG_BLE_THREAD_STACK_SIZE);
 
 struct k_work_q hog_work_q;
 
-K_MSGQ_DEFINE(zmk_hog_keyboard_msgq, sizeof(struct birdsong_hid_keyboard_report_body),
+K_MSGQ_DEFINE(birdsong_ble_hid_keyboard_msgq, sizeof(struct birdsong_hid_keyboard_report_body),
               CONFIG_BIRDSONG_BLE_KEYBOARD_REPORT_QUEUE_SIZE, 4);
 
 void send_report_callback(struct bt_conn *conn, void *user_data) {
@@ -314,7 +320,7 @@ void send_report_callback(struct bt_conn *conn, void *user_data) {
 void send_keyboard_report_callback(struct k_work *work) {
     struct birdsong_hid_keyboard_report_body report;
 
-    while (k_msgq_get(&zmk_hog_keyboard_msgq, &report, K_NO_WAIT) == 0) {
+    while (k_msgq_get(&birdsong_ble_hid_keyboard_msgq, &report, K_NO_WAIT) == 0) {
         struct bt_conn *conn = birdsong_ble_active_profile_conn();
         if (conn == NULL) {
             return;
@@ -340,15 +346,15 @@ void send_keyboard_report_callback(struct k_work *work) {
 
 K_WORK_DEFINE(hog_keyboard_work, send_keyboard_report_callback);
 
-int zmk_hog_send_keyboard_report(struct birdsong_hid_keyboard_report_body *report) {
-    int err = k_msgq_put(&zmk_hog_keyboard_msgq, report, K_MSEC(100));
+int birdsong_ble_hid_send_keyboard_report(struct birdsong_hid_keyboard_report_body *report) {
+    int err = k_msgq_put(&birdsong_ble_hid_keyboard_msgq, report, K_MSEC(100));
     if (err) {
         switch (err) {
         case -EAGAIN: {
             LOG_WRN("Keyboard message queue full, popping first message and queueing again");
             struct birdsong_hid_keyboard_report_body discarded_report;
-            k_msgq_get(&zmk_hog_keyboard_msgq, &discarded_report, K_NO_WAIT);
-            return zmk_hog_send_keyboard_report(report);
+            k_msgq_get(&birdsong_ble_hid_keyboard_msgq, &discarded_report, K_NO_WAIT);
+            return birdsong_ble_hid_send_keyboard_report(report);
         }
         default:
             LOG_WRN("Failed to queue keyboard report to send (%d)", err);
@@ -361,13 +367,13 @@ int zmk_hog_send_keyboard_report(struct birdsong_hid_keyboard_report_body *repor
     return 0;
 };
 
-K_MSGQ_DEFINE(zmk_hog_consumer_msgq, sizeof(struct birdsong_hid_consumer_report_body),
+K_MSGQ_DEFINE(birdsong_ble_hid_consumer_msgq, sizeof(struct birdsong_hid_consumer_report_body),
               CONFIG_BIRDSONG_BLE_CONSUMER_REPORT_QUEUE_SIZE, 4);
 
 void send_consumer_report_callback(struct k_work *work) {
     struct birdsong_hid_consumer_report_body report;
 
-    while (k_msgq_get(&zmk_hog_consumer_msgq, &report, K_NO_WAIT) == 0) {
+    while (k_msgq_get(&birdsong_ble_hid_consumer_msgq, &report, K_NO_WAIT) == 0) {
         struct bt_conn *conn = birdsong_ble_active_profile_conn();
         if (conn == NULL) {
             return;
@@ -393,15 +399,15 @@ void send_consumer_report_callback(struct k_work *work) {
 
 K_WORK_DEFINE(hog_consumer_work, send_consumer_report_callback);
 
-int zmk_hog_send_consumer_report(struct birdsong_hid_consumer_report_body *report) {
-    int err = k_msgq_put(&zmk_hog_consumer_msgq, report, K_MSEC(100));
+int birdsong_ble_hid_send_consumer_report(struct birdsong_hid_consumer_report_body *report) {
+    int err = k_msgq_put(&birdsong_ble_hid_consumer_msgq, report, K_MSEC(100));
     if (err) {
         switch (err) {
         case -EAGAIN: {
             LOG_WRN("Consumer message queue full, popping first message and queueing again");
             struct birdsong_hid_consumer_report_body discarded_report;
-            k_msgq_get(&zmk_hog_consumer_msgq, &discarded_report, K_NO_WAIT);
-            return zmk_hog_send_consumer_report(report);
+            k_msgq_get(&birdsong_ble_hid_consumer_msgq, &discarded_report, K_NO_WAIT);
+            return birdsong_ble_hid_send_consumer_report(report);
         }
         default:
             LOG_WRN("Failed to queue consumer report to send (%d)", err);
@@ -416,12 +422,12 @@ int zmk_hog_send_consumer_report(struct birdsong_hid_consumer_report_body *repor
 
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
-K_MSGQ_DEFINE(zmk_hog_mouse_msgq, sizeof(struct birdsong_hid_mouse_report_body),
+K_MSGQ_DEFINE(birdsong_ble_hid_mouse_msgq, sizeof(struct birdsong_hid_mouse_report_body),
               CONFIG_BIRDSONG_BLE_MOUSE_REPORT_QUEUE_SIZE, 4);
 
 void send_mouse_report_callback(struct k_work *work) {
     struct birdsong_hid_mouse_report_body report;
-    while (k_msgq_get(&zmk_hog_mouse_msgq, &report, K_NO_WAIT) == 0) {
+    while (k_msgq_get(&birdsong_ble_hid_mouse_msgq, &report, K_NO_WAIT) == 0) {
         struct bt_conn *conn = birdsong_ble_active_profile_conn();
         if (conn == NULL) {
             return;
@@ -447,15 +453,15 @@ void send_mouse_report_callback(struct k_work *work) {
 
 K_WORK_DEFINE(hog_mouse_work, send_mouse_report_callback);
 
-int zmk_hog_send_mouse_report(struct birdsong_hid_mouse_report_body *report) {
-    int err = k_msgq_put(&zmk_hog_mouse_msgq, report, K_MSEC(100));
+int birdsong_ble_hid_send_mouse_report(struct birdsong_hid_mouse_report_body *report) {
+    int err = k_msgq_put(&birdsong_ble_hid_mouse_msgq, report, K_MSEC(100));
     if (err) {
         switch (err) {
         case -EAGAIN: {
             LOG_WRN("Consumer message queue full, popping first message and queueing again");
             struct birdsong_hid_mouse_report_body discarded_report;
-            k_msgq_get(&zmk_hog_mouse_msgq, &discarded_report, K_NO_WAIT);
-            return zmk_hog_send_mouse_report(report);
+            k_msgq_get(&birdsong_ble_hid_mouse_msgq, &discarded_report, K_NO_WAIT);
+            return birdsong_ble_hid_send_mouse_report(report);
         }
         default:
             LOG_WRN("Failed to queue mouse report to send (%d)", err);
@@ -469,7 +475,7 @@ int zmk_hog_send_mouse_report(struct birdsong_hid_mouse_report_body *report) {
 };
 #endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
-static int zmk_hog_init(void) {
+static int birdsong_ble_hid_init(void) {
     static const struct k_work_queue_config queue_config = {.name = "HID Over GATT Send Work"};
     k_work_queue_start(&hog_work_q, hog_q_stack, K_THREAD_STACK_SIZEOF(hog_q_stack),
                        CONFIG_BIRDSONG_BLE_THREAD_PRIORITY, &queue_config);
@@ -477,4 +483,4 @@ static int zmk_hog_init(void) {
     return 0;
 }
 
-SYS_INIT(zmk_hog_init, APPLICATION, CONFIG_BIRDSONG_BLE_INIT_PRIORITY);
+SYS_INIT(birdsong_ble_hid_init, APPLICATION, CONFIG_BIRDSONG_BLE_INIT_PRIORITY);

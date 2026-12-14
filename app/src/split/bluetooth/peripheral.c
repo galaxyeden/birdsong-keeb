@@ -35,7 +35,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #include <birdsong/event_manager.h>
 #include <birdsong/events/split_peripheral_status_changed.h>
-#include <birdsong/ble.h>
+#include <birdsong/ble/ble.h
 #include <birdsong/split/bluetooth/uuid.h>
 
 static const struct bt_data birdsong_ble_ad[] = {

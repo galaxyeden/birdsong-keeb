@@ -11,7 +11,7 @@
 
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE)
 
-#include <birdsong/ble.h>
+#include <birdsong/ble/ble.h
 #define BLE_PERIPHERAL_COUNT BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT
 
 #else

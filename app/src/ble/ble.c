@@ -36,7 +36,7 @@
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-#include <birdsong/ble.h>
+#include <birdsong/ble/ble.h>
 #include <birdsong/keys.h>
 #include <birdsong/split/bluetooth/uuid.h>
 #include <birdsong/event_manager.h>

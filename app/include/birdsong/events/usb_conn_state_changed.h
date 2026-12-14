@@ -9,7 +9,7 @@
 #include <zephyr/kernel.h>
 
 #include <birdsong/event_manager.h>
-#include <birdsong/usb.h>
+#include <birdsong/usb/usb.h>
 
 struct birdsong_usb_conn_state_changed {
     enum birdsong_usb_conn_state conn_state;

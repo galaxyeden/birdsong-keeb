@@ -1,0 +1,22 @@
+/*
+ * birdsong project keyboard firmware
+ * Copyright (c) 2026 eden ariel and the birdsong team
+ *
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+#pragma once
+
+#include <birdsong/keys.h>
+#include <birdsong/hid.h>
+
+int birdsong_ble_hid_send_keyboard_report(struct birdsong_hid_keyboard_report_body *body);
+int birdsong_ble_hid_send_consumer_report(struct birdsong_hid_consumer_report_body *body);
+
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
+int birdsong_ble_hid_send_mouse_report(struct birdsong_hid_mouse_report_body *body);
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
