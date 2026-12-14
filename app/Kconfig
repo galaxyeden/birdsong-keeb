@@ -123,15 +123,15 @@ config USB_DEVICE_INITIALIZE_AT_BOOT
 
 config BIRDSONG_USB_VID
     hex "USB device Vendor ID"
-    default 0x1d50
+    default 0x0
 
 config BIRDSONG_USB_PID
     hex "USB device Product ID"
-    default 0x615e
+    default 0x0
 
 config BIRDSONG_USB_MANUFACTURER_STRING
     string "USB manufacturer"
-    default "ZMK Project"
+    default "birdsong test device"
 
 config BIRDSONG_USB_PRODUCT_STRING
     string "USB product"
