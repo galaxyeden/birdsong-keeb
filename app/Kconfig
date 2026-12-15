@@ -11,29 +11,86 @@ menu "internal config"
 config BIRDSONG_KEEB
     bool
     select INPUT
+    imply BIRDSONG_PWRMGMT
     imply FPU
-    imply REBOOT
     depends on !MCUBOOT
     default y
 
-config ZMK_BOARD_COMPAT
+config BIRDSONG_BOOPLOADER
+    def_bool MCUBOOT
+    select BOOT_VALIDATE_SLOT0
+    imply BOOT_SERIAL_BOOT_MODE
+    imply BOOT_SERIAL_ENTRANCE_GPIO
+    imply BOOT_SERIAL_NO_APPLICATION
+    imply CONSOLE
+    imply MCUBOOT_BOOT_BANNER
+    imply MCUBOOT_INDICATION_LED
+    imply MCUBOOT_SERIAL
+    imply MCUBOOT_STORAGE_MINIMAL_SCRAMBLE
+    imply USB_DEVICE_STACK_NEXT
+
+config BIRDSONG_CONTROLLER
     bool
     help
-      Hidden symbol used to hint that a board has been specifically
-      set up with various ZMK requirements in mind, e.g. settings
-      storage, bootloader integration, etc.
+      Hidden symbol used to hint indicate that a board is compatible with birdsong
 
-      Failure to set this will warn users they may want to verify they
-      used a ZMK variant of an upstream board, or are using a board
-      properly migrated to a newer ZMK version.
-
-menu "Basic Keyboard Setup"
+menu "birdsong core settings"
 
 config BIRDSONG_KEYBOARD_NAME
     string "birdsong keeb"
 
-config BT_DEVICE_NAME
-    default BIRDSONG_KEYBOARD_NAME
+config BIRDSONG_SHELL
+    bool "enable birdsong serial shell"
+    select BINDESC
+    select BINDESC_APP_BUILD_VERSION
+    select BINDESC_BUILD_DATE_TIME_STRING
+    select BINDESC_DEFINE
+    select BINDESC_DEFINE_BUILD_TIME
+    select BINDESC_DEFINE_VERSION
+    select CBPRINTF_FP_SUPPORT
+    select CONSOLE
+    select SHELL
+    select SHELL_CMDS
+    select SHELL_CMDS_SELECT
+    imply CONSOLE if SERIAL
+    imply SERIAL if USB_DEVICE_STACK_NEXT
+    imply SHELL_BACKEND_SERIAL_CHECK_DTR
+    imply SHELL_TAB
+    imply SHELL_TAB_AUTOCOMPLETION
+    imply STDOUT_CONSOLE if CONSOLE
+    default y
+    help
+      enable birdsong basic shell functions
+
+config BIRDSONG_DEV_SHELL
+    bool "enable birdsong development shell"
+    imply ADC_SHELL if ADC
+    imply BT_SHELL if BT
+    imply CHARGER_SHELL if CHARGER
+    imply DEVICE_SHELL
+    imply DEVICE_SHELL_INIT_CMD
+    imply DEVMEM_SHELL
+    imply FLASH_SHELL
+    imply I2C_SHELL if I2C
+    imply INPUT_SHELL if INPUT
+    imply INPUT_SHELL_KBD_MATRIX_STATE if INPUT && DT_HAS_GPIO_KBD_MATRIX_ENABLED
+    imply GPIO_SHELL if GPIO
+    imply HWINFO_SHELL if HWINFO
+    imply KERNEL_SHELL
+    imply LED_SHELL if LED
+    imply PM_DEVICE_SHELL if PM_DEVICE
+    imply SENSOR_SHELL if SENSOR && SHELL
+    imply SETTINGS_SHELL if SETTINGS
+    imply SPI_SHELL if SPI
+    imply UART_SHELL if SERIAL
+    imply USBD_SHELL if USB_DEVICE_STACK_NEXT
+    default n
+	help
+	  enable dev shell
+
+config BIRDSONG_SHELL_INIT_PRI
+    int "init priority for the birdsong shell"
+    default 96
 
 # Hardware specific overrides
 
@@ -222,14 +279,14 @@ config BT_GATT_AUTO_SEC_REQ
     default (BIRDSONG_SPLIT_BLE && !BIRDSONG_SPLIT_ROLE_CENTRAL)
 
 config BT_PERIPHERAL_PREF_MIN_INT
-    default 7 if BT_STM32WBA # temporary workaround for latency
+#     default 7 if BT_STM32WBA # temporary workaround for latency
     default 6
 
 config BT_PERIPHERAL_PREF_MAX_INT
     default 12
 
 config BT_PERIPHERAL_PREF_LATENCY
-    default 1 if BT_STM32WBA # temporary workaround for latency
+#     default 1 if BT_STM32WBA# temporary workaround for latency
     default 22
 
 config BT_PERIPHERAL_PREF_TIMEOUT
@@ -429,20 +486,20 @@ endif # ZMK_SLEEP
 config ZMK_EXT_POWER
     bool "Enable support to control external power output"
 
-config ZMK_PM
-    bool
-
-config ZMK_PM_DEVICE_SUSPEND_RESUME
-    bool
-    select ZMK_PM
-
-config ZMK_PM_SOFT_OFF
-    bool "Soft-off support"
-    depends on HAS_POWEROFF
-    select ZMK_PM
+config BIRDSONG_PWRMGMT
+    bool "enable birdsong power management"
     select PM_DEVICE
-    select ZMK_PM_DEVICE_SUSPEND_RESUME
-    select POWEROFF
+    select PM_DEVICE_RUNTIME
+    imply CLOCK_CONTROL
+    imply PM
+    imply POWEROFF
+    imply REBOOT
+    default y
+
+config BIRDSONG_CHARGER_PG
+    bool
+    help
+      hidden symbol to notify if charger supports birdsong power good reporting
 
 config ZMK_GPIO_KEY_WAKEUP_TRIGGER
     bool "Hardware supported wakeup (GPIO)"
@@ -525,14 +582,6 @@ config BIRDSONG_KEEB_MATRIX_INPUT_EVENT_QUEUE_SIZE
     default 4
 
 endif # BIRDSONG_KEEB_MATRIX_INPUT
-
-if INPUT
-
-choice INPUT_MODE
-    default INPUT_MODE_THREAD
-endchoice
-
-endif
 
 config BIRDSONG_INPUT_SIDEBAND_BEHAVIORS
     bool

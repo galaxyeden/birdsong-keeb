@@ -11,6 +11,16 @@ configdefault SYSTEM_WORKQUEUE_STACK_SIZE
     default 2048
 configdefault BT_DEVICE_APPEARANCE
     default 961
+configdefault LS0XX_VCOM_THREAD_PRIO
+    default 13
+configdefault BT_DEVICE_NAME
+    default BIRDSONG_KEYBOARD_NAME
+
+if INPUT
+choice INPUT_MODE
+    default INPUT_MODE_THREAD
+endchoice
+endif #INPUT
 
 if BT_STM32WBA
 choice BT_STM32WBA_LIB_CONFIG

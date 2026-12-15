@@ -1,0 +1,16 @@
+/* Copyright (c) 2025 eden ariel and ember ana
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * hardware commands for coquette
+ */
+
+/ {
+    behaviors {
+        cqcmd: cqcmd { // less than eight chars for zmk requirement
+            compatible = "zmk,behavior-coquette-hw-cmds";
+            #binding-cells = <2>;
+            display-name = "skji coquette hw commands zmk integration";
+        };
+    };
+};
