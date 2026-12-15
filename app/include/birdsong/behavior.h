@@ -13,7 +13,7 @@
 
 typedef uint16_t zmk_behavior_local_id_t;
 
-struct zmk_behavior_binding {
+struct birdsong_behavior_binding {
 #if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_LOCAL_IDS_IN_BINDINGS)
     zmk_behavior_local_id_t local_id;
 #endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_LOCAL_IDS_IN_BINDINGS)
@@ -22,7 +22,7 @@ struct zmk_behavior_binding {
     uint32_t param2;
 };
 
-struct zmk_behavior_binding_event {
+struct birdsong_behavior_binding_event {
     int layer;
     uint32_t position;
     int64_t timestamp;
@@ -55,8 +55,8 @@ const struct device *zmk_behavior_get_binding(const char *name);
  * @retval 0 If successful.
  * @retval Negative errno code if failure.
  */
-int zmk_behavior_invoke_binding(const struct zmk_behavior_binding *src_binding,
-                                struct zmk_behavior_binding_event event, bool pressed);
+int zmk_behavior_invoke_binding(const struct birdsong_behavior_binding *src_binding,
+                                struct birdsong_behavior_binding_event event, bool pressed);
 
 /**
  * @brief Get a local ID for a behavior from its @p name field.

@@ -32,8 +32,8 @@
 #include <birdsong/hid_indicators_types.h>
 #endif // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
 
-int zmk_split_central_invoke_behavior(uint8_t source, struct zmk_behavior_binding *binding,
-                                      struct zmk_behavior_binding_event event, bool state);
+int zmk_split_central_invoke_behavior(uint8_t source, struct birdsong_behavior_binding *binding,
+                                      struct birdsong_behavior_binding_event event, bool state);
 
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
 

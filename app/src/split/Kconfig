@@ -26,7 +26,7 @@ config BIRDSONG_SPLIT_WIRED
 
 config BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS
     bool "Peripheral HID Indicators"
-    depends on ZMK_HID_INDICATORS
+    depends on BIRDSONG_HID_INDICATORS
     help
       Enable propagating the HID (LED) Indicator state to the split peripheral(s).
 

@@ -36,14 +36,14 @@ int zmk_split_transport_peripheral_command_handler(
 
     switch (cmd.type) {
     case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_INVOKE_BEHAVIOR: {
-        struct zmk_behavior_binding binding = {
+        struct birdsong_behavior_binding binding = {
             .param1 = cmd.data.invoke_behavior.param1,
             .param2 = cmd.data.invoke_behavior.param2,
             .behavior_dev = cmd.data.invoke_behavior.behavior_dev,
         };
         LOG_DBG("%s with params %d %d: pressed? %d", binding.behavior_dev, binding.param1,
                 binding.param2, cmd.data.invoke_behavior.state);
-        struct zmk_behavior_binding_event event = {.position = cmd.data.invoke_behavior.position,
+        struct birdsong_behavior_binding_event event = {.position = cmd.data.invoke_behavior.position,
                                                    .timestamp = k_uptime_get()};
         int err;
         if (cmd.data.invoke_behavior.state > 0) {

@@ -256,8 +256,8 @@ static int behavior_input_two_axis_init(const struct device *dev) {
     return 0;
 };
 
-static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
-                                     struct zmk_behavior_binding_event event) {
+static int on_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
+                                     struct birdsong_behavior_binding_event event) {
 
     const struct device *behavior_dev = zmk_behavior_get_binding(binding->behavior_dev);
 
@@ -270,8 +270,8 @@ static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
     return 0;
 }
 
-static int on_keymap_binding_released(struct zmk_behavior_binding *binding,
-                                      struct zmk_behavior_binding_event event) {
+static int on_keymap_binding_released(struct birdsong_behavior_binding *binding,
+                                      struct birdsong_behavior_binding_event event) {
     const struct device *behavior_dev = zmk_behavior_get_binding(binding->behavior_dev);
 
     LOG_DBG("position %d keycode 0x%02X", event.position, binding->param1);

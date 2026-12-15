@@ -26,7 +26,7 @@ struct ip_behaviors_config {
     uint16_t type;
 
     const uint16_t *codes;
-    const struct zmk_behavior_binding *bindings;
+    const struct birdsong_behavior_binding *bindings;
 };
 
 static int ip_behaviors_handle_event(const struct device *dev, struct input_event *event,
@@ -40,7 +40,7 @@ static int ip_behaviors_handle_event(const struct device *dev, struct input_even
 
     for (size_t i = 0; i < cfg->size; i++) {
         if (cfg->codes[i] == event->code) {
-            struct zmk_behavior_binding_event behavior_event = {
+            struct birdsong_behavior_binding_event behavior_event = {
                 .position = ZMK_VIRTUAL_KEY_POSITION_BEHAVIOR_INPUT_PROCESSOR(
                     state->input_device_index, cfg->index),
                 .timestamp = k_uptime_get(),
@@ -74,7 +74,7 @@ static int ip_behaviors_init(const struct device *dev) { return 0; }
 
 #define IP_BEHAVIORS_INST(n)                                                                       \
     static const uint16_t ip_behaviors_codes_##n[] = DT_INST_PROP(n, codes);                       \
-    static const struct zmk_behavior_binding ip_behaviors_bindings_##n[] = {                       \
+    static const struct birdsong_behavior_binding ip_behaviors_bindings_##n[] = {                       \
         LISTIFY(DT_INST_PROP_LEN(n, bindings), BIRDSONG_KEYMAP_EXTRACT_BINDING, (, ), DT_DRV_INST(n))}; \
     BUILD_ASSERT(ARRAY_SIZE(ip_behaviors_codes_##n) == ARRAY_SIZE(ip_behaviors_bindings_##n),      \
                  "codes and bindings need to be the same length");                                 \

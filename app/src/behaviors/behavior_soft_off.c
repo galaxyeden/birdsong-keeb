@@ -27,8 +27,8 @@ struct behavior_soft_off_data {
 #define IS_SPLIT_PERIPHERAL                                                                        \
     (IS_ENABLED(CONFIG_BIRDSONG_SPLIT) && !IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL))
 
-static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
-                                     struct zmk_behavior_binding_event event) {
+static int on_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
+                                     struct birdsong_behavior_binding_event event) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
     struct behavior_soft_off_data *data = dev->data;
     const struct behavior_soft_off_config *config = dev->config;
@@ -42,8 +42,8 @@ static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
     return ZMK_BEHAVIOR_OPAQUE;
 }
 
-static int on_keymap_binding_released(struct zmk_behavior_binding *binding,
-                                      struct zmk_behavior_binding_event event) {
+static int on_keymap_binding_released(struct birdsong_behavior_binding *binding,
+                                      struct birdsong_behavior_binding_event event) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
     struct behavior_soft_off_data *data = dev->data;
     const struct behavior_soft_off_config *config = dev->config;

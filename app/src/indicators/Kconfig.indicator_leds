@@ -6,7 +6,7 @@ config ZMK_INDICATOR_LEDS
     default y
     depends on DT_HAS_ZMK_INDICATOR_LEDS_ENABLED
     select LED
-    select ZMK_HID_INDICATORS
+    select BIRDSONG_HID_INDICATORS
 
 if ZMK_INDICATOR_LEDS
 

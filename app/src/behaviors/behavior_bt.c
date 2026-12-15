@@ -88,8 +88,8 @@ static const struct behavior_parameter_metadata metadata = {
 
 #endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
 
-static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
-                                     struct zmk_behavior_binding_event event) {
+static int on_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
+                                     struct birdsong_behavior_binding_event event) {
     switch (binding->param1) {
     case BT_CLR_CMD:
         birdsong_ble_clear_bonds();
@@ -112,8 +112,8 @@ static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
     return -ENOTSUP;
 }
 
-static int on_keymap_binding_released(struct zmk_behavior_binding *binding,
-                                      struct zmk_behavior_binding_event event) {
+static int on_keymap_binding_released(struct birdsong_behavior_binding *binding,
+                                      struct birdsong_behavior_binding_event event) {
     return ZMK_BEHAVIOR_OPAQUE;
 }
 

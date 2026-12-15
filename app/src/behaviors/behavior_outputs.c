@@ -61,8 +61,8 @@ static const struct behavior_parameter_metadata metadata = {
 
 #endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
 
-static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
-                                     struct zmk_behavior_binding_event event) {
+static int on_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
+                                     struct birdsong_behavior_binding_event event) {
     switch (binding->param1) {
     case OUT_TOG:
         return zmk_endpoint_toggle_preferred_transport();

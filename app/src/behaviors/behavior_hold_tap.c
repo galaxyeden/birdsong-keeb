@@ -251,7 +251,7 @@ static struct active_hold_tap *find_hold_tap(uint32_t position) {
     return NULL;
 }
 
-static struct active_hold_tap *store_hold_tap(struct zmk_behavior_binding_event *event,
+static struct active_hold_tap *store_hold_tap(struct birdsong_behavior_binding_event *event,
                                               uint32_t param_hold, uint32_t param_tap,
                                               const struct behavior_hold_tap_config *config) {
     for (int i = 0; i < ZMK_BHV_HOLD_TAP_MAX_HELD; i++) {
@@ -401,7 +401,7 @@ static inline const char *decision_moment_str(enum decision_moment decision_mome
 }
 
 static int press_hold_binding(struct active_hold_tap *hold_tap) {
-    struct zmk_behavior_binding_event event = {
+    struct birdsong_behavior_binding_event event = {
         .position = hold_tap->position,
         .timestamp = hold_tap->timestamp,
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
@@ -409,13 +409,13 @@ static int press_hold_binding(struct active_hold_tap *hold_tap) {
 #endif
     };
 
-    struct zmk_behavior_binding binding = {.behavior_dev = hold_tap->config->hold_behavior_dev,
+    struct birdsong_behavior_binding binding = {.behavior_dev = hold_tap->config->hold_behavior_dev,
                                            .param1 = hold_tap->param_hold};
     return zmk_behavior_invoke_binding(&binding, event, true);
 }
 
 static int press_tap_binding(struct active_hold_tap *hold_tap) {
-    struct zmk_behavior_binding_event event = {
+    struct birdsong_behavior_binding_event event = {
         .position = hold_tap->position,
         .timestamp = hold_tap->timestamp,
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
@@ -423,14 +423,14 @@ static int press_tap_binding(struct active_hold_tap *hold_tap) {
 #endif
     };
 
-    struct zmk_behavior_binding binding = {.behavior_dev = hold_tap->config->tap_behavior_dev,
+    struct birdsong_behavior_binding binding = {.behavior_dev = hold_tap->config->tap_behavior_dev,
                                            .param1 = hold_tap->param_tap};
     store_last_hold_tapped(hold_tap);
     return zmk_behavior_invoke_binding(&binding, event, true);
 }
 
 static int release_hold_binding(struct active_hold_tap *hold_tap) {
-    struct zmk_behavior_binding_event event = {
+    struct birdsong_behavior_binding_event event = {
         .position = hold_tap->position,
         .timestamp = hold_tap->timestamp,
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
@@ -438,13 +438,13 @@ static int release_hold_binding(struct active_hold_tap *hold_tap) {
 #endif
     };
 
-    struct zmk_behavior_binding binding = {.behavior_dev = hold_tap->config->hold_behavior_dev,
+    struct birdsong_behavior_binding binding = {.behavior_dev = hold_tap->config->hold_behavior_dev,
                                            .param1 = hold_tap->param_hold};
     return zmk_behavior_invoke_binding(&binding, event, false);
 }
 
 static int release_tap_binding(struct active_hold_tap *hold_tap) {
-    struct zmk_behavior_binding_event event = {
+    struct birdsong_behavior_binding_event event = {
         .position = hold_tap->position,
         .timestamp = hold_tap->timestamp,
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
@@ -452,7 +452,7 @@ static int release_tap_binding(struct active_hold_tap *hold_tap) {
 #endif
     };
 
-    struct zmk_behavior_binding binding = {.behavior_dev = hold_tap->config->tap_behavior_dev,
+    struct birdsong_behavior_binding binding = {.behavior_dev = hold_tap->config->tap_behavior_dev,
                                            .param1 = hold_tap->param_tap};
     return zmk_behavior_invoke_binding(&binding, event, false);
 }
@@ -602,8 +602,8 @@ static void update_hold_status_for_retro_tap(uint32_t ignore_position) {
     }
 }
 
-static int on_hold_tap_binding_pressed(struct zmk_behavior_binding *binding,
-                                       struct zmk_behavior_binding_event event) {
+static int on_hold_tap_binding_pressed(struct birdsong_behavior_binding *binding,
+                                       struct birdsong_behavior_binding_event event) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
     const struct behavior_hold_tap_config *cfg = dev->config;
 
@@ -639,8 +639,8 @@ static int on_hold_tap_binding_pressed(struct zmk_behavior_binding *binding,
     return ZMK_BEHAVIOR_OPAQUE;
 }
 
-static int on_hold_tap_binding_released(struct zmk_behavior_binding *binding,
-                                        struct zmk_behavior_binding_event event) {
+static int on_hold_tap_binding_released(struct birdsong_behavior_binding *binding,
+                                        struct birdsong_behavior_binding_event event) {
     struct active_hold_tap *hold_tap = find_hold_tap(event.position);
     if (hold_tap == NULL) {
         LOG_ERR("ACTIVE_HOLD_TAP_CLEANED_UP_TOO_EARLY");

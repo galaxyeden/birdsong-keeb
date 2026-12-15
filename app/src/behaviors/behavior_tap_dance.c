@@ -28,7 +28,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 struct behavior_tap_dance_config {
     uint32_t tapping_term_ms;
     size_t behavior_count;
-    struct zmk_behavior_binding *behaviors;
+    struct birdsong_behavior_binding *behaviors;
 };
 
 struct active_tap_dance {
@@ -62,7 +62,7 @@ static struct active_tap_dance *find_tap_dance(uint32_t position) {
     return NULL;
 }
 
-static int new_tap_dance(struct zmk_behavior_binding_event *event,
+static int new_tap_dance(struct birdsong_behavior_binding_event *event,
                          const struct behavior_tap_dance_config *config,
                          struct active_tap_dance **tap_dance) {
     for (int i = 0; i < ZMK_BHV_TAP_DANCE_MAX_HELD; i++) {
@@ -100,7 +100,7 @@ static int stop_timer(struct active_tap_dance *tap_dance) {
 }
 
 static void reset_timer(struct active_tap_dance *tap_dance,
-                        struct zmk_behavior_binding_event event) {
+                        struct birdsong_behavior_binding_event event) {
     tap_dance->release_at = event.timestamp + tap_dance->config->tapping_term_ms;
     int32_t ms_left = tap_dance->release_at - k_uptime_get();
     if (ms_left > 0) {
@@ -111,8 +111,8 @@ static void reset_timer(struct active_tap_dance *tap_dance,
 
 static inline int press_tap_dance_behavior(struct active_tap_dance *tap_dance, int64_t timestamp) {
     tap_dance->tap_dance_decided = true;
-    struct zmk_behavior_binding binding = tap_dance->config->behaviors[tap_dance->counter - 1];
-    struct zmk_behavior_binding_event event = {
+    struct birdsong_behavior_binding binding = tap_dance->config->behaviors[tap_dance->counter - 1];
+    struct birdsong_behavior_binding_event event = {
         .position = tap_dance->position,
         .timestamp = timestamp,
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
@@ -124,8 +124,8 @@ static inline int press_tap_dance_behavior(struct active_tap_dance *tap_dance, i
 
 static inline int release_tap_dance_behavior(struct active_tap_dance *tap_dance,
                                              int64_t timestamp) {
-    struct zmk_behavior_binding binding = tap_dance->config->behaviors[tap_dance->counter - 1];
-    struct zmk_behavior_binding_event event = {
+    struct birdsong_behavior_binding binding = tap_dance->config->behaviors[tap_dance->counter - 1];
+    struct birdsong_behavior_binding_event event = {
         .position = tap_dance->position,
         .timestamp = timestamp,
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
@@ -136,8 +136,8 @@ static inline int release_tap_dance_behavior(struct active_tap_dance *tap_dance,
     return zmk_behavior_invoke_binding(&binding, event, false);
 }
 
-static int on_tap_dance_binding_pressed(struct zmk_behavior_binding *binding,
-                                        struct zmk_behavior_binding_event event) {
+static int on_tap_dance_binding_pressed(struct birdsong_behavior_binding *binding,
+                                        struct birdsong_behavior_binding_event event) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
     const struct behavior_tap_dance_config *cfg = dev->config;
     struct active_tap_dance *tap_dance;
@@ -166,8 +166,8 @@ static int on_tap_dance_binding_pressed(struct zmk_behavior_binding *binding,
     return ZMK_BEHAVIOR_OPAQUE;
 }
 
-static int on_tap_dance_binding_released(struct zmk_behavior_binding *binding,
-                                         struct zmk_behavior_binding_event event) {
+static int on_tap_dance_binding_released(struct birdsong_behavior_binding *binding,
+                                         struct birdsong_behavior_binding_event event) {
     LOG_DBG("%d tap dance keybind released", event.position);
     struct active_tap_dance *tap_dance = find_tap_dance(event.position);
     if (tap_dance == NULL) {
@@ -261,7 +261,7 @@ static int behavior_tap_dance_init(const struct device *dev) {
     {LISTIFY(DT_INST_PROP_LEN(node, bindings), _TRANSFORM_ENTRY, (, ), DT_DRV_INST(node))}
 
 #define KP_INST(n)                                                                                 \
-    static struct zmk_behavior_binding                                                             \
+    static struct birdsong_behavior_binding                                                             \
         behavior_tap_dance_config_##n##_bindings[DT_INST_PROP_LEN(n, bindings)] =                  \
             TRANSFORMED_BINDINGS(n);                                                               \
     static struct behavior_tap_dance_config behavior_tap_dance_config_##n = {                      \

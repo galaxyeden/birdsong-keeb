@@ -19,7 +19,7 @@
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 struct ksbb_entry {
-    struct zmk_behavior_binding binding;
+    struct birdsong_behavior_binding binding;
     uint8_t row;
     uint8_t column;
 };
@@ -90,7 +90,7 @@ static void ksbb_input_event_cb(struct input_event *evt, void *user_data) {
     if (evt->sync) {
         struct ksbb_entry *entry = find_sideband_behavior(ksbb, data->row, data->col);
         if (entry) {
-            struct zmk_behavior_binding_event event = {.position = INT32_MAX,
+            struct birdsong_behavior_binding_event event = {.position = INT32_MAX,
                                                        .timestamp = k_uptime_get()};
     
             if (data->state) {

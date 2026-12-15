@@ -29,9 +29,9 @@
 #include <birdsong/pointing/resolution_multipliers.h>
 #endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
-#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+#if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 #include <birdsong/hid_indicators.h>
-#endif // IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 
 #include <birdsong/event_manager.h>
 
@@ -146,7 +146,7 @@ static int get_report_cb(const struct device *dev, const uint8_t type, const uin
     }
 }
 
-#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+#if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 static void process_led_report(const struct birdsong_hid_led_report_body *report_body) {
     struct zmk_endpoint_instance endpoint = {
         .transport = BIRDSONG_TRANSPORT_USB,
@@ -154,7 +154,7 @@ static void process_led_report(const struct birdsong_hid_led_report_body *report
     struct birdsong_hid_led_report_body body = *report_body;
     birdsong_hid_indicators_process_report(&body, endpoint);
 }
-#endif // IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 
 static int set_report_cb(const struct device *dev, const uint8_t type, const uint8_t id,
                          const uint16_t len, const uint8_t *const buf) {
@@ -184,7 +184,7 @@ static int set_report_cb(const struct device *dev, const uint8_t type, const uin
 
     case HID_REPORT_TYPE_OUTPUT:
 
-#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+#if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
         if (id == 0 && is_boot_protocol()) {
             if (len != sizeof(struct birdsong_hid_led_report_body)) {
                 LOG_ERR("Boot LED set report is malformed: length=%d", len);
@@ -202,7 +202,7 @@ static int set_report_cb(const struct device *dev, const uint8_t type, const uin
             process_led_report(&((const struct birdsong_hid_led_report *)buf)->body);
             break;
         }
-        #endif // IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+        #endif // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
         LOG_ERR("Invalid report ID %d requested", id);
         return -EINVAL;
     default:

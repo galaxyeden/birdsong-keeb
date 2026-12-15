@@ -44,7 +44,7 @@ BUILD_ASSERT(DT_HAS_CHOSEN(zmk_underglow), "A zmk,underglow chosen node must be 
 static const struct device *argb_pwr = DEVICE_DT_GET(DT_CHOSEN(skji_fireflies_argb_pwr));
 #endif // DT_HAS_CHOSEN(skji_fireflies_argb_pwr)
 
-BUILD_ASSERT(CONFIG_ZMK_RGB_UNDERGLOW_BRT_MIN <= CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX,
+BUILD_ASSERT(CONFIG_BIRDSONG_RGB_UNDERGLOW_BRT_MIN <= CONFIG_BIRDSONG_RGB_UNDERGLOW_BRT_MAX,
              "ERROR: RGB underglow maximum brightness is less than minimum brightness");
 
 enum rgb_underglow_effect {
@@ -74,13 +74,13 @@ static struct led_rgb pixels[STRIP_NUM_PIXELS];
 static struct rgb_underglow_state state;
 
 static struct zmk_led_hsb hsb_scale_min_max(struct zmk_led_hsb hsb) {
-    hsb.b = CONFIG_ZMK_RGB_UNDERGLOW_BRT_MIN +
-            (CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX - CONFIG_ZMK_RGB_UNDERGLOW_BRT_MIN) * hsb.b / BRT_MAX;
+    hsb.b = CONFIG_BIRDSONG_RGB_UNDERGLOW_BRT_MIN +
+            (CONFIG_BIRDSONG_RGB_UNDERGLOW_BRT_MAX - CONFIG_BIRDSONG_RGB_UNDERGLOW_BRT_MIN) * hsb.b / BRT_MAX;
     return hsb;
 }
 
 static struct zmk_led_hsb hsb_scale_zero_max(struct zmk_led_hsb hsb) {
-    hsb.b = hsb.b * CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX / BRT_MAX;
+    hsb.b = hsb.b * CONFIG_BIRDSONG_RGB_UNDERGLOW_BRT_MAX / BRT_MAX;
     return hsb;
 }
 
@@ -420,21 +420,21 @@ static int zmk_rgb_underglow_init(void) {
 
     state = (struct rgb_underglow_state){
         color : {
-            h : CONFIG_ZMK_RGB_UNDERGLOW_HUE_START,
-            s : CONFIG_ZMK_RGB_UNDERGLOW_SAT_START,
-            b : CONFIG_ZMK_RGB_UNDERGLOW_BRT_START,
+            h : CONFIG_BIRDSONG_RGB_UNDERGLOW_HUE_START,
+            s : CONFIG_BIRDSONG_RGB_UNDERGLOW_SAT_START,
+            b : CONFIG_BIRDSONG_RGB_UNDERGLOW_BRT_START,
         },
-        animation_speed : CONFIG_ZMK_RGB_UNDERGLOW_SPD_START,
-        current_effect : CONFIG_ZMK_RGB_UNDERGLOW_EFF_START,
+        animation_speed : CONFIG_BIRDSONG_RGB_UNDERGLOW_SPD_START,
+        current_effect : CONFIG_BIRDSONG_RGB_UNDERGLOW_EFF_START,
         animation_step : 0,
-        on : IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_ON_START)
+        on : IS_ENABLED(CONFIG_BIRDSONG_RGB_UNDERGLOW_ON_START)
     };
 
 #if IS_ENABLED(CONFIG_SETTINGS)
     k_work_init_delayable(&underglow_save_work, zmk_rgb_underglow_save_state_work);
 #endif
 
-#if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_USB)
+#if IS_ENABLED(CONFIG_BIRDSONG_RGB_UNDERGLOW_AUTO_OFF_USB)
     state.on = birdsong_usb_is_powered();
 #endif
 
@@ -552,7 +552,7 @@ int zmk_rgb_underglow_set_hsb(struct zmk_led_hsb color) {
 struct zmk_led_hsb zmk_rgb_underglow_calc_hue(int direction) {
     struct zmk_led_hsb color = state.color;
 
-    color.h += HUE_MAX + (direction * CONFIG_ZMK_RGB_UNDERGLOW_HUE_STEP);
+    color.h += HUE_MAX + (direction * CONFIG_BIRDSONG_RGB_UNDERGLOW_HUE_STEP);
     color.h %= HUE_MAX;
 
     return color;
@@ -561,7 +561,7 @@ struct zmk_led_hsb zmk_rgb_underglow_calc_hue(int direction) {
 struct zmk_led_hsb zmk_rgb_underglow_calc_sat(int direction) {
     struct zmk_led_hsb color = state.color;
 
-    int s = color.s + (direction * CONFIG_ZMK_RGB_UNDERGLOW_SAT_STEP);
+    int s = color.s + (direction * CONFIG_BIRDSONG_RGB_UNDERGLOW_SAT_STEP);
     if (s < 0) {
         s = 0;
     } else if (s > SAT_MAX) {
@@ -575,7 +575,7 @@ struct zmk_led_hsb zmk_rgb_underglow_calc_sat(int direction) {
 struct zmk_led_hsb zmk_rgb_underglow_calc_brt(int direction) {
     struct zmk_led_hsb color = state.color;
 
-    int b = color.b + (direction * CONFIG_ZMK_RGB_UNDERGLOW_BRT_STEP);
+    int b = color.b + (direction * CONFIG_BIRDSONG_RGB_UNDERGLOW_BRT_STEP);
     color.b = CLAMP(b, 0, BRT_MAX);
 
     return color;
@@ -625,8 +625,8 @@ int zmk_rgb_underglow_change_spd(int direction) {
     return zmk_rgb_underglow_save_state();
 }
 
-#if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_IDLE) ||                                          \
-    IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_USB)
+#if IS_ENABLED(CONFIG_BIRDSONG_RGB_UNDERGLOW_AUTO_OFF_IDLE) ||                                          \
+    IS_ENABLED(CONFIG_BIRDSONG_RGB_UNDERGLOW_AUTO_OFF_USB)
 struct rgb_underglow_sleep_state {
     bool is_awake;
     bool rgb_state_before_sleeping;
@@ -658,13 +658,13 @@ static int rgb_underglow_auto_state(bool target_wake_state) {
 
 static int rgb_underglow_event_listener(const birdsong_event_t *eh) {
 
-#if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_IDLE)
+#if IS_ENABLED(CONFIG_BIRDSONG_RGB_UNDERGLOW_AUTO_OFF_IDLE)
     if (as_birdsong_activity_state_changed(eh)) {
         return rgb_underglow_auto_state(birdsong_activity_get_state() == BIRDSONG_ACTIVITY_ACTIVE);
     }
 #endif
 
-#if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_USB)
+#if IS_ENABLED(CONFIG_BIRDSONG_RGB_UNDERGLOW_AUTO_OFF_USB)
     if (as_birdsong_usb_conn_state_changed(eh)) {
         return rgb_underglow_auto_state(birdsong_usb_is_powered());
     }
@@ -674,14 +674,14 @@ static int rgb_underglow_event_listener(const birdsong_event_t *eh) {
 }
 
 BIRDSONG_LISTENER(rgb_underglow, rgb_underglow_event_listener);
-#endif // IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_IDLE) ||
-// IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_USB)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_RGB_UNDERGLOW_AUTO_OFF_IDLE) ||
+// IS_ENABLED(CONFIG_BIRDSONG_RGB_UNDERGLOW_AUTO_OFF_USB)
 
-#if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_IDLE)
+#if IS_ENABLED(CONFIG_BIRDSONG_RGB_UNDERGLOW_AUTO_OFF_IDLE)
 BIRDSONG_SUBSCRIPTION(rgb_underglow, birdsong_activity_state_changed);
 #endif
 
-#if IS_ENABLED(CONFIG_ZMK_RGB_UNDERGLOW_AUTO_OFF_USB)
+#if IS_ENABLED(CONFIG_BIRDSONG_RGB_UNDERGLOW_AUTO_OFF_USB)
 BIRDSONG_SUBSCRIPTION(rgb_underglow, birdsong_usb_conn_state_changed);
 #endif
 

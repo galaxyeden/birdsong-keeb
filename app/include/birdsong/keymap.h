@@ -54,10 +54,10 @@ int birdsong_keymap_layer_toggle(birdsong_keymap_layer_id_t layer, bool locking)
 int birdsong_keymap_layer_to(birdsong_keymap_layer_id_t layer, bool locking);
 const char *birdsong_keymap_layer_name(birdsong_keymap_layer_id_t layer);
 
-const struct zmk_behavior_binding *birdsong_keymap_get_layer_binding_at_idx(birdsong_keymap_layer_id_t layer,
+const struct birdsong_behavior_binding *birdsong_keymap_get_layer_binding_at_idx(birdsong_keymap_layer_id_t layer,
                                                                        uint16_t binding_idx);
 int birdsong_keymap_set_layer_binding_at_idx(birdsong_keymap_layer_id_t layer, uint16_t binding_idx,
-                                        const struct zmk_behavior_binding binding);
+                                        const struct birdsong_behavior_binding binding);
 
 #if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
 

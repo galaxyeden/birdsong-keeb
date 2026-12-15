@@ -152,7 +152,7 @@ config ZMK_HID_CONSUMER_REPORT_USAGES_BASIC
 
 endchoice
 
-config ZMK_HID_INDICATORS
+config BIRDSONG_HID_INDICATORS
     bool "HID Indicators"
     help
       Enable HID indicators, used for detecting state of Caps/Scroll/Num Lock,
@@ -331,82 +331,82 @@ menu "Display/LED Options"
 
 rsource "src/display/Kconfig"
 
-menuconfig ZMK_RGB_UNDERGLOW
+menuconfig BIRDSONG_RGB_UNDERGLOW
     bool "RGB Addressable LED Underglow"
     select LED_STRIP
     select BIRDSONG_LOW_PRI_WORK_Q
 
-if ZMK_RGB_UNDERGLOW
+if BIRDSONG_RGB_UNDERGLOW
 
-config ZMK_RGB_UNDERGLOW_EXT_POWER
+config BIRDSONG_RGB_UNDERGLOW_EXT_POWER
     bool "RGB underglow toggling also controls external power"
     default y if ZMK_EXT_POWER
     default n
 
-config ZMK_RGB_UNDERGLOW_BRT_MIN
+config BIRDSONG_RGB_UNDERGLOW_BRT_MIN
     int "RGB underglow minimum brightness in percent"
     range 0 100
     default 5
 
-config ZMK_RGB_UNDERGLOW_BRT_MAX
+config BIRDSONG_RGB_UNDERGLOW_BRT_MAX
     int "RGB underglow maximum brightness in percent"
-    range ZMK_RGB_UNDERGLOW_BRT_MIN 100
+    range BIRDSONG_RGB_UNDERGLOW_BRT_MIN 100
     default 100
 
-config ZMK_RGB_UNDERGLOW_HUE_STEP
+config BIRDSONG_RGB_UNDERGLOW_HUE_STEP
     int "RGB underglow hue step in degrees"
     range 0 359
     default 10
 
-config ZMK_RGB_UNDERGLOW_SAT_STEP
+config BIRDSONG_RGB_UNDERGLOW_SAT_STEP
     int "RGB underglow saturation step in percent"
     range 0 100
     default 10
 
-config ZMK_RGB_UNDERGLOW_BRT_STEP
+config BIRDSONG_RGB_UNDERGLOW_BRT_STEP
     int "RGB underglow brightness step in percent"
     range 0 100
     default 5
 
-config ZMK_RGB_UNDERGLOW_HUE_START
+config BIRDSONG_RGB_UNDERGLOW_HUE_START
     int "RGB underglow start hue value in degrees"
     range 0 359
     default 340
 
-config ZMK_RGB_UNDERGLOW_SAT_START
+config BIRDSONG_RGB_UNDERGLOW_SAT_START
     int "RGB underglow start saturations value in percent"
     range 0 100
     default 100
 
-config ZMK_RGB_UNDERGLOW_BRT_START
+config BIRDSONG_RGB_UNDERGLOW_BRT_START
     int "RGB underglow start brightness value in percent"
-    range ZMK_RGB_UNDERGLOW_BRT_MIN ZMK_RGB_UNDERGLOW_BRT_MAX
+    range BIRDSONG_RGB_UNDERGLOW_BRT_MIN BIRDSONG_RGB_UNDERGLOW_BRT_MAX
     default 40
 
-config ZMK_RGB_UNDERGLOW_SPD_START
+config BIRDSONG_RGB_UNDERGLOW_SPD_START
     int "RGB underglow start animation speed value"
     range 1 5
     default 1
 
-config ZMK_RGB_UNDERGLOW_EFF_START
+config BIRDSONG_RGB_UNDERGLOW_EFF_START
     int "RGB underglow start effect int value related to the effect enum list"
     range 0 6
     default 0
 
-config ZMK_RGB_UNDERGLOW_ON_START
+config BIRDSONG_RGB_UNDERGLOW_ON_START
     bool "RGB underglow starts on by default"
     default n
 
-config ZMK_RGB_UNDERGLOW_AUTO_OFF_IDLE
+config BIRDSONG_RGB_UNDERGLOW_AUTO_OFF_IDLE
     bool "Turn off RGB underglow when keyboard goes into idle state"
     default y
 
-config ZMK_RGB_UNDERGLOW_AUTO_OFF_USB
+config BIRDSONG_RGB_UNDERGLOW_AUTO_OFF_USB
     bool "Turn off RGB underglow when USB is disconnected"
     depends on USB_DEVICE_STACK_NEXT
     default n
 
-endif # ZMK_RGB_UNDERGLOW
+endif # BIRDSONG_RGB_UNDERGLOW
 
 menuconfig ZMK_BACKLIGHT
     bool "LED backlight"
@@ -442,46 +442,58 @@ rsource "src/pointing/Kconfig"
 
 menu "Power Management"
 
-config ZMK_BATTERY_REPORTING
-    bool "Battery level detection/reporting"
+config BIRDSONG_PWRMGMT
+    bool "enable birdsong power management"
+    select PM_DEVICE
+    select PM_DEVICE_RUNTIME
+    depends on BIRDSONG_KEEB
+    default y
+
+config BIRDSONG_BAS_REPORTING
+    bool "Battery level reporting"
     select SENSOR
     select BIRDSONG_LOW_PRI_WORK_Q
-    imply BT_BAS if BIRDSONG_BLE
+    select BT_BAS
+    depends on BIRDSONG_BLE
+    default y
 
-if ZMK_BATTERY_REPORTING
+if BIRDSONG_BAS_REPORTING
 
-choice ZMK_BATTERY_REPORTING_FETCH_MODE
+choice BIRDSONG_BATT_FETCH_MODE
     prompt "Battery Reporting Fetch Mode"
 
-config ZMK_BATTERY_REPORTING_FETCH_MODE_STATE_OF_CHARGE
+config BIRDSONG_BATT_FETCH_MODE_STATE_OF_CHARGE
     bool "State of charge"
 
-config ZMK_BATTERY_REPORTING_FETCH_MODE_LITHIUM_VOLTAGE
+config BIRDSONG_BATT_FETCH_MODE_LITHIUM_VOLTAGE
     bool "Lithium Voltage"
 
-endchoice
+endchoice # ZMK_BATTERY_REPORTING_FETCH_MODE
 
-endif # ZMK_BATTERY_REPORTING
+endif # BIRDSONG_BAS_REPORTING
 
-config ZMK_IDLE_TIMEOUT
-    int "Milliseconds of inactivity before entering idle state (OLED shutoff, etc)"
+config BIRDSONG_IDLE_TIMER
+    int "Milliseconds of inactivity before entering idle state"
     default 60000
 
-config ZMK_SLEEP
+config BIRDSONG_SLEEP_TIMER
+    int "Milliseconds of inactivity before entering sleep state"
+    default 900000
+
+config BIRDSONG_SOFT_OFF
     bool "Enable deep sleep support"
     depends on HAS_POWEROFF && PM_DEVICE
     select POWEROFF
     select ZMK_PM_DEVICE_SUSPEND_RESUME
-    imply USB
-    default y
+    default n
 
-if ZMK_SLEEP
+if BIRDSONG_SOFT_OFF
 
-config ZMK_IDLE_SLEEP_TIMEOUT
-    int "Milliseconds of inactivity before entering deep sleep"
+config BIRDSONG_SOFT_OFF_TIMER
+    int "Milliseconds of inactivity before entering soft off state"
     default 900000
 
-endif # ZMK_SLEEP
+endif # BIRDSONG_SOFT_OFF
 
 config ZMK_EXT_POWER
     bool "Enable support to control external power output"
@@ -511,7 +523,7 @@ endmenu
 
 menu "Combo options"
 
-config ZMK_COMBO_MAX_PRESSED_COMBOS
+config BIRDSONG_COMBO_MAX_PRESSED
     int "Maximum number of currently pressed combos"
     default 4
 
@@ -520,7 +532,7 @@ endmenu
 
 menu "Behavior Options"
 
-config ZMK_BEHAVIORS_QUEUE_SIZE
+config BIRDSONG_BEHAVIOR_QUEUE_SIZE
     int "Maximum number of behaviors to allow queueing from a macro or other complex behavior"
     default 64
 

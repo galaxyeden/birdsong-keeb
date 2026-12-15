@@ -10,5 +10,5 @@
 #include <stdint.h>
 #include <birdsong/behavior.h>
 
-int zmk_behavior_queue_add(const struct zmk_behavior_binding_event *event,
-                           const struct zmk_behavior_binding behavior, bool press, uint32_t wait);
+int birdsong_behavior_queue_add(const struct birdsong_behavior_binding_event *event,
+                           const struct birdsong_behavior_binding behavior, bool press, uint32_t wait);

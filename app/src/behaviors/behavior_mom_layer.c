@@ -36,14 +36,14 @@ static const struct behavior_parameter_metadata metadata = {
 
 #endif
 
-static int mo_keymap_binding_pressed(struct zmk_behavior_binding *binding,
-                                     struct zmk_behavior_binding_event event) {
+static int mo_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
+                                     struct birdsong_behavior_binding_event event) {
     LOG_DBG("position %d layer %d", event.position, binding->param1);
     return birdsong_keymap_layer_activate(binding->param1);
 }
 
-static int mo_keymap_binding_released(struct zmk_behavior_binding *binding,
-                                      struct zmk_behavior_binding_event event) {
+static int mo_keymap_binding_released(struct birdsong_behavior_binding *binding,
+                                      struct birdsong_behavior_binding_event event) {
     LOG_DBG("position %d layer %d", event.position, binding->param1);
     return birdsong_keymap_layer_deactivate(binding->param1);
 }

@@ -132,8 +132,8 @@ static const struct behavior_parameter_metadata metadata = {
 #endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
 
 static int
-on_keymap_binding_convert_central_state_dependent_params(struct zmk_behavior_binding *binding,
-                                                         struct zmk_behavior_binding_event event) {
+on_keymap_binding_convert_central_state_dependent_params(struct birdsong_behavior_binding *binding,
+                                                         struct birdsong_behavior_binding_event event) {
     switch (binding->param1) {
     case RGB_TOG_CMD: {
         bool state;
@@ -207,8 +207,8 @@ on_keymap_binding_convert_central_state_dependent_params(struct zmk_behavior_bin
     return 0;
 };
 
-static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
-                                     struct zmk_behavior_binding_event event) {
+static int on_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
+                                     struct birdsong_behavior_binding_event event) {
     switch (binding->param1) {
     case RGB_TOG_CMD:
         return zmk_rgb_underglow_toggle();
@@ -247,8 +247,8 @@ static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
     return -ENOTSUP;
 }
 
-static int on_keymap_binding_released(struct zmk_behavior_binding *binding,
-                                      struct zmk_behavior_binding_event event) {
+static int on_keymap_binding_released(struct birdsong_behavior_binding *binding,
+                                      struct birdsong_behavior_binding_event event) {
     return ZMK_BEHAVIOR_OPAQUE;
 }
 

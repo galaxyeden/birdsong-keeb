@@ -80,7 +80,7 @@ static uint8_t keymap_layer_orders[BIRDSONG_KEYMAP_LAYERS_LEN];
 #endif // IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_LAYER_REORDERING)
 
 #define KEYMAP_VAR(_name, _opts, no_init)                                                          \
-    static _opts struct zmk_behavior_binding _name[BIRDSONG_KEYMAP_LAYERS_LEN][BIRDSONG_KEYMAP_LEN] = {      \
+    static _opts struct birdsong_behavior_binding _name[BIRDSONG_KEYMAP_LAYERS_LEN][BIRDSONG_KEYMAP_LEN] = {      \
         COND_CODE_0(no_init, (BIRDSONG_KEYMAP_LAYERS_FOREACH_SEP(TRANSFORMED_LAYER, (, ))), (0))};
 
 KEYMAP_VAR(skji_birdsong_keymap, COND_CODE_1(IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_SETTINGS_STORAGE), (), (const)),
@@ -104,7 +104,7 @@ static const char *birdsong_keymap_layer_names[BIRDSONG_KEYMAP_LAYERS_LEN] = {
 
 #if BIRDSONG_KEYMAP_HAS_SENSORS
 
-static struct zmk_behavior_binding
+static struct birdsong_behavior_binding
     zmk_sensor_keymap[BIRDSONG_KEYMAP_LAYERS_LEN][BIRDSONG_KEYMAP_SENSORS_LEN] = {
         DT_INST_FOREACH_CHILD_SEP(0, SENSOR_LAYER, (, ))};
 
@@ -247,7 +247,7 @@ const char *birdsong_keymap_layer_name(birdsong_keymap_layer_id_t layer_id) {
     return birdsong_keymap_layer_names[layer_id];
 }
 
-const struct zmk_behavior_binding *
+const struct birdsong_behavior_binding *
 birdsong_keymap_get_layer_binding_at_idx(birdsong_keymap_layer_id_t layer_id, uint16_t binding_idx) {
     if (binding_idx >= BIRDSONG_KEYMAP_LEN) {
         return NULL;
@@ -284,7 +284,7 @@ birdsong_keymap_get_layer_binding_at_idx(birdsong_keymap_layer_id_t layer_id, ui
 static uint8_t birdsong_keymap_layer_pending_changes[BIRDSONG_KEYMAP_LAYERS_LEN][PENDING_ARRAY_SIZE];
 
 int birdsong_keymap_set_layer_binding_at_idx(birdsong_keymap_layer_id_t layer_id, uint16_t binding_idx,
-                                        struct zmk_behavior_binding binding) {
+                                        struct birdsong_behavior_binding binding) {
     if (binding_idx >= BIRDSONG_KEYMAP_LEN) {
         return -EINVAL;
     }
@@ -329,7 +329,7 @@ int birdsong_keymap_set_layer_binding_at_idx(birdsong_keymap_layer_id_t layer_id
 #else
 
 int birdsong_keymap_set_layer_binding_at_idx(birdsong_keymap_layer_id_t layer_id, uint16_t binding_idx,
-                                        struct zmk_behavior_binding binding) {
+                                        struct birdsong_behavior_binding binding) {
     return -ENOTSUP;
 }
 
@@ -472,7 +472,7 @@ int birdsong_keymap_set_layer_name(birdsong_keymap_layer_id_t id, const char *na
 
 static uint8_t birdsong_keymap_layer_pending_changes[BIRDSONG_KEYMAP_LAYERS_LEN][PENDING_ARRAY_SIZE];
 
-struct zmk_behavior_binding_setting {
+struct birdsong_behavior_binding_setting {
     zmk_behavior_local_id_t behavior_local_id;
     uint32_t param1;
     uint32_t param2;
@@ -508,11 +508,11 @@ static int save_bindings(void) {
         for (int kp = 0; kp < BIRDSONG_KEYMAP_LEN; kp++) {
             if (pending[kp / 8] & BIT(kp % 8)) {
 
-                const struct zmk_behavior_binding *binding = &skji_birdsong_keymap[l][kp];
+                const struct birdsong_behavior_binding *binding = &skji_birdsong_keymap[l][kp];
                 LOG_DBG("Pending save for layer %d at key position %d: %s with %d, %d", l, kp,
                         binding->behavior_dev, binding->param1, binding->param2);
 
-                struct zmk_behavior_binding_setting binding_setting = {
+                struct birdsong_behavior_binding_setting binding_setting = {
                     .behavior_local_id = zmk_behavior_get_local_id(binding->behavior_dev),
                     .param1 = binding->param1,
                     .param2 = binding->param2,
@@ -675,7 +675,7 @@ int birdsong_keymap_reset_settings(void) {
 
         for (int k = 0; k < BIRDSONG_KEYMAP_LEN; k++) {
             if (memcmp(&skji_birdsong_keymap[l][k], &zmk_stock_keymap[l][k],
-                       sizeof(struct zmk_behavior_binding_setting)) == 0) {
+                       sizeof(struct birdsong_behavior_binding_setting)) == 0) {
                 continue;
             }
 
@@ -707,9 +707,9 @@ int birdsong_keymap_reset_settings(void) { return -ENOTSUP; }
 
 int birdsong_keymap_apply_position_state(uint8_t source, birdsong_keymap_layer_id_t layer_id,
                                     uint32_t position, bool pressed, int64_t timestamp) {
-    const struct zmk_behavior_binding *binding =
+    const struct birdsong_behavior_binding *binding =
         birdsong_keymap_get_layer_binding_at_idx(layer_id, position);
-    struct zmk_behavior_binding_event event = {
+    struct birdsong_behavior_binding_event event = {
         .layer = layer_id,
         .position = position,
         .timestamp = timestamp,
@@ -770,7 +770,7 @@ int birdsong_keymap_sensor_event(uint8_t sensor_index,
             continue;
         }
 
-        struct zmk_behavior_binding *binding = &zmk_sensor_keymap[layer_id][sensor_index];
+        struct birdsong_behavior_binding *binding = &zmk_sensor_keymap[layer_id][sensor_index];
 
         LOG_DBG("layer idx: %d, layer id: %d sensor_index: %d, binding name: %s", layer_idx,
                 layer_id, sensor_index, binding->behavior_dev ? binding->behavior_dev : "(null)");
@@ -781,7 +781,7 @@ int birdsong_keymap_sensor_event(uint8_t sensor_index,
             continue;
         }
 
-        struct zmk_behavior_binding_event event = {
+        struct birdsong_behavior_binding_event event = {
             .layer = layer_id,
             .position = ZMK_VIRTUAL_KEY_POSITION_SENSOR(sensor_index),
             .timestamp = timestamp,
@@ -888,9 +888,9 @@ static int keymap_handle_set(const char *name, size_t len, settings_read_cb read
             return -EINVAL;
         }
 
-        if (len > sizeof(struct zmk_behavior_binding_setting)) {
+        if (len > sizeof(struct birdsong_behavior_binding_setting)) {
             LOG_ERR("Too large binding setting size (got %d expected %d)", len,
-                    sizeof(struct zmk_behavior_binding_setting));
+                    sizeof(struct birdsong_behavior_binding_setting));
             return -EINVAL;
         }
 
@@ -904,7 +904,7 @@ static int keymap_handle_set(const char *name, size_t len, settings_read_cb read
             return -EINVAL;
         }
 
-        struct zmk_behavior_binding_setting binding_setting = {0};
+        struct birdsong_behavior_binding_setting binding_setting = {0};
         int err = read_cb(cb_arg, &binding_setting, len);
         if (err <= 0) {
             LOG_ERR("Failed to handle keymap binding from settings (err %d)", err);
@@ -919,7 +919,7 @@ static int keymap_handle_set(const char *name, size_t len, settings_read_cb read
                     binding_setting.behavior_local_id);
         }
 
-        skji_birdsong_keymap[layer][key_position] = (struct zmk_behavior_binding){
+        skji_birdsong_keymap[layer][key_position] = (struct birdsong_behavior_binding){
 #if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_LOCAL_IDS_IN_BINDINGS)
             .local_id = binding_setting.behavior_local_id,
 #endif
@@ -952,7 +952,7 @@ static int keymap_handle_commit(void) {
 #if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_LOCAL_IDS_IN_BINDINGS)
     for (int l = 0; l < BIRDSONG_KEYMAP_LAYERS_LEN; l++) {
         for (int p = 0; p < BIRDSONG_KEYMAP_LEN; p++) {
-            struct zmk_behavior_binding *binding = &skji_birdsong_keymap[l][p];
+            struct birdsong_behavior_binding *binding = &skji_birdsong_keymap[l][p];
 
             if (binding->local_id > 0 && !binding->behavior_dev) {
                 binding->behavior_dev =

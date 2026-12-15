@@ -10,8 +10,8 @@
 #include <birdsong/sensors.h>
 
 struct behavior_sensor_rotate_config {
-    struct zmk_behavior_binding cw_binding;
-    struct zmk_behavior_binding ccw_binding;
+    struct birdsong_behavior_binding cw_binding;
+    struct birdsong_behavior_binding ccw_binding;
     int tap_ms;
     bool override_params;
 };
@@ -22,9 +22,9 @@ struct behavior_sensor_rotate_data {
 };
 
 int zmk_behavior_sensor_rotate_common_accept_data(
-    struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event,
+    struct birdsong_behavior_binding *binding, struct birdsong_behavior_binding_event event,
     const struct zmk_sensor_config *sensor_config, size_t channel_data_size,
     const struct zmk_sensor_channel_data *channel_data);
-int zmk_behavior_sensor_rotate_common_process(struct zmk_behavior_binding *binding,
-                                              struct zmk_behavior_binding_event event,
+int zmk_behavior_sensor_rotate_common_process(struct birdsong_behavior_binding *binding,
+                                              struct birdsong_behavior_binding_event event,
                                               enum behavior_sensor_binding_process_mode mode);

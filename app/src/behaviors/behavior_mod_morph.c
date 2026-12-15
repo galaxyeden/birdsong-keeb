@@ -24,18 +24,18 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
 struct behavior_mod_morph_config {
-    struct zmk_behavior_binding normal_binding;
-    struct zmk_behavior_binding morph_binding;
+    struct birdsong_behavior_binding normal_binding;
+    struct birdsong_behavior_binding morph_binding;
     birds_mod_flags_t mods;
     birds_mod_flags_t masked_mods;
 };
 
 struct behavior_mod_morph_data {
-    struct zmk_behavior_binding *pressed_binding;
+    struct birdsong_behavior_binding *pressed_binding;
 };
 
-static int on_mod_morph_binding_pressed(struct zmk_behavior_binding *binding,
-                                        struct zmk_behavior_binding_event event) {
+static int on_mod_morph_binding_pressed(struct birdsong_behavior_binding *binding,
+                                        struct birdsong_behavior_binding_event event) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
     const struct behavior_mod_morph_config *cfg = dev->config;
     struct behavior_mod_morph_data *data = dev->data;
@@ -47,15 +47,15 @@ static int on_mod_morph_binding_pressed(struct zmk_behavior_binding *binding,
 
     if (birdsong_hid_get_explicit_mods() & cfg->mods) {
         birdsong_hid_masked_modifiers_set(cfg->masked_mods);
-        data->pressed_binding = (struct zmk_behavior_binding *)&cfg->morph_binding;
+        data->pressed_binding = (struct birdsong_behavior_binding *)&cfg->morph_binding;
     } else {
-        data->pressed_binding = (struct zmk_behavior_binding *)&cfg->normal_binding;
+        data->pressed_binding = (struct birdsong_behavior_binding *)&cfg->normal_binding;
     }
     return zmk_behavior_invoke_binding(data->pressed_binding, event, true);
 }
 
-static int on_mod_morph_binding_released(struct zmk_behavior_binding *binding,
-                                         struct zmk_behavior_binding_event event) {
+static int on_mod_morph_binding_released(struct birdsong_behavior_binding *binding,
+                                         struct birdsong_behavior_binding_event event) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
     struct behavior_mod_morph_data *data = dev->data;
 
@@ -64,7 +64,7 @@ static int on_mod_morph_binding_released(struct zmk_behavior_binding *binding,
         return -ENOTSUP;
     }
 
-    struct zmk_behavior_binding *pressed_binding = data->pressed_binding;
+    struct birdsong_behavior_binding *pressed_binding = data->pressed_binding;
     data->pressed_binding = NULL;
     int err;
     err = zmk_behavior_invoke_binding(pressed_binding, event, false);

@@ -27,8 +27,8 @@ struct behavior_key_toggle_config {
     enum toggle_mode toggle_mode;
 };
 
-static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
-                                     struct zmk_behavior_binding_event event) {
+static int on_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
+                                     struct birdsong_behavior_binding_event event) {
     LOG_DBG("position %d keycode 0x%02X", event.position, binding->param1);
     const struct behavior_key_toggle_config *cfg =
         zmk_behavior_get_binding(binding->behavior_dev)->config;
@@ -47,8 +47,8 @@ static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
     };
 }
 
-static int on_keymap_binding_released(struct zmk_behavior_binding *binding,
-                                      struct zmk_behavior_binding_event event) {
+static int on_keymap_binding_released(struct birdsong_behavior_binding *binding,
+                                      struct birdsong_behavior_binding_event event) {
     return ZMK_BEHAVIOR_OPAQUE;
 }
 

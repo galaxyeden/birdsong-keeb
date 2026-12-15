@@ -61,13 +61,13 @@ enum behavior_sensor_binding_process_mode {
     BEHAVIOR_SENSOR_BINDING_PROCESS_MODE_DISCARD,
 };
 
-typedef int (*behavior_keymap_binding_callback_t)(struct zmk_behavior_binding *binding,
-                                                  struct zmk_behavior_binding_event event);
+typedef int (*behavior_keymap_binding_callback_t)(struct birdsong_behavior_binding *binding,
+                                                  struct birdsong_behavior_binding_event event);
 typedef int (*behavior_sensor_keymap_binding_process_callback_t)(
-    struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event,
+    struct birdsong_behavior_binding *binding, struct birdsong_behavior_binding_event event,
     enum behavior_sensor_binding_process_mode mode);
 typedef int (*behavior_sensor_keymap_binding_accept_data_callback_t)(
-    struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event,
+    struct birdsong_behavior_binding *binding, struct birdsong_behavior_binding_event event,
     const struct zmk_sensor_config *sensor_config, size_t channel_data_size,
     const struct zmk_sensor_channel_data channel_data[channel_data_size]);
 #if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
@@ -191,7 +191,7 @@ struct zmk_behavior_local_id_map {
  * @retval -ENODEV if the binding references a non-existant behavior.
  * @retval -EINVAL if parameters are not valid for the behavior metadata.
  */
-int zmk_behavior_validate_binding(const struct zmk_behavior_binding *binding);
+int zmk_behavior_validate_binding(const struct birdsong_behavior_binding *binding);
 
 #if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
 
@@ -244,10 +244,10 @@ __syscall const struct device *behavior_get_binding(const char *name);
  * @retval Negative errno code if failure.
  */
 __syscall int behavior_keymap_binding_convert_central_state_dependent_params(
-    struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event);
+    struct birdsong_behavior_binding *binding, struct birdsong_behavior_binding_event event);
 
 static inline int z_impl_behavior_keymap_binding_convert_central_state_dependent_params(
-    struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event) {
+    struct birdsong_behavior_binding *binding, struct birdsong_behavior_binding_event event) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
     const struct behavior_driver_api *api = (const struct behavior_driver_api *)dev->api;
 
@@ -323,11 +323,11 @@ static inline int z_impl_behavior_get_locality(const struct device *behavior,
  * @retval 0 If successful.
  * @retval Negative errno code if failure.
  */
-__syscall int behavior_keymap_binding_pressed(struct zmk_behavior_binding *binding,
-                                              struct zmk_behavior_binding_event event);
+__syscall int behavior_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
+                                              struct birdsong_behavior_binding_event event);
 
-static inline int z_impl_behavior_keymap_binding_pressed(struct zmk_behavior_binding *binding,
-                                                         struct zmk_behavior_binding_event event) {
+static inline int z_impl_behavior_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
+                                                         struct birdsong_behavior_binding_event event) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
 
     if (dev == NULL) {
@@ -351,11 +351,11 @@ static inline int z_impl_behavior_keymap_binding_pressed(struct zmk_behavior_bin
  * @retval 0 If successful.
  * @retval Negative errno code if failure.
  */
-__syscall int behavior_keymap_binding_released(struct zmk_behavior_binding *binding,
-                                               struct zmk_behavior_binding_event event);
+__syscall int behavior_keymap_binding_released(struct birdsong_behavior_binding *binding,
+                                               struct birdsong_behavior_binding_event event);
 
-static inline int z_impl_behavior_keymap_binding_released(struct zmk_behavior_binding *binding,
-                                                          struct zmk_behavior_binding_event event) {
+static inline int z_impl_behavior_keymap_binding_released(struct birdsong_behavior_binding *binding,
+                                                          struct birdsong_behavior_binding_event event) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
 
     if (dev == NULL) {
@@ -382,12 +382,12 @@ static inline int z_impl_behavior_keymap_binding_released(struct zmk_behavior_bi
  * @retval Negative errno code if failure.
  */
 __syscall int behavior_sensor_keymap_binding_accept_data(
-    struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event,
+    struct birdsong_behavior_binding *binding, struct birdsong_behavior_binding_event event,
     const struct zmk_sensor_config *sensor_config, size_t channel_data_size,
     const struct zmk_sensor_channel_data *channel_data);
 
 static inline int z_impl_behavior_sensor_keymap_binding_accept_data(
-    struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event,
+    struct birdsong_behavior_binding *binding, struct birdsong_behavior_binding_event event,
     const struct zmk_sensor_config *sensor_config, size_t channel_data_size,
     const struct zmk_sensor_channel_data *channel_data) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
@@ -417,14 +417,14 @@ static inline int z_impl_behavior_sensor_keymap_binding_accept_data(
  */
 // clang-format off
 __syscall int behavior_sensor_keymap_binding_process(
-    struct zmk_behavior_binding *binding,
-    struct zmk_behavior_binding_event event,
+    struct birdsong_behavior_binding *binding,
+    struct birdsong_behavior_binding_event event,
     enum behavior_sensor_binding_process_mode mode);
 // clang-format on
 
 static inline int
-z_impl_behavior_sensor_keymap_binding_process(struct zmk_behavior_binding *binding,
-                                              struct zmk_behavior_binding_event event,
+z_impl_behavior_sensor_keymap_binding_process(struct birdsong_behavior_binding *binding,
+                                              struct birdsong_behavior_binding_event event,
                                               enum behavior_sensor_binding_process_mode mode) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
 

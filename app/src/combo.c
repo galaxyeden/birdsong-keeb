@@ -51,7 +51,7 @@ struct combo_cfg {
     int16_t require_prior_idle_ms;
     int32_t timeout_ms;
     uint32_t layer_mask;
-    struct zmk_behavior_binding behavior;
+    struct birdsong_behavior_binding behavior;
     // if slow release is set, the combo releases when the last key is released.
     // otherwise, the combo releases when the first key is released.
     bool slow_release;
@@ -118,7 +118,7 @@ int16_t fully_pressed_combo = INT16_MAX;
 uint32_t combo_lookup[BIRDSONG_KEYMAP_LEN][BYTES_FOR_COMBOS_MASK] = {};
 // combos that have been activated and still have (some) keys pressed
 // this array is always contiguous from 0.
-struct active_combo active_combos[CONFIG_ZMK_COMBO_MAX_PRESSED_COMBOS] = {};
+struct active_combo active_combos[CONFIG_BIRDSONG_COMBO_MAX_PRESSED] = {};
 uint8_t active_combo_count = 0;
 
 struct k_work_delayable timeout_task;
@@ -280,7 +280,7 @@ static int release_pressed_keys() {
 
 static inline int press_combo_behavior(int combo_idx, const struct combo_cfg *combo,
                                        int32_t timestamp) {
-    struct zmk_behavior_binding_event event = {
+    struct birdsong_behavior_binding_event event = {
         .position = ZMK_VIRTUAL_KEY_POSITION_COMBO(combo_idx),
         .timestamp = timestamp,
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
@@ -295,7 +295,7 @@ static inline int press_combo_behavior(int combo_idx, const struct combo_cfg *co
 
 static inline int release_combo_behavior(int combo_idx, const struct combo_cfg *combo,
                                          int32_t timestamp) {
-    struct zmk_behavior_binding_event event = {
+    struct birdsong_behavior_binding_event event = {
         .position = ZMK_VIRTUAL_KEY_POSITION_COMBO(combo_idx),
         .timestamp = timestamp,
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
@@ -323,7 +323,7 @@ static void move_pressed_keys_to_active_combo(struct active_combo *active_combo)
 }
 
 static struct active_combo *store_active_combo(int32_t combo_idx) {
-    for (int i = 0; i < CONFIG_ZMK_COMBO_MAX_PRESSED_COMBOS; i++) {
+    for (int i = 0; i < CONFIG_BIRDSONG_COMBO_MAX_PRESSED; i++) {
         if (active_combos[i].combo_idx == UINT16_MAX) {
             active_combos[i].combo_idx = combo_idx;
             active_combo_count++;
@@ -331,8 +331,8 @@ static struct active_combo *store_active_combo(int32_t combo_idx) {
         }
     }
     LOG_ERR("Unable to store combo; already %d active. Increase "
-            "CONFIG_ZMK_COMBO_MAX_PRESSED_COMBOS",
-            CONFIG_ZMK_COMBO_MAX_PRESSED_COMBOS);
+            "CONFIG_BIRDSONG_COMBO_MAX_PRESSED",
+            CONFIG_BIRDSONG_COMBO_MAX_PRESSED);
     return NULL;
 }
 
@@ -521,7 +521,7 @@ BIRDSONG_SUBSCRIPTION(combo, zmk_position_state_changed);
 BIRDSONG_SUBSCRIPTION(combo, zmk_keycode_state_changed);
 
 static int combo_init(void) {
-    for (size_t i = 0; i < CONFIG_ZMK_COMBO_MAX_PRESSED_COMBOS; i++) {
+    for (size_t i = 0; i < CONFIG_BIRDSONG_COMBO_MAX_PRESSED; i++) {
         active_combos[i].combo_idx = UINT16_MAX;
     }
 

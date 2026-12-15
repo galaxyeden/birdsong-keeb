@@ -56,8 +56,8 @@ const struct device *z_impl_behavior_get_binding(const char *name) {
     return NULL;
 }
 
-static int invoke_locally(struct zmk_behavior_binding *binding,
-                          struct zmk_behavior_binding_event event, bool pressed) {
+static int invoke_locally(struct birdsong_behavior_binding *binding,
+                          struct birdsong_behavior_binding_event event, bool pressed) {
     if (pressed) {
         return behavior_keymap_binding_pressed(binding, event);
     } else {
@@ -65,11 +65,11 @@ static int invoke_locally(struct zmk_behavior_binding *binding,
     }
 }
 
-int zmk_behavior_invoke_binding(const struct zmk_behavior_binding *src_binding,
-                                struct zmk_behavior_binding_event event, bool pressed) {
+int zmk_behavior_invoke_binding(const struct birdsong_behavior_binding *src_binding,
+                                struct birdsong_behavior_binding_event event, bool pressed) {
     // We want to make a copy of this, since it may be converted from
     // relative to absolute before being invoked
-    struct zmk_behavior_binding binding = *src_binding;
+    struct birdsong_behavior_binding binding = *src_binding;
 
     const struct device *behavior = zmk_behavior_get_binding(binding.behavior_dev);
 
@@ -240,7 +240,7 @@ int zmk_behavior_check_params_match_metadata(const struct behavior_parameter_met
 
 #endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
 
-int zmk_behavior_validate_binding(const struct zmk_behavior_binding *binding) {
+int zmk_behavior_validate_binding(const struct birdsong_behavior_binding *binding) {
 #if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
     const struct device *behavior = zmk_behavior_get_binding(binding->behavior_dev);
 

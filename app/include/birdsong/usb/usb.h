@@ -36,10 +36,6 @@ enum birdsong_usb_status {
 enum birdsong_usb_conn_state birdsong_usb_get_conn_state(void);
 enum birdsong_usb_status birdsong_usb_get_status(void);
 
-static inline bool birdsong_usb_is_powered(void) {
-    return birdsong_usb_get_conn_state() != BIRDSONG_USB_CONN_NONE;
-}
-
 struct usbd_context *birdsong_usb_get_context(void);
 
 bool birdsong_usb_is_hid_ready(void);

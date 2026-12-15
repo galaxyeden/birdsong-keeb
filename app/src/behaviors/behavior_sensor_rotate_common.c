@@ -13,7 +13,7 @@
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 int zmk_behavior_sensor_rotate_common_accept_data(
-    struct zmk_behavior_binding *binding, struct zmk_behavior_binding_event event,
+    struct birdsong_behavior_binding *binding, struct birdsong_behavior_binding_event event,
     const struct zmk_sensor_config *sensor_config, size_t channel_data_size,
     const struct zmk_sensor_channel_data *channel_data) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
@@ -56,8 +56,8 @@ int zmk_behavior_sensor_rotate_common_accept_data(
     return 0;
 }
 
-int zmk_behavior_sensor_rotate_common_process(struct zmk_behavior_binding *binding,
-                                              struct zmk_behavior_binding_event event,
+int zmk_behavior_sensor_rotate_common_process(struct birdsong_behavior_binding *binding,
+                                              struct birdsong_behavior_binding_event event,
                                               enum behavior_sensor_binding_process_mode mode) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
     const struct behavior_sensor_rotate_config *cfg = dev->config;
@@ -72,7 +72,7 @@ int zmk_behavior_sensor_rotate_common_process(struct zmk_behavior_binding *bindi
 
     int triggers = data->triggers[sensor_index][event.layer];
 
-    struct zmk_behavior_binding triggered_binding;
+    struct birdsong_behavior_binding triggered_binding;
     if (triggers > 0) {
         triggered_binding = cfg->cw_binding;
         if (cfg->override_params) {
@@ -96,8 +96,8 @@ int zmk_behavior_sensor_rotate_common_process(struct zmk_behavior_binding *bindi
 #endif
 
     for (int i = 0; i < triggers; i++) {
-        zmk_behavior_queue_add(&event, triggered_binding, true, cfg->tap_ms);
-        zmk_behavior_queue_add(&event, triggered_binding, false, 0);
+        birdsong_behavior_queue_add(&event, triggered_binding, true, cfg->tap_ms);
+        birdsong_behavior_queue_add(&event, triggered_binding, false, 0);
     }
 
     return ZMK_BEHAVIOR_OPAQUE;

@@ -27,9 +27,9 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 #include <birdsong/pointing/resolution_multipliers.h>
 #endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
-#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+#if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 #include <birdsong/hid_indicators.h>
-#endif // IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 
 enum {
     HIDS_REMOTE_WAKE = BIT(0),
@@ -64,14 +64,14 @@ static struct hids_report input = {
     .type = HIDS_INPUT,
 };
 
-#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+#if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 
 static struct hids_report led_indicators = {
     .id = ZMK_HID_REPORT_ID_LEDS,
     .type = HIDS_OUTPUT,
 };
 
-#endif // IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 
 static struct hids_report consumer_input = {
     .id = ZMK_HID_REPORT_ID_CONSUMER,
@@ -125,7 +125,7 @@ static ssize_t read_hids_input_report(struct bt_conn *conn, const struct bt_gatt
                              sizeof(struct birdsong_hid_keyboard_report_body));
 }
 
-#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+#if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 static ssize_t write_hids_leds_report(struct bt_conn *conn, const struct bt_gatt_attr *attr,
                                       const void *buf, uint16_t len, uint16_t offset,
                                       uint8_t flags) {
@@ -151,7 +151,7 @@ static ssize_t write_hids_leds_report(struct bt_conn *conn, const struct bt_gatt
     return len;
 }
 
-#endif // IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 
 static ssize_t read_hids_consumer_input_report(struct bt_conn *conn,
                                                const struct bt_gatt_attr *attr, void *buf,
@@ -285,14 +285,14 @@ BT_GATT_SERVICE_DEFINE(
 
 #endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
-#if IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+#if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
     BT_GATT_CHARACTERISTIC(BT_UUID_HIDS_REPORT,
                            BT_GATT_CHRC_READ | BT_GATT_CHRC_WRITE | BT_GATT_CHRC_WRITE_WITHOUT_RESP,
                            BT_GATT_PERM_READ_ENCRYPT | BT_GATT_PERM_WRITE_ENCRYPT, NULL,
                            write_hids_leds_report, NULL),
     BT_GATT_DESCRIPTOR(BT_UUID_HIDS_REPORT_REF, BT_GATT_PERM_READ_ENCRYPT, read_hids_report_ref,
                        NULL, &led_indicators),
-#endif // IS_ENABLED(CONFIG_ZMK_HID_INDICATORS)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 
     BT_GATT_CHARACTERISTIC(BT_UUID_HIDS_CTRL_POINT, BT_GATT_CHRC_WRITE_WITHOUT_RESP,
                            BT_GATT_PERM_WRITE, NULL, write_ctrl_point, &ctrl_point));

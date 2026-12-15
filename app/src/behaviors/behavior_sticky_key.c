@@ -35,7 +35,7 @@ struct behavior_sticky_key_config {
     bool quick_release;
     bool lazy;
     bool ignore_modifiers;
-    struct zmk_behavior_binding behavior;
+    struct birdsong_behavior_binding behavior;
 };
 
 struct active_sticky_key {
@@ -57,7 +57,7 @@ struct active_sticky_key {
 
 struct active_sticky_key active_sticky_keys[ZMK_BHV_STICKY_KEY_MAX_HELD] = {};
 
-static struct active_sticky_key *store_sticky_key(struct zmk_behavior_binding_event *event,
+static struct active_sticky_key *store_sticky_key(struct birdsong_behavior_binding_event *event,
                                                   uint32_t param1,
                                                   const struct behavior_sticky_key_config *config) {
     for (int i = 0; i < ZMK_BHV_STICKY_KEY_MAX_HELD; i++) {
@@ -89,7 +89,7 @@ static void clear_sticky_key(struct active_sticky_key *sticky_key) {
 }
 
 static struct active_sticky_key *
-find_sticky_key(uint32_t position, struct zmk_behavior_binding behavior, uint32_t binding_param) {
+find_sticky_key(uint32_t position, struct birdsong_behavior_binding behavior, uint32_t binding_param) {
     for (int i = 0; i < ZMK_BHV_STICKY_KEY_MAX_HELD; i++) {
         if (active_sticky_keys[i].position == position &&
             active_sticky_keys[i].config->behavior.behavior_dev == behavior.behavior_dev &&
@@ -103,11 +103,11 @@ find_sticky_key(uint32_t position, struct zmk_behavior_binding behavior, uint32_
 
 static inline int press_sticky_key_behavior(struct active_sticky_key *sticky_key,
                                             int64_t timestamp) {
-    struct zmk_behavior_binding binding = {
+    struct birdsong_behavior_binding binding = {
         .behavior_dev = sticky_key->config->behavior.behavior_dev,
         .param1 = sticky_key->param1,
     };
-    struct zmk_behavior_binding_event event = {
+    struct birdsong_behavior_binding_event event = {
         .position = sticky_key->position,
         .timestamp = timestamp,
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
@@ -119,11 +119,11 @@ static inline int press_sticky_key_behavior(struct active_sticky_key *sticky_key
 
 static inline int release_sticky_key_behavior(struct active_sticky_key *sticky_key,
                                               int64_t timestamp) {
-    struct zmk_behavior_binding binding = {
+    struct birdsong_behavior_binding binding = {
         .behavior_dev = sticky_key->config->behavior.behavior_dev,
         .param1 = sticky_key->param1,
     };
-    struct zmk_behavior_binding_event event = {
+    struct birdsong_behavior_binding_event event = {
         .position = sticky_key->position,
         .timestamp = timestamp,
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
@@ -153,8 +153,8 @@ static int stop_timer(struct active_sticky_key *sticky_key) {
     return timer_cancel_result;
 }
 
-static int on_sticky_key_binding_pressed(struct zmk_behavior_binding *binding,
-                                         struct zmk_behavior_binding_event event) {
+static int on_sticky_key_binding_pressed(struct birdsong_behavior_binding *binding,
+                                         struct birdsong_behavior_binding_event event) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
     const struct behavior_sticky_key_config *cfg = dev->config;
     struct active_sticky_key *sticky_key;
@@ -179,8 +179,8 @@ static int on_sticky_key_binding_pressed(struct zmk_behavior_binding *binding,
     return ZMK_BEHAVIOR_OPAQUE;
 }
 
-static int on_sticky_key_binding_released(struct zmk_behavior_binding *binding,
-                                          struct zmk_behavior_binding_event event) {
+static int on_sticky_key_binding_released(struct birdsong_behavior_binding *binding,
+                                          struct birdsong_behavior_binding_event event) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
     const struct behavior_sticky_key_config *cfg = dev->config;
     struct active_sticky_key *sticky_key =

@@ -45,7 +45,7 @@ struct behavior_macro_config {
     uint32_t default_wait_ms;
     uint32_t default_tap_ms;
     uint32_t count;
-    struct zmk_behavior_binding bindings[];
+    struct birdsong_behavior_binding bindings[];
 };
 
 #define TAP_MODE DEVICE_DT_NAME(DT_INST(0, zmk_macro_control_mode_tap))
@@ -76,7 +76,7 @@ struct behavior_macro_config {
 #define IS_P2TO2(dev) ZM_IS_NODE_MATCH(dev, P2TO2)
 
 static bool handle_control_binding(struct behavior_macro_trigger_state *state,
-                                   const struct zmk_behavior_binding *binding) {
+                                   const struct birdsong_behavior_binding *binding) {
     if (IS_TAP_MODE(binding->behavior_dev)) {
         state->mode = MACRO_MODE_TAP;
         LOG_DBG("macro mode set: tap");
@@ -139,7 +139,7 @@ static int behavior_macro_init(const struct device *dev) {
 };
 
 static uint32_t select_param(enum param_source param_source, uint32_t source_binding,
-                             const struct zmk_behavior_binding *macro_binding) {
+                             const struct birdsong_behavior_binding *macro_binding) {
     switch (param_source) {
     case PARAM_SOURCE_MACRO_1ST:
         return macro_binding->param1;
@@ -151,8 +151,8 @@ static uint32_t select_param(enum param_source param_source, uint32_t source_bin
 };
 
 static void replace_params(struct behavior_macro_trigger_state *state,
-                           struct zmk_behavior_binding *binding,
-                           const struct zmk_behavior_binding *macro_binding) {
+                           struct birdsong_behavior_binding *binding,
+                           const struct birdsong_behavior_binding *macro_binding) {
     binding->param1 = select_param(state->param1_source, binding->param1, macro_binding);
     binding->param2 = select_param(state->param2_source, binding->param2, macro_binding);
 
@@ -160,26 +160,26 @@ static void replace_params(struct behavior_macro_trigger_state *state,
     state->param2_source = PARAM_SOURCE_BINDING;
 }
 
-static void queue_macro(struct zmk_behavior_binding_event *event,
-                        const struct zmk_behavior_binding bindings[],
+static void queue_macro(struct birdsong_behavior_binding_event *event,
+                        const struct birdsong_behavior_binding bindings[],
                         struct behavior_macro_trigger_state state,
-                        const struct zmk_behavior_binding *macro_binding) {
+                        const struct birdsong_behavior_binding *macro_binding) {
     LOG_DBG("Iterating macro bindings - starting: %d, count: %d", state.start_index, state.count);
     for (int i = state.start_index; i < state.start_index + state.count; i++) {
         if (!handle_control_binding(&state, &bindings[i])) {
-            struct zmk_behavior_binding binding = bindings[i];
+            struct birdsong_behavior_binding binding = bindings[i];
             replace_params(&state, &binding, macro_binding);
 
             switch (state.mode) {
             case MACRO_MODE_TAP:
-                zmk_behavior_queue_add(event, binding, true, state.tap_ms);
-                zmk_behavior_queue_add(event, binding, false, state.wait_ms);
+                birdsong_behavior_queue_add(event, binding, true, state.tap_ms);
+                birdsong_behavior_queue_add(event, binding, false, state.wait_ms);
                 break;
             case MACRO_MODE_PRESS:
-                zmk_behavior_queue_add(event, binding, true, state.wait_ms);
+                birdsong_behavior_queue_add(event, binding, true, state.wait_ms);
                 break;
             case MACRO_MODE_RELEASE:
-                zmk_behavior_queue_add(event, binding, false, state.wait_ms);
+                birdsong_behavior_queue_add(event, binding, false, state.wait_ms);
                 break;
             default:
                 LOG_ERR("Unknown macro mode: %d", state.mode);
@@ -189,8 +189,8 @@ static void queue_macro(struct zmk_behavior_binding_event *event,
     }
 }
 
-static int on_macro_binding_pressed(struct zmk_behavior_binding *binding,
-                                    struct zmk_behavior_binding_event event) {
+static int on_macro_binding_pressed(struct birdsong_behavior_binding *binding,
+                                    struct birdsong_behavior_binding_event event) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
     const struct behavior_macro_config *cfg = dev->config;
     struct behavior_macro_state *state = dev->data;
@@ -205,8 +205,8 @@ static int on_macro_binding_pressed(struct zmk_behavior_binding *binding,
     return ZMK_BEHAVIOR_OPAQUE;
 }
 
-static int on_macro_binding_released(struct zmk_behavior_binding *binding,
-                                     struct zmk_behavior_binding_event event) {
+static int on_macro_binding_released(struct birdsong_behavior_binding *binding,
+                                     struct birdsong_behavior_binding_event event) {
     const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
     const struct behavior_macro_config *cfg = dev->config;
     struct behavior_macro_state *state = dev->data;

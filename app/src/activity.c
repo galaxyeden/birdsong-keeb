@@ -1,7 +1,12 @@
 /*
- * Copyright (c) 2020 The ZMK Contributors
+ * birdsong project keyboard activity state
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #include <zephyr/device.h>
@@ -11,8 +16,6 @@
 
 #include <zephyr/logging/log.h>
 
-LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
-
 #include <birdsong/event_manager.h>
 #include <birdsong/events/activity_state_changed.h>
 #include <birdsong/events/position_state_changed.h>
@@ -20,33 +23,14 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #include <birdsong/pm.h>
 
-#include <birdsong/activity.h>
 
-#if IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT)
-#include <birdsong/usb/usb.h>
-#endif
 
-#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
-#include <zephyr/input/input.h>
-#endif
-
-bool is_usb_power_present(void) {
-#if IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT)
-    return birdsong_usb_is_powered();
-#else
-    return false;
-#endif /* IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT) */
-}
 
 static enum birdsong_activity_state activity_state;
 
 static uint32_t activity_last_uptime;
 
-#define MAX_IDLE_MS CONFIG_ZMK_IDLE_TIMEOUT
-
-#if IS_ENABLED(CONFIG_ZMK_SLEEP)
-#define MAX_SLEEP_MS CONFIG_ZMK_IDLE_SLEEP_TIMEOUT
-#endif
+#define MAX_IDLE_MS CONFIG_BIRDSONG_IDLE_TIMER
 
 int raise_event(void) {
     return raise_birdsong_activity_state_changed(
