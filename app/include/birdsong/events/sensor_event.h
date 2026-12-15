@@ -9,7 +9,7 @@
 #include <zephyr/device.h>
 #include <zephyr/drivers/sensor.h>
 
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/sensors.h>
 
 // TODO: Move to Kconfig when we need more than one channel

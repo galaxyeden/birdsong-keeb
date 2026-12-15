@@ -12,7 +12,7 @@
 #include <zephyr/devicetree.h>
 #include <zephyr/logging/log.h>
 
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/keymap.h>
 #include <birdsong/events/layer_state_changed.h>
 

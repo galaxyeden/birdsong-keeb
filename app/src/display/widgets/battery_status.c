@@ -14,7 +14,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/display/widgets/battery_status.h>
 #include <birdsong/usb/usb.h>
 #include <birdsong/events/usb_conn_state_changed.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/events/battery_state_changed.h>
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);

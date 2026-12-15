@@ -7,7 +7,7 @@
 #pragma once
 
 #include <zephyr/kernel.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/activity.h>
 
 struct birdsong_activity_state_changed {

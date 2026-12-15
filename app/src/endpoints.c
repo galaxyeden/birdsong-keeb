@@ -16,7 +16,7 @@
 #include <birdsong/usb/usb_hid.h>
 #include <birdsong/ble/ble_hid.h>
 #include <birdsong/endpoints.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/events/ble_active_profile_changed.h>
 #include <birdsong/events/usb_conn_state_changed.h>
 #include <birdsong/events/endpoint_changed.h>

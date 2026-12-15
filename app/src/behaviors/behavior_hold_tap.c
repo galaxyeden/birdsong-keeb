@@ -13,7 +13,7 @@
 #include <birdsong/behavior.h>
 #include <birdsong/matrix.h>
 #include <birdsong/endpoints.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/events/position_state_changed.h>
 #include <birdsong/events/keycode_state_changed.h>
 #include <birdsong/behavior.h>

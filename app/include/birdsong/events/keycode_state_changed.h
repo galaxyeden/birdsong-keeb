@@ -7,7 +7,7 @@
 #pragma once
 
 #include <zephyr/kernel.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/keys.h>
 
 struct zmk_keycode_state_changed {

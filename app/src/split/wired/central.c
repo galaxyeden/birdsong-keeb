@@ -24,7 +24,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/behavior.h>
 #include <birdsong/sensors.h>
 #include <birdsong/split/transport/central.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/events/position_state_changed.h>
 #include <birdsong/events/sensor_event.h>
 #include <birdsong/pointing/input_split.h>

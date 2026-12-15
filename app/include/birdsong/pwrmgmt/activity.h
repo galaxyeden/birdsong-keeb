@@ -17,7 +17,7 @@ enum birdsong_activity_state {
 };
 
 struct birdsong_activity_stats {
-    uint64_t                        last_activity_change;
+    int64_t                         last_act_time;
     enum birdsong_activity_state    state;
 };
 

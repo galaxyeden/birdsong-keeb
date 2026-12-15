@@ -7,7 +7,7 @@
 #pragma once
 
 #include <zephyr/kernel.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 
 struct zmk_layer_state_changed {
     uint8_t layer;

@@ -11,7 +11,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #include <birdsong/display.h>
 #include <birdsong/display/widgets/peripheral_status.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/split/bluetooth/peripheral.h>
 #include <birdsong/events/split_peripheral_status_changed.h>
 

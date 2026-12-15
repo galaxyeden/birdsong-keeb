@@ -18,7 +18,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #include "theme.h"
 
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/events/activity_state_changed.h>
 #include <birdsong/display/status_screen.h>
 

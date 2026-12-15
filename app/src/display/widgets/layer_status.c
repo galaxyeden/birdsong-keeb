@@ -11,7 +11,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/display.h>
 #include <birdsong/display/widgets/layer_status.h>
 #include <birdsong/events/layer_state_changed.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/endpoints.h>
 #include <birdsong/keymap.h>
 

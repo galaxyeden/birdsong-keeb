@@ -39,7 +39,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/ble/ble.h>
 #include <birdsong/keys.h>
 #include <birdsong/split/bluetooth/uuid.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/events/ble_active_profile_changed.h>
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)

@@ -10,7 +10,7 @@
 
 #define BIRDSONG_DANCE_MATRIX_NODE_ID DT_CHOSEN(birdsong_dance)
 #define BIRDSONG_INPUT_MATRIX_NODE_ID DT_CHOSEN(zmk_matrix_input)
-#define BIRDSONG_KEEB_MATRIX_HAS_TRANSFORM DT_HAS_CHOSEN(zmk_matrix_transform)
+#define BIRDSONG_KEEB_MATRIX_HAS_TRANSFORM DT_HAS_CHOSEN(birdsong_matrix_transform)
 
 #if DT_HAS_COMPAT_STATUS_OKAY(birdsong_physical_layout)
 
@@ -22,10 +22,10 @@
 
 #elif BIRDSONG_KEEB_MATRIX_HAS_TRANSFORM
 
-#define BIRDSONG_KEYMAP_TRANSFORM_NODE DT_CHOSEN(zmk_matrix_transform)
+#define BIRDSONG_KEYMAP_TRANSFORM_NODE DT_CHOSEN(birdsong_matrix_transform)
 #define BIRDSONG_KEYMAP_LEN DT_PROP_LEN(BIRDSONG_KEYMAP_TRANSFORM_NODE, map)
 
-#else /* DT_HAS_CHOSEN(zmk_matrix_transform) */
+#else /* DT_HAS_CHOSEN(birdsong_matrix_transform) */
 
 #if DT_HAS_CHOSEN(zmk_matrix_input)
 #define MATRIX_NODE BIRDSONG_INPUT_MATRIX_NODE_ID
@@ -46,4 +46,4 @@
 
 #define BIRDSONG_KEYMAP_LEN (BIRDSONG_KEEB_MATRIX_COLS * BIRDSONG_KEEB_MATRIX_ROWS)
 
-#endif /* !DT_HAS_CHOSEN(zmk_matrix_transform) */
+#endif /* !DT_HAS_CHOSEN(birdsong_matrix_transform) */

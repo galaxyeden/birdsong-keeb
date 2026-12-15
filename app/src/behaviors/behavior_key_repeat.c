@@ -12,7 +12,7 @@
 #include <birdsong/behavior.h>
 #include <birdsong/hid.h>
 
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/events/keycode_state_changed.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);

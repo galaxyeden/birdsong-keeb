@@ -13,7 +13,7 @@
 #include <zephyr/pm/device.h>
 
 #include <birdsong/endpoints.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/hid_indicators.h>
 #include <birdsong/usb/usb.h>
 #include <birdsong/events/activity_state_changed.h>

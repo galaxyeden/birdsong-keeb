@@ -11,9 +11,9 @@
 #include <birdsong/matrix.h>
 #include <dt-bindings/zmk/matrix_transform.h>
 
-#define DT_DRV_COMPAT zmk_matrix_transform
+#define DT_DRV_COMPAT skji_keeb_matrix_transform
 
-struct zmk_matrix_transform {
+struct birdsong_matrix_transform {
     uint32_t const *lookup_table;
     size_t len;
     uint8_t rows;
@@ -39,7 +39,7 @@ struct zmk_matrix_transform {
 
 #define INDEX_OFFSET 1
 
-#if DT_HAS_COMPAT_STATUS_OKAY(zmk_matrix_transform)
+#if DT_HAS_COMPAT_STATUS_OKAY(birdsong_matrix_transform)
 
 #define TRANSFORM_LOOKUP_ENTRY(i, n)                                                               \
     [(KT_ROW(DT_INST_PROP_BY_IDX(n, map, i)) * DT_INST_PROP(n, columns)) +                         \
@@ -48,7 +48,7 @@ struct zmk_matrix_transform {
 #define MATRIX_TRANSFORM_INIT(n)                                                                   \
     static const uint32_t _CONCAT(zmk_transform_lookup_table_, n)[] = {                            \
         LISTIFY(DT_INST_PROP_LEN(n, map), TRANSFORM_LOOKUP_ENTRY, (, ), n)};                       \
-    const struct zmk_matrix_transform _CONCAT(zmk_matrix_transform_, DT_DRV_INST(n)) = {           \
+    const struct birdsong_matrix_transform _CONCAT(birdsong_matrix_transform_, DT_DRV_INST(n)) = {           \
         .rows = DT_INST_PROP(n, rows),                                                             \
         .columns = DT_INST_PROP(n, columns),                                                       \
         .col_offset = DT_INST_PROP(n, col_offset),                                                 \
@@ -61,7 +61,7 @@ DT_INST_FOREACH_STATUS_OKAY(MATRIX_TRANSFORM_INIT);
 
 #elif (DT_HAS_CHOSEN(birdsong_dance) || DT_HAS_CHOSEN(zmk_matrix_input)) && defined(BIRDSONG_KEEB_MATRIX_COLS) && defined(BIRDSONG_KEEB_MATRIX_ROWS)
 
-const struct zmk_matrix_transform zmk_matrix_transform_default = {
+const struct birdsong_matrix_transform birdsong_matrix_transform_default = {
     .rows = BIRDSONG_KEEB_MATRIX_ROWS,
     .columns = BIRDSONG_KEEB_MATRIX_COLS,
     .len = BIRDSONG_KEYMAP_LEN,
@@ -71,9 +71,9 @@ const struct zmk_matrix_transform zmk_matrix_transform_default = {
 
 #error "Need a matrix transform selected to determine keymap size!"
 
-#endif // DT_HAS_COMPAT_STATUS_OKAY(zmk_matrix_transform)
+#endif // DT_HAS_COMPAT_STATUS_OKAY(birdsong_matrix_transform)
 
-int32_t zmk_matrix_transform_row_column_to_position(zmk_matrix_transform_t mt, uint32_t row,
+int32_t birdsong_matrix_transform_row_column_to_position(birdsong_matrix_transform_t mt, uint32_t row,
                                                     uint32_t column) {
     column += mt->col_offset;
     row += mt->row_offset;

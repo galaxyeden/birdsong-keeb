@@ -12,7 +12,7 @@
 #include <birdsong/behavior.h>
 
 #include <birdsong/endpoints.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/events/position_state_changed.h>
 #include <birdsong/events/keycode_state_changed.h>
 #include <birdsong/events/modifiers_state_changed.h>

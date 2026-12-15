@@ -550,7 +550,7 @@ endmenu
 
 menu "Advanced"
 
-rsource "src/boot/Kconfig"
+rsource "src/Kconfig"
 
 menu "Initialization Priorities"
 

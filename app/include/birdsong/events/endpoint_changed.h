@@ -9,7 +9,7 @@
 #include <zephyr/kernel.h>
 
 #include <birdsong/endpoints_types.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 
 struct zmk_endpoint_changed {
     struct zmk_endpoint_instance endpoint;

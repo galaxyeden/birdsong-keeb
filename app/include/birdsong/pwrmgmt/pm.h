@@ -20,7 +20,7 @@ enum birdsong_pwr_indicator {
 };
 
 struct birdsong_pwr_stats {
-    uint64_t                    last_battery_update;
+    int64_t                     last_battery_update;
     enum birdsong_pwr_indicator indicator;
     struct sensor_value         bat_voltage;
     uint32_t                    mv;

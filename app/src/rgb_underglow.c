@@ -23,7 +23,7 @@
 #include <birdsong/rgb_underglow.h>
 #include <birdsong/activity.h>
 #include <birdsong/usb/usb.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/events/activity_state_changed.h>
 #include <birdsong/events/usb_conn_state_changed.h>
 #include <birdsong/workqueue.h>

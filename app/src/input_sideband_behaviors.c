@@ -12,7 +12,7 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/pm/device.h>
 
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/behavior.h>
 #include <birdsong/keymap.h>
 

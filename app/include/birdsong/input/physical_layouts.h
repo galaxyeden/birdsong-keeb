@@ -8,7 +8,7 @@
 
 #include <zephyr/kernel.h>
 #include <birdsong/matrix_transform.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 
 struct birdsong_physical_layout_selection_changed {
     uint8_t selection;
@@ -30,7 +30,7 @@ struct zmk_key_physical_attrs {
 
 struct birdsong_physical_layout {
     const char *display_name;
-    zmk_matrix_transform_t matrix_transform;
+    birdsong_matrix_transform_t matrix_transform;
     const struct device *input;
     const struct zmk_key_physical_attrs *keys;
     size_t keys_len;

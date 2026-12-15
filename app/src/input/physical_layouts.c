@@ -26,7 +26,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #include <birdsong/matrix.h>
 #include <birdsong/physical_layouts.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/events/position_state_changed.h>
 
 BIRDSONG_EVENT_IMPL(birdsong_physical_layout_selection_changed);
@@ -44,7 +44,7 @@ static void birdsong_physical_layout_input_event_cb(struct input_event *evt, voi
 #endif
 
 #define USE_PHY_LAYOUTS                                                                            \
-    (DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT) && !DT_HAS_CHOSEN(zmk_matrix_transform))
+    (DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT) && !DT_HAS_CHOSEN(birdsong_matrix_transform))
 
 BUILD_ASSERT(
     !IS_ENABLED(CONFIG_ZMK_STUDIO) || USE_PHY_LAYOUTS,
@@ -141,7 +141,7 @@ static const struct position_map_entry positions_maps[] = {
 static const struct birdsong_physical_layout *const layouts[] = {
     DT_INST_FOREACH_STATUS_OKAY(ZMK_LAYOUT_REF)};
 
-#elif DT_HAS_CHOSEN(zmk_matrix_transform)
+#elif DT_HAS_CHOSEN(birdsong_matrix_transform)
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
@@ -150,11 +150,11 @@ static const struct birdsong_physical_layout *const layouts[] = {
 
 #endif
 
-BIRDSONG_KEEB_MATRIX_TRANSFORM_EXTERN(DT_CHOSEN(zmk_matrix_transform));
+BIRDSONG_KEEB_MATRIX_TRANSFORM_EXTERN(DT_CHOSEN(birdsong_matrix_transform));
 
 static const struct birdsong_physical_layout _CONCAT(_birdsong_physical_layout_, chosen) = {
     .display_name = "Default",
-    .matrix_transform = BIRDSONG_KEEB_MATRIX_TRANSFORM_T_FOR_NODE(DT_CHOSEN(zmk_matrix_transform)),
+    .matrix_transform = BIRDSONG_KEEB_MATRIX_TRANSFORM_T_FOR_NODE(DT_CHOSEN(birdsong_matrix_transform)),
 };
 
 static const struct birdsong_physical_layout *const layouts[] = {
@@ -172,7 +172,7 @@ static const struct birdsong_physical_layout *const layouts[] = {
 BIRDSONG_KEEB_MATRIX_TRANSFORM_DEFAULT_EXTERN();
 static const struct birdsong_physical_layout _CONCAT(_birdsong_physical_layout_, chosen) = {
     .display_name = "Default",
-    .matrix_transform = &zmk_matrix_transform_default,
+    .matrix_transform = &birdsong_matrix_transform_default,
     .input = DEVICE_DT_GET(DT_CHOSEN(zmk_matrix_input)),
 };
 
@@ -265,7 +265,7 @@ static void birdsong_physical_layouts_dance_process_msgq(struct k_work *item) {
 
     while (k_msgq_get(&physical_layouts_dance_msgq, &ev, K_NO_WAIT) == 0) {
         bool pressed = (ev.state == BIRDSONG_DANCE_EVENT_STATE_PRESSED);
-        int32_t position = zmk_matrix_transform_row_column_to_position(active->matrix_transform,
+        int32_t position = birdsong_matrix_transform_row_column_to_position(active->matrix_transform,
                                                                        ev.row, ev.column);
 
         if (position < 0) {

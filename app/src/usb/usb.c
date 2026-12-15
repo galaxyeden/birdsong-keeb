@@ -15,14 +15,14 @@
 #include <zephyr/usb/usbd.h>
 #include <zephyr/usb/class/hid.h>
 
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/events/usb_conn_state_changed.h>
 #include <birdsong/keymap.h>
 #include <birdsong/usb/usb.h>
 #include <birdsong/usb/usb_hid.h>
 
 #if IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
-#include <birdsong/hw_pwrmgmt.h>
+#include <birdsong/pwrmgmt/pm.h>
 #endif // IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);

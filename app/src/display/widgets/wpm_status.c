@@ -10,7 +10,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/display.h>
 #include <birdsong/display/widgets/wpm_status.h>
 #include <birdsong/events/wpm_state_changed.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/endpoints.h>
 #include <birdsong/wpm.h>
 

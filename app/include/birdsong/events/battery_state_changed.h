@@ -7,7 +7,7 @@
 #pragma once
 
 #include <zephyr/kernel.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 
 struct birdsong_battery_state_changed {
     // TODO: Other battery channels

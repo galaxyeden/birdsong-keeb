@@ -8,7 +8,7 @@
 #pragma once
 
 #include <birdsong/hid.h>
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/pointing.h>
 
 struct zmk_mouse_button_state_changed {

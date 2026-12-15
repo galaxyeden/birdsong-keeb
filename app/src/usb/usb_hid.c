@@ -33,7 +33,7 @@
 #include <birdsong/hid_indicators.h>
 #endif // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 

@@ -16,15 +16,15 @@
 #include <zephyr/logging/log.h>
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-#include <birdsong/stdlib.h>
-#include <birdsong/behavior.h>
-#include <birdsong/keymap.h>
-#include <birdsong/physical_layouts.h>
-#include <birdsong/matrix.h>
-#include <birdsong/sensors.h>
-#include <birdsong/virtual_key_position.h>
+#include <birdsong/input/behavior.h>
+#include <birdsong/input/keymap.h>
+#include <birdsong/input/physical_layouts.h>
+#include <birdsong/input/matrix.h>
+#include <birdsong/input/sensors.h>
+#include <birdsong/input/virtual_key_position.h>
+#include <birdsong/sys/stdlib.h>
 
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/events/position_state_changed.h>
 #include <birdsong/events/layer_state_changed.h>
 #include <birdsong/events/sensor_event.h>

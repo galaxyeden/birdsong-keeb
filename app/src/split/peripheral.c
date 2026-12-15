@@ -13,7 +13,7 @@
 #include <birdsong/behavior.h>
 #include <birdsong/physical_layouts.h>
 
-#include <birdsong/event_manager.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/events/position_state_changed.h>
 #include <birdsong/events/sensor_event.h>
 #include <birdsong/events/battery_state_changed.h>
