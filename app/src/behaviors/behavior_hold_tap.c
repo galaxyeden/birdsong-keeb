@@ -106,7 +106,7 @@ enum captured_event_tag {
 };
 
 union captured_event_data {
-    struct zmk_position_state_changed_event position;
+    struct birdsong_position_state_changed_event position;
     struct zmk_keycode_state_changed_event keycode;
 };
 
@@ -724,7 +724,7 @@ static const struct behavior_driver_api behavior_hold_tap_driver_api = {
 };
 
 static int position_state_changed_listener(const birdsong_event_t *eh) {
-    struct zmk_position_state_changed *ev = as_zmk_position_state_changed(eh);
+    struct birdsong_position_state_changed *ev = as_birdsong_position_state_changed(eh);
 
     update_hold_status_for_retro_tap(ev->position);
 
@@ -777,7 +777,7 @@ static int position_state_changed_listener(const birdsong_event_t *eh) {
             ev->state ? "down" : "up");
     struct captured_event capture = {
         .tag = ET_POS_CHANGED,
-        .data = {.position = copy_raised_zmk_position_state_changed(ev)},
+        .data = {.position = copy_raised_birdsong_position_state_changed(ev)},
     };
     capture_event(&capture);
     decide_hold_tap(undecided_hold_tap, ev->state ? HT_OTHER_KEY_DOWN : HT_OTHER_KEY_UP);
@@ -819,7 +819,7 @@ static int keycode_state_changed_listener(const birdsong_event_t *eh) {
 }
 
 int behavior_hold_tap_listener(const birdsong_event_t *eh) {
-    if (as_zmk_position_state_changed(eh) != NULL) {
+    if (as_birdsong_position_state_changed(eh) != NULL) {
         return position_state_changed_listener(eh);
     } else if (as_zmk_keycode_state_changed(eh) != NULL) {
         return keycode_state_changed_listener(eh);
@@ -828,7 +828,7 @@ int behavior_hold_tap_listener(const birdsong_event_t *eh) {
 }
 
 BIRDSONG_LISTENER(behavior_hold_tap, behavior_hold_tap_listener);
-BIRDSONG_SUBSCRIPTION(behavior_hold_tap, zmk_position_state_changed);
+BIRDSONG_SUBSCRIPTION(behavior_hold_tap, birdsong_position_state_changed);
 // this should be modifiers_state_changed, but unfrotunately that's not implemented yet.
 BIRDSONG_SUBSCRIPTION(behavior_hold_tap, zmk_keycode_state_changed);
 

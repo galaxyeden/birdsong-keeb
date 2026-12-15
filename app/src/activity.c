@@ -91,8 +91,8 @@ static int activity_init(void) {
 }
 
 BIRDSONG_LISTENER(activity, activity_event_listener);
-BIRDSONG_SUBSCRIPTION(activity, zmk_position_state_changed);
-BIRDSONG_SUBSCRIPTION(activity, zmk_sensor_event);
+BIRDSONG_SUBSCRIPTION(activity, birdsong_position_state_changed);
+BIRDSONG_SUBSCRIPTION(activity, birdsong_sensor_event);
 
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 

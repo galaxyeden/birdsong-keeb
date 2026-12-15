@@ -148,7 +148,7 @@ static int handle_layer_state_changed(const struct device *dev, const birdsong_e
 }
 
 static int handle_position_state_changed(const struct device *dev, const birdsong_event_t *eh) {
-    const struct zmk_position_state_changed *ev = as_zmk_position_state_changed(eh);
+    const struct birdsong_position_state_changed *ev = as_birdsong_position_state_changed(eh);
     if (!ev->state) {
         return BIRDSONG_EV_EVENT_BUBBLE;
     }
@@ -202,7 +202,7 @@ static int handle_state_changed_dispatcher(const struct device *dev, const birds
     if (as_zmk_layer_state_changed(eh) != NULL) {
         LOG_DBG("Dispatching handle_layer_state_changed");
         return handle_layer_state_changed(dev, eh);
-    } else if (as_zmk_position_state_changed(eh) != NULL) {
+    } else if (as_birdsong_position_state_changed(eh) != NULL) {
         LOG_DBG("Dispatching handle_position_state_changed");
         return handle_position_state_changed(dev, eh);
     } else if (as_zmk_keycode_state_changed(eh) != NULL) {
@@ -294,7 +294,7 @@ BIRDSONG_SUBSCRIPTION(processor_temp_layer, zmk_layer_state_changed);
 
 /* Individual Subscriptions */
 #if DT_INST_FOREACH_STATUS_OKAY_VARGS(NEEDS_POSITION_HANDLERS, ||)
-BIRDSONG_SUBSCRIPTION(processor_temp_layer, zmk_position_state_changed);
+BIRDSONG_SUBSCRIPTION(processor_temp_layer, birdsong_position_state_changed);
 #endif
 
 #if DT_INST_FOREACH_STATUS_OKAY_VARGS(NEEDS_KEYCODE_HANDLERS, ||)

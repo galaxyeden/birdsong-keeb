@@ -10,6 +10,7 @@
 enum birdsong_activity_state {
     BIRDSONG_ACTIVITY_ACTIVE, // active use state for the highest performance
     BIRDSONG_ACTIVITY_IDLE, // this state slows down activity but will resume to active in short time
+    BIRDSONG_ACTIVITY_BOOT, // pre-boot state
     BIRDSONG_ACTIVITY_SLEEP, // this state is for the deepest running power saving
     BIRDSONG_ACTIVITY_POWEROFF, // this state indicates the system is preparing for power off
     BIRDSONG_ACTIVITY_COUNT // number of activity states
@@ -17,7 +18,7 @@ enum birdsong_activity_state {
 
 struct birdsong_activity_stats {
     uint64_t                        last_activity_change;
-    enum birdsong_activity_state    indicator;
+    enum birdsong_activity_state    state;
 };
 
 enum birdsong_activity_state birdsong_activity_get_state(void);

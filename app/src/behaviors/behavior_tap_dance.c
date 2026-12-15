@@ -210,10 +210,10 @@ static const struct behavior_driver_api behavior_tap_dance_driver_api = {
 static int tap_dance_position_state_changed_listener(const birdsong_event_t *eh);
 
 BIRDSONG_LISTENER(behavior_tap_dance, tap_dance_position_state_changed_listener);
-BIRDSONG_SUBSCRIPTION(behavior_tap_dance, zmk_position_state_changed);
+BIRDSONG_SUBSCRIPTION(behavior_tap_dance, birdsong_position_state_changed);
 
 static int tap_dance_position_state_changed_listener(const birdsong_event_t *eh) {
-    struct zmk_position_state_changed *ev = as_zmk_position_state_changed(eh);
+    struct birdsong_position_state_changed *ev = as_birdsong_position_state_changed(eh);
     if (ev == NULL) {
         return BIRDSONG_EV_EVENT_BUBBLE;
     }

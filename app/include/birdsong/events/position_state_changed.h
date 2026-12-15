@@ -11,11 +11,11 @@
 
 #define ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL UINT8_MAX
 
-struct zmk_position_state_changed {
+struct birdsong_position_state_changed {
     uint8_t source;
     uint32_t position;
     bool state;
     int64_t timestamp;
 };
 
-BIRDSONG_EVENT_DECLARE(zmk_position_state_changed);
+BIRDSONG_EVENT_DECLARE(birdsong_position_state_changed);

@@ -147,8 +147,8 @@ SYS_INIT(peripheral_init, APPLICATION, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT);
 
 int split_peripheral_listener(const birdsong_event_t *eh) {
     LOG_DBG("");
-    const struct zmk_position_state_changed *pos_ev;
-    if ((pos_ev = as_zmk_position_state_changed(eh)) != NULL) {
+    const struct birdsong_position_state_changed *pos_ev;
+    if ((pos_ev = as_birdsong_position_state_changed(eh)) != NULL) {
         struct zmk_split_transport_peripheral_event ev = {
             .type = BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT,
             .data = {.key_position_event = {
@@ -160,8 +160,8 @@ int split_peripheral_listener(const birdsong_event_t *eh) {
     }
 
 #if BIRDSONG_KEYMAP_HAS_SENSORS
-    const struct zmk_sensor_event *sensor_ev;
-    if ((sensor_ev = as_zmk_sensor_event(eh)) != NULL) {
+    const struct birdsong_sensor_event *sensor_ev;
+    if ((sensor_ev = as_birdsong_sensor_event(eh)) != NULL) {
         if (sensor_ev->channel_data_size != 1) {
             return -ENOTSUP;
         }
@@ -194,10 +194,10 @@ int split_peripheral_listener(const birdsong_event_t *eh) {
 }
 
 BIRDSONG_LISTENER(split_peripheral, split_peripheral_listener);
-BIRDSONG_SUBSCRIPTION(split_peripheral, zmk_position_state_changed);
+BIRDSONG_SUBSCRIPTION(split_peripheral, birdsong_position_state_changed);
 
 #if BIRDSONG_KEYMAP_HAS_SENSORS
-BIRDSONG_SUBSCRIPTION(split_peripheral, zmk_sensor_event);
+BIRDSONG_SUBSCRIPTION(split_peripheral, birdsong_sensor_event);
 #endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
 #if IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING)

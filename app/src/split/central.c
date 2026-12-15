@@ -39,12 +39,12 @@ int zmk_split_transport_central_peripheral_event_handler(
     }
     switch (ev.type) {
     case BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT: {
-        struct zmk_position_state_changed state_ev = {.source = source,
+        struct birdsong_position_state_changed state_ev = {.source = source,
                                                       .position =
                                                           ev.data.key_position_event.position,
                                                       .state = ev.data.key_position_event.pressed,
                                                       .timestamp = k_uptime_get()};
-        return raise_zmk_position_state_changed(state_ev);
+        return raise_birdsong_position_state_changed(state_ev);
     }
 #if IS_ENABLED(CONFIG_BIRDSONG_INPUT_SPLIT)
     case BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT: {
@@ -64,13 +64,13 @@ int zmk_split_transport_central_peripheral_event_handler(
     }
 #endif
     case BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_SENSOR_EVENT: {
-        struct zmk_sensor_event sensor_ev = {.sensor_index = ev.data.sensor_event.sensor_index,
+        struct birdsong_sensor_event sensor_ev = {.sensor_index = ev.data.sensor_event.sensor_index,
                                              .channel_data_size = 1,
                                              .timestamp = k_uptime_get()};
 
         sensor_ev.channel_data[0] = ev.data.sensor_event.channel_data;
 
-        return raise_zmk_sensor_event(sensor_ev);
+        return raise_birdsong_sensor_event(sensor_ev);
     }
     default:
         LOG_WRN("GOT AN UNKNOWN EVENT TYPE %d", ev.type);

@@ -821,15 +821,15 @@ int birdsong_keymap_sensor_event(uint8_t sensor_index,
 #endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
 int keymap_listener(const birdsong_event_t *eh) {
-    const struct zmk_position_state_changed *pos_ev;
-    if ((pos_ev = as_zmk_position_state_changed(eh)) != NULL) {
+    const struct birdsong_position_state_changed *pos_ev;
+    if ((pos_ev = as_birdsong_position_state_changed(eh)) != NULL) {
         return birdsong_keymap_position_state_changed(pos_ev->source, pos_ev->position, pos_ev->state,
                                                  pos_ev->timestamp);
     }
 
 #if BIRDSONG_KEYMAP_HAS_SENSORS
-    const struct zmk_sensor_event *sensor_ev;
-    if ((sensor_ev = as_zmk_sensor_event(eh)) != NULL) {
+    const struct birdsong_sensor_event *sensor_ev;
+    if ((sensor_ev = as_birdsong_sensor_event(eh)) != NULL) {
         return birdsong_keymap_sensor_event(sensor_ev->sensor_index, sensor_ev->channel_data,
                                        sensor_ev->channel_data_size, sensor_ev->timestamp);
     }
@@ -839,10 +839,10 @@ int keymap_listener(const birdsong_event_t *eh) {
 }
 
 BIRDSONG_LISTENER(keymap, keymap_listener);
-BIRDSONG_SUBSCRIPTION(keymap, zmk_position_state_changed);
+BIRDSONG_SUBSCRIPTION(keymap, birdsong_position_state_changed);
 
 #if BIRDSONG_KEYMAP_HAS_SENSORS
-BIRDSONG_SUBSCRIPTION(keymap, zmk_sensor_event);
+BIRDSONG_SUBSCRIPTION(keymap, birdsong_sensor_event);
 #endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
 #if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_SETTINGS_STORAGE)
