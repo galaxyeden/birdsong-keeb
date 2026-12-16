@@ -13,7 +13,7 @@
     /omit-if-no-ref/
 #endif
         key_repeat: key_repeat {
-            compatible = "zmk,behavior-key-repeat";
+            compatible = "skji,birdsong-behavior-key-repeat";
             #binding-cells = <0>;
             usage-pages = <HID_USAGE_KEY>;
             display-name = "Key Repeat";

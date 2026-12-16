@@ -12,7 +12,7 @@
         /omit-if-no-ref/
 #endif
         tog: toggle_layer {
-            compatible = "zmk,behavior-toggle-layer";
+            compatible = "skji,birdsong-behavior-toggle-layer";
             #binding-cells = <1>;
             display-name = "Toggle Layer";
             locking;

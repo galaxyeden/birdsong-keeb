@@ -12,7 +12,7 @@
         /omit-if-no-ref/
 #endif
         mo: momentary_layer {
-            compatible = "zmk,behavior-mom-layer";
+            compatible = "skji,birdsong-behavior-mom-layer";
             #binding-cells = <1>;
             display-name = "Momentary Layer";
         };

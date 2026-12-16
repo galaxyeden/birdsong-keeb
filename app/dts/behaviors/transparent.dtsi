@@ -12,7 +12,7 @@
         /omit-if-no-ref/
 #endif
         trans: transparent {
-            compatible = "zmk,behavior-transparent";
+            compatible = "skji,birdsong-behavior-transparent";
             #binding-cells = <0>;
             display-name = "Transparent";
         };

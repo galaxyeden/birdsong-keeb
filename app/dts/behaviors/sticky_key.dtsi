@@ -12,7 +12,7 @@
         /omit-if-no-ref/
 #endif
         sk: sticky_key {
-            compatible = "zmk,behavior-sticky-key";
+            compatible = "skji,birdsong-behavior-sticky-key";
             #binding-cells = <1>;
             release-after-ms = <1000>;
             bindings = <&kp>;
@@ -23,7 +23,7 @@
         /omit-if-no-ref/
 #endif
         sl: sticky_layer {
-            compatible = "zmk,behavior-sticky-key";
+            compatible = "skji,birdsong-behavior-sticky-key";
             #binding-cells = <1>;
             release-after-ms = <1000>;
             bindings = <&mo>;

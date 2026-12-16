@@ -12,7 +12,7 @@
     /omit-if-no-ref/
 #endif
         kp: key_press {
-            compatible = "zmk,behavior-key-press";
+            compatible = "skji,birdsong-behavior-key-press";
             #binding-cells = <1>;
             display-name = "Key Press";
         };

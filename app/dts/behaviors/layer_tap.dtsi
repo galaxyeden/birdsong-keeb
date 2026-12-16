@@ -12,7 +12,7 @@
         /omit-if-no-ref/
 #endif
         lt: layer_tap {
-            compatible = "zmk,behavior-hold-tap";
+            compatible = "skji,birdsong-behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "tap-preferred";
             tapping-term-ms = <200>;

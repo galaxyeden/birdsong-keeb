@@ -12,7 +12,7 @@
         /omit-if-no-ref/
 #endif
         out: outputs {
-            compatible = "zmk,behavior-outputs";
+            compatible = "skji,birdsong-behavior-outputs";
             #binding-cells = <1>;
             display-name = "Output Selection";
         };

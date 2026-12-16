@@ -12,7 +12,7 @@
         /omit-if-no-ref/
 #endif
         none: none {
-            compatible = "zmk,behavior-none";
+            compatible = "skji,birdsong-behavior-none";
             #binding-cells = <0>;
             display-name = "None";
         };

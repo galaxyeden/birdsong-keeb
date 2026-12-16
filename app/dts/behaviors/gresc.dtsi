@@ -14,7 +14,7 @@
         /omit-if-no-ref/
 #endif
         gresc: grave_escape {
-            compatible = "zmk,behavior-mod-morph";
+            compatible = "skji,birdsong-behavior-mod-morph";
             #binding-cells = <0>;
             bindings = <&kp ESC>, <&kp GRAVE>;
             mods = <(MOD_LGUI|MOD_LSFT|MOD_RGUI|MOD_RSFT)>;

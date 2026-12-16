@@ -7,21 +7,21 @@
 #define MACRO_PLACEHOLDER 0
 #define BIRDSONG_MACRO(name,...) \
 name: name { \
-    compatible = "zmk,behavior-macro"; \
+    compatible = "skji,birdsong-behavior-macro"; \
     #binding-cells = <0>; \
     __VA_ARGS__ \
 };
 
 #define BIRDSONG_MACRO1(name,...) \
 name: name { \
-    compatible = "zmk,behavior-macro-one-param"; \
+    compatible = "skji,birdsong-behavior-macro-one-param"; \
     #binding-cells = <1>; \
     __VA_ARGS__ \
 };
 
 #define BIRDSONG_MACRO2(name,...) \
 name: name { \
-    compatible = "zmk,behavior-macro-two-param"; \
+    compatible = "skji,birdsong-behavior-macro-two-param"; \
     #binding-cells = <2>; \
     __VA_ARGS__ \
 };
