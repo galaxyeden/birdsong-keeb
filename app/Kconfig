@@ -34,6 +34,11 @@ config BIRDSONG_CONTROLLER
     help
       Hidden symbol used to hint indicate that a board is compatible with birdsong
 
+config BIRDSONG_PRIMARY
+    def_bool !BIRDSONG_SPLIT || (BIRDSONG_SPLIT && BIRDSONG_SPLIT_ROLE_CENTRAL)
+    help
+      Enables features required for the primary/central controller
+
 menu "birdsong core settings"
 
 config BIRDSONG_KEYBOARD_NAME
@@ -170,10 +175,11 @@ menu "Output Types"
 
 config BIRDSONG_USB
     bool "USB"
-    depends on (!BIRDSONG_SPLIT || (BIRDSONG_SPLIT && BIRDSONG_SPLIT_ROLE_CENTRAL))
     select USB
     select USB_DEVICE_STACK_NEXT
     select USBD_HID_SUPPORT
+    depends on BIRDSONG_PRIMARY
+    default y
 
 config USB_DEVICE_INITIALIZE_AT_BOOT
     default n
@@ -217,9 +223,11 @@ menuconfig BIRDSONG_BLE
     select BT_DIS
     imply BT_CTLR_CONN_INTERVAL_LOW_LATENCY
     imply BT_DEVICE_NAME_DYNAMIC
-    imply BT_SETTINGS if !ARCH_POSIX
-    imply SETTINGS if !ARCH_POSIX
-    imply ZMK_BATTERY_REPORTING if !ARCH_POSIX
+    imply BT_SETTINGS
+    imply SETTING
+    imply BIRDSONG_BATTERY
+    imply BIRDSONG_BAS_REPORTING
+    default y
 
 if BIRDSONG_BLE
 
@@ -315,7 +323,7 @@ config BIRDSONG_KEYMAP_LAYER_REORDERING
 config BIRDSONG_KEYMAP_SETTINGS_STORAGE
     bool "Settings Save/Load"
     depends on SETTINGS
-    depends on ZMK_BEHAVIOR_LOCAL_IDS
+    depends on BIRDSONG_BEHAVIOR_LOCAL_IDS
 
 if BIRDSONG_KEYMAP_SETTINGS_STORAGE
 
@@ -411,30 +419,6 @@ endif # BIRDSONG_RGB_UNDERGLOW
 menuconfig ZMK_BACKLIGHT
     bool "LED backlight"
     select LED
-
-if ZMK_BACKLIGHT
-
-config ZMK_BACKLIGHT_BRT_STEP
-    int "Brightness step in percent"
-    range 1 100
-    default 10
-
-config ZMK_BACKLIGHT_BRT_START
-    int "Default brightness in percent"
-    range 1 100
-    default 40
-
-config ZMK_BACKLIGHT_ON_START
-    bool "Default backlight state"
-    default y
-
-config ZMK_BACKLIGHT_AUTO_OFF_IDLE
-    bool "Turn off backlight when keyboard goes into idle state"
-
-config ZMK_BACKLIGHT_AUTO_OFF_USB
-    bool "Turn off backlight when USB is disconnected"
-
-endif # ZMK_BACKLIGHT
 
 endmenu # Display/LED Options
 

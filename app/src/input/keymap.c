@@ -920,7 +920,7 @@ static int keymap_handle_set(const char *name, size_t len, settings_read_cb read
         }
 
         skji_birdsong_keymap[layer][key_position] = (struct birdsong_behavior_binding){
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_LOCAL_IDS_IN_BINDINGS)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_IDS_IN_BINDINGS)
             .local_id = binding_setting.behavior_local_id,
 #endif
             .behavior_dev = name,
@@ -949,7 +949,7 @@ static int keymap_handle_set(const char *name, size_t len, settings_read_cb read
 };
 
 static int keymap_handle_commit(void) {
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_LOCAL_IDS_IN_BINDINGS)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_IDS_IN_BINDINGS)
     for (int l = 0; l < BIRDSONG_KEYMAP_LAYERS_LEN; l++) {
         for (int p = 0; p < BIRDSONG_KEYMAP_LEN; p++) {
             struct birdsong_behavior_binding *binding = &skji_birdsong_keymap[l][p];

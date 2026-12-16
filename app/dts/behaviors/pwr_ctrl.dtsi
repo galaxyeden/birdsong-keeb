@@ -1,0 +1,42 @@
+/*
+ * birdsong keyboard power controls
+ * Copyright (c) 2026 the birdsong team
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+#include <dt-bindings/birdsong/pwr_ctrl.h>
+
+/ {
+    behaviors {
+        reboop: reboop {
+            compatible = "skji,birdsong-behavior-pwr-ctrl";
+            #binding-cells = <0>;
+            display-name = "reboop";
+        };
+
+        hw_reboop: hwreboop {
+            compatible = "skji,birdsong-behavior-pwr-ctrl";
+            #binding-cells = <0>;
+            display-name = "hardware reboop";
+        };
+
+        booploader: boop {
+            compatible = "skji,birdsong-behavior-pwr-ctrl";
+            #binding-cells = <0>;
+            display-name = "booploader";
+        };
+
+        poweroff: poweroff {
+            compatible = "skji,birdsong-behavior-pwr-ctrl";
+            #binding-cells = <0>;
+            display-name = "system off";
+        };
+
+        night: night {
+            compatible = "skji,birdsong-behavior-pwr-ctrl";
+            #binding-cells = <0>;
+            display-name = "ship mode";
+        };
+    };
+};

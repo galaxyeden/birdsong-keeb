@@ -1,4 +1,14 @@
+# Copyright (c) 2026 the birdsong project
+# SPDX-License-Identifier: EUPL-1.2
 
-target_sources_ifdef(CONFIG_ZMK_BOOTMODE_TO_MAGIC_VALUE_MAPPER app PRIVATE bootmode_to_magic_mapper.c)
-target_sources_ifdef(CONFIG_ZMK_DBL_TAP_BOOTLOADER app PRIVATE dbl_tap_bootloader.c)
-target_sources_ifdef(CONFIG_ZMK_BOOT_STM32_ENFORCE_NBOOT_SEL app PRIVATE stm32_enforce_nboot_sel.c)
+if(CONFIG_BIRDSONG_PRIMARY)
+    target_sources(app PRIVATE endpoints.c)
+    target_sources(app PRIVATE hid.c)
+    target_sources(app PRIVATE hid_listener.c)
+    target_sources_ifdef(CONFIG_BIRDSONG_HID_INDICATORS app PRIVATE hid_indicators.c)
+endif() # CONFIG_BIRDSONG_PRIMARY
+
+target_sources(app PRIVATE stdlib.c)
+
+target_sources_ifdef(CONFIG_BIRDSONG_LOW_PRI_WORK_Q app PRIVATE workqueue.c)
+target_sources_ifdef(CONFIG_BIRDSONG_WPM app PRIVATE src/wpm.c)

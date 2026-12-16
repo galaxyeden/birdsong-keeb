@@ -1,4 +1,13 @@
-cmake_minimum_required(VERSION 3.13.1)
+# birdsong keyboard firmware application
+# 
+# Based on ZMK, which was released under the MIT license
+# and can be found at https://github.com/zmkfirmware/zmk
+# ZMK is Copyright (c) The ZMK Contributors
+#
+# Copyright (c) 2026 the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
+
+cmake_minimum_required(VERSION 3.28.0)
 
 set(CONFIG_APPLICATION_DEFINED_SYSCALL true)
 
@@ -56,97 +65,16 @@ endif() # (CONFIG_SOC_FAMILY_NORDIC_NRF)
 zephyr_linker_sources(SECTIONS include/linker/zmk-behaviors.ld)
 zephyr_linker_sources(RODATA include/linker/zmk-events.ld)
 
-if(CONFIG_ZMK_BEHAVIOR_LOCAL_IDS)
+if(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_IDS)
   zephyr_linker_sources(DATA_SECTIONS include/linker/zmk-behavior-local-id-map.ld)
 endif()
 
 zephyr_syscall_header(${APPLICATION_SOURCE_DIR}/include/drivers/behavior.h)
 zephyr_syscall_header(${APPLICATION_SOURCE_DIR}/include/drivers/input_processor.h)
-zephyr_syscall_header(${APPLICATION_SOURCE_DIR}/include/drivers/ext_power.h)
 
 # Add your source file to the "app" target. This must come after
 # find_package(Zephyr) which defines the target.
 target_include_directories(app PRIVATE include)
 add_subdirectory("src")
-
-# target_sources_ifdef(CONFIG_BIRDSONG_INPUT_SIDEBAND_BEHAVIORS app PRIVATE src/input_sideband_behaviors.c)
-# target_sources(app PRIVATE src/matrix_transform.c)
-# target_sources(app PRIVATE src/physical_layouts.c)
-# target_sources(app PRIVATE src/sensors.c)
-# target_sources_ifdef(CONFIG_BIRDSONG_WPM app PRIVATE src/wpm.c)
-# target_sources(app PRIVATE src/event_manager.c)
-# target_sources_ifdef(CONFIG_ZMK_PM app PRIVATE src/pm.c)
-# target_sources_ifdef(CONFIG_BIRDSONG_EXT_POWER app PRIVATE src/ext_power_generic.c)
-# target_sources_ifdef(CONFIG_ZMK_GPIO_KEY_WAKEUP_TRIGGER app PRIVATE src/gpio_key_wakeup_trigger.c)
-# target_sources(app PRIVATE src/events/activity_state_changed.c)
-# target_sources(app PRIVATE src/events/position_state_changed.c)
-# target_sources(app PRIVATE src/events/sensor_event.c)
-# target_sources_ifdef(CONFIG_BIRDSONG_WPM app PRIVATE src/events/wpm_state_changed.c)
-# target_sources_ifdef(CONFIG_USB_DEVICE_STACK_NEXT app PRIVATE src/events/usb_conn_state_changed.c)
-# target_sources(app PRIVATE src/behaviors/behavior_reset.c)
-# target_sources_ifdef(CONFIG_BIRDSONG_EXT_POWER app PRIVATE src/behaviors/behavior_ext_power.c)
-# target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_SOFT_OFF app PRIVATE src/behaviors/behavior_soft_off.c)
-# add_subdirectory_ifdef(CONFIG_BIRDSONG_MOUSEY src/pointing/)
-# if ((NOT CONFIG_BIRDSONG_SPLIT) OR CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL)
-#   target_sources(app PRIVATE src/hid.c)
-#   target_sources(app PRIVATE src/behaviors/behavior_key_press.c)
-#   target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_KEY_TOGGLE app PRIVATE src/behaviors/behavior_key_toggle.c)
-#   target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_HOLD_TAP app PRIVATE src/behaviors/behavior_hold_tap.c)
-#   target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_STICKY_KEY app PRIVATE src/behaviors/behavior_sticky_key.c)
-#   target_sources(app PRIVATE src/behaviors/behavior_caps_word.c)
-#   target_sources(app PRIVATE src/behaviors/behavior_key_repeat.c)
-#   target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_MACRO app PRIVATE src/behaviors/behavior_macro.c)
-#   target_sources(app PRIVATE src/behaviors/behavior_momentary_layer.c)
-#   target_sources(app PRIVATE src/behaviors/behavior_mod_morph.c)
-#   target_sources(app PRIVATE src/behaviors/behavior_outputs.c)
-#   target_sources(app PRIVATE src/behaviors/behavior_toggle_layer.c)
-#   target_sources(app PRIVATE src/behaviors/behavior_to_layer.c)
-#   target_sources(app PRIVATE src/behaviors/behavior_transparent.c)
-#   target_sources(app PRIVATE src/behaviors/behavior_none.c)
-#   target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_SENSOR_ROTATE app PRIVATE src/behaviors/behavior_sensor_rotate.c)
-#   target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_SENSOR_ROTATE_VAR app PRIVATE src/behaviors/behavior_sensor_rotate_var.c)
-#   target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_SENSOR_ROTATE_COMMON app PRIVATE src/behaviors/behavior_sensor_rotate_common.c)
-#   target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_MOUSE_KEY_PRESS app PRIVATE src/behaviors/behavior_mouse_key_press.c)
-#   target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_INPUT_TWO_AXIS app PRIVATE src/behaviors/behavior_input_two_axis.c)
-#   target_sources(app PRIVATE src/combo.c)
-#   target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_TAP_DANCE app PRIVATE src/behaviors/behavior_tap_dance.c)
-#   target_sources(app PRIVATE src/behavior_queue.c)
-#   target_sources(app PRIVATE src/conditional_layer.c)
-#   target_sources(app PRIVATE src/endpoints.c)
-#   target_sources(app PRIVATE src/events/endpoint_changed.c)
-#   target_sources(app PRIVATE src/hid_listener.c)
-#   target_sources(app PRIVATE src/keymap.c)
-#   target_sources(app PRIVATE src/events/layer_state_changed.c)
-#   target_sources(app PRIVATE src/events/modifiers_state_changed.c)
-#   target_sources(app PRIVATE src/events/keycode_state_changed.c)
-#   target_sources_ifdef(CONFIG_BIRDSONG_HID_INDICATORS app PRIVATE src/hid_indicators.c)
-
-#   if (CONFIG_BIRDSONG_BLE)
-#     target_sources(app PRIVATE src/events/ble_active_profile_changed.c)
-#     target_sources(app PRIVATE src/behaviors/behavior_bt.c)
-#     target_sources(app PRIVATE src/ble/ble.c)
-#     target_sources(app PRIVATE src/ble/ble_hid.c)
-#     target_sources_ifdef(CONFIG_BIRDSONG_BLE_NRF53_NET_WATCHDOG app PRIVATE src/ble/ble_nrf53_watchdog.c)
-#   endif()
-# endif()
-
-# target_sources_ifdef(CONFIG_BIRDSONG_RGB_UNDERGLOW app PRIVATE src/behaviors/behavior_rgb_underglow.c)
-# target_sources_ifdef(CONFIG_ZMK_BACKLIGHT app PRIVATE src/behaviors/behavior_backlight.c)
-
-# target_sources_ifdef(CONFIG_BIRDSONG_HID_INDICATORS app PRIVATE src/events/hid_indicators_changed.c)
-# add_subdirectory_ifdef(CONFIG_BIRDSONG_HID_INDICATORS src/indicators)
-
-# target_sources_ifdef(CONFIG_BIRDSONG_SPLIT app PRIVATE src/events/split_peripheral_status_changed.c)
-# add_subdirectory_ifdef(CONFIG_BIRDSONG_SPLIT src/split)
-
-# target_sources_ifdef(CONFIG_USB_DEVICE_STACK_NEXT app PRIVATE src/usb/usb.c)
-# target_sources_ifdef(CONFIG_BIRDSONG_USB app PRIVATE src/usb/usb_hid.c)
-# target_sources_ifdef(CONFIG_BIRDSONG_RGB_UNDERGLOW app PRIVATE src/rgb_underglow.c)
-# target_sources_ifdef(CONFIG_ZMK_BACKLIGHT app PRIVATE src/backlight.c)
-# target_sources_ifdef(CONFIG_BIRDSONG_LOW_PRI_WORK_Q app PRIVATE src/workqueue.c)
-# target_sources(app PRIVATE src/main.c)
-
-add_subdirectory(src/display/)
-add_subdirectory_ifdef(CONFIG_SETTINGS src/settings/)
 
 zephyr_cc_option(-Wfatal-errors)

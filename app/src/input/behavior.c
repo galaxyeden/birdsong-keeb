@@ -16,7 +16,7 @@
 #include <zephyr/sys/util_macro.h>
 #include <string.h>
 
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_LOCAL_IDS) &&                                                   \
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_IDS) &&                                                   \
     IS_ENABLED(CONFIG_ZMK_BEHAVIOR_LOCAL_ID_TYPE_SETTINGS_TABLE)
 
 #include <zephyr/settings/settings.h>
@@ -267,7 +267,7 @@ int zmk_behavior_validate_binding(const struct birdsong_behavior_binding *bindin
 #endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
 }
 
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_LOCAL_IDS)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_IDS)
 
 zmk_behavior_local_id_t zmk_behavior_get_local_id(const char *name) {
     if (!name) {

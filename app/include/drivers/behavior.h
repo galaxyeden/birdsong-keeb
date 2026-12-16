@@ -108,14 +108,14 @@ struct zmk_behavior_ref {
     const struct zmk_behavior_metadata metadata;
 };
 
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_LOCAL_IDS)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_IDS)
 
 struct zmk_behavior_local_id_map {
     const struct device *device;
     zmk_behavior_local_id_t local_id;
 };
 
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_LOCAL_IDS)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_IDS)
 
 #define ZMK_BEHAVIOR_REF_DT_NAME(node_id) _CONCAT(zmk_behavior_, DEVICE_DT_NAME_GET(node_id))
 
@@ -147,7 +147,7 @@ struct zmk_behavior_local_id_map {
 #define ZMK_BEHAVIOR_REF_DEFINE(name, node_id, _dev)                                               \
     static const STRUCT_SECTION_ITERABLE(zmk_behavior_ref, name) =                                 \
         ZMK_BEHAVIOR_REF_INITIALIZER(node_id, _dev);                                               \
-    COND_CODE_1(IS_ENABLED(CONFIG_ZMK_BEHAVIOR_LOCAL_IDS),                                         \
+    COND_CODE_1(IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_IDS),                                         \
                 (static const STRUCT_SECTION_ITERABLE(zmk_behavior_local_id_map,                   \
                                                       _CONCAT(_zmk_behavior_local_id_map, name)) = \
                      ZMK_BEHAVIOR_LOCAL_ID_MAP_INITIALIZER(node_id, _dev)),                        \
