@@ -186,20 +186,6 @@ void birdsong_reboop_handler(struct k_work* work) {
     #endif  // CHARGER_IS_BQ25186
 };
 
-void birdsong_booploader_handler(struct k_work* work) {
-    int ret;
-    ret = bootmode_set(BOOT_MODE_TYPE_BOOTLOADER);
-    if (ret != 0) {
-        LOG_ERR("failed to set bootloader retention mode, err %d", ret);
-    } else {
-        sys_reboot(SYS_REBOOT_WARM);
-    };
-};
-
-K_WORK_DEFINE(birdsong_eepy_work, birdsong_eepy_handler);
-K_WORK_DEFINE(birdsong_morning_work, birdsong_morning_handler);
-K_WORK_DEFINE(birdsong_reboop_work, birdsong_reboop_handler);
-K_WORK_DEFINE(birdsong_booploader_work, birdsong_booploader_handler);
 
 int mv_to_lion_percent(int mv) {
     // Simple approximation of a battery fully charged at 4.14V and empty at 3V

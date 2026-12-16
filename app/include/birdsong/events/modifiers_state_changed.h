@@ -10,9 +10,9 @@
 #include <birdsong/keys.h>
 #include <birdsong/events/event_manager.h>
 
-struct zmk_modifiers_state_changed {
+struct birdsong_modifiers_state_changed {
     birds_mod_flags_t modifiers;
     bool state;
 };
 
-BIRDSONG_EVENT_DECLARE(zmk_modifiers_state_changed);
+BIRDSONG_EVENT_DECLARE(birdsong_modifiers_state_changed);

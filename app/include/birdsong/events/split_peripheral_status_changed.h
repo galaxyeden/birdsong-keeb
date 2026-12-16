@@ -9,8 +9,8 @@
 #include <zephyr/kernel.h>
 #include <birdsong/events/event_manager.h>
 
-struct zmk_split_peripheral_status_changed {
+struct birdsong_split_peripheral_status_changed {
     bool connected;
 };
 
-BIRDSONG_EVENT_DECLARE(zmk_split_peripheral_status_changed);
+BIRDSONG_EVENT_DECLARE(birdsong_split_peripheral_status_changed);

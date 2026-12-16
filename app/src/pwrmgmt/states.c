@@ -1,0 +1,141 @@
+/*
+ * Copyright (c) 2026 the birdsong team
+ * birdsong power management states for stm32wba
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+#include <birdsong/birdsong.h>
+#include <birdsong/pwrmgmt/states.c>
+
+#include <zephyr/retention/bootmode.h>
+#include <zephyr/retention/retention.h>
+#include <zephyr/sys/reboot.h>
+
+extern struct k_sem birdsong_settings_sem; 
+
+void birdsong_state_fast_handler(struct k_work* work) {
+};
+
+void birdsong_state_balanced_handler(struct k_work* work) {
+};
+
+void birdsong_state_slow_handler(struct k_work* work) {
+};
+
+void birdsong_state_sleep_handler(struct k_work* work) {
+};
+
+void birdsong_state_off_handler(struct k_work* work) {
+#if IS_ENABLED(CONFIG_BIRDSONG_SETTINGS)
+    if (k_sem_take(&birdsong_settings_sem, K_MSEC(SETTINGS_ACQ_LOCK_WAIT_MSEC)) == 0) {
+        LOG_INF("settings semaphore acquired, shutting down now")
+    } else {
+        LOG_WARN("settings semaphore acq failed, shutting down anyway");
+    };
+#endif // IS_ENABLED(CONFIG_BIRDSONG_SETTINGS)
+};
+
+void birdsong_state_reboop_handler(struct k_work* work) {
+#if IS_ENABLED(CONFIG_BIRDSONG_SETTINGS)
+    if (k_sem_take(&birdsong_settings_sem, K_MSEC(SETTINGS_ACQ_LOCK_WAIT_MSEC)) == 0) {
+        LOG_INF("settings semaphore acquired, rebooting now")
+    } else {
+        LOG_WARN("settings semaphore acq failed, rebooting anyway");
+    };
+#endif // IS_ENABLED(CONFIG_BIRDSONG_SETTINGS)
+    sys_reboot(SYS_REBOOT_DEFAULT);
+};
+
+#if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
+void birdsong_state_hw_reboop_handler(struct k_work* work) {
+    LOG_WARN("charger doesn't support hardware power cycle, sending reboot cmd")
+    sys_reboot(SYS_REBOOT_DEFAULT);
+    return;
+#if IS_ENABLED(CONFIG_BIRDSONG_SETTINGS)
+    if (k_sem_take(&birdsong_settings_sem, K_MSEC(SETTINGS_ACQ_LOCK_WAIT_MSEC)) == 0) {
+        LOG_INF("settings semaphore acquired, hw rebooting now")
+    } else {
+        LOG_WARN("settings semaphore acq failed, hw rebooting anyway");
+    };
+#endif // IS_ENABLED(CONFIG_BIRDSONG_SETTINGS)
+};
+#endif // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
+
+#if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
+void birdsong_state_booploader_handler(struct k_work* work) {
+    int ret = bootmode_set(BOOT_MODE_TYPE_BOOTLOADER);
+    if (ret < 0) {
+        LOG_ERR("failed to set bootloader retention mode, err %d", ret);
+    } else {
+        sys_reboot(SYS_REBOOT_WARM);
+    };
+};
+#endif // IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
+
+#if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_SHIP)
+void birdsong_state_ship_handler(struct k_work* work) {
+
+};
+#endif // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_SHIP)
+
+K_WORK_DEFINE(birdsong_state_fast_work, birdsong_state_fast_handler);
+K_WORK_DEFINE(birdsong_state_balanced_work, birdsong_state_balanced_handler);
+K_WORK_DEFINE(birdsong_state_slow_work, birdsong_state_slow_handler);
+K_WORK_DEFINE(birdsong_state_sleep_work, birdsong_state_sleep_handler);
+K_WORK_DEFINE(birdsong_state_off_work, birdsong_state_off_handler);
+K_WORK_DEFINE(birdsong_state_reboop_work, birdsong_state_reboop_handler);
+#if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
+K_WORK_DEFINE(birdsong_state_hw_reboop_work, birdsong_state_hw_reboop_handler);
+#endif // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
+#if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
+K_WORK_DEFINE(birdsong_state_booploader_work, birdsong_state_booploader_handler);
+#endif // IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
+#if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_SHIP)
+K_WORK_DEFINE(birdsong_state_ship_work, birdsong_state_ship_handler);
+#endif // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_SHIP)
+
+int set_birdsong_pwrmgmt_state(enum birdsong_power_state state) {
+    switch (state) {
+        case PWR_STATE_HIGH:
+            k_work_submit(&birsong_state_fast_work);
+            break;
+        case PWR_STATE_BALANCED:
+            k_work_submit(&birsong_state_balanced_work);
+            break;
+        case PWR_STATE_LOW:
+            k_work_submit(&birsong_state_slow_work);
+            break;
+        case PWR_STATE_SLEEP:
+            k_work_submit(&birsong_state_sleep_work);
+            break;
+        case PWR_STATE_OFF:
+            k_work_submit(&birdsong_state_off_work);
+            break;
+        case PWR_STATE_REBOOP:
+            k_work_submit(&birdsong_state_reboop_work);
+            break;
+        case PWR_STATE_HW_REBOOP:
+#if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
+            k_work_submit(&birdsong_state_hw_reboop_work);
+            break;
+#endif // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
+            LOG_WARN("charger doesn't support hardware power cycle, sending MCU reboot instead")
+            k_work_submit(&birdsong_state_reboop_work);
+            break;
+        case PWR_STATE_BOOPLOADER:
+#if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
+            k_work_submit(&birdsong_booploader_work);
+            break;
+#endif // IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
+            break;
+        case PWR_STATE_SHIP:
+#if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_SHIP)
+            k_work_submit(&birdsong_state_ship_work);
+#endif // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_SHIP)
+            break;
+        default:
+            return -ENOTSUP;
+    };
+    return 0;
+ };

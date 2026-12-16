@@ -32,6 +32,16 @@ config BIRDSONG_CHARGER_PG
     help
       hidden symbol to notify if charger supports birdsong power good reporting
 
+config BIRDSONG_CHARGER_PWR_CYCLE
+    bool
+    help
+      hidden symbol to notify if charger driver supports birdsong power cycle command 
+
+config BIRDSONG_CHARGER_SHIP
+    bool
+    help
+      hidden symbol to notify if charger driver supports birdsong charger ship mode command
+
 DT_CHOSEN_SKJI_BATTERY := skji,battery
 
 config BIRDSONG_BATTERY

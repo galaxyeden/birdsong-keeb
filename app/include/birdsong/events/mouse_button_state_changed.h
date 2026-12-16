@@ -11,16 +11,16 @@
 #include <birdsong/events/event_manager.h>
 #include <birdsong/pointing.h>
 
-struct zmk_mouse_button_state_changed {
+struct birdsong_mouse_button_state_changed {
     zmk_mouse_button_t buttons;
     bool state;
     int64_t timestamp;
 };
 
-BIRDSONG_EVENT_DECLARE(zmk_mouse_button_state_changed);
+BIRDSONG_EVENT_DECLARE(birdsong_mouse_button_state_changed);
 
-static inline int raise_zmk_mouse_button_state_changed_from_encoded(uint32_t encoded, bool pressed,
+static inline int raise_birdsong_mouse_button_state_changed_from_encoded(uint32_t encoded, bool pressed,
                                                                     int64_t timestamp) {
-    return raise_zmk_mouse_button_state_changed((struct zmk_mouse_button_state_changed){
+    return raise_birdsong_mouse_button_state_changed((struct birdsong_mouse_button_state_changed){
         .buttons = BIRDSONG_HID_USAGE_ID(encoded), .state = pressed, .timestamp = timestamp});
 }

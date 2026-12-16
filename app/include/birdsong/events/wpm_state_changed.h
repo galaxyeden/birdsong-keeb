@@ -10,8 +10,8 @@
 #include <birdsong/events/event_manager.h>
 #include <birdsong/wpm.h>
 
-struct zmk_wpm_state_changed {
+struct birdsong_wpm_state_changed {
     int state;
 };
 
-BIRDSONG_EVENT_DECLARE(zmk_wpm_state_changed);
+BIRDSONG_EVENT_DECLARE(birdsong_wpm_state_changed);
