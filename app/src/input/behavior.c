@@ -121,7 +121,7 @@ int zmk_behavior_invoke_binding(const struct birdsong_behavior_binding *src_bind
     return -ENOTSUP;
 }
 
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 int zmk_behavior_get_empty_param_metadata(const struct device *dev,
                                           struct behavior_parameter_metadata *metadata) {
@@ -129,9 +129,9 @@ int zmk_behavior_get_empty_param_metadata(const struct device *dev,
     return 0;
 }
 
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 static int validate_hid_usage(uint16_t usage_page, uint16_t usage_id) {
     LOG_DBG("Validate usage %d in page %d", usage_id, usage_page);
     switch (usage_page) {
@@ -243,10 +243,10 @@ int zmk_behavior_check_params_match_metadata(const struct behavior_parameter_met
     return -EINVAL;
 }
 
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 int zmk_behavior_validate_binding(const struct birdsong_behavior_binding *binding) {
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
     const struct device *behavior = zmk_behavior_get_binding(binding->behavior_dev);
 
     if (!behavior) {
@@ -264,7 +264,7 @@ int zmk_behavior_validate_binding(const struct birdsong_behavior_binding *bindin
     return zmk_behavior_check_params_match_metadata(&metadata, binding->param1, binding->param2);
 #else
     return 0;
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 }
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_IDS)

@@ -3,7 +3,7 @@
 
 description: Input Processor for transforming values in various ways
 
-compatible: "zmk,input-processor-transform"
+compatible: "skji,birdsong-input-processor-transform"
 
 include: ip_one_param.yaml
 

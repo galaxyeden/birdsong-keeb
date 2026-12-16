@@ -6,7 +6,7 @@ description: |
   since no keymap processing occurs when using them. Primarily, that means avoiding
   using tap-holds, sticky keys, etc. as sideband behaviors.
 
-compatible: "zmk,input-sideband-behaviors"
+compatible: "skji,birdsong-input-sideband-behaviors"
 
 include: base.yaml
 

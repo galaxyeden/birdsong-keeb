@@ -3,7 +3,7 @@
 
 description: Input Processor for scaling values
 
-compatible: "zmk,input-processor-scaler"
+compatible: "skji,birdsong-input-processor-scaler"
 
 include: ip_two_param.yaml
 

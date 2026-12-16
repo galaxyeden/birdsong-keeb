@@ -34,9 +34,9 @@ struct behavior_macro_trigger_state {
 struct behavior_macro_state {
     struct behavior_macro_trigger_state release_state;
 
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
     struct behavior_parameter_metadata_set set;
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
     uint32_t press_bindings_count;
 };
@@ -202,7 +202,7 @@ static int on_macro_binding_pressed(struct birdsong_behavior_binding *binding,
 
     queue_macro(&event, cfg->bindings, trigger_state, binding);
 
-    return ZMK_BEHAVIOR_OPAQUE;
+    return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
 static int on_macro_binding_released(struct birdsong_behavior_binding *binding,
@@ -213,10 +213,10 @@ static int on_macro_binding_released(struct birdsong_behavior_binding *binding,
 
     queue_macro(&event, cfg->bindings, state->release_state, binding);
 
-    return ZMK_BEHAVIOR_OPAQUE;
+    return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 static void assign_values_to_set(enum param_source param_source,
                                  struct behavior_parameter_metadata_set *set,
@@ -302,14 +302,14 @@ static int get_macro_parameter_metadata(const struct device *macro,
     return 0;
 }
 
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 static const struct behavior_driver_api behavior_macro_driver_api = {
     .binding_pressed = on_macro_binding_pressed,
     .binding_released = on_macro_binding_released,
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
     .get_parameter_metadata = get_macro_parameter_metadata,
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 
 #define TRANSFORMED_BEHAVIORS(n)                                                                   \

@@ -6,7 +6,7 @@
 description: |
   The physical attributes of a key, including size, location, and rotation
 
-compatible: "zmk,key-physical-attrs"
+compatible: "skji,birdsong-key-physical-attrs"
 
 properties:
   "#key-cells":

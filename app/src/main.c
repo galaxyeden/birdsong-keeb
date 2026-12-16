@@ -4,7 +4,7 @@
  *
  * Based on ZMK, which was released under the MIT license
  * and can be found at https://github.com/zmkfirmware/zmk
- * and is Copyright (c) The ZMK Contributors
+ * ZMK is Copyright (c) The ZMK Contributors
  *
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -17,7 +17,7 @@
 #include <zephyr/logging/log.h>
 LOG_MODULE_REGISTER(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-#if IS_ENABLED(CONFIG_ZMK_DISPLAY)
+#if IS_ENABLED(CONFIG_BIRDSONG_DISPLAY)
 
 #include <birdsong/display.h>
 #include <lvgl.h>

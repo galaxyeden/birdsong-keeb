@@ -3,6 +3,6 @@
 
 description: Set Macro To Release Mode
 
-compatible: "zmk,macro-control-mode-release"
+compatible: "skji,birdsong-macro-control-mode-release"
 
 include: zero_param.yaml

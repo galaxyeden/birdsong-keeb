@@ -806,7 +806,7 @@ int birdsong_keymap_sensor_event(uint8_t sensor_index,
 
         ret = behavior_sensor_keymap_binding_process(binding, event, mode);
 
-        if (ret == ZMK_BEHAVIOR_OPAQUE) {
+        if (ret == BIRDSONG_BEHAVIOR_OPAQUE) {
             LOG_DBG("sensor event processing complete, behavior response was opaque");
             opaque_response = true;
         } else if (ret < 0) {

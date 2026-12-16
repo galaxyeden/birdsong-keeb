@@ -3,6 +3,6 @@
 
 description: Set Macro Wait Duration
 
-compatible: "zmk,macro-control-wait-time"
+compatible: "skji,birdsong-macro-control-wait-time"
 
 include: one_param.yaml

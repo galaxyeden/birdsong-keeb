@@ -100,5 +100,5 @@ int zmk_behavior_sensor_rotate_common_process(struct birdsong_behavior_binding *
         birdsong_behavior_queue_add(&event, triggered_binding, false, 0);
     }
 
-    return ZMK_BEHAVIOR_OPAQUE;
+    return BIRDSONG_BEHAVIOR_OPAQUE;
 }

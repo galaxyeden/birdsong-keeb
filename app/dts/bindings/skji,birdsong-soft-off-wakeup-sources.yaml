@@ -5,7 +5,7 @@ description: |
   Description of all possible wakeup-sources from a forced
   soft-off state.
 
-compatible: "zmk,soft-off-wakeup-sources"
+compatible: "skji,birdsong-soft-off-wakeup-sources"
 
 properties:
   wakeup-sources:

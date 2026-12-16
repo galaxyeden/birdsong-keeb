@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_conditional_layers
+#define DT_DRV_COMPAT skji_birdsong_conditional_layers
 
 #include <stdint.h>
 #include <zephyr/kernel.h>

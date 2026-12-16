@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_behavior_caps_word
+#define DT_DRV_COMPAT skji_birdsong_behavior_caps_word
 
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
@@ -63,20 +63,20 @@ static int on_caps_word_binding_pressed(struct birdsong_behavior_binding *bindin
         activate_caps_word(dev);
     }
 
-    return ZMK_BEHAVIOR_OPAQUE;
+    return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
 static int on_caps_word_binding_released(struct birdsong_behavior_binding *binding,
                                          struct birdsong_behavior_binding_event event) {
-    return ZMK_BEHAVIOR_OPAQUE;
+    return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
 static const struct behavior_driver_api behavior_caps_word_driver_api = {
     .binding_pressed = on_caps_word_binding_pressed,
     .binding_released = on_caps_word_binding_released,
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
     .get_parameter_metadata = zmk_behavior_get_empty_param_metadata,
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 
 static int caps_word_keycode_state_changed_listener(const birdsong_event_t *eh);

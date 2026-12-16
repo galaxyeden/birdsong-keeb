@@ -3,7 +3,7 @@
 
 description: Input Processor for temporarily enabling a layer after input events
 
-compatible: "zmk,input-processor-temp-layer"
+compatible: "skji,birdsong-input-processor-temp-layer"
 
 include: ip_two_param.yaml
 

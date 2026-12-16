@@ -34,7 +34,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #include "wired.h"
 
-#define DT_DRV_COMPAT zmk_wired_split
+#define DT_DRV_COMPAT skji_birdsong_wired_split
 
 #define IS_HALF_DUPLEX_MODE                                                                        \
     (DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT) && DT_INST_PROP_OR(0, half_duplex, false))

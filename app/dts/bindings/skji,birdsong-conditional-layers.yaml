@@ -3,7 +3,7 @@
 
 description: Conditional layers allow layer combinations to trigger additional layers
 
-compatible: "zmk,conditional-layers"
+compatible: "skji,birdsong-conditional-layers"
 
 child-binding:
   description: "Single conditional layer that activates then-layer when if-layers are active"

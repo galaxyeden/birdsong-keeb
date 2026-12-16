@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_behavior_bluetooth
+#define DT_DRV_COMPAT skji_birdsong_behavior_bluetooth
 
 #include <zephyr/device.h>
 #include <zephyr/bluetooth/conn.h>
@@ -20,7 +20,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 static const struct behavior_parameter_value_metadata no_arg_values[] = {
     {
@@ -86,7 +86,7 @@ static const struct behavior_parameter_metadata metadata = {
     .sets = metadata_sets,
 };
 
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 static int on_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
                                      struct birdsong_behavior_binding_event event) {
@@ -114,15 +114,15 @@ static int on_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
 
 static int on_keymap_binding_released(struct birdsong_behavior_binding *binding,
                                       struct birdsong_behavior_binding_event event) {
-    return ZMK_BEHAVIOR_OPAQUE;
+    return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
 static const struct behavior_driver_api behavior_bt_driver_api = {
     .binding_pressed = on_keymap_binding_pressed,
     .binding_released = on_keymap_binding_released,
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
     .parameter_metadata = &metadata,
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 
 BEHAVIOR_DT_INST_DEFINE(0, NULL, NULL, NULL, NULL, POST_KERNEL, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT,

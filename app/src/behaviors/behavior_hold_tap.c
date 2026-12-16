@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_behavior_hold_tap
+#define DT_DRV_COMPAT skji_birdsong_behavior_hold_tap
 
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
@@ -67,9 +67,9 @@ struct behavior_hold_tap_config {
 };
 
 struct behavior_hold_tap_data {
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
     struct behavior_parameter_metadata_set set;
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 
 // this data is specific for each hold-tap
@@ -610,7 +610,7 @@ static int on_hold_tap_binding_pressed(struct birdsong_behavior_binding *binding
     if (undecided_hold_tap != NULL) {
         LOG_DBG("ERROR another hold-tap behavior is undecided.");
         // if this happens, make sure the behavior events occur AFTER other position events.
-        return ZMK_BEHAVIOR_OPAQUE;
+        return BIRDSONG_BEHAVIOR_OPAQUE;
     }
 
     struct active_hold_tap *hold_tap =
@@ -619,7 +619,7 @@ static int on_hold_tap_binding_pressed(struct birdsong_behavior_binding *binding
     if (hold_tap == NULL) {
         LOG_ERR("unable to store hold-tap info, did you press more than %d hold-taps?",
                 ZMK_BHV_HOLD_TAP_MAX_HELD);
-        return ZMK_BEHAVIOR_OPAQUE;
+        return BIRDSONG_BEHAVIOR_OPAQUE;
     }
 
     LOG_DBG("%d new undecided hold_tap", event.position);
@@ -636,7 +636,7 @@ static int on_hold_tap_binding_pressed(struct birdsong_behavior_binding *binding
     int32_t tapping_term_ms_left = (hold_tap->timestamp + cfg->tapping_term_ms) - k_uptime_get();
     k_work_schedule(&hold_tap->work, K_MSEC(tapping_term_ms_left));
 
-    return ZMK_BEHAVIOR_OPAQUE;
+    return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
 static int on_hold_tap_binding_released(struct birdsong_behavior_binding *binding,
@@ -644,7 +644,7 @@ static int on_hold_tap_binding_released(struct birdsong_behavior_binding *bindin
     struct active_hold_tap *hold_tap = find_hold_tap(event.position);
     if (hold_tap == NULL) {
         LOG_ERR("ACTIVE_HOLD_TAP_CLEANED_UP_TOO_EARLY");
-        return ZMK_BEHAVIOR_OPAQUE;
+        return BIRDSONG_BEHAVIOR_OPAQUE;
     }
 
     // If these events were queued, the timer event may be queued too late or not at all.
@@ -672,10 +672,10 @@ static int on_hold_tap_binding_released(struct birdsong_behavior_binding *bindin
         clear_hold_tap(hold_tap);
     }
 
-    return ZMK_BEHAVIOR_OPAQUE;
+    return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 static int hold_tap_parameter_metadata(const struct device *hold_tap,
                                        struct behavior_parameter_metadata *param_metadata) {
     const struct behavior_hold_tap_config *cfg = hold_tap->config;
@@ -713,14 +713,14 @@ static int hold_tap_parameter_metadata(const struct device *hold_tap,
     return 0;
 }
 
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 static const struct behavior_driver_api behavior_hold_tap_driver_api = {
     .binding_pressed = on_hold_tap_binding_pressed,
     .binding_released = on_hold_tap_binding_released,
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
     .get_parameter_metadata = hold_tap_parameter_metadata,
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 
 static int position_state_changed_listener(const birdsong_event_t *eh) {

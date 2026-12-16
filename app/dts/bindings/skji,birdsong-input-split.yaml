@@ -3,7 +3,7 @@
 
 include: [base.yaml]
 
-compatible: "zmk,input-split"
+compatible: "skji,birdsong-input-split"
 
 description: Device to wire up an input device for split use.
 

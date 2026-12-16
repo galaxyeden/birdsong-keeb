@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_behavior_key_toggle
+#define DT_DRV_COMPAT skji_birdsong_behavior_key_toggle
 
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
@@ -49,10 +49,10 @@ static int on_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
 
 static int on_keymap_binding_released(struct birdsong_behavior_binding *binding,
                                       struct birdsong_behavior_binding_event event) {
-    return ZMK_BEHAVIOR_OPAQUE;
+    return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 static const struct behavior_parameter_value_metadata param_values[] = {
     {
@@ -76,9 +76,9 @@ static const struct behavior_parameter_metadata metadata = {
 static const struct behavior_driver_api behavior_key_toggle_driver_api = {
     .binding_pressed = on_keymap_binding_pressed,
     .binding_released = on_keymap_binding_released,
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
     .parameter_metadata = &metadata,
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 
 #define KT_INST(n)                                                                                 \

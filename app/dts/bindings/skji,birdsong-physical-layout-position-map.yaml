@@ -6,7 +6,7 @@
 description: |
   Describes how to correlate equivalent keys between layouts that don't have the exact same X,Y location.
 
-compatible: "zmk,physical-layout-position-map"
+compatible: "skji,birdsong-physical-layout-position-map"
 
 properties:
   complete:

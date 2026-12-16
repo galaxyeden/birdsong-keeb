@@ -1,7 +1,7 @@
 # Copyright (c) 2023 The ZMK Contributors
 # SPDX-License-Identifier: MIT
 
-config ZMK_BEHAVIOR_METADATA
+config BIRDSONG_BEHAVIOR_METADATA
     bool "Metadata"
     help
       Enabling this option adds APIs for documenting and fetching

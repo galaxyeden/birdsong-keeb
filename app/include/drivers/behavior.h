@@ -70,10 +70,10 @@ typedef int (*behavior_sensor_keymap_binding_accept_data_callback_t)(
     struct birdsong_behavior_binding *binding, struct birdsong_behavior_binding_event event,
     const struct zmk_sensor_config *sensor_config, size_t channel_data_size,
     const struct zmk_sensor_channel_data channel_data[channel_data_size]);
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 typedef int (*behavior_get_parameter_metadata_t)(
     const struct device *behavior, struct behavior_parameter_metadata *param_metadata);
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 enum behavior_locality {
     BEHAVIOR_LOCALITY_CENTRAL,
@@ -88,19 +88,19 @@ __subsystem struct behavior_driver_api {
     behavior_keymap_binding_callback_t binding_released;
     behavior_sensor_keymap_binding_accept_data_callback_t sensor_binding_accept_data;
     behavior_sensor_keymap_binding_process_callback_t sensor_binding_process;
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
     behavior_get_parameter_metadata_t get_parameter_metadata;
     const struct behavior_parameter_metadata *parameter_metadata;
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 /**
  * @endcond
  */
 
 struct zmk_behavior_metadata {
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
     const char *display_name;
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 
 struct zmk_behavior_ref {
@@ -119,24 +119,24 @@ struct zmk_behavior_local_id_map {
 
 #define ZMK_BEHAVIOR_REF_DT_NAME(node_id) _CONCAT(zmk_behavior_, DEVICE_DT_NAME_GET(node_id))
 
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
-#define ZMK_BEHAVIOR_METADATA_INITIALIZER(node_id)                                                 \
+#define BIRDSONG_BEHAVIOR_METADATA_INITIALIZER(node_id)                                                 \
     {                                                                                              \
         .display_name = DT_PROP_OR(node_id, display_name, DEVICE_DT_NAME(node_id)),                \
     }
 
 #else
 
-#define ZMK_BEHAVIOR_METADATA_INITIALIZER(node_id)                                                 \
+#define BIRDSONG_BEHAVIOR_METADATA_INITIALIZER(node_id)                                                 \
     {}
 
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 #define ZMK_BEHAVIOR_REF_INITIALIZER(node_id, _dev)                                                \
     {                                                                                              \
         .device = _dev,                                                                            \
-        .metadata = ZMK_BEHAVIOR_METADATA_INITIALIZER(node_id),                                    \
+        .metadata = BIRDSONG_BEHAVIOR_METADATA_INITIALIZER(node_id),                                    \
     }
 
 #define ZMK_BEHAVIOR_LOCAL_ID_MAP_INITIALIZER(node_id, _dev)                                       \
@@ -193,7 +193,7 @@ struct zmk_behavior_local_id_map {
  */
 int zmk_behavior_validate_binding(const struct birdsong_behavior_binding *binding);
 
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 int zmk_behavior_get_empty_param_metadata(const struct device *dev,
                                           struct behavior_parameter_metadata *metadata);
@@ -225,7 +225,7 @@ int zmk_behavior_check_params_match_metadata(const struct behavior_parameter_met
 int zmk_behavior_validate_param_values(const struct behavior_parameter_value_metadata *values,
                                        size_t values_len, uint32_t param);
 
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 /**
  * Syscall wrapper for zmk_behavior_get_binding().
@@ -258,7 +258,7 @@ static inline int z_impl_behavior_keymap_binding_convert_central_state_dependent
     return api->binding_convert_central_state_dependent_params(binding, event);
 }
 
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 /**
  * @brief Determine where the behavior should be run
@@ -290,7 +290,7 @@ z_impl_behavior_get_parameter_metadata(const struct device *behavior,
     return 0;
 }
 
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 /**
  * @brief Determine where the behavior should be run

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_input_listener
+#define DT_DRV_COMPAT skji_birdsong_input_listener
 
 #include <zephyr/sys/util_macro.h>
 #include <zephyr/device.h>

@@ -8,7 +8,7 @@
 
 #include <zephyr/device.h>
 
-#define ZMK_BEHAVIOR_OPAQUE 0
+#define BIRDSONG_BEHAVIOR_OPAQUE 0
 #define ZMK_BEHAVIOR_TRANSPARENT 1
 
 typedef uint16_t zmk_behavior_local_id_t;

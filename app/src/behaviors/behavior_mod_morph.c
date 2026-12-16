@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_behavior_mod_morph
+#define DT_DRV_COMPAT skji_birdsong_behavior_mod_morph
 
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
@@ -75,9 +75,9 @@ static int on_mod_morph_binding_released(struct birdsong_behavior_binding *bindi
 static const struct behavior_driver_api behavior_mod_morph_driver_api = {
     .binding_pressed = on_mod_morph_binding_pressed,
     .binding_released = on_mod_morph_binding_released,
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
     .get_parameter_metadata = zmk_behavior_get_empty_param_metadata,
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 
 #define _TRANSFORM_ENTRY(idx, node)                                                                \

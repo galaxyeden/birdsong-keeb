@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_indicator_leds
+#define DT_DRV_COMPAT skji_birdsong_indicator_leds
 
 #include <errno.h>
 #include <zephyr/device.h>

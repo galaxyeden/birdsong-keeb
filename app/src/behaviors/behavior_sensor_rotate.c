@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_behavior_sensor_rotate
+#define DT_DRV_COMPAT skji_birdsong_behavior_sensor_rotate
 
 #include <zephyr/device.h>
 

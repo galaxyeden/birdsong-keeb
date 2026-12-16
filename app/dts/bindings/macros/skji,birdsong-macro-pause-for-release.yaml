@@ -3,6 +3,6 @@
 
 description: Macro Pause Until Release Marker
 
-compatible: "zmk,macro-pause-for-release"
+compatible: "skji,birdsong-macro-pause-for-release"
 
 include: zero_param.yaml

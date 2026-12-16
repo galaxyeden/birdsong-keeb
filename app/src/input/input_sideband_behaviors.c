@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_input_sideband_behaviors
+#define DT_DRV_COMPAT skji_birdsong_input_sideband_behaviors
 
 #include <zephyr/device.h>
 #include <drivers/behavior.h>

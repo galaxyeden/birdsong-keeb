@@ -3,6 +3,6 @@
 
 description: Set Macro To Press Mode
 
-compatible: "zmk,macro-control-mode-press"
+compatible: "skji,birdsong-macro-control-mode-press"
 
 include: zero_param.yaml

@@ -3,7 +3,7 @@
 
 description: Display the states of HID indicators using LEDs
 
-compatible: "zmk,indicator-leds"
+compatible: "skji,birdsong-indicator-leds"
 
 child-binding:
   properties:

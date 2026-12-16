@@ -24,6 +24,5 @@ if(CONFIG_BIRDSONG_PRIMARY)
     target_sources_ifdef(CONFIG_BIRDSONG_BEHAVIOR_TAP_DANCE app PRIVATE behavior_tap_dance.c)
 endif() # CONFIG_BIRDSONG_PRIMARY
 
-target_sources(app PRIVATE behavior_reset.c)
-target_sources_ifdef(CONFIG_BIRDSONG_EXT_POWER app PRIVATE behavior_ext_power.c)
+target_sources_ifdef(CONFIG_BIRDSONG_PWRMGMT app PRIVATE behavior_pwr_ctrl.c)
 target_sources_ifdef(CONFIG_BIRDSONG_RGB_UNDERGLOW app PRIVATE behavior_rgb_underglow.c)

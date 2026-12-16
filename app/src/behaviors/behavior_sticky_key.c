@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_behavior_sticky_key
+#define DT_DRV_COMPAT skji_birdsong_behavior_sticky_key
 
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
@@ -168,7 +168,7 @@ static int on_sticky_key_binding_pressed(struct birdsong_behavior_binding *bindi
     if (sticky_key == NULL) {
         LOG_ERR("unable to store sticky key, did you press more than %d sticky_key?",
                 ZMK_BHV_STICKY_KEY_MAX_HELD);
-        return ZMK_BEHAVIOR_OPAQUE;
+        return BIRDSONG_BEHAVIOR_OPAQUE;
     }
 
     LOG_DBG("%d new sticky_key", event.position);
@@ -176,7 +176,7 @@ static int on_sticky_key_binding_pressed(struct birdsong_behavior_binding *bindi
         // press the key now if it's not lazy
         press_sticky_key_behavior(sticky_key, event.timestamp);
     }
-    return ZMK_BEHAVIOR_OPAQUE;
+    return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
 static int on_sticky_key_binding_released(struct birdsong_behavior_binding *binding,
@@ -187,7 +187,7 @@ static int on_sticky_key_binding_released(struct birdsong_behavior_binding *bind
         find_sticky_key(event.position, cfg->behavior, binding->param1);
     if (sticky_key == NULL) {
         LOG_ERR("ACTIVE STICKY KEY CLEARED TOO EARLY");
-        return ZMK_BEHAVIOR_OPAQUE;
+        return BIRDSONG_BEHAVIOR_OPAQUE;
     }
 
     if (sticky_key->modified_key_usage_page != 0 && sticky_key->modified_key_keycode != 0) {
@@ -203,10 +203,10 @@ static int on_sticky_key_binding_released(struct birdsong_behavior_binding *bind
     if (ms_left > 0) {
         k_work_schedule(&sticky_key->release_timer, K_MSEC(ms_left));
     }
-    return ZMK_BEHAVIOR_OPAQUE;
+    return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 static int sticky_key_parameter_domains(const struct device *sk,
                                         struct behavior_parameter_metadata *param_metadata) {
@@ -234,14 +234,14 @@ static int sticky_key_parameter_domains(const struct device *sk,
     return 0;
 }
 
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 static const struct behavior_driver_api behavior_sticky_key_driver_api = {
     .binding_pressed = on_sticky_key_binding_pressed,
     .binding_released = on_sticky_key_binding_released,
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
     .get_parameter_metadata = sticky_key_parameter_domains,
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 
 static int sticky_key_keycode_state_changed_listener(const birdsong_event_t *eh);

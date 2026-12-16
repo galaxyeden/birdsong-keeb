@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_combos
+#define DT_DRV_COMPAT skji_birdsong_combos
 
 #include <zephyr/device.h>
 #include <zephyr/logging/log.h>

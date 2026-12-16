@@ -33,7 +33,7 @@
             display-name = "system off";
         };
 
-        night: night {
+        ship: ship {
             compatible = "skji,birdsong-behavior-pwr-ctrl";
             #binding-cells = <0>;
             display-name = "ship mode";

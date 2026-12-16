@@ -3,6 +3,6 @@
 
 description: Set Macro Tap Duration
 
-compatible: "zmk,macro-control-tap-time"
+compatible: "skji,birdsong-macro-control-tap-time"
 
 include: one_param.yaml

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_behavior_to_layer
+#define DT_DRV_COMPAT skji_birdsong_behavior_to_layer
 
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
@@ -26,16 +26,16 @@ static int to_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
     LOG_DBG("position %d layer %d", event.position, binding->param1);
     const struct behavior_to_config *cfg = zmk_behavior_get_binding(binding->behavior_dev)->config;
     birdsong_keymap_layer_to(binding->param1, cfg->locking);
-    return ZMK_BEHAVIOR_OPAQUE;
+    return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
 static int to_keymap_binding_released(struct birdsong_behavior_binding *binding,
                                       struct birdsong_behavior_binding_event event) {
     LOG_DBG("position %d layer %d", event.position, binding->param1);
-    return ZMK_BEHAVIOR_OPAQUE;
+    return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 static const struct behavior_parameter_value_metadata param_values[] = {
     {
@@ -59,9 +59,9 @@ static const struct behavior_parameter_metadata metadata = {
 static const struct behavior_driver_api behavior_to_driver_api = {
     .binding_pressed = to_keymap_binding_pressed,
     .binding_released = to_keymap_binding_released,
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
     .parameter_metadata = &metadata,
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 
 #define TO_INST(n)                                                                                 \

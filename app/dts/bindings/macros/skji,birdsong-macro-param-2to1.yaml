@@ -3,6 +3,6 @@
 
 description: Macro Parameter Two Substituted Into Next Binding's First Parameter
 
-compatible: "zmk,macro-param-2to1"
+compatible: "skji,birdsong-macro-param-2to1"
 
 include: zero_param.yaml

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_behavior_tap_dance
+#define DT_DRV_COMPAT skji_birdsong_behavior_tap_dance
 
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
@@ -145,7 +145,7 @@ static int on_tap_dance_binding_pressed(struct birdsong_behavior_binding *bindin
     if (tap_dance == NULL) {
         if (new_tap_dance(&event, cfg, &tap_dance) == -ENOMEM) {
             LOG_ERR("Unable to create new tap dance. Insufficient space in active_tap_dances[].");
-            return ZMK_BEHAVIOR_OPAQUE;
+            return BIRDSONG_BEHAVIOR_OPAQUE;
         }
         LOG_DBG("%d created new tap dance", event.position);
     }
@@ -163,7 +163,7 @@ static int on_tap_dance_binding_pressed(struct birdsong_behavior_binding *bindin
         return BIRDSONG_EV_EVENT_BUBBLE;
     }
     reset_timer(tap_dance, event);
-    return ZMK_BEHAVIOR_OPAQUE;
+    return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
 static int on_tap_dance_binding_released(struct birdsong_behavior_binding *binding,
@@ -172,13 +172,13 @@ static int on_tap_dance_binding_released(struct birdsong_behavior_binding *bindi
     struct active_tap_dance *tap_dance = find_tap_dance(event.position);
     if (tap_dance == NULL) {
         LOG_ERR("ACTIVE TAP DANCE CLEARED TOO EARLY");
-        return ZMK_BEHAVIOR_OPAQUE;
+        return BIRDSONG_BEHAVIOR_OPAQUE;
     }
     tap_dance->is_pressed = false;
     if (tap_dance->tap_dance_decided) {
         release_tap_dance_behavior(tap_dance, event.timestamp);
     }
-    return ZMK_BEHAVIOR_OPAQUE;
+    return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
 void behavior_tap_dance_timer_handler(struct k_work *item) {
@@ -202,9 +202,9 @@ void behavior_tap_dance_timer_handler(struct k_work *item) {
 static const struct behavior_driver_api behavior_tap_dance_driver_api = {
     .binding_pressed = on_tap_dance_binding_pressed,
     .binding_released = on_tap_dance_binding_released,
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
     .get_parameter_metadata = zmk_behavior_get_empty_param_metadata,
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 
 static int tap_dance_position_state_changed_listener(const birdsong_event_t *eh);

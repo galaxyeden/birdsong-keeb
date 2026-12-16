@@ -4,7 +4,7 @@
 description: |
   Complete specification of wired split connection
 
-compatible: "zmk,wired-split"
+compatible: "skji,birdsong-wired-split"
 
 properties:
   device:

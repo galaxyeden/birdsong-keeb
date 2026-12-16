@@ -3,6 +3,6 @@
 
 description: Set Macro To Tap Mode
 
-compatible: "zmk,macro-control-mode-tap"
+compatible: "skji,birdsong-macro-control-mode-tap"
 
 include: zero_param.yaml

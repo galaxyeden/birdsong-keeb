@@ -1,7 +1,7 @@
 description: |
   Defines a mapping from keymap logical positions to matrix physical positions
 
-compatible: "zmk,matrix-transform"
+compatible: "skji,birdsong-matrix-transform"
 
 properties:
   columns:

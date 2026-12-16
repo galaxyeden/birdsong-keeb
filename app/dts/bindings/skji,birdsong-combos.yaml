@@ -3,7 +3,7 @@
 
 description: Combos container
 
-compatible: "zmk,combos"
+compatible: "skji,birdsong-combos"
 
 child-binding:
   description: "A combo"

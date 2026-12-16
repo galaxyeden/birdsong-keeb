@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_behavior_key_repeat
+#define DT_DRV_COMPAT skji_birdsong_behavior_key_repeat
 
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
@@ -36,7 +36,7 @@ static int on_key_repeat_binding_pressed(struct birdsong_behavior_binding *bindi
     struct behavior_key_repeat_data *data = dev->data;
 
     if (data->last_keycode_pressed.usage_page == 0) {
-        return ZMK_BEHAVIOR_OPAQUE;
+        return BIRDSONG_BEHAVIOR_OPAQUE;
     }
 
     memcpy(&data->current_keycode_pressed, &data->last_keycode_pressed,
@@ -45,7 +45,7 @@ static int on_key_repeat_binding_pressed(struct birdsong_behavior_binding *bindi
 
     raise_zmk_keycode_state_changed(data->current_keycode_pressed);
 
-    return ZMK_BEHAVIOR_OPAQUE;
+    return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
 static int on_key_repeat_binding_released(struct birdsong_behavior_binding *binding,
@@ -54,22 +54,22 @@ static int on_key_repeat_binding_released(struct birdsong_behavior_binding *bind
     struct behavior_key_repeat_data *data = dev->data;
 
     if (data->current_keycode_pressed.usage_page == 0) {
-        return ZMK_BEHAVIOR_OPAQUE;
+        return BIRDSONG_BEHAVIOR_OPAQUE;
     }
 
     data->current_keycode_pressed.timestamp = k_uptime_get();
     data->current_keycode_pressed.state = false;
 
     raise_zmk_keycode_state_changed(data->current_keycode_pressed);
-    return ZMK_BEHAVIOR_OPAQUE;
+    return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
 static const struct behavior_driver_api behavior_key_repeat_driver_api = {
     .binding_pressed = on_key_repeat_binding_pressed,
     .binding_released = on_key_repeat_binding_released,
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
     .get_parameter_metadata = zmk_behavior_get_empty_param_metadata,
-#endif // IS_ENABLED(CONFIG_ZMK_BEHAVIOR_METADATA)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 
 static int key_repeat_keycode_state_changed_listener(const birdsong_event_t *eh);
