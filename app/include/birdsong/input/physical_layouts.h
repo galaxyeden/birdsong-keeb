@@ -16,7 +16,7 @@ struct birdsong_physical_layout_selection_changed {
 
 BIRDSONG_EVENT_DECLARE(birdsong_physical_layout_selection_changed);
 
-struct zmk_key_physical_attrs {
+struct birdsong_key_physical_attrs {
     int16_t width;
     int16_t height;
     int16_t x;
@@ -32,11 +32,11 @@ struct birdsong_physical_layout {
     const char *display_name;
     birdsong_matrix_transform_t matrix_transform;
     const struct device *input;
-    const struct zmk_key_physical_attrs *keys;
+    const struct birdsong_key_physical_attrs *keys;
     size_t keys_len;
 };
 
-#define ZMK_PHYS_LAYOUTS_FOREACH(_ref) STRUCT_SECTION_FOREACH(birdsong_physical_layout, _ref)
+#define BIRDSONG_PHYS_LAYOUTS_FOREACH(_ref) STRUCT_SECTION_FOREACH(birdsong_physical_layout, _ref)
 
 size_t birdsong_physical_layouts_get_list(struct birdsong_physical_layout const *const **phys_layouts);
 

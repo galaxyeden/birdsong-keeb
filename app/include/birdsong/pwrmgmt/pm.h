@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include "states.h"
+
 enum birdsong_pwr_indicator {
     BATTERY_EMPTY,
     BATTERY_1_4,
@@ -22,6 +24,7 @@ enum birdsong_pwr_indicator {
 struct birdsong_pwr_stats {
     int64_t                     last_battery_update;
     enum birdsong_pwr_indicator indicator;
+    enum birdsong_pwr_state     state;
     struct sensor_value         bat_voltage;
     uint32_t                    mv;
     uint8_t                     bat_percent;

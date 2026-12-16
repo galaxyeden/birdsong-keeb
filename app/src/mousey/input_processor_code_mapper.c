@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_input_processor_code_mapper
+#define DT_DRV_COMPAT birdsong_input_processor_code_mapper
 
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
@@ -21,7 +21,7 @@ struct cm_config {
 };
 
 static int cm_handle_event(const struct device *dev, struct input_event *event, uint32_t param1,
-                           uint32_t param2, struct zmk_input_processor_state *state) {
+                           uint32_t param2, struct birdsong_input_processor_state *state) {
     const struct cm_config *cfg = dev->config;
 
     if (event->type != cfg->type) {
@@ -40,7 +40,7 @@ static int cm_handle_event(const struct device *dev, struct input_event *event, 
     return BIRDSONG_INPUT_PROC_CONTINUE;
 }
 
-static struct zmk_input_processor_driver_api cm_driver_api = {
+static struct birdsong_input_processor_driver_api cm_driver_api = {
     .handle_event = cm_handle_event,
 };
 

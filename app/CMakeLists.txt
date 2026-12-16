@@ -45,13 +45,13 @@ if(CONFIG_SOC_FAMILY_NORDIC_NRF)
   if(zmk_nrf_binding_includes)
     set(zmk_nrf_binding_opts
         "${zmk_include_flag}$<JOIN:${zmk_nrf_binding_includes},;${zmk_include_flag}>")
-  endif()
+  endif() # (zmk_nrf_binding_includes)
   set_source_files_properties(
     ${ZEPHYR_BASE}/soc/nordic/validate_binding_headers.c
     DIRECTORY ${ZEPHYR_BASE}/soc/nordic
     PROPERTIES COMPILE_OPTIONS "${zmk_nrf_binding_opts}"
   )
-endif()
+endif() # (CONFIG_SOC_FAMILY_NORDIC_NRF)
 
 zephyr_linker_sources(SECTIONS include/linker/zmk-behaviors.ld)
 zephyr_linker_sources(RODATA include/linker/zmk-events.ld)
@@ -76,7 +76,7 @@ add_subdirectory("src")
 # target_sources_ifdef(CONFIG_BIRDSONG_WPM app PRIVATE src/wpm.c)
 # target_sources(app PRIVATE src/event_manager.c)
 # target_sources_ifdef(CONFIG_ZMK_PM app PRIVATE src/pm.c)
-# target_sources_ifdef(CONFIG_ZMK_EXT_POWER app PRIVATE src/ext_power_generic.c)
+# target_sources_ifdef(CONFIG_BIRDSONG_EXT_POWER app PRIVATE src/ext_power_generic.c)
 # target_sources_ifdef(CONFIG_ZMK_GPIO_KEY_WAKEUP_TRIGGER app PRIVATE src/gpio_key_wakeup_trigger.c)
 # target_sources(app PRIVATE src/events/activity_state_changed.c)
 # target_sources(app PRIVATE src/events/position_state_changed.c)
@@ -84,7 +84,7 @@ add_subdirectory("src")
 # target_sources_ifdef(CONFIG_BIRDSONG_WPM app PRIVATE src/events/wpm_state_changed.c)
 # target_sources_ifdef(CONFIG_USB_DEVICE_STACK_NEXT app PRIVATE src/events/usb_conn_state_changed.c)
 # target_sources(app PRIVATE src/behaviors/behavior_reset.c)
-# target_sources_ifdef(CONFIG_ZMK_EXT_POWER app PRIVATE src/behaviors/behavior_ext_power.c)
+# target_sources_ifdef(CONFIG_BIRDSONG_EXT_POWER app PRIVATE src/behaviors/behavior_ext_power.c)
 # target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_SOFT_OFF app PRIVATE src/behaviors/behavior_soft_off.c)
 # add_subdirectory_ifdef(CONFIG_BIRDSONG_MOUSEY src/pointing/)
 # if ((NOT CONFIG_BIRDSONG_SPLIT) OR CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL)

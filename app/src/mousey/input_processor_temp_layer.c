@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_input_processor_temp_layer
+#define DT_DRV_COMPAT birdsong_input_processor_temp_layer
 
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
@@ -230,7 +230,7 @@ static int handle_event_dispatcher(const birdsong_event_t *eh) {
 /* Driver Implementation */
 static int temp_layer_handle_event(const struct device *dev, struct input_event *event,
                                    uint32_t param1, uint32_t param2,
-                                   struct zmk_input_processor_state *state) {
+                                   struct birdsong_input_processor_state *state) {
     if (param1 >= MAX_LAYERS) {
         LOG_ERR("Invalid layer index: %d", param1);
         return -EINVAL;
@@ -280,7 +280,7 @@ static int temp_layer_init(const struct device *dev) {
 }
 
 /* Driver API */
-static const struct zmk_input_processor_driver_api temp_layer_driver_api = {
+static const struct birdsong_input_processor_driver_api temp_layer_driver_api = {
     .handle_event = temp_layer_handle_event,
 };
 

@@ -52,7 +52,7 @@ struct input_listener_xy_data {
 
 struct input_listener_config_entry {
     size_t processors_len;
-    const struct zmk_input_processor_entry *processors;
+    const struct birdsong_input_processor_entry *processors;
 };
 
 struct input_listener_layer_override {
@@ -208,7 +208,7 @@ static int apply_config(uint8_t listener_index, const struct input_listener_conf
                         struct input_listener_data *data, struct input_event *evt) {
     size_t remainder_index = 0;
     for (size_t p = 0; p < cfg->processors_len; p++) {
-        const struct zmk_input_processor_entry *proc_e = &cfg->processors[p];
+        const struct birdsong_input_processor_entry *proc_e = &cfg->processors[p];
         struct input_processor_remainder_data *remainders = NULL;
         if (proc_e->track_remainders) {
             remainders = &processor_data->remainders[remainder_index++];
@@ -235,10 +235,10 @@ static int apply_config(uint8_t listener_index, const struct input_listener_conf
         }
 
         LOG_DBG("LISTENER INDEX: %d", listener_index);
-        struct zmk_input_processor_state state = {.input_device_index = listener_index,
+        struct birdsong_input_processor_state state = {.input_device_index = listener_index,
                                                   .remainder = remainder};
 
-        int ret = zmk_input_processor_handle_event(proc_e->dev, evt, proc_e->param1, proc_e->param2,
+        int ret = birdsong_input_processor_handle_event(proc_e->dev, evt, proc_e->param1, proc_e->param2,
                                                    &state);
         switch (ret) {
         case BIRDSONG_INPUT_PROC_CONTINUE:
@@ -366,7 +366,7 @@ static void input_handler(const struct input_listener_config *config,
                 (static struct input_processor_remainder_data _CONCAT(                             \
                      input_processor_remainders_##id, scope)[PROCESSOR_REM_TRACKERS(n)] = {};),    \
                 ())                                                                                \
-    static const struct zmk_input_processor_entry _CONCAT(                                         \
+    static const struct birdsong_input_processor_entry _CONCAT(                                         \
         processor_##id, scope)[DT_PROP_LEN_OR(n, input_processors, 0)] =                           \
         COND_CODE_1(DT_NODE_HAS_PROP(n, input_processors),                                         \
                     ({LISTIFY(DT_PROP_LEN(n, input_processors), BIRDSONG_INPUT_PROCESSOR_ENTRY_AT_IDX,  \

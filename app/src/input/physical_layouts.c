@@ -57,7 +57,7 @@ BUILD_ASSERT(
 #if USE_PHY_LAYOUTS
 
 #define ZKPA_INIT(i, n)                                                                            \
-    (const struct zmk_key_physical_attrs) {                                                        \
+    (const struct birdsong_key_physical_attrs) {                                                        \
         .width = (int16_t)(int32_t)DT_INST_PHA_BY_IDX(n, keys, i, width),                          \
         .height = (int16_t)(int32_t)DT_INST_PHA_BY_IDX(n, keys, i, height),                        \
         .x = (int16_t)(int32_t)DT_INST_PHA_BY_IDX(n, keys, i, x),                                  \
@@ -77,7 +77,7 @@ BUILD_ASSERT(
     BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_STUDIO) || DT_INST_NODE_HAS_PROP(n, keys),                 \
                  "ZMK Studio requires physical layouts with key positions. See "                   \
                  "https://zmk.dev/docs/hardware-integration/studio-setup");                        \
-    static const struct zmk_key_physical_attrs _CONCAT(_birdsong_physical_layout_keys_,                 \
+    static const struct birdsong_key_physical_attrs _CONCAT(_birdsong_physical_layout_keys_,                 \
                                                        n)[DT_INST_PROP_LEN_OR(n, keys, 0)] = {     \
         LISTIFY(DT_INST_PROP_LEN_OR(n, keys, 0), ZKPA_INIT, (, ), n)};                             \
     BIRDSONG_KEEB_MATRIX_TRANSFORM_EXTERN(DT_INST_PHANDLE(n, transform));                                    \
@@ -490,9 +490,9 @@ int birdsong_physical_layouts_get_position_map(uint8_t source, uint8_t dest, siz
 
 #if !POS_MAP_COMPLETE
         if (!found) {
-            const struct zmk_key_physical_attrs *key = &dest_layout->keys[b];
+            const struct birdsong_key_physical_attrs *key = &dest_layout->keys[b];
             for (int old_b = 0; old_b < src_layout->keys_len; old_b++) {
-                const struct zmk_key_physical_attrs *candidate_key = &src_layout->keys[old_b];
+                const struct birdsong_key_physical_attrs *candidate_key = &src_layout->keys[old_b];
 
                 if (candidate_key->x == key->x && candidate_key->y == key->y) {
                     map[b] = old_b;

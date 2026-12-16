@@ -109,7 +109,7 @@ int zmk_input_split_peripheral_disconnected(uint8_t reg) {
 #include <birdsong/split/peripheral.h>
 
 #define ZIS_INST(n)                                                                                \
-    static const struct zmk_input_processor_entry processors_##n[] =                               \
+    static const struct birdsong_input_processor_entry processors_##n[] =                               \
         COND_CODE_1(DT_INST_NODE_HAS_PROP(n, input_processors),                                    \
                     ({LISTIFY(DT_INST_PROP_LEN(n, input_processors),                               \
                               BIRDSONG_INPUT_PROCESSOR_ENTRY_AT_IDX, (, ), DT_DRV_INST(n))}),           \
@@ -118,7 +118,7 @@ int zmk_input_split_peripheral_disconnected(uint8_t reg) {
                  "Peripheral input splits need an `input` property set");                          \
     void split_input_handler_##n(struct input_event *evt, void *user_data) {                       \
         for (size_t i = 0; i < ARRAY_SIZE(processors_##n); i++) {                                  \
-            int ret = zmk_input_processor_handle_event(processors_##n[i].dev, evt,                 \
+            int ret = birdsong_input_processor_handle_event(processors_##n[i].dev, evt,                 \
                                                        processors_##n[i].param1,                   \
                                                        processors_##n[i].param2, NULL);            \
             if (ret != BIRDSONG_INPUT_PROC_CONTINUE) {                                                  \

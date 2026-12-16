@@ -340,7 +340,7 @@ if BIRDSONG_RGB_UNDERGLOW
 
 config BIRDSONG_RGB_UNDERGLOW_EXT_POWER
     bool "RGB underglow toggling also controls external power"
-    default y if ZMK_EXT_POWER
+    default y if BIRDSONG_EXT_POWER
     default n
 
 config BIRDSONG_RGB_UNDERGLOW_BRT_MIN
@@ -449,15 +449,14 @@ config BIRDSONG_PWRMGMT
     depends on BIRDSONG_KEEB
     default y
 
-config BIRDSONG_BAS_REPORTING
-    bool "Battery level reporting"
+config BIRDSONG_BATTERY
+    bool "battery monitoring"
     select SENSOR
     select BIRDSONG_LOW_PRI_WORK_Q
-    select BT_BAS
-    depends on BIRDSONG_BLE
+    depends on BIRDSONG_PWRMGMT
     default y
 
-if BIRDSONG_BAS_REPORTING
+if BIRDSONG_BATTERY
 
 choice BIRDSONG_BATT_FETCH_MODE
     prompt "Battery Reporting Fetch Mode"
@@ -468,9 +467,15 @@ config BIRDSONG_BATT_FETCH_MODE_STATE_OF_CHARGE
 config BIRDSONG_BATT_FETCH_MODE_LITHIUM_VOLTAGE
     bool "Lithium Voltage"
 
-endchoice # ZMK_BATTERY_REPORTING_FETCH_MODE
+endchoice # BIRDSONG_BATT_FETCH_MODE
 
-endif # BIRDSONG_BAS_REPORTING
+config BIRDSONG_BAS_REPORTING
+    bool "Battery level reporting"
+    select BT_BAS
+    depends on BIRDSONG_BLE
+    default y
+
+endif # BIRDSONG_BATTERY
 
 config BIRDSONG_IDLE_TIMER
     int "Milliseconds of inactivity before entering idle state"
@@ -495,7 +500,7 @@ config BIRDSONG_SOFT_OFF_TIMER
 
 endif # BIRDSONG_SOFT_OFF
 
-config ZMK_EXT_POWER
+config BIRDSONG_EXT_POWER
     bool "Enable support to control external power output"
 
 config BIRDSONG_PWRMGMT
@@ -707,9 +712,9 @@ config BIRDSONG_SETTINGS_SAVE_DEBOUNCE
 
 endif # SETTINGS
 
-config ZMK_BATTERY_REPORT_INTERVAL
+config BIRDSONG_BAS_REPORT_INTERVAL
     int "Battery level report interval in seconds"
-    depends on ZMK_BATTERY_REPORTING
+    depends on BIRDSONG_BAS_REPORTING
     default 180
 
 config BIRDSONG_LOW_PRI_WORK_Q

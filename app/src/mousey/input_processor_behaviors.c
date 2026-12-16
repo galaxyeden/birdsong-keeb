@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_input_processor_behaviors
+#define DT_DRV_COMPAT birdsong_input_processor_behaviors
 
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 
@@ -31,7 +31,7 @@ struct ip_behaviors_config {
 
 static int ip_behaviors_handle_event(const struct device *dev, struct input_event *event,
                                      uint32_t param1, uint32_t param2,
-                                     struct zmk_input_processor_state *state) {
+                                     struct birdsong_input_processor_state *state) {
     const struct ip_behaviors_config *cfg = dev->config;
 
     if (event->type != cfg->type) {
@@ -64,7 +64,7 @@ static int ip_behaviors_handle_event(const struct device *dev, struct input_even
     return 0;
 }
 
-static struct zmk_input_processor_driver_api ip_behaviors_driver_api = {
+static struct birdsong_input_processor_driver_api ip_behaviors_driver_api = {
     .handle_event = ip_behaviors_handle_event,
 };
 

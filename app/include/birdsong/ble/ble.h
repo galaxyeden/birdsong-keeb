@@ -14,6 +14,17 @@
 #include <birdsong/keys.h>
 #include <birdsong/ble/profile.h>
 
+/*
+ * BLE connection requirements for Apple 
+ * source: https://developer.apple.com/accessories/Accessory-Design-Guidelines.pdf
+ * peripheral latency <= 30
+ * supervision timeout 6s <timeout < 18s
+ * interval min >= 15ms
+ * interval max = 15 ms OR >= min+15 ms
+ * interval max * (peripheral latency + 1) < 6s
+ * supervision timeout > interval max * (peripheral latency + 1) * 3
+ */
+
 #define BIRDSONG_BLE_IS_CENTRAL                                                                         \
     (IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE) && IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL))
 

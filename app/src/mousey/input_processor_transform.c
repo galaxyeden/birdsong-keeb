@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT zmk_input_processor_transform
+#define DT_DRV_COMPAT birdsong_input_processor_transform
 
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
@@ -38,7 +38,7 @@ static int code_idx(uint16_t code, const uint16_t *list, size_t len) {
 }
 
 static int ipt_handle_event(const struct device *dev, struct input_event *event, uint32_t param1,
-                            uint32_t param2, struct zmk_input_processor_state *state) {
+                            uint32_t param2, struct birdsong_input_processor_state *state) {
     const struct ipt_config *cfg = dev->config;
 
     if (event->type != cfg->type) {
@@ -68,7 +68,7 @@ static int ipt_handle_event(const struct device *dev, struct input_event *event,
     return BIRDSONG_INPUT_PROC_CONTINUE;
 }
 
-static struct zmk_input_processor_driver_api ipt_driver_api = {
+static struct birdsong_input_processor_driver_api ipt_driver_api = {
     .handle_event = ipt_handle_event,
 };
 

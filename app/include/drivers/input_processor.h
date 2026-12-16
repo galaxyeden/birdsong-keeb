@@ -16,7 +16,7 @@
 #define BIRDSONG_INPUT_PROC_CONTINUE 0
 #define BIRDSONG_INPUT_PROC_STOP 1
 
-struct zmk_input_processor_entry {
+struct birdsong_input_processor_entry {
     const struct device *dev;
     uint32_t param1;
     uint32_t param2;
@@ -35,31 +35,31 @@ struct zmk_input_processor_entry {
                         (true), (false)),                                                          \
     }
 
-struct zmk_input_processor_state {
+struct birdsong_input_processor_state {
     uint8_t input_device_index;
     int16_t *remainder;
 };
 
 // TODO: Need the ability to store remainders? Some data passed in?
-typedef int (*zmk_input_processor_handle_event_callback_t)(const struct device *dev,
+typedef int (*birdsong_input_processor_handle_event_callback_t)(const struct device *dev,
                                                            struct input_event *event,
                                                            uint32_t param1, uint32_t param2,
-                                                           struct zmk_input_processor_state *state);
+                                                           struct birdsong_input_processor_state *state);
 
-__subsystem struct zmk_input_processor_driver_api {
-    zmk_input_processor_handle_event_callback_t handle_event;
+__subsystem struct birdsong_input_processor_driver_api {
+    birdsong_input_processor_handle_event_callback_t handle_event;
 };
 
-__syscall int zmk_input_processor_handle_event(const struct device *dev, struct input_event *event,
+__syscall int birdsong_input_processor_handle_event(const struct device *dev, struct input_event *event,
                                                uint32_t param1, uint32_t param2,
-                                               struct zmk_input_processor_state *state);
+                                               struct birdsong_input_processor_state *state);
 
-static inline int z_impl_zmk_input_processor_handle_event(const struct device *dev,
+static inline int z_impl_birdsong_input_processor_handle_event(const struct device *dev,
                                                           struct input_event *event,
                                                           uint32_t param1, uint32_t param2,
-                                                          struct zmk_input_processor_state *state) {
-    const struct zmk_input_processor_driver_api *api =
-        (const struct zmk_input_processor_driver_api *)dev->api;
+                                                          struct birdsong_input_processor_state *state) {
+    const struct birdsong_input_processor_driver_api *api =
+        (const struct birdsong_input_processor_driver_api *)dev->api;
 
     if (api->handle_event == NULL) {
         return -ENOTSUP;
