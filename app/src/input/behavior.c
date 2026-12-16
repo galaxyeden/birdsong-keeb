@@ -168,7 +168,7 @@ static int check_param_matches_value(const struct behavior_parameter_value_metad
         }
         break;
     case BEHAVIOR_PARAMETER_VALUE_TYPE_HID_USAGE:
-        if (validate_hid_usage(ZMK_HID_USAGE_PAGE(param), ZMK_HID_USAGE_ID(param)) >= 0) {
+        if (validate_hid_usage(BIRDSONG_HID_USAGE_PAGE(param), BIRDSONG_HID_USAGE_ID(param)) >= 0) {
             return PARAM_MATCHES;
         }
 

@@ -1,0 +1,47 @@
+# Copyright (c) 2026 the birdsong project
+# SPDX-License-Identifier: EUPL-1.2
+
+if BIRDSONG_PWRMGMT
+
+config BIRDSONG_BATTERY
+    bool "battery monitoring"
+    select SENSOR
+    select BIRDSONG_LOW_PRI_WORK_Q
+    default y
+
+config BIRDSONG_BAS_REPORTING
+    bool "Battery level reporting"
+    select BT_BAS
+    depends on BIRDSONG_BLE && BIRDSONG_BATTERY
+    default y
+
+config BIRDSONG_IDLE_TIMER
+    int "Milliseconds of inactivity before entering idle state"
+    default 60000
+
+config BIRDSONG_SLEEP_TIMER
+    int "Milliseconds of inactivity before entering sleep state"
+    default 300000
+
+config BIRDSONG_SOFT_OFF_TIMER
+    int "Milliseconds of inactivity before entering soft off state"
+    default 900000
+
+config BIRDSONG_CHARGER_PG
+    bool
+    help
+      hidden symbol to notify if charger supports birdsong power good reporting
+
+DT_CHOSEN_SKJI_BATTERY := skji,battery
+
+config BIRDSONG_BATTERY
+    def_bool $(dt_chosen_enabled,$(DT_CHOSEN_SKJI_BATTERY))
+
+DT_CHOSEN_SKJI_HW_WAKEUP := skji,hw-wakeup
+
+config BIRDSONG_HW_WAKEUP
+    def_bool $(dt_chosen_enabled,$(DT_CHOSEN_SKJI_HW_WAKEUP))
+
+endif # BIRDSONG_PWRMGMT
+
+

@@ -347,31 +347,31 @@ bool birdsong_hid_consumer_is_pressed(birds_key_t key) {
 }
 
 int birdsong_hid_press(uint32_t usage) {
-    switch (ZMK_HID_USAGE_PAGE(usage)) {
+    switch (BIRDSONG_HID_USAGE_PAGE(usage)) {
     case HID_USAGE_KEY:
-        return birdsong_hid_keyboard_press(ZMK_HID_USAGE_ID(usage));
+        return birdsong_hid_keyboard_press(BIRDSONG_HID_USAGE_ID(usage));
     case HID_USAGE_CONSUMER:
-        return birdsong_hid_consumer_press(ZMK_HID_USAGE_ID(usage));
+        return birdsong_hid_consumer_press(BIRDSONG_HID_USAGE_ID(usage));
     }
     return -EINVAL;
 }
 
 int birdsong_hid_release(uint32_t usage) {
-    switch (ZMK_HID_USAGE_PAGE(usage)) {
+    switch (BIRDSONG_HID_USAGE_PAGE(usage)) {
     case HID_USAGE_KEY:
-        return birdsong_hid_keyboard_release(ZMK_HID_USAGE_ID(usage));
+        return birdsong_hid_keyboard_release(BIRDSONG_HID_USAGE_ID(usage));
     case HID_USAGE_CONSUMER:
-        return birdsong_hid_consumer_release(ZMK_HID_USAGE_ID(usage));
+        return birdsong_hid_consumer_release(BIRDSONG_HID_USAGE_ID(usage));
     }
     return -EINVAL;
 }
 
 bool birdsong_hid_is_pressed(uint32_t usage) {
-    switch (ZMK_HID_USAGE_PAGE(usage)) {
+    switch (BIRDSONG_HID_USAGE_PAGE(usage)) {
     case HID_USAGE_KEY:
-        return birdsong_hid_keyboard_is_pressed(ZMK_HID_USAGE_ID(usage));
+        return birdsong_hid_keyboard_is_pressed(BIRDSONG_HID_USAGE_ID(usage));
     case HID_USAGE_CONSUMER:
-        return birdsong_hid_consumer_is_pressed(ZMK_HID_USAGE_ID(usage));
+        return birdsong_hid_consumer_is_pressed(BIRDSONG_HID_USAGE_ID(usage));
     }
     return false;
 }

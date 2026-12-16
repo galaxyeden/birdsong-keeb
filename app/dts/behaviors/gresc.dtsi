@@ -5,7 +5,7 @@
  */
 
 
-#include <dt-bindings/zmk/behaviors.h>
+#include <dt-bindings/birdsong/behaviors.h>
 #include <dt-bindings/birdsong/keys.h>
 
 / {

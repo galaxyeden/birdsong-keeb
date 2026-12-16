@@ -424,91 +424,16 @@ endmenu # Display/LED Options
 
 rsource "src/pointing/Kconfig"
 
-menu "Power Management"
-
-config BIRDSONG_PWRMGMT
-    bool "enable birdsong power management"
-    select PM_DEVICE
-    select PM_DEVICE_RUNTIME
-    depends on BIRDSONG_KEEB
-    default y
-
-config BIRDSONG_BATTERY
-    bool "battery monitoring"
-    select SENSOR
-    select BIRDSONG_LOW_PRI_WORK_Q
-    depends on BIRDSONG_PWRMGMT
-    default y
-
-if BIRDSONG_BATTERY
-
-choice BIRDSONG_BATT_FETCH_MODE
-    prompt "Battery Reporting Fetch Mode"
-
-config BIRDSONG_BATT_FETCH_MODE_STATE_OF_CHARGE
-    bool "State of charge"
-
-config BIRDSONG_BATT_FETCH_MODE_LITHIUM_VOLTAGE
-    bool "Lithium Voltage"
-
-endchoice # BIRDSONG_BATT_FETCH_MODE
-
-config BIRDSONG_BAS_REPORTING
-    bool "Battery level reporting"
-    select BT_BAS
-    depends on BIRDSONG_BLE
-    default y
-
-endif # BIRDSONG_BATTERY
-
-config BIRDSONG_IDLE_TIMER
-    int "Milliseconds of inactivity before entering idle state"
-    default 60000
-
-config BIRDSONG_SLEEP_TIMER
-    int "Milliseconds of inactivity before entering sleep state"
-    default 900000
-
-config BIRDSONG_SOFT_OFF
-    bool "Enable deep sleep support"
-    depends on HAS_POWEROFF && PM_DEVICE
-    select POWEROFF
-    select ZMK_PM_DEVICE_SUSPEND_RESUME
-    default n
-
-if BIRDSONG_SOFT_OFF
-
-config BIRDSONG_SOFT_OFF_TIMER
-    int "Milliseconds of inactivity before entering soft off state"
-    default 900000
-
-endif # BIRDSONG_SOFT_OFF
-
-config BIRDSONG_EXT_POWER
-    bool "Enable support to control external power output"
-
-config BIRDSONG_PWRMGMT
-    bool "enable birdsong power management"
+menuconfig BIRDSONG_PWRMGMT
+    bool "birdsong power management"
     select PM_DEVICE
     select PM_DEVICE_RUNTIME
     imply CLOCK_CONTROL
     imply PM
     imply POWEROFF
     imply REBOOT
+    depends on BIRDSONG_KEEB
     default y
-
-config BIRDSONG_CHARGER_PG
-    bool
-    help
-      hidden symbol to notify if charger supports birdsong power good reporting
-
-config ZMK_GPIO_KEY_WAKEUP_TRIGGER
-    bool "Hardware supported wakeup (GPIO)"
-    default y
-    depends on DT_HAS_ZMK_GPIO_KEY_WAKEUP_TRIGGER_ENABLED && ZMK_PM_SOFT_OFF
-
-# Power Management
-endmenu
 
 menu "Combo options"
 

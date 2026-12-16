@@ -20,10 +20,10 @@ static int hid_listener_keycode_pressed(const struct zmk_keycode_state_changed *
     int err, explicit_mods_changed, implicit_mods_changed;
 
     if (!is_mod(ev->usage_page, ev->keycode) &&
-        birdsong_hid_is_pressed(ZMK_HID_USAGE(ev->usage_page, ev->keycode))) {
+        birdsong_hid_is_pressed(BIRDSONG_HID_USAGE(ev->usage_page, ev->keycode))) {
         LOG_DBG("unregistering usage_page 0x%02X keycode 0x%02X since it was already pressed",
                 ev->usage_page, ev->keycode);
-        err = birdsong_hid_release(ZMK_HID_USAGE(ev->usage_page, ev->keycode));
+        err = birdsong_hid_release(BIRDSONG_HID_USAGE(ev->usage_page, ev->keycode));
         if (err < 0) {
             LOG_DBG("Unable to pre-release keycode (%d)", err);
             return err;
@@ -36,7 +36,7 @@ static int hid_listener_keycode_pressed(const struct zmk_keycode_state_changed *
 
     LOG_DBG("usage_page 0x%02X keycode 0x%02X implicit_mods 0x%02X explicit_mods 0x%02X",
             ev->usage_page, ev->keycode, ev->implicit_modifiers, ev->explicit_modifiers);
-    err = birdsong_hid_press(ZMK_HID_USAGE(ev->usage_page, ev->keycode));
+    err = birdsong_hid_press(BIRDSONG_HID_USAGE(ev->usage_page, ev->keycode));
     if (err < 0) {
         LOG_DBG("Unable to press keycode");
         return err;
@@ -60,7 +60,7 @@ static int hid_listener_keycode_released(const struct zmk_keycode_state_changed 
 
     LOG_DBG("usage_page 0x%02X keycode 0x%02X implicit_mods 0x%02X explicit_mods 0x%02X",
             ev->usage_page, ev->keycode, ev->implicit_modifiers, ev->explicit_modifiers);
-    err = birdsong_hid_release(ZMK_HID_USAGE(ev->usage_page, ev->keycode));
+    err = birdsong_hid_release(BIRDSONG_HID_USAGE(ev->usage_page, ev->keycode));
     if (err < 0) {
         LOG_DBG("Unable to release keycode");
         return err;
