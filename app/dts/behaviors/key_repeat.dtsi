@@ -9,7 +9,7 @@
 
 / {
     behaviors {
-#if ZMK_BEHAVIOR_OMIT(KEY_REPEAT)
+#if BIRDSONG_BEHAVIOR_OMIT(KEY_REPEAT)
     /omit-if-no-ref/
 #endif
         key_repeat: key_repeat {

@@ -8,7 +8,7 @@
 
 / {
     behaviors {
-#if ZMK_BEHAVIOR_OMIT(BT)
+#if BIRDSONG_BEHAVIOR_OMIT(BT)
         /omit-if-no-ref/
 #endif
         bt: bluetooth {

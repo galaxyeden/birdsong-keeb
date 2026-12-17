@@ -6,4 +6,4 @@
 
 #include <zephyr/linker/linker-defs.h>
 
-ITERABLE_SECTION_ROM(zmk_rpc_transport, 4)
+ITERABLE_SECTION_ROM(birdsong_rpc_transport, 4)

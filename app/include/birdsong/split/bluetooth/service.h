@@ -15,7 +15,7 @@ struct sensor_event {
     uint8_t sensor_index;
 
     uint8_t channel_data_size;
-    struct zmk_sensor_channel_data channel_data[ZMK_SENSOR_EVENT_MAX_CHANNELS];
+    struct birdsong_sensor_channel_data channel_data[BIRDSONG_SENSOR_EVENT_MAX_CHANNELS];
 } __packed;
 
 struct zmk_split_run_behavior_data {

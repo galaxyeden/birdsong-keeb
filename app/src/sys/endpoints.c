@@ -1,7 +1,12 @@
 /*
- * Copyright (c) 2020 The ZMK Contributors
+ * birdsong project keyboard firmware
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #include <zephyr/init.h>
@@ -46,7 +51,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #define DEFAULT_TRANSPORT BIRDSONG_TRANSPORT_NONE
 #endif
 
-static struct zmk_endpoint_instance current_instance = {};
+static struct birdsong_endpoint_instance current_instance = {};
 
 // Transport to use if multiple endpoints are ready
 static enum birdsong_transport preferred_transport = DEFAULT_TRANSPORT;
@@ -70,7 +75,7 @@ static int endpoints_save_preferred(void) {
 #endif
 }
 
-bool zmk_endpoint_instance_eq(struct zmk_endpoint_instance a, struct zmk_endpoint_instance b) {
+bool birdsong_endpoint_instance_eq(struct birdsong_endpoint_instance a, struct birdsong_endpoint_instance b) {
     if (a.transport != b.transport) {
         return false;
     }
@@ -88,7 +93,7 @@ bool zmk_endpoint_instance_eq(struct zmk_endpoint_instance a, struct zmk_endpoin
     return false;
 }
 
-int zmk_endpoint_instance_to_str(struct zmk_endpoint_instance endpoint, char *str, size_t len) {
+int birdsong_endpoint_instance_to_str(struct birdsong_endpoint_instance endpoint, char *str, size_t len) {
     switch (endpoint.transport) {
     case BIRDSONG_TRANSPORT_NONE:
         return snprintf(str, len, "None");
@@ -105,10 +110,10 @@ int zmk_endpoint_instance_to_str(struct zmk_endpoint_instance endpoint, char *st
 }
 
 #define INSTANCE_INDEX_OFFSET_NONE 0
-#define INSTANCE_INDEX_OFFSET_USB (INSTANCE_INDEX_OFFSET_NONE + ZMK_ENDPOINT_NONE_COUNT)
-#define INSTANCE_INDEX_OFFSET_BLE (INSTANCE_INDEX_OFFSET_USB + ZMK_ENDPOINT_USB_COUNT)
+#define INSTANCE_INDEX_OFFSET_USB (INSTANCE_INDEX_OFFSET_NONE + BIRDSONG_ENDPOINT_NONE_COUNT)
+#define INSTANCE_INDEX_OFFSET_BLE (INSTANCE_INDEX_OFFSET_USB + BIRDSONG_ENDPOINT_USB_COUNT)
 
-int zmk_endpoint_instance_to_index(struct zmk_endpoint_instance endpoint) {
+int birdsong_endpoint_instance_to_index(struct birdsong_endpoint_instance endpoint) {
     switch (endpoint.transport) {
     case BIRDSONG_TRANSPORT_NONE:
         return INSTANCE_INDEX_OFFSET_NONE;
@@ -124,7 +129,7 @@ int zmk_endpoint_instance_to_index(struct zmk_endpoint_instance endpoint) {
     return 0;
 }
 
-int zmk_endpoint_set_preferred_transport(enum birdsong_transport transport) {
+int birdsong_endpoint_set_preferred_transport(enum birdsong_transport transport) {
     LOG_DBG("Selected endpoint transport %d", transport);
 
     if (preferred_transport == transport) {
@@ -140,16 +145,16 @@ int zmk_endpoint_set_preferred_transport(enum birdsong_transport transport) {
     return 0;
 }
 
-enum birdsong_transport zmk_endpoint_get_preferred_transport(void) { return preferred_transport; }
+enum birdsong_transport birdsong_endpoint_get_preferred_transport(void) { return preferred_transport; }
 
-int zmk_endpoint_toggle_preferred_transport(void) {
+int birdsong_endpoint_toggle_preferred_transport(void) {
     enum birdsong_transport new_transport =
         (preferred_transport == BIRDSONG_TRANSPORT_USB) ? BIRDSONG_TRANSPORT_BLE : BIRDSONG_TRANSPORT_USB;
-    return zmk_endpoint_set_preferred_transport(new_transport);
+    return birdsong_endpoint_set_preferred_transport(new_transport);
 }
 
-static struct zmk_endpoint_instance get_instance_from_transport(enum birdsong_transport transport) {
-    struct zmk_endpoint_instance instance = {.transport = transport};
+static struct birdsong_endpoint_instance get_instance_from_transport(enum birdsong_transport transport) {
+    struct birdsong_endpoint_instance instance = {.transport = transport};
     switch (instance.transport) {
     case BIRDSONG_TRANSPORT_BLE:
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
@@ -165,13 +170,13 @@ static struct zmk_endpoint_instance get_instance_from_transport(enum birdsong_tr
     return instance;
 }
 
-struct zmk_endpoint_instance zmk_endpoint_get_preferred(void) {
+struct birdsong_endpoint_instance birdsong_endpoint_get_preferred(void) {
     return get_instance_from_transport(preferred_transport);
 }
 
-struct zmk_endpoint_instance zmk_endpoint_get_selected(void) { return current_instance; }
+struct birdsong_endpoint_instance birdsong_endpoint_get_selected(void) { return current_instance; }
 
-bool zmk_endpoint_is_connected(void) { return current_instance.transport != BIRDSONG_TRANSPORT_NONE; }
+bool birdsong_endpoint_is_connected(void) { return current_instance.transport != BIRDSONG_TRANSPORT_NONE; }
 
 static int send_keyboard_report(void) {
     switch (current_instance.transport) {
@@ -247,7 +252,7 @@ static int send_consumer_report(void) {
     return -ENOTSUP;
 }
 
-int zmk_endpoint_send_report(uint16_t usage_page) {
+int birdsong_endpoint_send_report(uint16_t usage_page) {
     LOG_DBG("usage page 0x%02X", usage_page);
     switch (usage_page) {
     case HID_USAGE_KEY:
@@ -262,7 +267,7 @@ int zmk_endpoint_send_report(uint16_t usage_page) {
 }
 
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
-int zmk_endpoint_send_mouse_report() {
+int birdsong_endpoint_send_mouse_report() {
     switch (current_instance.transport) {
     case BIRDSONG_TRANSPORT_NONE:
         return 0;
@@ -454,7 +459,7 @@ static enum birdsong_transport get_selected_transport(void) {
     return BIRDSONG_TRANSPORT_NONE;
 }
 
-static struct zmk_endpoint_instance get_selected_instance(void) {
+static struct birdsong_endpoint_instance get_selected_instance(void) {
     return get_instance_from_transport(get_selected_transport());
 }
 
@@ -468,31 +473,31 @@ static int zmk_endpoints_init(void) {
     return 0;
 }
 
-void zmk_endpoint_clear_reports(void) {
+void birdsong_endpoint_clear_reports(void) {
     birdsong_hid_keyboard_clear();
     birdsong_hid_consumer_clear();
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
     birdsong_hid_mouse_clear();
 #endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
-    zmk_endpoint_send_report(HID_USAGE_KEY);
-    zmk_endpoint_send_report(HID_USAGE_CONSUMER);
+    birdsong_endpoint_send_report(HID_USAGE_KEY);
+    birdsong_endpoint_send_report(HID_USAGE_CONSUMER);
 }
 
 static void update_current_endpoint(void) {
-    struct zmk_endpoint_instance new_instance = get_selected_instance();
+    struct birdsong_endpoint_instance new_instance = get_selected_instance();
 
-    if (!zmk_endpoint_instance_eq(new_instance, current_instance)) {
+    if (!birdsong_endpoint_instance_eq(new_instance, current_instance)) {
         // Cancel all current keypresses so keys don't stay held on the old endpoint.
-        zmk_endpoint_clear_reports();
+        birdsong_endpoint_clear_reports();
 
         current_instance = new_instance;
 
-        char endpoint_str[ZMK_ENDPOINT_STR_LEN];
-        zmk_endpoint_instance_to_str(current_instance, endpoint_str, sizeof(endpoint_str));
+        char endpoint_str[BIRDS_ENDPOINT_STR_LEN];
+        birdsong_endpoint_instance_to_str(current_instance, endpoint_str, sizeof(endpoint_str));
         LOG_INF("Endpoint changed: %s", endpoint_str);
 
-        raise_zmk_endpoint_changed((struct zmk_endpoint_changed){.endpoint = current_instance});
+        raise_birdsong_endpoint_changed((struct birdsong_endpoint_changed){.endpoint = current_instance});
     }
 }
 

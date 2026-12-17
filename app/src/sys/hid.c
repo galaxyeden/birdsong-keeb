@@ -9,18 +9,20 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
-#include <birdsong/keys.h>
-#include <zephyr/logging/log.h>
-LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
+#include <birdsong/input/keys.h>
+#include <birdsong/sys/hid.h>
 
-#include <birdsong/hid.h>
-#include <dt-bindings/zmk/modifiers.h>
+#include <dt-bindings/birdsong/modifiers.h>
+
+#include <zephyr/logging/log.h>
+
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 static struct birdsong_hid_keyboard_report keyboard_report = {
 
-    .report_id = ZMK_HID_REPORT_ID_KEYBOARD, .body = {.modifiers = 0, ._reserved = 0, .keys = {0}}};
+    .report_id = BIRDSONG_HID_REPORT_ID_KEYBOARD, .body = {.modifiers = 0, ._reserved = 0, .keys = {0}}};
 
-static struct birdsong_hid_consumer_report consumer_report = {.report_id = ZMK_HID_REPORT_ID_CONSUMER,
+static struct birdsong_hid_consumer_report consumer_report = {.report_id = BIRDSONG_HID_REPORT_ID_CONSUMER,
                                                          .body = {.keys = {0}}};
 
 #if HID_MODE_KEYBOARD
@@ -33,7 +35,7 @@ static uint8_t keys_held = 0;
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 static struct birdsong_hid_mouse_report mouse_report = {
-    .report_id = ZMK_HID_REPORT_ID_MOUSE,
+    .report_id = BIRDSONG_HID_REPORT_ID_MOUSE,
     .body = {.buttons = 0, .d_x = 0, .d_y = 0, .d_scroll_y = 0, .d_scroll_x = 0}};
 
 #endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
@@ -110,7 +112,7 @@ int birdsong_hid_unregister_mods(birds_mod_flags_t modifiers) {
 
 static birdsong_hid_boot_report_t *boot_report_rollover(uint8_t modifiers) {
     boot_report.modifiers = modifiers;
-    for (int i = 0; i < HID_BOOT_KEY_LEN; i++) {
+    for (int i = 0; i < HID_KEYBOARD_REPORT_MAX_KEYS; i++) {
         boot_report.keys[i] = HID_ERROR_ROLLOVER;
     }
     return &boot_report;
@@ -118,18 +120,18 @@ static birdsong_hid_boot_report_t *boot_report_rollover(uint8_t modifiers) {
 
 #endif /* HID_MODE_KEYBOARD */
 
-#if IS_ENABLED(CONFIG_ZMK_HID_REPORT_TYPE_NKRO)
+#if IS_ENABLED(CONFIG_BIRDSONG_HID_REPORT_TYPE_NKRO)
 
 #define TOGGLE_KEYBOARD(code, val) WRITE_BIT(keyboard_report.body.keys[code / 8], code % 8, val)
 
 #if HID_MODE_KEYBOARD
 birdsong_hid_boot_report_t *birdsong_hid_get_boot_report(void) {
-    if (keys_held > HID_BOOT_KEY_LEN) {
+    if (keys_held > HID_KEYBOARD_REPORT_MAX_KEYS) {
         return boot_report_rollover(keyboard_report.body.modifiers);
     }
 
     boot_report.modifiers = keyboard_report.body.modifiers;
-    memset(&boot_report.keys, 0, HID_BOOT_KEY_LEN);
+    memset(&boot_report.keys, 0, HID_KEYBOARD_REPORT_MAX_KEYS);
     int ix = 0;
     uint8_t base_code = 0;
     for (int i = 0; i < sizeof(keyboard_report.body.keys); ++i) {
@@ -151,7 +153,7 @@ birdsong_hid_boot_report_t *birdsong_hid_get_boot_report(void) {
 #endif
 
 static inline int select_keyboard_usage(birds_key_t usage) {
-    if (usage > ZMK_HID_KEYBOARD_NKRO_MAX_USAGE) {
+    if (usage > BIRDSONG_HID_KEEB_NKRO_MAX_USAGE) {
         return -EINVAL;
     }
     TOGGLE_KEYBOARD(usage, 1);
@@ -162,7 +164,7 @@ static inline int select_keyboard_usage(birds_key_t usage) {
 }
 
 static inline int deselect_keyboard_usage(birds_key_t usage) {
-    if (usage > ZMK_HID_KEYBOARD_NKRO_MAX_USAGE) {
+    if (usage > BIRDSONG_HID_KEEB_NKRO_MAX_USAGE) {
         return -EINVAL;
     }
     TOGGLE_KEYBOARD(usage, 0);
@@ -173,16 +175,16 @@ static inline int deselect_keyboard_usage(birds_key_t usage) {
 }
 
 static inline bool check_keyboard_usage(birds_key_t usage) {
-    if (usage > ZMK_HID_KEYBOARD_NKRO_MAX_USAGE) {
+    if (usage > BIRDSONG_HID_KEEB_NKRO_MAX_USAGE) {
         return false;
     }
     return keyboard_report.body.keys[usage / 8] & (1 << (usage % 8));
 }
 
-#elif IS_ENABLED(CONFIG_ZMK_HID_REPORT_TYPE_HKRO)
+#elif IS_ENABLED(CONFIG_BIRDSONG_HID_REPORT_TYPE_HKRO)
 
 #define TOGGLE_KEYBOARD(match, val)                                                                \
-    for (int idx = 0; idx < CONFIG_ZMK_HID_KEYBOARD_REPORT_SIZE; idx++) {                          \
+    for (int idx = 0; idx < CONFIG_BIRDSONG_HID_KEEB_REPORT_SIZE; idx++) {                          \
         if (keyboard_report.body.keys[idx] != match) {                                             \
             continue;                                                                              \
         }                                                                                          \
@@ -194,17 +196,17 @@ static inline bool check_keyboard_usage(birds_key_t usage) {
 
 #if HID_MODE_KEYBOARD
 birdsong_hid_boot_report_t *birdsong_hid_get_boot_report(void) {
-    if (keys_held > HID_BOOT_KEY_LEN) {
+    if (keys_held > HID_KEYBOARD_REPORT_MAX_KEYS) {
         return boot_report_rollover(keyboard_report.body.modifiers);
     }
 
-#if CONFIG_ZMK_HID_KEYBOARD_REPORT_SIZE != HID_BOOT_KEY_LEN
+#if CONFIG_BIRDSONG_HID_KEEB_REPORT_SIZE != HID_KEYBOARD_REPORT_MAX_KEYS
     // Form a boot report from a report of different size.
 
     boot_report.modifiers = keyboard_report.body.modifiers;
 
     int out = 0;
-    for (int i = 0; i < CONFIG_ZMK_HID_KEYBOARD_REPORT_SIZE; i++) {
+    for (int i = 0; i < HID_KEYBOARD_REPORT_MAX_KEYS; i++) {
         uint8_t key = keyboard_report.body.keys[i];
         if (key) {
             boot_report.keys[out++] = key;
@@ -214,14 +216,14 @@ birdsong_hid_boot_report_t *birdsong_hid_get_boot_report(void) {
         }
     }
 
-    while (out < HID_BOOT_KEY_LEN) {
+    while (out < HID_KEYBOARD_REPORT_MAX_KEYS) {
         boot_report.keys[out++] = 0;
     }
 
     return &boot_report;
 #else
     return &keyboard_report.body;
-#endif /* CONFIG_ZMK_HID_KEYBOARD_REPORT_SIZE != HID_BOOT_KEY_LEN */
+#endif /* CONFIG_BIRDSONG_HID_KEEB_REPORT_SIZE != HID_KEYBOARD_REPORT_MAX_KEYS */
 }
 #endif /* HID_MODE_KEYBOARD */
 
@@ -242,7 +244,7 @@ static inline int deselect_keyboard_usage(birds_key_t usage) {
 }
 
 static inline int check_keyboard_usage(birds_key_t usage) {
-    for (int idx = 0; idx < CONFIG_ZMK_HID_KEYBOARD_REPORT_SIZE; idx++) {
+    for (int idx = 0; idx < CONFIG_BIRDSONG_HID_KEEB_REPORT_SIZE; idx++) {
         if (keyboard_report.body.keys[idx] == usage) {
             return true;
         }
@@ -255,10 +257,10 @@ static inline int check_keyboard_usage(birds_key_t usage) {
 #endif
 
 #define TOGGLE_CONSUMER(match, val)                                                                \
-    if (val > ZMK_HID_CONSUMER_MAX_USAGE) {                                                        \
+    if (val > BIRDSONG_HID_CONSUMER_MAX_USAGE) {                                                        \
         return -ENOTSUP;                                                                           \
     }                                                                                              \
-    for (int idx = 0; idx < CONFIG_ZMK_HID_CONSUMER_REPORT_SIZE; idx++) {                          \
+    for (int idx = 0; idx < CONFIG_BIRDSONG_HID_CONSUMER_REPORT_SIZE; idx++) {                          \
         if (consumer_report.body.keys[idx] != match) {                                             \
             continue;                                                                              \
         }                                                                                          \
@@ -338,7 +340,7 @@ void birdsong_hid_consumer_clear(void) {
 }
 
 bool birdsong_hid_consumer_is_pressed(birds_key_t key) {
-    for (int idx = 0; idx < CONFIG_ZMK_HID_CONSUMER_REPORT_SIZE; idx++) {
+    for (int idx = 0; idx < CONFIG_BIRDSONG_HID_CONSUMER_REPORT_SIZE; idx++) {
         if (consumer_report.body.keys[idx] == key) {
             return true;
         }
@@ -389,7 +391,7 @@ static birds_mod_flags_t explicit_buttons = 0;
         LOG_DBG("Mouse buttons set to 0x%02X", mouse_report.body.buttons);                         \
     }
 
-int birdsong_hid_mouse_button_press(zmk_mouse_button_t button) {
+int birdsong_hid_mouse_button_press(birdsong_mouse_button_t button) {
     if (button >= ZMK_HID_MOUSE_NUM_BUTTONS) {
         return -EINVAL;
     }
@@ -401,7 +403,7 @@ int birdsong_hid_mouse_button_press(zmk_mouse_button_t button) {
     return 0;
 }
 
-int birdsong_hid_mouse_button_release(zmk_mouse_button_t button) {
+int birdsong_hid_mouse_button_release(birdsong_mouse_button_t button) {
     if (button >= ZMK_HID_MOUSE_NUM_BUTTONS) {
         return -EINVAL;
     }
@@ -420,8 +422,8 @@ int birdsong_hid_mouse_button_release(zmk_mouse_button_t button) {
     return 0;
 }
 
-int birdsong_hid_mouse_buttons_press(zmk_mouse_button_flags_t buttons) {
-    for (zmk_mouse_button_t i = 0; i < ZMK_HID_MOUSE_NUM_BUTTONS; i++) {
+int birdsong_hid_mouse_buttons_press(birdsong_mouse_button_flags_t buttons) {
+    for (birdsong_mouse_button_t i = 0; i < ZMK_HID_MOUSE_NUM_BUTTONS; i++) {
         if (buttons & BIT(i)) {
             birdsong_hid_mouse_button_press(i);
         }
@@ -429,8 +431,8 @@ int birdsong_hid_mouse_buttons_press(zmk_mouse_button_flags_t buttons) {
     return 0;
 }
 
-int birdsong_hid_mouse_buttons_release(zmk_mouse_button_flags_t buttons) {
-    for (zmk_mouse_button_t i = 0; i < ZMK_HID_MOUSE_NUM_BUTTONS; i++) {
+int birdsong_hid_mouse_buttons_release(birdsong_mouse_button_flags_t buttons) {
+    for (birdsong_mouse_button_t i = 0; i < ZMK_HID_MOUSE_NUM_BUTTONS; i++) {
         if (buttons & BIT(i)) {
             birdsong_hid_mouse_button_release(i);
         }

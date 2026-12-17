@@ -30,7 +30,7 @@ static const struct behavior_driver_api behavior_none_driver_api = {
     .binding_pressed = on_keymap_binding_pressed,
     .binding_released = on_keymap_binding_released,
 #if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
-    .get_parameter_metadata = zmk_behavior_get_empty_param_metadata,
+    .get_parameter_metadata = birdsong_behavior_get_empty_param_metadata,
 #endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 

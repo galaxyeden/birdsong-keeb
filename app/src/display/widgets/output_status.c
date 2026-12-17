@@ -21,16 +21,16 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
 
 struct output_status_state {
-    struct zmk_endpoint_instance selected_endpoint;
-    struct zmk_endpoint_instance preferred_endpoint;
+    struct birdsong_endpoint_instance selected_endpoint;
+    struct birdsong_endpoint_instance preferred_endpoint;
     bool active_profile_connected;
     bool active_profile_bonded;
 };
 
 static struct output_status_state get_state(const birdsong_event_t *_eh) {
     return (struct output_status_state){
-        .selected_endpoint = zmk_endpoint_get_selected(),
-        .preferred_endpoint = zmk_endpoint_get_preferred(),
+        .selected_endpoint = birdsong_endpoint_get_selected(),
+        .preferred_endpoint = birdsong_endpoint_get_preferred(),
         .active_profile_connected = birdsong_ble_active_profile_is_connected(),
         .active_profile_bonded = !birdsong_ble_active_profile_is_open(),
     };
@@ -39,7 +39,7 @@ static struct output_status_state get_state(const birdsong_event_t *_eh) {
 static void set_status_symbol(lv_obj_t *label, struct output_status_state state) {
     char text[20] = {};
 
-    struct zmk_endpoint_instance endpoint = state.selected_endpoint;
+    struct birdsong_endpoint_instance endpoint = state.selected_endpoint;
     bool connected = endpoint.transport != BIRDSONG_TRANSPORT_NONE;
 
     // If we aren't connected, show what we're *trying* to connect to.
@@ -85,7 +85,7 @@ static void output_status_update_cb(struct output_status_state state) {
 
 ZMK_DISPLAY_WIDGET_LISTENER(widget_output_status, struct output_status_state,
                             output_status_update_cb, get_state)
-BIRDSONG_SUBSCRIPTION(widget_output_status, zmk_endpoint_changed);
+BIRDSONG_SUBSCRIPTION(widget_output_status, birdsong_endpoint_changed);
 // We don't get an endpoint changed event when the active profile connects/disconnects
 // but there wasn't another endpoint to switch from/to, so update on BLE events too.
 #if defined(CONFIG_BIRDSONG_BLE)

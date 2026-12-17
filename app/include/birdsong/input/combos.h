@@ -1,16 +1,21 @@
 /*
- * Copyright (c) 2020 The ZMK Contributors
+ * birdsong project keyboard firmware
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #pragma once
 
 #include <zephyr/devicetree.h>
 
-#define ZMK_COMBOS_UTIL_ONE(n) +1
+#define BIRDSONG_COMBOS_UTIL_ONE(n) +1
 
-#define ZMK_COMBOS_LEN                                                                             \
+#define BIRDSONG_COMBOS_LEN                                                                             \
     COND_CODE_1(DT_HAS_COMPAT_STATUS_OKAY(zmk_combos),                                             \
-                (0 DT_FOREACH_CHILD_STATUS_OKAY(DT_INST(0, zmk_combos), ZMK_COMBOS_UTIL_ONE)),     \
+                (0 DT_FOREACH_CHILD_STATUS_OKAY(DT_INST(0, zmk_combos), BIRDSONG_COMBOS_UTIL_ONE)),     \
                 (0))

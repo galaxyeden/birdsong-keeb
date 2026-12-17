@@ -12,16 +12,16 @@
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-int zmk_behavior_sensor_rotate_common_accept_data(
+int birdsong_behavior_sensor_rotate_common_accept_data(
     struct birdsong_behavior_binding *binding, struct birdsong_behavior_binding_event event,
-    const struct zmk_sensor_config *sensor_config, size_t channel_data_size,
-    const struct zmk_sensor_channel_data *channel_data) {
-    const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct birdsong_sensor_config *sensor_config, size_t channel_data_size,
+    const struct birdsong_sensor_channel_data *channel_data) {
+    const struct device *dev = birdsong_behavior_get_binding(binding->behavior_dev);
     struct behavior_sensor_rotate_data *data = dev->data;
 
     const struct sensor_value value = channel_data[0].value;
     int triggers;
-    int sensor_index = ZMK_SENSOR_POSITION_FROM_VIRTUAL_KEY_POSITION(event.position);
+    int sensor_index = BIRDSONG_SENSOR_POSITION_FROM_VIRTUAL_KEY_POSITION(event.position);
 
     // Some funky special casing for "old encoder behavior" where ticks where reported in val2 only,
     // instead of rotational degrees in val1.
@@ -56,18 +56,18 @@ int zmk_behavior_sensor_rotate_common_accept_data(
     return 0;
 }
 
-int zmk_behavior_sensor_rotate_common_process(struct birdsong_behavior_binding *binding,
+int birdsong_behavior_sensor_rotate_common_process(struct birdsong_behavior_binding *binding,
                                               struct birdsong_behavior_binding_event event,
                                               enum behavior_sensor_binding_process_mode mode) {
-    const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct device *dev = birdsong_behavior_get_binding(binding->behavior_dev);
     const struct behavior_sensor_rotate_config *cfg = dev->config;
     struct behavior_sensor_rotate_data *data = dev->data;
 
-    const int sensor_index = ZMK_SENSOR_POSITION_FROM_VIRTUAL_KEY_POSITION(event.position);
+    const int sensor_index = BIRDSONG_SENSOR_POSITION_FROM_VIRTUAL_KEY_POSITION(event.position);
 
     if (mode != BEHAVIOR_SENSOR_BINDING_PROCESS_MODE_TRIGGER) {
         data->triggers[sensor_index][event.layer] = 0;
-        return ZMK_BEHAVIOR_TRANSPARENT;
+        return BIRDSONG_BEHAVIOR_TRANSPARENT;
     }
 
     int triggers = data->triggers[sensor_index][event.layer];
@@ -85,7 +85,7 @@ int zmk_behavior_sensor_rotate_common_process(struct birdsong_behavior_binding *
             triggered_binding.param1 = binding->param2;
         }
     } else {
-        return ZMK_BEHAVIOR_TRANSPARENT;
+        return BIRDSONG_BEHAVIOR_TRANSPARENT;
     }
 
     LOG_DBG("Sensor binding: %s", binding->behavior_dev);

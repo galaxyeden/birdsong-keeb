@@ -1,7 +1,12 @@
 /*
- * Copyright (c) 2020 The ZMK Contributors
+ * birdsong project keyboard firmware
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #include <drivers/behavior.h>
@@ -28,7 +33,7 @@ static int hid_listener_keycode_pressed(const struct zmk_keycode_state_changed *
             LOG_DBG("Unable to pre-release keycode (%d)", err);
             return err;
         }
-        err = zmk_endpoint_send_report(ev->usage_page);
+        err = birdsong_endpoint_send_report(ev->usage_page);
         if (err < 0) {
             LOG_ERR("Failed to send key report for pre-releasing keycode (%d)", err);
         }
@@ -45,14 +50,14 @@ static int hid_listener_keycode_pressed(const struct zmk_keycode_state_changed *
     implicit_mods_changed = birdsong_hid_implicit_modifiers_press(ev->implicit_modifiers);
     if (ev->usage_page != HID_USAGE_KEY &&
         (explicit_mods_changed > 0 || implicit_mods_changed > 0)) {
-        err = zmk_endpoint_send_report(HID_USAGE_KEY);
+        err = birdsong_endpoint_send_report(HID_USAGE_KEY);
         if (err < 0) {
             LOG_ERR("Failed to send key report for changed mofifiers for consumer page event (%d)",
                     err);
         }
     }
 
-    return zmk_endpoint_send_report(ev->usage_page);
+    return birdsong_endpoint_send_report(ev->usage_page);
 }
 
 static int hid_listener_keycode_released(const struct zmk_keycode_state_changed *ev) {
@@ -66,16 +71,16 @@ static int hid_listener_keycode_released(const struct zmk_keycode_state_changed 
         return err;
     }
 
-#if IS_ENABLED(CONFIG_ZMK_HID_SEPARATE_MOD_RELEASE_REPORT)
+#if IS_ENABLED(CONFIG_BIRDSONG_HID_SEPARATE_MOD_RELEASE_REPORT)
 
     // send report of normal key release early to fix the issue
     // of some programs recognizing the implicit_mod release before the actual key release
-    err = zmk_endpoint_send_report(ev->usage_page);
+    err = birdsong_endpoint_send_report(ev->usage_page);
     if (err < 0) {
         LOG_ERR("Failed to send key report for the released keycode (%d)", err);
     }
 
-#endif // IS_ENABLED(CONFIG_ZMK_HID_SEPARATE_MOD_RELEASE_REPORT)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_HID_SEPARATE_MOD_RELEASE_REPORT)
 
     explicit_mods_changed = birdsong_hid_unregister_mods(ev->explicit_modifiers);
     // There is a minor issue with this code.
@@ -87,13 +92,13 @@ static int hid_listener_keycode_released(const struct zmk_keycode_state_changed 
 
     if (ev->usage_page != HID_USAGE_KEY &&
         (explicit_mods_changed > 0 || implicit_mods_changed > 0)) {
-        err = zmk_endpoint_send_report(HID_USAGE_KEY);
+        err = birdsong_endpoint_send_report(HID_USAGE_KEY);
         if (err < 0) {
             LOG_ERR("Failed to send key report for changed mofifiers for consumer page event (%d)",
                     err);
         }
     }
-    return zmk_endpoint_send_report(ev->usage_page);
+    return birdsong_endpoint_send_report(ev->usage_page);
 }
 
 int hid_listener(const birdsong_event_t *eh) {

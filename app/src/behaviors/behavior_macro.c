@@ -191,7 +191,7 @@ static void queue_macro(struct birdsong_behavior_binding_event *event,
 
 static int on_macro_binding_pressed(struct birdsong_behavior_binding *binding,
                                     struct birdsong_behavior_binding_event event) {
-    const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct device *dev = birdsong_behavior_get_binding(binding->behavior_dev);
     const struct behavior_macro_config *cfg = dev->config;
     struct behavior_macro_state *state = dev->data;
     struct behavior_macro_trigger_state trigger_state = {.mode = MACRO_MODE_TAP,
@@ -207,7 +207,7 @@ static int on_macro_binding_pressed(struct birdsong_behavior_binding *binding,
 
 static int on_macro_binding_released(struct birdsong_behavior_binding *binding,
                                      struct birdsong_behavior_binding_event event) {
-    const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct device *dev = birdsong_behavior_get_binding(binding->behavior_dev);
     const struct behavior_macro_config *cfg = dev->config;
     struct behavior_macro_state *state = dev->data;
 
@@ -256,7 +256,7 @@ static int get_macro_parameter_metadata(const struct device *macro,
 
         struct behavior_parameter_metadata binding_meta;
         int err = behavior_get_parameter_metadata(
-            zmk_behavior_get_binding(cfg->bindings[i].behavior_dev), &binding_meta);
+            birdsong_behavior_get_binding(cfg->bindings[i].behavior_dev), &binding_meta);
         if (err < 0 || binding_meta.sets_len == 0) {
             LOG_WRN("Failed to fetch macro binding parameter details %d", err);
             return -ENOTSUP;
@@ -281,7 +281,7 @@ static int get_macro_parameter_metadata(const struct device *macro,
             // For the param2 metadata, we need to find a set that matches fully bound first
             // parameter of our macro entry, and use the metadata from that set.
             for (int s = 0; s < binding_meta.sets_len; s++) {
-                if (zmk_behavior_validate_param_values(binding_meta.sets[s].param1_values,
+                if (birdsong_behavior_validate_param_values(binding_meta.sets[s].param1_values,
                                                        binding_meta.sets[s].param1_values_len,
                                                        cfg->bindings[i].param1) >= 0) {
                     assign_values_to_set(state.param2_source, &data->set,
@@ -326,6 +326,6 @@ static const struct behavior_driver_api behavior_macro_driver_api = {
                        &behavior_macro_config_##inst, POST_KERNEL,                                 \
                        CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &behavior_macro_driver_api);
 
-DT_FOREACH_STATUS_OKAY(zmk_behavior_macro, MACRO_INST)
-DT_FOREACH_STATUS_OKAY(zmk_behavior_macro_one_param, MACRO_INST)
-DT_FOREACH_STATUS_OKAY(zmk_behavior_macro_two_param, MACRO_INST)
+DT_FOREACH_STATUS_OKAY(birdsong_behavior_macro, MACRO_INST)
+DT_FOREACH_STATUS_OKAY(birdsong_behavior_macro_one_param, MACRO_INST)
+DT_FOREACH_STATUS_OKAY(birdsong_behavior_macro_two_param, MACRO_INST)

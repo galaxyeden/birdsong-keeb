@@ -60,35 +60,35 @@ enum {
 };
 
 static struct hids_report input = {
-    .id = ZMK_HID_REPORT_ID_KEYBOARD,
+    .id = BIRDSONG_HID_REPORT_ID_KEYBOARD,
     .type = HIDS_INPUT,
 };
 
 #if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 
 static struct hids_report led_indicators = {
-    .id = ZMK_HID_REPORT_ID_LEDS,
+    .id = BIRDSONG_HID_REPORT_ID_LEDS,
     .type = HIDS_OUTPUT,
 };
 
 #endif // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 
 static struct hids_report consumer_input = {
-    .id = ZMK_HID_REPORT_ID_CONSUMER,
+    .id = BIRDSONG_HID_REPORT_ID_CONSUMER,
     .type = HIDS_INPUT,
 };
 
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 static struct hids_report mouse_input = {
-    .id = ZMK_HID_REPORT_ID_MOUSE,
+    .id = BIRDSONG_HID_REPORT_ID_MOUSE,
     .type = HIDS_INPUT,
 };
 
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
 static struct hids_report mouse_feature = {
-    .id = ZMK_HID_REPORT_ID_MOUSE,
+    .id = BIRDSONG_HID_REPORT_ID_MOUSE,
     .type = HIDS_FEATURE,
 };
 
@@ -142,7 +142,7 @@ static ssize_t write_hids_leds_report(struct bt_conn *conn, const struct bt_gatt
         return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
     }
 
-    struct zmk_endpoint_instance endpoint = {.transport = BIRDSONG_TRANSPORT_BLE,
+    struct birdsong_endpoint_instance endpoint = {.transport = BIRDSONG_TRANSPORT_BLE,
                                              .ble = {
                                                  .profile_index = profile,
                                              }};
@@ -181,13 +181,13 @@ static ssize_t read_hids_mouse_feature_report(struct bt_conn *conn, const struct
         return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
     }
 
-    struct zmk_endpoint_instance endpoint = {
+    struct birdsong_endpoint_instance endpoint = {
         .transport = BIRDSONG_TRANSPORT_BLE,
         .ble = {.profile_index = profile},
     };
 
-    struct zmk_pointing_resolution_multipliers mult =
-        zmk_pointing_resolution_multipliers_get_profile(endpoint);
+    struct birdsong_pointingresolution_multipliers mult =
+        birdsong_pointingresolution_multipliers_get_profile(endpoint);
 
     struct birdsong_hid_mouse_resolution_feature_report_body report = {
         .wheel_res = mult.wheel,
@@ -215,11 +215,11 @@ static ssize_t write_hids_mouse_feature_report(struct bt_conn *conn,
         return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
     }
 
-    struct zmk_endpoint_instance endpoint = {.transport = BIRDSONG_TRANSPORT_BLE,
+    struct birdsong_endpoint_instance endpoint = {.transport = BIRDSONG_TRANSPORT_BLE,
                                              .ble = {
                                                  .profile_index = profile,
                                              }};
-    zmk_pointing_resolution_multipliers_process_report(report, endpoint);
+    birdsong_pointingresolution_multipliers_process_report(report, endpoint);
 
     return len;
 }

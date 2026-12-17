@@ -22,8 +22,8 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
-#define ZMK_BHV_HOLD_TAP_MAX_HELD CONFIG_ZMK_BEHAVIOR_HOLD_TAP_MAX_HELD
-#define ZMK_BHV_HOLD_TAP_MAX_CAPTURED_EVENTS CONFIG_ZMK_BEHAVIOR_HOLD_TAP_MAX_CAPTURED_EVENTS
+#define ZMK_BHV_HOLD_TAP_MAX_HELD CONFIG_BIRDSONG_BEHAVIOR_HOLD_TAP_MAX_HELD
+#define ZMK_BHV_HOLD_TAP_MAX_CAPTURED_EVENTS CONFIG_BIRDSONG_BEHAVIOR_HOLD_TAP_MAX_CAPTURED_EVENTS
 
 // increase if you have keyboard with more keys.
 #define ZMK_BHV_HOLD_TAP_POSITION_NOT_USED 9999
@@ -411,7 +411,7 @@ static int press_hold_binding(struct active_hold_tap *hold_tap) {
 
     struct birdsong_behavior_binding binding = {.behavior_dev = hold_tap->config->hold_behavior_dev,
                                            .param1 = hold_tap->param_hold};
-    return zmk_behavior_invoke_binding(&binding, event, true);
+    return birdsong_behavior_invoke_binding(&binding, event, true);
 }
 
 static int press_tap_binding(struct active_hold_tap *hold_tap) {
@@ -426,7 +426,7 @@ static int press_tap_binding(struct active_hold_tap *hold_tap) {
     struct birdsong_behavior_binding binding = {.behavior_dev = hold_tap->config->tap_behavior_dev,
                                            .param1 = hold_tap->param_tap};
     store_last_hold_tapped(hold_tap);
-    return zmk_behavior_invoke_binding(&binding, event, true);
+    return birdsong_behavior_invoke_binding(&binding, event, true);
 }
 
 static int release_hold_binding(struct active_hold_tap *hold_tap) {
@@ -440,7 +440,7 @@ static int release_hold_binding(struct active_hold_tap *hold_tap) {
 
     struct birdsong_behavior_binding binding = {.behavior_dev = hold_tap->config->hold_behavior_dev,
                                            .param1 = hold_tap->param_hold};
-    return zmk_behavior_invoke_binding(&binding, event, false);
+    return birdsong_behavior_invoke_binding(&binding, event, false);
 }
 
 static int release_tap_binding(struct active_hold_tap *hold_tap) {
@@ -454,7 +454,7 @@ static int release_tap_binding(struct active_hold_tap *hold_tap) {
 
     struct birdsong_behavior_binding binding = {.behavior_dev = hold_tap->config->tap_behavior_dev,
                                            .param1 = hold_tap->param_tap};
-    return zmk_behavior_invoke_binding(&binding, event, false);
+    return birdsong_behavior_invoke_binding(&binding, event, false);
 }
 
 static int press_binding(struct active_hold_tap *hold_tap) {
@@ -604,7 +604,7 @@ static void update_hold_status_for_retro_tap(uint32_t ignore_position) {
 
 static int on_hold_tap_binding_pressed(struct birdsong_behavior_binding *binding,
                                        struct birdsong_behavior_binding_event event) {
-    const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct device *dev = birdsong_behavior_get_binding(binding->behavior_dev);
     const struct behavior_hold_tap_config *cfg = dev->config;
 
     if (undecided_hold_tap != NULL) {
@@ -683,7 +683,7 @@ static int hold_tap_parameter_metadata(const struct device *hold_tap,
     int err;
     struct behavior_parameter_metadata child_meta;
 
-    err = behavior_get_parameter_metadata(zmk_behavior_get_binding(cfg->hold_behavior_dev),
+    err = behavior_get_parameter_metadata(birdsong_behavior_get_binding(cfg->hold_behavior_dev),
                                           &child_meta);
     if (err < 0) {
         LOG_WRN("Failed to get the hold behavior parameter: %d", err);
@@ -695,7 +695,7 @@ static int hold_tap_parameter_metadata(const struct device *hold_tap,
         data->set.param1_values_len = child_meta.sets[0].param1_values_len;
     }
 
-    err = behavior_get_parameter_metadata(zmk_behavior_get_binding(cfg->tap_behavior_dev),
+    err = behavior_get_parameter_metadata(birdsong_behavior_get_binding(cfg->tap_behavior_dev),
                                           &child_meta);
     if (err < 0) {
         LOG_WRN("Failed to get the tap behavior parameter: %d", err);

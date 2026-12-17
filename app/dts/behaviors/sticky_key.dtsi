@@ -8,7 +8,7 @@
 
 / {
     behaviors {
-#if ZMK_BEHAVIOR_OMIT(SK)
+#if BIRDSONG_BEHAVIOR_OMIT(SK)
         /omit-if-no-ref/
 #endif
         sk: sticky_key {
@@ -19,7 +19,7 @@
             ignore-modifiers;
             display-name = "Sticky Key";
         };
-#if ZMK_BEHAVIOR_OMIT(STICKY_LAYER)
+#if BIRDSONG_BEHAVIOR_OMIT(STICKY_LAYER)
         /omit-if-no-ref/
 #endif
         sl: sticky_layer {

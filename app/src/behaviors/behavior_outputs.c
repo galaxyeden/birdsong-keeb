@@ -65,13 +65,13 @@ static int on_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
                                      struct birdsong_behavior_binding_event event) {
     switch (binding->param1) {
     case OUT_TOG:
-        return zmk_endpoint_toggle_preferred_transport();
+        return birdsong_endpoint_toggle_preferred_transport();
     case OUT_USB:
-        return zmk_endpoint_set_preferred_transport(BIRDSONG_TRANSPORT_USB);
+        return birdsong_endpoint_set_preferred_transport(BIRDSONG_TRANSPORT_USB);
     case OUT_BLE:
-        return zmk_endpoint_set_preferred_transport(BIRDSONG_TRANSPORT_BLE);
+        return birdsong_endpoint_set_preferred_transport(BIRDSONG_TRANSPORT_BLE);
     case OUT_NONE:
-        return zmk_endpoint_set_preferred_transport(BIRDSONG_TRANSPORT_NONE);
+        return birdsong_endpoint_set_preferred_transport(BIRDSONG_TRANSPORT_NONE);
     default:
         LOG_ERR("Unknown output command: %d", binding->param1);
     }

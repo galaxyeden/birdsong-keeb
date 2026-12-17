@@ -8,7 +8,7 @@
 
 / {
     behaviors {
-#if ZMK_BEHAVIOR_OMIT(TOG)
+#if BIRDSONG_BEHAVIOR_OMIT(TOG)
         /omit-if-no-ref/
 #endif
         tog: toggle_layer {

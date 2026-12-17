@@ -133,7 +133,7 @@ static void input_sync_cb(struct k_work *work)
             }
         }
 
-        zmk_endpoint_send_mouse_report();
+        birdsong_endpoint_send_mouse_report();
         birdsong_hid_mouse_scroll_set(0, 0);
         birdsong_hid_mouse_movement_set(0, 0);
     }
@@ -296,11 +296,11 @@ static void apply_resolution_scaling(struct input_listener_data *data, struct in
     switch (evt->code) {
     case INPUT_REL_WHEEL:
         remainder = &data->wheel_remainder;
-        div = (16 - zmk_pointing_resolution_multipliers_get_current_profile().wheel);
+        div = (16 - birdsong_pointingresolution_multipliers_get_current_profile().wheel);
         break;
     case INPUT_REL_HWHEEL:
         remainder = &data->h_wheel_remainder;
-        div = (16 - zmk_pointing_resolution_multipliers_get_current_profile().hor_wheel);
+        div = (16 - birdsong_pointingresolution_multipliers_get_current_profile().hor_wheel);
         break;
     default:
         return;

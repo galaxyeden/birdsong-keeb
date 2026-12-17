@@ -21,7 +21,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
-#define ZMK_BHV_TAP_DANCE_MAX_HELD CONFIG_ZMK_BEHAVIOR_TAP_DANCE_MAX_HELD
+#define ZMK_BHV_TAP_DANCE_MAX_HELD CONFIG_BIRDSONG_BEHAVIOR_TAP_DANCE_MAX_HELD
 
 #define ZMK_BHV_TAP_DANCE_POSITION_FREE UINT32_MAX
 
@@ -119,7 +119,7 @@ static inline int press_tap_dance_behavior(struct active_tap_dance *tap_dance, i
         .source = tap_dance->source,
 #endif
     };
-    return zmk_behavior_invoke_binding(&binding, event, true);
+    return birdsong_behavior_invoke_binding(&binding, event, true);
 }
 
 static inline int release_tap_dance_behavior(struct active_tap_dance *tap_dance,
@@ -133,12 +133,12 @@ static inline int release_tap_dance_behavior(struct active_tap_dance *tap_dance,
 #endif
     };
     clear_tap_dance(tap_dance);
-    return zmk_behavior_invoke_binding(&binding, event, false);
+    return birdsong_behavior_invoke_binding(&binding, event, false);
 }
 
 static int on_tap_dance_binding_pressed(struct birdsong_behavior_binding *binding,
                                         struct birdsong_behavior_binding_event event) {
-    const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct device *dev = birdsong_behavior_get_binding(binding->behavior_dev);
     const struct behavior_tap_dance_config *cfg = dev->config;
     struct active_tap_dance *tap_dance;
     tap_dance = find_tap_dance(event.position);
@@ -203,7 +203,7 @@ static const struct behavior_driver_api behavior_tap_dance_driver_api = {
     .binding_pressed = on_tap_dance_binding_pressed,
     .binding_released = on_tap_dance_binding_released,
 #if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
-    .get_parameter_metadata = zmk_behavior_get_empty_param_metadata,
+    .get_parameter_metadata = birdsong_behavior_get_empty_param_metadata,
 #endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 

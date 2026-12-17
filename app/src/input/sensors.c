@@ -19,7 +19,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #if BIRDSONG_KEYMAP_HAS_SENSORS
 
 struct sensors_item_cfg {
-    const struct zmk_sensor_config *config;
+    const struct birdsong_sensor_config *config;
     const struct device *dev;
     struct sensor_trigger trigger;
     uint8_t sensor_index;
@@ -43,7 +43,7 @@ struct sensors_item_cfg {
     {.triggers_per_rotation = DT_PROP_OR(BIRDSONG_KEYMAP_SENSORS_NODE, triggers_per_rotation,           \
                                          CONFIG_BIRDSONG_KEYMAP_SENSORS_DEFAULT_TRIGGERS_PER_ROTATION)}
 
-static struct zmk_sensor_config configs[] = {
+static struct birdsong_sensor_config configs[] = {
 #if BIRDSONG_KEYMAP_SENSORS_CHILD_COUNT > 0
     DT_FOREACH_CHILD_SEP(BIRDSONG_KEYMAP_SENSORS_NODE, SENSOR_CHILD_ITEM, (, ))
 #else
@@ -55,7 +55,7 @@ static struct sensors_item_cfg sensors[] = {LISTIFY(BIRDSONG_KEYMAP_SENSORS_LEN,
 
 static ATOMIC_DEFINE(pending_sensors, BIRDSONG_KEYMAP_SENSORS_LEN);
 
-const struct zmk_sensor_config *zmk_sensors_get_config_at_index(uint8_t sensor_index) {
+const struct birdsong_sensor_config *zmk_sensors_get_config_at_index(uint8_t sensor_index) {
     if (sensor_index > ARRAY_SIZE(configs)) {
         return NULL;
     }
@@ -84,7 +84,7 @@ static void trigger_sensor_data_for_position(uint32_t sensor_index) {
     raise_birdsong_sensor_event(
         (struct birdsong_sensor_event){.sensor_index = item->sensor_index,
                                   .channel_data_size = 1,
-                                  .channel_data = {(struct zmk_sensor_channel_data){
+                                  .channel_data = {(struct birdsong_sensor_channel_data){
                                       .value = value, .channel = item->trigger.chan}},
                                   .timestamp = k_uptime_get()});
 }

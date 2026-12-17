@@ -24,9 +24,9 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
-#define KEY_PRESS DEVICE_DT_NAME(DT_INST(0, zmk_behavior_key_press))
+#define KEY_PRESS DEVICE_DT_NAME(DT_INST(0, birdsong_behavior_key_press))
 
-#define ZMK_BHV_STICKY_KEY_MAX_HELD CONFIG_ZMK_BEHAVIOR_STICKY_KEY_MAX_HELD
+#define ZMK_BHV_STICKY_KEY_MAX_HELD CONFIG_BIRDSONG_BEHAVIOR_STICKY_KEY_MAX_HELD
 
 #define ZMK_BHV_STICKY_KEY_POSITION_FREE UINT32_MAX
 
@@ -114,7 +114,7 @@ static inline int press_sticky_key_behavior(struct active_sticky_key *sticky_key
         .source = sticky_key->source,
 #endif
     };
-    return zmk_behavior_invoke_binding(&binding, event, true);
+    return birdsong_behavior_invoke_binding(&binding, event, true);
 }
 
 static inline int release_sticky_key_behavior(struct active_sticky_key *sticky_key,
@@ -132,7 +132,7 @@ static inline int release_sticky_key_behavior(struct active_sticky_key *sticky_k
     };
 
     clear_sticky_key(sticky_key);
-    return zmk_behavior_invoke_binding(&binding, event, false);
+    return birdsong_behavior_invoke_binding(&binding, event, false);
 }
 
 static inline void on_sticky_key_timeout(struct active_sticky_key *sticky_key) {
@@ -155,7 +155,7 @@ static int stop_timer(struct active_sticky_key *sticky_key) {
 
 static int on_sticky_key_binding_pressed(struct birdsong_behavior_binding *binding,
                                          struct birdsong_behavior_binding_event event) {
-    const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct device *dev = birdsong_behavior_get_binding(binding->behavior_dev);
     const struct behavior_sticky_key_config *cfg = dev->config;
     struct active_sticky_key *sticky_key;
     sticky_key = find_sticky_key(event.position, cfg->behavior, binding->param1);
@@ -181,7 +181,7 @@ static int on_sticky_key_binding_pressed(struct birdsong_behavior_binding *bindi
 
 static int on_sticky_key_binding_released(struct birdsong_behavior_binding *binding,
                                           struct birdsong_behavior_binding_event event) {
-    const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct device *dev = birdsong_behavior_get_binding(binding->behavior_dev);
     const struct behavior_sticky_key_config *cfg = dev->config;
     struct active_sticky_key *sticky_key =
         find_sticky_key(event.position, cfg->behavior, binding->param1);
@@ -214,7 +214,7 @@ static int sticky_key_parameter_domains(const struct device *sk,
 
     struct behavior_parameter_metadata child_metadata;
 
-    int err = behavior_get_parameter_metadata(zmk_behavior_get_binding(cfg->behavior.behavior_dev),
+    int err = behavior_get_parameter_metadata(birdsong_behavior_get_binding(cfg->behavior.behavior_dev),
                                               &child_metadata);
     if (err < 0) {
         LOG_WRN("Failed to get the sticky key bound behavior parameter: %d", err);

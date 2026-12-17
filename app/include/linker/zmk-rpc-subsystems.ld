@@ -1,9 +1,13 @@
 /*
- * Copyright (c) 2024 The ZMK Contributors
+ * birdsong project keyboard firmware
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
-
 #include <zephyr/linker/linker-defs.h>
 
-ITERABLE_SECTION_RAM(zmk_rpc_subsystem, 4)
+ITERABLE_SECTION_RAM(birdsong_rpc_subsystem, 4)

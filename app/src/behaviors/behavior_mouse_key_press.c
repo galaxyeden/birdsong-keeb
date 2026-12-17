@@ -53,7 +53,7 @@ static int on_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
                                      struct birdsong_behavior_binding_event event) {
     LOG_DBG("position %d keycode 0x%02X", event.position, binding->param1);
 
-    process_key_state(zmk_behavior_get_binding(binding->behavior_dev), binding->param1, true);
+    process_key_state(birdsong_behavior_get_binding(binding->behavior_dev), binding->param1, true);
 
     return 0;
 }
@@ -62,7 +62,7 @@ static int on_keymap_binding_released(struct birdsong_behavior_binding *binding,
                                       struct birdsong_behavior_binding_event event) {
     LOG_DBG("position %d keycode 0x%02X", event.position, binding->param1);
 
-    process_key_state(zmk_behavior_get_binding(binding->behavior_dev), binding->param1, false);
+    process_key_state(birdsong_behavior_get_binding(binding->behavior_dev), binding->param1, false);
 
     return 0;
 }

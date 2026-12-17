@@ -7,6 +7,15 @@
 
 #pragma once
 
+/* 
+ * The 30s idle timer is hardcoded because it is used to notify BLE hosts of user
+ * inactivity. Apple's design guidelines require this within 30 seconds, and are available
+ * at https://developer.apple.com/accessories/Accessory-Design-Guidelines.pdf
+ */
+#define BIRDSONG_IDLE_TIME_MSEC 30000
+#define BIRDSONG_SLEEP_TIME_MSEC CONFIG_BIRDSONG_SLEEP_TIMER
+#define BIRDSONG_SOFT_OFF_TIME_MSEC CONFIG_BIRDSONG_SOFT_OFF_TIMER
+
 enum birdsong_power_state {
     PWR_STATE_HIGH, // highest performance/low latency state
     PWR_STATE_BALANCED, // normal use

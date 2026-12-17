@@ -17,7 +17,7 @@
 #include <string.h>
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_IDS) &&                                                   \
-    IS_ENABLED(CONFIG_ZMK_BEHAVIOR_LOCAL_ID_TYPE_SETTINGS_TABLE)
+    IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_ID_TYPE_SETTINGS_TABLE)
 
 #include <zephyr/settings/settings.h>
 
@@ -37,7 +37,7 @@
 #include <zephyr/logging/log.h>
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-const struct device *zmk_behavior_get_binding(const char *name) {
+const struct device *birdsong_behavior_get_binding(const char *name) {
     return behavior_get_binding(name);
 }
 
@@ -46,13 +46,13 @@ const struct device *z_impl_behavior_get_binding(const char *name) {
         return NULL;
     }
 
-    STRUCT_SECTION_FOREACH(zmk_behavior_ref, item) {
+    STRUCT_SECTION_FOREACH(birdsong_behavior_ref, item) {
         if (device_is_ready(item->device) && item->device->name == name) {
             return item->device;
         }
     }
 
-    STRUCT_SECTION_FOREACH(zmk_behavior_ref, item) {
+    STRUCT_SECTION_FOREACH(birdsong_behavior_ref, item) {
         if (device_is_ready(item->device) && strcmp(item->device->name, name) == 0) {
             return item->device;
         }
@@ -70,13 +70,13 @@ static int invoke_locally(struct birdsong_behavior_binding *binding,
     }
 }
 
-int zmk_behavior_invoke_binding(const struct birdsong_behavior_binding *src_binding,
+int birdsong_behavior_invoke_binding(const struct birdsong_behavior_binding *src_binding,
                                 struct birdsong_behavior_binding_event event, bool pressed) {
     // We want to make a copy of this, since it may be converted from
     // relative to absolute before being invoked
     struct birdsong_behavior_binding binding = *src_binding;
 
-    const struct device *behavior = zmk_behavior_get_binding(binding.behavior_dev);
+    const struct device *behavior = birdsong_behavior_get_binding(binding.behavior_dev);
 
     if (!behavior) {
         LOG_WRN("No behavior assigned to %d on layer %d", event.position, event.layer);
@@ -123,7 +123,7 @@ int zmk_behavior_invoke_binding(const struct birdsong_behavior_binding *src_bind
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
-int zmk_behavior_get_empty_param_metadata(const struct device *dev,
+int birdsong_behavior_get_empty_param_metadata(const struct device *dev,
                                           struct behavior_parameter_metadata *metadata) {
     metadata->sets_len = 0;
     return 0;
@@ -137,7 +137,7 @@ static int validate_hid_usage(uint16_t usage_page, uint16_t usage_id) {
     switch (usage_page) {
     case HID_USAGE_KEY:
         if (usage_id == 0 ||
-            (usage_id > ZMK_HID_KEYBOARD_NKRO_MAX_USAGE &&
+            (usage_id > BIRDSONG_HID_KEEB_NKRO_MAX_USAGE &&
              usage_id < HID_USAGE_KEY_KEYBOARD_LEFTCONTROL) ||
             usage_id > HID_USAGE_KEY_KEYBOARD_RIGHT_GUI) {
             return -EINVAL;
@@ -145,7 +145,7 @@ static int validate_hid_usage(uint16_t usage_page, uint16_t usage_id) {
         break;
     case HID_USAGE_CONSUMER:
         if (usage_id >
-            COND_CODE_1(IS_ENABLED(CONFIG_ZMK_HID_CONSUMER_REPORT_USAGES_BASIC), (0xFF), (0xFFF))) {
+            COND_CODE_1(IS_ENABLED(CONFIG_BIRDSONG_HID_CONSUMER_REPORT_USAGES_BASIC), (0xFF), (0xFFF))) {
             return -EINVAL;
         }
         break;
@@ -201,7 +201,7 @@ static int check_param_matches_value(const struct behavior_parameter_value_metad
     return -ENOTSUP;
 }
 
-int zmk_behavior_validate_param_values(const struct behavior_parameter_value_metadata *values,
+int birdsong_behavior_validate_param_values(const struct behavior_parameter_value_metadata *values,
                                        size_t values_len, uint32_t param) {
     if (values_len == 0) {
         return -ENODEV;
@@ -217,7 +217,7 @@ int zmk_behavior_validate_param_values(const struct behavior_parameter_value_met
     return -EINVAL;
 }
 
-int zmk_behavior_check_params_match_metadata(const struct behavior_parameter_metadata *metadata,
+int birdsong_behavior_check_params_match_metadata(const struct behavior_parameter_metadata *metadata,
                                              uint32_t param1, uint32_t param2) {
     if (!metadata || metadata->sets_len == 0) {
         if (!metadata) {
@@ -230,9 +230,9 @@ int zmk_behavior_check_params_match_metadata(const struct behavior_parameter_met
     for (int s = 0; s < metadata->sets_len; s++) {
         const struct behavior_parameter_metadata_set *set = &metadata->sets[s];
         int param1_ret =
-            zmk_behavior_validate_param_values(set->param1_values, set->param1_values_len, param1);
+            birdsong_behavior_validate_param_values(set->param1_values, set->param1_values_len, param1);
         int param2_ret =
-            zmk_behavior_validate_param_values(set->param2_values, set->param2_values_len, param2);
+            birdsong_behavior_validate_param_values(set->param2_values, set->param2_values_len, param2);
 
         if ((param1_ret >= 0 || (param1_ret == -ENODEV && param1 == 0)) &&
             (param2_ret >= 0 || (param2_ret == -ENODEV && param2 == 0))) {
@@ -245,9 +245,9 @@ int zmk_behavior_check_params_match_metadata(const struct behavior_parameter_met
 
 #endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
-int zmk_behavior_validate_binding(const struct birdsong_behavior_binding *binding) {
+int birdsong_behavior_validate_binding(const struct birdsong_behavior_binding *binding) {
 #if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
-    const struct device *behavior = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct device *behavior = birdsong_behavior_get_binding(binding->behavior_dev);
 
     if (!behavior) {
         return -ENODEV;
@@ -261,7 +261,7 @@ int zmk_behavior_validate_binding(const struct birdsong_behavior_binding *bindin
         return ret;
     }
 
-    return zmk_behavior_check_params_match_metadata(&metadata, binding->param1, binding->param2);
+    return birdsong_behavior_check_params_match_metadata(&metadata, binding->param1, binding->param2);
 #else
     return 0;
 #endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
@@ -269,12 +269,12 @@ int zmk_behavior_validate_binding(const struct birdsong_behavior_binding *bindin
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_IDS)
 
-zmk_behavior_local_id_t zmk_behavior_get_local_id(const char *name) {
+birdsong_behavior_local_id_t birdsong_behavior_get_local_id(const char *name) {
     if (!name) {
         return UINT16_MAX;
     }
 
-    STRUCT_SECTION_FOREACH(zmk_behavior_local_id_map, item) {
+    STRUCT_SECTION_FOREACH(birdsong_behavior_local_id_map, item) {
         if (device_is_ready(item->device) && strcmp(item->device->name, name) == 0) {
             return item->local_id;
         }
@@ -283,8 +283,8 @@ zmk_behavior_local_id_t zmk_behavior_get_local_id(const char *name) {
     return UINT16_MAX;
 }
 
-const char *zmk_behavior_find_behavior_name_from_local_id(zmk_behavior_local_id_t local_id) {
-    STRUCT_SECTION_FOREACH(zmk_behavior_local_id_map, item) {
+const char *birdsong_behavior_find_behavior_name_from_local_id(birdsong_behavior_local_id_t local_id) {
+    STRUCT_SECTION_FOREACH(birdsong_behavior_local_id_map, item) {
         if (device_is_ready(item->device) && item->local_id == local_id) {
             return item->device->name;
         }
@@ -293,10 +293,10 @@ const char *zmk_behavior_find_behavior_name_from_local_id(zmk_behavior_local_id_
     return NULL;
 }
 
-#if IS_ENABLED(CONFIG_ZMK_BEHAVIOR_LOCAL_ID_TYPE_CRC16)
+#if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_ID_TYPE_CRC16)
 
 static int behavior_local_id_init(void) {
-    STRUCT_SECTION_FOREACH(zmk_behavior_local_id_map, item) {
+    STRUCT_SECTION_FOREACH(birdsong_behavior_local_id_map, item) {
         item->local_id = crc16_ansi(item->device->name, strlen(item->device->name));
     }
 
@@ -305,9 +305,9 @@ static int behavior_local_id_init(void) {
 
 SYS_INIT(behavior_local_id_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
 
-#elif IS_ENABLED(CONFIG_ZMK_BEHAVIOR_LOCAL_ID_TYPE_SETTINGS_TABLE)
+#elif IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_ID_TYPE_SETTINGS_TABLE)
 
-static zmk_behavior_local_id_t largest_local_id = 0;
+static birdsong_behavior_local_id_t largest_local_id = 0;
 
 static int behavior_handle_set(const char *name, size_t len, settings_read_cb read_cb,
                                void *cb_arg) {
@@ -315,7 +315,7 @@ static int behavior_handle_set(const char *name, size_t len, settings_read_cb re
 
     if (settings_name_steq(name, "local_id", &next) && next) {
         char *endptr;
-        zmk_behavior_local_id_t local_id = strtoul(next, &endptr, 10);
+        birdsong_behavior_local_id_t local_id = strtoul(next, &endptr, 10);
         if (*endptr != '\0') {
             LOG_WRN("Invalid behavior local ID: %s with endptr %s", next, endptr);
             return -EINVAL;
@@ -335,7 +335,7 @@ static int behavior_handle_set(const char *name, size_t len, settings_read_cb re
         }
 
         name[len] = '\0';
-        STRUCT_SECTION_FOREACH(zmk_behavior_local_id_map, item) {
+        STRUCT_SECTION_FOREACH(birdsong_behavior_local_id_map, item) {
             if (strcmp(name, item->device->name) == 0) {
                 item->local_id = local_id;
                 largest_local_id = MAX(largest_local_id, local_id);
@@ -350,7 +350,7 @@ static int behavior_handle_set(const char *name, size_t len, settings_read_cb re
 }
 
 static int behavior_handle_commit(void) {
-    STRUCT_SECTION_FOREACH(zmk_behavior_local_id_map, item) {
+    STRUCT_SECTION_FOREACH(birdsong_behavior_local_id_map, item) {
         if (item->local_id != 0) {
             continue;
         }
@@ -391,15 +391,15 @@ static int check_behavior_names(void) {
     // Behavior names must be unique, but we don't have a good way to enforce this
     // at compile time, so log an error at runtime if they aren't unique.
     ptrdiff_t count;
-    STRUCT_SECTION_COUNT(zmk_behavior_ref, &count);
+    STRUCT_SECTION_COUNT(birdsong_behavior_ref, &count);
 
     for (ptrdiff_t i = 0; i < count; i++) {
-        const struct zmk_behavior_ref *current;
-        STRUCT_SECTION_GET(zmk_behavior_ref, i, &current);
+        const struct birdsong_behavior_ref *current;
+        STRUCT_SECTION_GET(birdsong_behavior_ref, i, &current);
 
         for (ptrdiff_t j = i + 1; j < count; j++) {
-            const struct zmk_behavior_ref *other;
-            STRUCT_SECTION_GET(zmk_behavior_ref, j, &other);
+            const struct birdsong_behavior_ref *other;
+            STRUCT_SECTION_GET(birdsong_behavior_ref, j, &other);
 
             if (strcmp(current->device->name, other->device->name) == 0) {
                 LOG_ERR("Multiple behaviors have the same name '%s'", current->device->name);

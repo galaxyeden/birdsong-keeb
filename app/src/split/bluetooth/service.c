@@ -195,7 +195,7 @@ BT_GATT_SERVICE_DEFINE(
                            split_svc_sensor_state, NULL, &last_sensor_event),
     BT_GATT_CCC(split_svc_sensor_state_ccc, BT_GATT_PERM_READ_ENCRYPT | BT_GATT_PERM_WRITE_ENCRYPT),
 #endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
-    DT_FOREACH_STATUS_OKAY(zmk_input_split, INPUT_SPLIT_CHARS)
+    DT_FOREACH_STATUS_OKAY(birdsong_input_split, INPUT_SPLIT_CHARS)
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
         BT_GATT_CHARACTERISTIC(BT_UUID_DECLARE_128(BIRDSONG_SPLIT_BT_UPDATE_HID_INDICATORS_UUID),
                                BT_GATT_CHRC_WRITE_WITHOUT_RESP, BT_GATT_PERM_WRITE_ENCRYPT, NULL,
@@ -296,16 +296,16 @@ int send_sensor_state(struct sensor_event ev) {
 }
 
 static int zmk_split_bt_sensor_triggered(uint8_t sensor_index,
-                                         const struct zmk_sensor_channel_data channel_data[],
+                                         const struct birdsong_sensor_channel_data channel_data[],
                                          size_t channel_data_size) {
-    if (channel_data_size > ZMK_SENSOR_EVENT_MAX_CHANNELS) {
+    if (channel_data_size > BIRDSONG_SENSOR_EVENT_MAX_CHANNELS) {
         return -EINVAL;
     }
 
     struct sensor_event ev =
         (struct sensor_event){.sensor_index = sensor_index, .channel_data_size = channel_data_size};
     memcpy(ev.channel_data, channel_data,
-           channel_data_size * sizeof(struct zmk_sensor_channel_data));
+           channel_data_size * sizeof(struct birdsong_sensor_channel_data));
     return send_sensor_state(ev);
 }
 #endif /* BIRDSONG_KEYMAP_HAS_SENSORS */

@@ -6,15 +6,19 @@
 
 if BIRDSONG_KEEB
 
+configdefault BOOT_BANNER_STRING
+    default "birdsong keeb running on Zephyr" if !MCUBOOT
+configdefault SHELL_PROMPT_UART
+    default "faygele > " if !MCUBOOT && SHELL
 configdefault SYSTEM_WORKQUEUE_STACK_SIZE
     default 3072 if ZMK_DISPLAY
     default 2048
-configdefault BT_DEVICE_APPEARANCE
-    default 961
 configdefault LS0XX_VCOM_THREAD_PRIO
     default 13
 configdefault BT_DEVICE_NAME
     default BIRDSONG_KEYBOARD_NAME
+configdefault KERNEL_BIN_NAME
+    default "birdsong_keeb"
 
 if INPUT
 choice INPUT_MODE

@@ -1,0 +1,81 @@
+# birdsong BLE settings
+# Copyright (c) 2026 the birdsong project
+# SPDX-License-Identifier: EUPL-1.2
+
+if BIRDSONG_BLE
+
+config BIRDSONG_BLE_SHORT_NAME
+    string "name used for BLE advertisements, max 16 bytes"
+    default "birdsong_keeb"
+
+config BIRDSONG_BLE_PASSKEY_ENTRY
+    bool "Require passkey entry on the keyboard to complete pairing"
+    imply BT_SMP_ALLOW_UNAUTH_OVERWRITE
+    default y
+
+config BIRDSONG_BLE_ADV_INT_MIN
+    hex "BLE advertising minimum interval, in 0.625 ms units"
+    range 0x30 0x3e80
+    default 0x168
+
+config BIRDSONG_BLE_ADV_INT_MAX
+    hex "advertising maximum interval, in 0.625 ms units"
+    range BIRDSONG_BLE_ADV_INT_MIN 0x3e80
+    default 0x265
+
+config BIRDSONG_BLE_NRF53_NET_WATCHDOG
+    bool "Reboot when the nRF5340 network core crashes"
+    depends on SOC_NRF5340_CPUAPP && !BT_HCI_RAW
+    default y
+    select BT_HCI_VS_EVT_USER
+    select REBOOT
+    help
+      Reboot nRF5340 when CPUNET reports a crash. The CPUNET firmware needs
+      CONFIG_BT_HCI_VS_FATAL_ERROR enabled.
+
+config BIRDSONG_BLE_THREAD_STACK_SIZE
+    int "BLE notify thread stack size"
+    default 1024
+
+config BIRDSONG_BLE_THREAD_PRIORITY
+    int "BLE notify thread priority"
+    default 4
+
+config BIRDSONG_BLE_KEYBOARD_REPORT_QUEUE_SIZE
+    int "Max number of keyboard HID reports to queue for sending over BLE"
+    default 20
+
+config BIRDSONG_BLE_CONSUMER_REPORT_QUEUE_SIZE
+    int "Max number of consumer HID reports to queue for sending over BLE"
+    default 5
+
+config BIRDSONG_BLE_MOUSE_REPORT_QUEUE_SIZE
+    int "Max number of mouse HID reports to queue for sending over BLE"
+    default 20
+
+configdefault BT_DEVICE_APPEARANCE
+    default 961
+
+# HID GATT notifications sent this way are *not* picked up by Linux, and possibly others.
+configdefault BT_GATT_NOTIFY_MULTIPLE
+    default n
+
+configdefault BT_GATT_AUTO_SEC_REQ
+    default (BIRDSONG_SPLIT_BLE && !BIRDSONG_SPLIT_ROLE_CENTRAL)
+
+# the following defaults are based on Apple's design guidelines available at
+# https://developer.apple.com/accessories/Accessory-Design-Guidelines.pdf
+# the connection interval of 9 (11.25ms) is allowed for HID accessories specifically in
+# these guidelines.
+configdefault BT_PERIPHERAL_PREF_MIN_INT
+    default 9
+configdefault BT_PERIPHERAL_PREF_MAX_INT
+    default 24
+configdefault BT_PERIPHERAL_PREF_LATENCY
+    default 0 # starting at 0, will subrate to achieve power efficiency
+configdefault BT_PERIPHERAL_PREF_TIMEOUT
+    default 800
+configdefault BT_SUBRATING
+    default y
+
+endif # BIRDSONG_BLE

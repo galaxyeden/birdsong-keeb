@@ -7,4 +7,4 @@
 #include <zephyr/kernel.h>
 #include <birdsong/events/endpoint_changed.h>
 
-BIRDSONG_EVENT_IMPL(zmk_endpoint_changed);
+BIRDSONG_EVENT_IMPL(birdsong_endpoint_changed);

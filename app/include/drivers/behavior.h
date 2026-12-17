@@ -68,8 +68,8 @@ typedef int (*behavior_sensor_keymap_binding_process_callback_t)(
     enum behavior_sensor_binding_process_mode mode);
 typedef int (*behavior_sensor_keymap_binding_accept_data_callback_t)(
     struct birdsong_behavior_binding *binding, struct birdsong_behavior_binding_event event,
-    const struct zmk_sensor_config *sensor_config, size_t channel_data_size,
-    const struct zmk_sensor_channel_data channel_data[channel_data_size]);
+    const struct birdsong_sensor_config *sensor_config, size_t channel_data_size,
+    const struct birdsong_sensor_channel_data channel_data[channel_data_size]);
 #if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 typedef int (*behavior_get_parameter_metadata_t)(
     const struct device *behavior, struct behavior_parameter_metadata *param_metadata);
@@ -97,27 +97,27 @@ __subsystem struct behavior_driver_api {
  * @endcond
  */
 
-struct zmk_behavior_metadata {
+struct birdsong_behavior_metadata {
 #if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
     const char *display_name;
 #endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 
-struct zmk_behavior_ref {
+struct birdsong_behavior_ref {
     const struct device *device;
-    const struct zmk_behavior_metadata metadata;
+    const struct birdsong_behavior_metadata metadata;
 };
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_IDS)
 
-struct zmk_behavior_local_id_map {
+struct birdsong_behavior_local_id_map {
     const struct device *device;
-    zmk_behavior_local_id_t local_id;
+    birdsong_behavior_local_id_t local_id;
 };
 
 #endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_IDS)
 
-#define ZMK_BEHAVIOR_REF_DT_NAME(node_id) _CONCAT(zmk_behavior_, DEVICE_DT_NAME_GET(node_id))
+#define BIRDSONG_BEHAVIOR_REF_DT_NAME(node_id) _CONCAT(birdsong_behavior_, DEVICE_DT_NAME_GET(node_id))
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
@@ -133,33 +133,33 @@ struct zmk_behavior_local_id_map {
 
 #endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
-#define ZMK_BEHAVIOR_REF_INITIALIZER(node_id, _dev)                                                \
+#define BIRDSONG_BEHAVIOR_REF_INITIALIZER(node_id, _dev)                                                \
     {                                                                                              \
         .device = _dev,                                                                            \
         .metadata = BIRDSONG_BEHAVIOR_METADATA_INITIALIZER(node_id),                                    \
     }
 
-#define ZMK_BEHAVIOR_LOCAL_ID_MAP_INITIALIZER(node_id, _dev)                                       \
+#define BIRDSONG_BEHAVIOR_LOCAL_ID_MAP_INITIALIZER(node_id, _dev)                                       \
     {                                                                                              \
         .device = _dev,                                                                            \
     }
 
-#define ZMK_BEHAVIOR_REF_DEFINE(name, node_id, _dev)                                               \
-    static const STRUCT_SECTION_ITERABLE(zmk_behavior_ref, name) =                                 \
-        ZMK_BEHAVIOR_REF_INITIALIZER(node_id, _dev);                                               \
+#define BIRDSONG_BEHAVIOR_REF_DEFINE(name, node_id, _dev)                                               \
+    static const STRUCT_SECTION_ITERABLE(birdsong_behavior_ref, name) =                                 \
+        BIRDSONG_BEHAVIOR_REF_INITIALIZER(node_id, _dev);                                               \
     COND_CODE_1(IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_IDS),                                         \
-                (static const STRUCT_SECTION_ITERABLE(zmk_behavior_local_id_map,                   \
-                                                      _CONCAT(_zmk_behavior_local_id_map, name)) = \
-                     ZMK_BEHAVIOR_LOCAL_ID_MAP_INITIALIZER(node_id, _dev)),                        \
+                (static const STRUCT_SECTION_ITERABLE(birdsong_behavior_local_id_map,                   \
+                                                      _CONCAT(_birdsong_behavior_local_id_map, name)) = \
+                     BIRDSONG_BEHAVIOR_LOCAL_ID_MAP_INITIALIZER(node_id, _dev)),                        \
                 ());
 
-#define ZMK_BEHAVIOR_REF_DT_DEFINE(node_id)                                                        \
-    ZMK_BEHAVIOR_REF_DEFINE(ZMK_BEHAVIOR_REF_DT_NAME(node_id), node_id, DEVICE_DT_GET(node_id))
+#define BIRDSONG_BEHAVIOR_REF_DT_DEFINE(node_id)                                                        \
+    BIRDSONG_BEHAVIOR_REF_DEFINE(BIRDSONG_BEHAVIOR_REF_DT_NAME(node_id), node_id, DEVICE_DT_GET(node_id))
 
 /**
  * Registers @p node_id as a behavior.
  */
-#define BEHAVIOR_DEFINE(node_id) ZMK_BEHAVIOR_REF_DT_DEFINE(node_id)
+#define BEHAVIOR_DEFINE(node_id) BIRDSONG_BEHAVIOR_REF_DT_DEFINE(node_id)
 
 /**
  * @brief Like DEVICE_DT_DEFINE(), but also registers the device as a behavior.
@@ -191,11 +191,11 @@ struct zmk_behavior_local_id_map {
  * @retval -ENODEV if the binding references a non-existant behavior.
  * @retval -EINVAL if parameters are not valid for the behavior metadata.
  */
-int zmk_behavior_validate_binding(const struct birdsong_behavior_binding *binding);
+int birdsong_behavior_validate_binding(const struct birdsong_behavior_binding *binding);
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
-int zmk_behavior_get_empty_param_metadata(const struct device *dev,
+int birdsong_behavior_get_empty_param_metadata(const struct device *dev,
                                           struct behavior_parameter_metadata *metadata);
 
 /**
@@ -209,7 +209,7 @@ int zmk_behavior_get_empty_param_metadata(const struct device *dev,
  * @retval -ENODEV if metadata is NULL.
  * @retval -EINVAL if parameters are not valid for the metadata.
  */
-int zmk_behavior_check_params_match_metadata(const struct behavior_parameter_metadata *metadata,
+int birdsong_behavior_check_params_match_metadata(const struct behavior_parameter_metadata *metadata,
                                              uint32_t param1, uint32_t param2);
 /**
  * @brief Validate a given behavior parameter matches the behavior metadata parameter values.
@@ -222,15 +222,15 @@ int zmk_behavior_check_params_match_metadata(const struct behavior_parameter_met
  * @retval -ENODEV if values is NULL.
  * @retval -EINVAL if parameter is not valid for the value metadata.
  */
-int zmk_behavior_validate_param_values(const struct behavior_parameter_value_metadata *values,
+int birdsong_behavior_validate_param_values(const struct behavior_parameter_value_metadata *values,
                                        size_t values_len, uint32_t param);
 
 #endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 
 /**
- * Syscall wrapper for zmk_behavior_get_binding().
+ * Syscall wrapper for birdsong_behavior_get_binding().
  *
- * Use zmk_behavior_get_binding() in application code instead.
+ * Use birdsong_behavior_get_binding() in application code instead.
  */
 __syscall const struct device *behavior_get_binding(const char *name);
 
@@ -248,7 +248,7 @@ __syscall int behavior_keymap_binding_convert_central_state_dependent_params(
 
 static inline int z_impl_behavior_keymap_binding_convert_central_state_dependent_params(
     struct birdsong_behavior_binding *binding, struct birdsong_behavior_binding_event event) {
-    const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct device *dev = birdsong_behavior_get_binding(binding->behavior_dev);
     const struct behavior_driver_api *api = (const struct behavior_driver_api *)dev->api;
 
     if (api->binding_convert_central_state_dependent_params == NULL) {
@@ -328,7 +328,7 @@ __syscall int behavior_keymap_binding_pressed(struct birdsong_behavior_binding *
 
 static inline int z_impl_behavior_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
                                                          struct birdsong_behavior_binding_event event) {
-    const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct device *dev = birdsong_behavior_get_binding(binding->behavior_dev);
 
     if (dev == NULL) {
         return -EINVAL;
@@ -356,7 +356,7 @@ __syscall int behavior_keymap_binding_released(struct birdsong_behavior_binding 
 
 static inline int z_impl_behavior_keymap_binding_released(struct birdsong_behavior_binding *binding,
                                                           struct birdsong_behavior_binding_event event) {
-    const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct device *dev = birdsong_behavior_get_binding(binding->behavior_dev);
 
     if (dev == NULL) {
         return -EINVAL;
@@ -383,14 +383,14 @@ static inline int z_impl_behavior_keymap_binding_released(struct birdsong_behavi
  */
 __syscall int behavior_sensor_keymap_binding_accept_data(
     struct birdsong_behavior_binding *binding, struct birdsong_behavior_binding_event event,
-    const struct zmk_sensor_config *sensor_config, size_t channel_data_size,
-    const struct zmk_sensor_channel_data *channel_data);
+    const struct birdsong_sensor_config *sensor_config, size_t channel_data_size,
+    const struct birdsong_sensor_channel_data *channel_data);
 
 static inline int z_impl_behavior_sensor_keymap_binding_accept_data(
     struct birdsong_behavior_binding *binding, struct birdsong_behavior_binding_event event,
-    const struct zmk_sensor_config *sensor_config, size_t channel_data_size,
-    const struct zmk_sensor_channel_data *channel_data) {
-    const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct birdsong_sensor_config *sensor_config, size_t channel_data_size,
+    const struct birdsong_sensor_channel_data *channel_data) {
+    const struct device *dev = birdsong_behavior_get_binding(binding->behavior_dev);
 
     if (dev == NULL) {
         return -EINVAL;
@@ -426,7 +426,7 @@ static inline int
 z_impl_behavior_sensor_keymap_binding_process(struct birdsong_behavior_binding *binding,
                                               struct birdsong_behavior_binding_event event,
                                               enum behavior_sensor_binding_process_mode mode) {
-    const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct device *dev = birdsong_behavior_get_binding(binding->behavior_dev);
 
     if (dev == NULL) {
         return -EINVAL;

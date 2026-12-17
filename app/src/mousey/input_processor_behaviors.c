@@ -41,7 +41,7 @@ static int ip_behaviors_handle_event(const struct device *dev, struct input_even
     for (size_t i = 0; i < cfg->size; i++) {
         if (cfg->codes[i] == event->code) {
             struct birdsong_behavior_binding_event behavior_event = {
-                .position = ZMK_VIRTUAL_KEY_POSITION_BEHAVIOR_INPUT_PROCESSOR(
+                .position = BIRDSONG_SENSOR_KEY_POSITION_BEHAVIOR_INPUT_PROCESSOR(
                     state->input_device_index, cfg->index),
                 .timestamp = k_uptime_get(),
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
@@ -52,7 +52,7 @@ static int ip_behaviors_handle_event(const struct device *dev, struct input_even
             LOG_DBG("FOUND A MATCHING CODE, invoke %s for position %d with %d listeners",
                     cfg->bindings[i].behavior_dev, behavior_event.position,
                     BIRDSONG_INPUT_LISTENERS_LEN);
-            int ret = zmk_behavior_invoke_binding(&cfg->bindings[i], behavior_event, event->value);
+            int ret = birdsong_behavior_invoke_binding(&cfg->bindings[i], behavior_event, event->value);
             if (ret < 0) {
                 return ret;
             }

@@ -87,7 +87,7 @@ static int on_keymap_binding_pressed(struct birdsong_behavior_binding*      bind
 
 static int on_keymap_binding_released(struct birdsong_behavior_binding*      binding,
                                       struct birdsong_behavior_binding_event event) {
-  return ZMK_BEHAVIOR_OPAQUE;
+  return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
 static const struct behavior_driver_api behavior_birdsong_pwr_ctrl_driver_api = {

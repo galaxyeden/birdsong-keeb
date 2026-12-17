@@ -42,7 +42,7 @@ struct zmk_split_transport_peripheral_event {
         } key_position_event;
 
         struct {
-            struct zmk_sensor_channel_data channel_data;
+            struct birdsong_sensor_channel_data channel_data;
 
             uint8_t sensor_index;
         } sensor_event;

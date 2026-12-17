@@ -114,7 +114,7 @@ static int update_device(const struct device *dev) {
     data->activity_state = birdsong_activity_get_state();
     data->indicators = birdsong_hid_indicators_get_current_profile();
     data->usb_powered = birdsong_usb_is_powered();
-    data->endpoint_connected = zmk_endpoint_is_connected();
+    data->endpoint_connected = birdsong_endpoint_is_connected();
 
     for (int i = 0; i < config->indicators_len; i++) {
         const int err = update_indicator(&config->indicators[i], data);
@@ -155,7 +155,7 @@ BIRDSONG_LISTENER(indicator_led, indicator_led_event_listener);
 BIRDSONG_SUBSCRIPTION(indicator_led, birdsong_activity_state_changed);
 BIRDSONG_SUBSCRIPTION(indicator_led, birdsong_hid_indicators_changed);
 BIRDSONG_SUBSCRIPTION(indicator_led, birdsong_usb_conn_state_changed);
-BIRDSONG_SUBSCRIPTION(indicator_led, zmk_endpoint_changed);
+BIRDSONG_SUBSCRIPTION(indicator_led, birdsong_endpoint_changed);
 
 #if IS_ENABLED(CONFIG_PM_DEVICE)
 

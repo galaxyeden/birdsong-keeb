@@ -42,7 +42,8 @@ config BIRDSONG_PRIMARY
 menu "birdsong core settings"
 
 config BIRDSONG_KEYBOARD_NAME
-    string "birdsong keeb"
+    string "name of your keeb"
+    default "birdsong keeb"
 
 config BIRDSONG_SHELL
     bool "enable birdsong serial shell"
@@ -97,59 +98,48 @@ config BIRDSONG_SHELL_INIT_PRI
     int "init priority for the birdsong shell"
     default 96
 
-# Hardware specific overrides
+menu "HID reporting"
 
-menu "HID"
-
-choice ZMK_HID_REPORT_TYPE
+choice BIRDSONG_HID_REPORT_TYPE
     prompt "HID Report Type"
 
-config ZMK_HID_REPORT_TYPE_HKRO
+config BIRDSONG_HID_REPORT_TYPE_HKRO
     bool "#-Key Roll Over (HKRO) HID Report"
     help
       Enable # key roll over for HID report. This selection is "boot keyboard" compatible
       but limits the total number of possible keys to report as held to #.
 
-config ZMK_HID_REPORT_TYPE_NKRO
+config BIRDSONG_HID_REPORT_TYPE_NKRO
     bool "Full N-Key Roll Over (NKRO) HID Report"
     help
       Enable full N-Key Roll Over for HID output. This selection will prevent the keyboard
       from working with some BIOS/UEFI versions that only support "boot keyboard" support.
       This option also prevents using some infrequently used higher range HID usages (notably F13-F24 and INTL1-9)
-      These usages can be re enabled with ZMK_HID_KEYBOARD_NKRO_EXTENDED_REPORT.
+      These usages can be re enabled with BIRDSONG_HID_KEEB_NKRO_EXTENDED_REPORT.
 
 endchoice
 
-config ZMK_HID_KEYBOARD_NKRO_EXTENDED_REPORT
+config BIRDSONG_HID_KEEB_NKRO_EXTENDED_REPORT
     bool "Enable extended NKRO reporting"
-    depends on ZMK_HID_REPORT_TYPE_NKRO
+    depends on BIRDSONG_HID_REPORT_TYPE_NKRO
+    default y
     help
       Enables higher usage range for NKRO (F13-F24 and INTL1-9).
-      Please note this is not compatible with Android currently and you will get no input
 
-
-if ZMK_HID_REPORT_TYPE_HKRO
-
-config ZMK_HID_KEYBOARD_REPORT_SIZE
-    int "# Keyboard Keys Reportable"
-    default 6
-
-endif # ZMK_HID_REPORT_TYPE_HKRO
-
-config ZMK_HID_CONSUMER_REPORT_SIZE
+config BIRDSONG_HID_CONSUMER_REPORT_SIZE
     int "# Consumer Keys Reportable"
     default 6
 
-choice ZMK_HID_CONSUMER_REPORT_USAGES
+choice BIRDSONG_HID_CONSUMER_REPORT_USAGES
     prompt "HID Report Type"
 
-config ZMK_HID_CONSUMER_REPORT_USAGES_FULL
+config BIRDSONG_HID_CONSUMER_REPORT_USAGES_FULL
     bool "Full Consumer HID Usage Support"
     help
       Enable full Consumer usage ID values to be sent to hosts. Allows for less
       frequently used usages, but has compatibability issues with some host OSes.
 
-config ZMK_HID_CONSUMER_REPORT_USAGES_BASIC
+config BIRDSONG_HID_CONSUMER_REPORT_USAGES_BASIC
     bool "Basic Consumer HID Usage Support"
     help
       Enable Consumer usage ID values up to "Playback Speed - Slow" to be sent to
@@ -165,7 +155,7 @@ config BIRDSONG_HID_INDICATORS
 
 rsource "src/indicators/Kconfig"
 
-config ZMK_HID_SEPARATE_MOD_RELEASE_REPORT
+config BIRDSONG_HID_SEPARATE_MOD_RELEASE_REPORT
     bool "Release Modifiers Separately"
     help
       Send a separate release event for the modifiers, to make sure the release
@@ -173,44 +163,12 @@ config ZMK_HID_SEPARATE_MOD_RELEASE_REPORT
 
 menu "Output Types"
 
-config BIRDSONG_USB
+menuconfig BIRDSONG_USB
     bool "USB"
     select USB
     select USB_DEVICE_STACK_NEXT
     select USBD_HID_SUPPORT
     depends on BIRDSONG_PRIMARY
-    default y
-
-config USB_DEVICE_INITIALIZE_AT_BOOT
-    default n
-
-config BIRDSONG_USB_VID
-    hex "USB device Vendor ID"
-    default 0x0
-
-config BIRDSONG_USB_PID
-    hex "USB device Product ID"
-    default 0x0
-
-config BIRDSONG_USB_MANUFACTURER_STRING
-    string "USB manufacturer"
-    default "birdsong test device"
-
-config BIRDSONG_USB_PRODUCT_STRING
-    string "USB product"
-    default BIRDSONG_KEYBOARD_NAME
-
-config BIRDSONG_USB_MAX_POWER
-    int "USB advertised max power in 2mA units"
-    range 0 250
-    default 250
-
-config BIRDSONG_USB_SELF_POWERED
-    bool "set the self-powered flag"
-    default n
-
-config BIRDSONG_USB_REMOTE_WAKEUP
-    bool "set the remote wakeup flag"
     default y
 
 menuconfig BIRDSONG_BLE
@@ -228,84 +186,6 @@ menuconfig BIRDSONG_BLE
     imply BIRDSONG_BATTERY
     imply BIRDSONG_BAS_REPORTING
     default y
-
-if BIRDSONG_BLE
-
-config BIRDSONG_BLE_PASSKEY_ENTRY
-    bool "Require passkey entry on the keyboard to complete pairing"
-    imply BT_SMP_ALLOW_UNAUTH_OVERWRITE
-    default y
-
-config BIRDSONG_BLE_ADV_INT_MIN
-    hex "BLE advertising minimum interval, in 0.625 ms units"
-    range 0x30 0x3e80
-    default 0x168
-
-config BIRDSONG_BLE_ADV_INT_MAX
-    hex "advertising maximum interval, in 0.625 ms units"
-    range BIRDSONG_BLE_ADV_INT_MIN 0x3e80
-    default 0x265
-
-config BIRDSONG_BLE_NRF53_NET_WATCHDOG
-    bool "Reboot when the nRF5340 network core crashes"
-    depends on SOC_NRF5340_CPUAPP && !BT_HCI_RAW
-    default y
-    select BT_HCI_VS_EVT_USER
-    select REBOOT
-    help
-      Reboot nRF5340 when CPUNET reports a crash. The CPUNET firmware needs
-      CONFIG_BT_HCI_VS_FATAL_ERROR enabled.
-
-config BIRDSONG_BLE_THREAD_STACK_SIZE
-    int "BLE notify thread stack size"
-    default 1024
-
-config BIRDSONG_BLE_THREAD_PRIORITY
-    int "BLE notify thread priority"
-    default 4
-
-config BIRDSONG_BLE_KEYBOARD_REPORT_QUEUE_SIZE
-    int "Max number of keyboard HID reports to queue for sending over BLE"
-    default 20
-
-config BIRDSONG_BLE_CONSUMER_REPORT_QUEUE_SIZE
-    int "Max number of consumer HID reports to queue for sending over BLE"
-    default 5
-
-config BIRDSONG_BLE_MOUSE_REPORT_QUEUE_SIZE
-    int "Max number of mouse HID reports to queue for sending over BLE"
-    default 20
-
-config BIRDSONG_BLE_CLEAR_BONDS_ON_START
-    bool "Configuration that clears all bond information from the keyboard on startup."
-
-# HID GATT notifications sent this way are *not* picked up by Linux, and possibly others.
-config BT_GATT_NOTIFY_MULTIPLE
-    default n
-
-config BT_GATT_AUTO_SEC_REQ
-    default (BIRDSONG_SPLIT_BLE && !BIRDSONG_SPLIT_ROLE_CENTRAL)
-
-config BT_PERIPHERAL_PREF_MIN_INT
-#     default 7 if BT_STM32WBA # temporary workaround for latency
-    default 6
-
-config BT_PERIPHERAL_PREF_MAX_INT
-    default 12
-
-config BT_PERIPHERAL_PREF_LATENCY
-#     default 1 if BT_STM32WBA# temporary workaround for latency
-    default 22
-
-config BT_PERIPHERAL_PREF_TIMEOUT
-    default 400
-
-# The device name should be 16 characters or less so it fits within the
-# advertising data.
-config BT_DEVICE_NAME_MAX
-    default 16
-
-endif # BIRDSONG_BLE
 
 endmenu # Output Types
 
@@ -644,12 +524,6 @@ endif # BIRDSONG_LOW_PRI_WORK_Q
 endmenu # Advanced
 
 endmenu # ZMK
-
-config KERNEL_BIN_NAME
-    default "birdsong_keeb"
-
-config BIRDSONG_WPM
-    bool "Calculate WPM"
 
 config BIRDSONG_KEYMAP_SENSORS
     bool "Enable Keymap Sensors support"

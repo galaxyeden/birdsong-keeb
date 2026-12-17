@@ -1,54 +1,59 @@
 /*
- * Copyright (c) 2020 The ZMK Contributors
+ * birdsong project keyboard firmware
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #pragma once
 
 #include <birdsong/ble/ble.h>
-#include <birdsong/endpoints_types.h>
+#include <birdsong/sys/endpoints_types.h>
 
 /**
  * Recommended length of string buffer for printing endpoint identifiers.
  */
-#define ZMK_ENDPOINT_STR_LEN 10
+#define BIRDS_ENDPOINT_STR_LEN 10
 
-#define ZMK_ENDPOINT_NONE_COUNT 1
+#define BIRDSONG_ENDPOINT_NONE_COUNT 1
 
 #ifdef CONFIG_BIRDSONG_USB
-#define ZMK_ENDPOINT_USB_COUNT 1
+#define BIRDSONG_ENDPOINT_USB_COUNT 1
 #else
-#define ZMK_ENDPOINT_USB_COUNT 0
+#define BIRDSONG_ENDPOINT_USB_COUNT 0
 #endif
 
 #ifdef CONFIG_BIRDSONG_BLE
-#define ZMK_ENDPOINT_BLE_COUNT BIRDSONG_BLE_PROFILE_COUNT
+#define BIRDSONG_ENDPOINT_BLE_COUNT BIRDSONG_BLE_PROFILE_COUNT
 #else
-#define ZMK_ENDPOINT_BLE_COUNT 0
+#define BIRDSONG_ENDPOINT_BLE_COUNT 0
 #endif
 
 /**
- * The total number of different (struct zmk_endpoint_instance) values that can
+ * The total number of different (struct birdsong_endpoint_instance) values that can
  * be selected.
  *
  * Note that this value may change between firmware versions, so it should not
  * be used in any persistent storage.
  */
 #define ZMK_ENDPOINT_COUNT                                                                         \
-    (ZMK_ENDPOINT_NONE_COUNT + ZMK_ENDPOINT_USB_COUNT + ZMK_ENDPOINT_BLE_COUNT)
+    (BIRDSONG_ENDPOINT_NONE_COUNT + BIRDSONG_ENDPOINT_USB_COUNT + BIRDSONG_ENDPOINT_BLE_COUNT)
 
-bool zmk_endpoint_instance_eq(struct zmk_endpoint_instance a, struct zmk_endpoint_instance b);
+bool birdsong_endpoint_instance_eq(struct birdsong_endpoint_instance a, struct birdsong_endpoint_instance b);
 
 /**
  * Writes a string identifying an endpoint instance.
  *
  * @param str Address of output string buffer
- * @param len Length of string buffer. See ZMK_ENDPOINT_STR_LEN for recommended length.
+ * @param len Length of string buffer. See BIRDS_ENDPOINT_STR_LEN for recommended length.
  *
  * @returns Number of characters written.
  */
-int zmk_endpoint_instance_to_str(struct zmk_endpoint_instance endpoint, char *str, size_t len);
+int birdsong_endpoint_instance_to_str(struct birdsong_endpoint_instance endpoint, char *str, size_t len);
 
 /**
  * Gets a unique index for an endpoint instance. This can be used together with
@@ -57,56 +62,56 @@ int zmk_endpoint_instance_to_str(struct zmk_endpoint_instance endpoint, char *st
  * Note that the index for a specific instance may change between firmware versions,
  * so it should not be used in any persistent storage.
  */
-int zmk_endpoint_instance_to_index(struct zmk_endpoint_instance endpoint);
+int birdsong_endpoint_instance_to_index(struct birdsong_endpoint_instance endpoint);
 
 /**
  * Sets the preferred endpoint transport to use.
  *
- * If the preferred endpoint is not available, zmk_endpoint_get_selected() may
+ * If the preferred endpoint is not available, birdsong_endpoint_get_selected() may
  * automatically fall back to another transport.
  */
-int zmk_endpoint_set_preferred_transport(enum birdsong_transport transport);
+int birdsong_endpoint_set_preferred_transport(enum birdsong_transport transport);
 
-enum birdsong_transport zmk_endpoint_get_preferred_transport(void);
+enum birdsong_transport birdsong_endpoint_get_preferred_transport(void);
 
 /**
  * If the preferred endpoint transport is USB, sets it to BLE, else sets it to USB.
  */
-int zmk_endpoint_toggle_preferred_transport(void);
+int birdsong_endpoint_toggle_preferred_transport(void);
 
 /**
  * Gets the endpoint instance that will be preferred if it is connected.
  */
-struct zmk_endpoint_instance zmk_endpoint_get_preferred(void);
+struct birdsong_endpoint_instance birdsong_endpoint_get_preferred(void);
 
 /**
  * Gets the endpoint instance that is currently in use.
  *
- * This may differ from zmk_endpoint_get_preferred(), for example if the preferred
+ * This may differ from birdsong_endpoint_get_preferred(), for example if the preferred
  * endpoint is not connected, then this will return an instance for BIRDSONG_TRANSPORT_NONE.
  */
-struct zmk_endpoint_instance zmk_endpoint_get_selected(void);
+struct birdsong_endpoint_instance birdsong_endpoint_get_selected(void);
 
 /**
  * Returns whether the keyboard is connected to an endpoint.
  *
- * This is equivalent to zmk_endpoint_get_selected().transport != BIRDSONG_TRANSPORT_NONE
+ * This is equivalent to birdsong_endpoint_get_selected().transport != BIRDSONG_TRANSPORT_NONE
  */
-bool zmk_endpoint_is_connected(void);
+bool birdsong_endpoint_is_connected(void);
 
 /**
  * Sends the HID report for the given usage page to the selected endpoint.
  */
-int zmk_endpoint_send_report(uint16_t usage_page);
+int birdsong_endpoint_send_report(uint16_t usage_page);
 
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 /**
  * Sends the HID mouse report to the selected endpoint.
  */
-int zmk_endpoint_send_mouse_report();
+int birdsong_endpoint_send_mouse_report();
 #endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 /**
  * Clears all HID reports for the selected endpoint.
  */
-void zmk_endpoint_clear_reports(void);
+void birdsong_endpoint_clear_reports(void);

@@ -87,11 +87,11 @@ static uint8_t get_acceleration_exponent(const struct behavior_input_two_axis_co
                                          uint16_t code) {
     switch (code) {
     case INPUT_REL_WHEEL:
-        return (zmk_pointing_resolution_multipliers_get_current_profile().wheel > 0)
+        return (birdsong_pointingresolution_multipliers_get_current_profile().wheel > 0)
                    ? 0
                    : config->acceleration_exponent;
     case INPUT_REL_HWHEEL:
-        return (zmk_pointing_resolution_multipliers_get_current_profile().hor_wheel > 0)
+        return (birdsong_pointingresolution_multipliers_get_current_profile().hor_wheel > 0)
                    ? 0
                    : config->acceleration_exponent;
     default:
@@ -259,7 +259,7 @@ static int behavior_input_two_axis_init(const struct device *dev) {
 static int on_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
                                      struct birdsong_behavior_binding_event event) {
 
-    const struct device *behavior_dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct device *behavior_dev = birdsong_behavior_get_binding(binding->behavior_dev);
 
     LOG_DBG("position %d keycode 0x%02X", event.position, binding->param1);
 
@@ -272,7 +272,7 @@ static int on_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
 
 static int on_keymap_binding_released(struct birdsong_behavior_binding *binding,
                                       struct birdsong_behavior_binding_event event) {
-    const struct device *behavior_dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct device *behavior_dev = birdsong_behavior_get_binding(binding->behavior_dev);
 
     LOG_DBG("position %d keycode 0x%02X", event.position, binding->param1);
 

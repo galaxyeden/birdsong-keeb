@@ -23,15 +23,15 @@
 #define BIRDSONG_KEYMAP_SENSORS_LEN 0
 #endif
 
-const struct zmk_sensor_config *zmk_sensors_get_config_at_index(uint8_t sensor_index);
+const struct birdsong_sensor_config *zmk_sensors_get_config_at_index(uint8_t sensor_index);
 
-struct zmk_sensor_config {
+struct birdsong_sensor_config {
     uint16_t triggers_per_rotation;
 };
 
 // This struct is also used for data transfer for splits, so any changes to the size, layout, etc
 // is a breaking change for the split GATT service protocol.
-struct zmk_sensor_channel_data {
+struct birdsong_sensor_channel_data {
     struct sensor_value value;
     enum sensor_channel channel;
 } __packed;

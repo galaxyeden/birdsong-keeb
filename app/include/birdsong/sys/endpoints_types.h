@@ -36,7 +36,7 @@ struct birdsong_transport_ble_data {
 /**
  * A specific endpoint to which data may be sent.
  */
-struct zmk_endpoint_instance {
+struct birdsong_endpoint_instance {
     enum birdsong_transport transport;
     union {
         struct birdsong_transport_usb_data usb; // BIRDSONG_TRANSPORT_USB

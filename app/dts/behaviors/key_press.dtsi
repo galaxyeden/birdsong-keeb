@@ -8,7 +8,7 @@
 
 / {
     behaviors {
-#if ZMK_BEHAVIOR_OMIT(KP)
+#if BIRDSONG_BEHAVIOR_OMIT(KP)
     /omit-if-no-ref/
 #endif
         kp: key_press {

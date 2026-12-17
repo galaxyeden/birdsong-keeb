@@ -203,7 +203,7 @@ static int ksbb_init(const struct device *dev) {
     };                                                                                             \
     INPUT_CALLBACK_DEFINE_NAMED(DEVICE_DT_GET(DT_INST_PHANDLE(n, input)), \
                   ksbb_input_event_cb, \
-                  (void *)DEVICE_DT_GET(DT_DRV_INST(n)), zmk_input_sideband_behavior_cb_##n); \
+                  (void *)DEVICE_DT_GET(DT_DRV_INST(n)), birdsong_input_sideband_behavior_cb_##n); \
     struct ksbb_data ksbb_data_##n = {};                                                           \
     PM_DEVICE_DT_INST_DEFINE(n, ksbb_pm_action);                                                   \
     DEVICE_DT_INST_DEFINE(n, ksbb_init, PM_DEVICE_DT_INST_GET(n), &ksbb_data_##n,                  \

@@ -10,7 +10,7 @@
 
 / {
     behaviors {
-#if ZMK_BEHAVIOR_OMIT(GRESC)
+#if BIRDSONG_BEHAVIOR_OMIT(GRESC)
         /omit-if-no-ref/
 #endif
         gresc: grave_escape {

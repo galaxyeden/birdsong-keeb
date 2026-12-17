@@ -11,8 +11,8 @@
 #include <birdsong/endpoints_types.h>
 #include <birdsong/events/event_manager.h>
 
-struct zmk_endpoint_changed {
-    struct zmk_endpoint_instance endpoint;
+struct birdsong_endpoint_changed {
+    struct birdsong_endpoint_instance endpoint;
 };
 
-BIRDSONG_EVENT_DECLARE(zmk_endpoint_changed);
+BIRDSONG_EVENT_DECLARE(birdsong_endpoint_changed);

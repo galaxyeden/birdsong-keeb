@@ -29,7 +29,7 @@ void birdsong_state_sleep_handler(struct k_work* work) {
 void birdsong_state_off_handler(struct k_work* work) {
 #if IS_ENABLED(CONFIG_BIRDSONG_SETTINGS)
     if (k_sem_take(&birdsong_settings_sem, K_MSEC(SETTINGS_ACQ_LOCK_WAIT_MSEC)) == 0) {
-        LOG_INF("settings semaphore acquired, shutting down now")
+        LOG_INF("settings semaphore acquired, shutting down now");
     } else {
         LOG_WARN("settings semaphore acq failed, shutting down anyway");
     };
@@ -39,7 +39,7 @@ void birdsong_state_off_handler(struct k_work* work) {
 void birdsong_state_reboop_handler(struct k_work* work) {
 #if IS_ENABLED(CONFIG_BIRDSONG_SETTINGS)
     if (k_sem_take(&birdsong_settings_sem, K_MSEC(SETTINGS_ACQ_LOCK_WAIT_MSEC)) == 0) {
-        LOG_INF("settings semaphore acquired, rebooting now")
+        LOG_INF("settings semaphore acquired, rebooting now");
     } else {
         LOG_WARN("settings semaphore acq failed, rebooting anyway");
     };
@@ -49,12 +49,12 @@ void birdsong_state_reboop_handler(struct k_work* work) {
 
 #if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
 void birdsong_state_hw_reboop_handler(struct k_work* work) {
-    LOG_WARN("charger doesn't support hardware power cycle, sending reboot cmd")
+    LOG_WARN("charger doesn't support hardware power cycle, sending reboot cmd");
     sys_reboot(SYS_REBOOT_DEFAULT);
     return;
 #if IS_ENABLED(CONFIG_BIRDSONG_SETTINGS)
     if (k_sem_take(&birdsong_settings_sem, K_MSEC(SETTINGS_ACQ_LOCK_WAIT_MSEC)) == 0) {
-        LOG_INF("settings semaphore acquired, hw rebooting now")
+        LOG_INF("settings semaphore acquired, hw rebooting now");
     } else {
         LOG_WARN("settings semaphore acq failed, hw rebooting anyway");
     };

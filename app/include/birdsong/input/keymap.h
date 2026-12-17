@@ -1,12 +1,18 @@
 /*
- * Copyright (c) 2026 The ZMK Contributors
+ * birdsong project keyboard firmware
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #pragma once
 
 #include <birdsong/events/position_state_changed.h>
+
 #include <zephyr/sys/util.h>
 #include <zephyr/devicetree.h>
 
@@ -71,7 +77,7 @@ int birdsong_keymap_set_layer_name(birdsong_keymap_layer_id_t id, const char *na
 
 #endif
 
-/**
+/*
  * @brief Check if there are any unsaved keymap changes.
  *
  * @retval 0 if there are no changes.

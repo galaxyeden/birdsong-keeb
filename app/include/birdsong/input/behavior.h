@@ -1,7 +1,12 @@
 /*
- * Copyright (c) 2020 The ZMK Contributors
+ * birdsong project keyboard firmware
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #pragma once
@@ -9,13 +14,13 @@
 #include <zephyr/device.h>
 
 #define BIRDSONG_BEHAVIOR_OPAQUE 0
-#define ZMK_BEHAVIOR_TRANSPARENT 1
+#define BIRDSONG_BEHAVIOR_TRANSPARENT 1
 
-typedef uint16_t zmk_behavior_local_id_t;
+typedef uint16_t birdsong_behavior_local_id_t;
 
 struct birdsong_behavior_binding {
 #if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_IDS_IN_BINDINGS)
-    zmk_behavior_local_id_t local_id;
+    birdsong_behavior_local_id_t local_id;
 #endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_LOCAL_IDS_IN_BINDINGS)
     const char *behavior_dev;
     uint32_t param1;
@@ -43,7 +48,7 @@ struct birdsong_behavior_binding_event {
  * behavior devices, so it is faster and there is no chance of it returning an
  * unrelated node which shares the same name as a behavior.
  */
-const struct device *zmk_behavior_get_binding(const char *name);
+const struct device *birdsong_behavior_get_binding(const char *name);
 
 /**
  * @brief Invoke a behavior given its binding and invoking event details.
@@ -55,7 +60,7 @@ const struct device *zmk_behavior_get_binding(const char *name);
  * @retval 0 If successful.
  * @retval Negative errno code if failure.
  */
-int zmk_behavior_invoke_binding(const struct birdsong_behavior_binding *src_binding,
+int birdsong_behavior_invoke_binding(const struct birdsong_behavior_binding *src_binding,
                                 struct birdsong_behavior_binding_event event, bool pressed);
 
 /**
@@ -66,7 +71,7 @@ int zmk_behavior_invoke_binding(const struct birdsong_behavior_binding *src_bind
  * @retval The local ID value that can be used to reference the behavior later, across reboots.
  * @retval UINT16_MAX if the behavior is not found or its initialization function failed.
  */
-zmk_behavior_local_id_t zmk_behavior_get_local_id(const char *name);
+birdsong_behavior_local_id_t birdsong_behavior_get_local_id(const char *name);
 
 /**
  * @brief Get a behavior name for a behavior from its @p local_id .
@@ -76,4 +81,4 @@ zmk_behavior_local_id_t zmk_behavior_get_local_id(const char *name);
  * @retval The name of the behavior that is associated with that local ID.
  * @retval NULL if the behavior is not found or its initialization function failed.
  */
-const char *zmk_behavior_find_behavior_name_from_local_id(zmk_behavior_local_id_t local_id);
+const char *birdsong_behavior_find_behavior_name_from_local_id(birdsong_behavior_local_id_t local_id);

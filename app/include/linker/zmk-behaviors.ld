@@ -6,4 +6,4 @@
 
 #include <zephyr/linker/linker-defs.h>
 
-ITERABLE_SECTION_ROM(zmk_behavior_ref, 4)
+ITERABLE_SECTION_ROM(birdsong_behavior_ref, 4)

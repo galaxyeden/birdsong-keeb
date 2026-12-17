@@ -21,10 +21,10 @@ struct behavior_sensor_rotate_data {
     int triggers[BIRDSONG_KEYMAP_SENSORS_LEN][BIRDSONG_KEYMAP_LAYERS_LEN];
 };
 
-int zmk_behavior_sensor_rotate_common_accept_data(
+int birdsong_behavior_sensor_rotate_common_accept_data(
     struct birdsong_behavior_binding *binding, struct birdsong_behavior_binding_event event,
-    const struct zmk_sensor_config *sensor_config, size_t channel_data_size,
-    const struct zmk_sensor_channel_data *channel_data);
-int zmk_behavior_sensor_rotate_common_process(struct birdsong_behavior_binding *binding,
+    const struct birdsong_sensor_config *sensor_config, size_t channel_data_size,
+    const struct birdsong_sensor_channel_data *channel_data);
+int birdsong_behavior_sensor_rotate_common_process(struct birdsong_behavior_binding *binding,
                                               struct birdsong_behavior_binding_event event,
                                               enum behavior_sensor_binding_process_mode mode);

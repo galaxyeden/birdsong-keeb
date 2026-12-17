@@ -1,7 +1,12 @@
 /*
- * Copyright (c) 2024 The ZMK Contributors
+ * birdsong project keyboard firmware
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #pragma once
@@ -9,18 +14,18 @@
 #include <birdsong/hid.h>
 #include <birdsong/endpoints.h>
 
-struct zmk_pointing_resolution_multipliers {
+struct birdsong_pointingresolution_multipliers {
     uint8_t wheel;
     uint8_t hor_wheel;
 };
 
-struct zmk_pointing_resolution_multipliers
-zmk_pointing_resolution_multipliers_get_current_profile(void);
-struct zmk_pointing_resolution_multipliers
-zmk_pointing_resolution_multipliers_get_profile(struct zmk_endpoint_instance endpoint);
-void zmk_pointing_resolution_multipliers_set_profile(
-    struct zmk_pointing_resolution_multipliers multipliers, struct zmk_endpoint_instance endpoint);
+struct birdsong_pointingresolution_multipliers
+birdsong_pointingresolution_multipliers_get_current_profile(void);
+struct birdsong_pointingresolution_multipliers
+birdsong_pointingresolution_multipliers_get_profile(struct birdsong_endpoint_instance endpoint);
+void birdsong_pointingresolution_multipliers_set_profile(
+    struct birdsong_pointingresolution_multipliers multipliers, struct birdsong_endpoint_instance endpoint);
 
-void zmk_pointing_resolution_multipliers_process_report(
+void birdsong_pointingresolution_multipliers_process_report(
     struct birdsong_hid_mouse_resolution_feature_report_body *report,
-    struct zmk_endpoint_instance endpoint);
+    struct birdsong_endpoint_instance endpoint);

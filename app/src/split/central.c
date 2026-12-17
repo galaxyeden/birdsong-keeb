@@ -48,7 +48,7 @@ int zmk_split_transport_central_peripheral_event_handler(
     }
 #if IS_ENABLED(CONFIG_BIRDSONG_INPUT_SPLIT)
     case BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT: {
-        return zmk_input_split_report_peripheral_event(
+        return birdsong_input_split_report_peripheral_event(
             ev.data.input_event.reg, ev.data.input_event.type, ev.data.input_event.code,
             ev.data.input_event.value, ev.data.input_event.sync);
     }

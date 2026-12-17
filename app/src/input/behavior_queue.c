@@ -48,9 +48,9 @@ static void behavior_queue_process_next(struct k_work *work) {
         };
 
         if (item.press) {
-            zmk_behavior_invoke_binding(&item.binding, event, true);
+            birdsong_behavior_invoke_binding(&item.binding, event, true);
         } else {
-            zmk_behavior_invoke_binding(&item.binding, event, false);
+            birdsong_behavior_invoke_binding(&item.binding, event, false);
         }
 
         LOG_DBG("Processing next queued behavior in %dms", item.wait);

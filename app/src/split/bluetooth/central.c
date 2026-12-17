@@ -78,7 +78,7 @@ struct peripheral_input_slot {
 #define COUNT_INPUT_SPLIT(n) +1
 
 static struct peripheral_input_slot
-    peripheral_input_slots[(0 DT_FOREACH_STATUS_OKAY(zmk_input_split, COUNT_INPUT_SPLIT))];
+    peripheral_input_slots[(0 DT_FOREACH_STATUS_OKAY(birdsong_input_split, COUNT_INPUT_SPLIT))];
 
 static bool input_slot_is_open(size_t i) {
     return i < ARRAY_SIZE(peripheral_input_slots) && peripheral_input_slots[i].conn == NULL;
@@ -122,7 +122,7 @@ void release_peripheral_input_subs(struct bt_conn *conn) {
     for (size_t i = 0; i < ARRAY_SIZE(peripheral_input_slots); i++) {
         if (peripheral_input_slots[i].conn == conn) {
             peripheral_input_slots[i].conn = NULL;
-            zmk_input_split_peripheral_disconnected(peripheral_input_slots[i].reg);
+            birdsong_input_split_peripheral_disconnected(peripheral_input_slots[i].reg);
         }
     }
 }

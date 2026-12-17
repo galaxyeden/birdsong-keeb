@@ -105,7 +105,7 @@ static const char *birdsong_keymap_layer_names[BIRDSONG_KEYMAP_LAYERS_LEN] = {
 #if BIRDSONG_KEYMAP_HAS_SENSORS
 
 static struct birdsong_behavior_binding
-    zmk_sensor_keymap[BIRDSONG_KEYMAP_LAYERS_LEN][BIRDSONG_KEYMAP_SENSORS_LEN] = {
+    birdsong_sensor_keymap[BIRDSONG_KEYMAP_LAYERS_LEN][BIRDSONG_KEYMAP_SENSORS_LEN] = {
         DT_INST_FOREACH_CHILD_SEP(0, SENSOR_LAYER, (, ))};
 
 #endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
@@ -473,7 +473,7 @@ int birdsong_keymap_set_layer_name(birdsong_keymap_layer_id_t id, const char *na
 static uint8_t birdsong_keymap_layer_pending_changes[BIRDSONG_KEYMAP_LAYERS_LEN][PENDING_ARRAY_SIZE];
 
 struct birdsong_behavior_binding_setting {
-    zmk_behavior_local_id_t behavior_local_id;
+    birdsong_behavior_local_id_t behavior_local_id;
     uint32_t param1;
     uint32_t param2;
 } __packed;
@@ -513,7 +513,7 @@ static int save_bindings(void) {
                         binding->behavior_dev, binding->param1, binding->param2);
 
                 struct birdsong_behavior_binding_setting binding_setting = {
-                    .behavior_local_id = zmk_behavior_get_local_id(binding->behavior_dev),
+                    .behavior_local_id = birdsong_behavior_get_local_id(binding->behavior_dev),
                     .param1 = binding->param1,
                     .param2 = binding->param2,
                 };
@@ -721,7 +721,7 @@ int birdsong_keymap_apply_position_state(uint8_t source, birdsong_keymap_layer_i
     LOG_DBG("layer_id: %d position: %d, binding name: %s", layer_id, position,
             binding->behavior_dev);
 
-    return zmk_behavior_invoke_binding(binding, event, pressed);
+    return birdsong_behavior_invoke_binding(binding, event, pressed);
 }
 
 int birdsong_keymap_position_state_changed(uint8_t source, uint32_t position, bool pressed,
@@ -759,7 +759,7 @@ int birdsong_keymap_position_state_changed(uint8_t source, uint32_t position, bo
 
 #if BIRDSONG_KEYMAP_HAS_SENSORS
 int birdsong_keymap_sensor_event(uint8_t sensor_index,
-                            const struct zmk_sensor_channel_data *channel_data,
+                            const struct birdsong_sensor_channel_data *channel_data,
                             size_t channel_data_size, int64_t timestamp) {
     bool opaque_response = false;
 
@@ -770,12 +770,12 @@ int birdsong_keymap_sensor_event(uint8_t sensor_index,
             continue;
         }
 
-        struct birdsong_behavior_binding *binding = &zmk_sensor_keymap[layer_id][sensor_index];
+        struct birdsong_behavior_binding *binding = &birdsong_sensor_keymap[layer_id][sensor_index];
 
         LOG_DBG("layer idx: %d, layer id: %d sensor_index: %d, binding name: %s", layer_idx,
                 layer_id, sensor_index, binding->behavior_dev ? binding->behavior_dev : "(null)");
 
-        const struct device *behavior = zmk_behavior_get_binding(binding->behavior_dev);
+        const struct device *behavior = birdsong_behavior_get_binding(binding->behavior_dev);
         if (!behavior) {
             LOG_DBG("No behavior assigned to %d on layer %d", sensor_index, layer_id);
             continue;
@@ -783,7 +783,7 @@ int birdsong_keymap_sensor_event(uint8_t sensor_index,
 
         struct birdsong_behavior_binding_event event = {
             .layer = layer_id,
-            .position = ZMK_VIRTUAL_KEY_POSITION_SENSOR(sensor_index),
+            .position = BIRDSONG_SENSOR_KEY_POSITION_SENSOR(sensor_index),
             .timestamp = timestamp,
         };
 
@@ -912,7 +912,7 @@ static int keymap_handle_set(const char *name, size_t len, settings_read_cb read
         }
 
         const char *name =
-            zmk_behavior_find_behavior_name_from_local_id(binding_setting.behavior_local_id);
+            birdsong_behavior_find_behavior_name_from_local_id(binding_setting.behavior_local_id);
 
         if (!name) {
             LOG_WRN("Loaded device %d from settings but no device found by that local ID",
@@ -956,7 +956,7 @@ static int keymap_handle_commit(void) {
 
             if (binding->local_id > 0 && !binding->behavior_dev) {
                 binding->behavior_dev =
-                    zmk_behavior_find_behavior_name_from_local_id(binding->local_id);
+                    birdsong_behavior_find_behavior_name_from_local_id(binding->local_id);
 
                 if (!binding->behavior_dev) {
                     LOG_ERR("Failed to finding device for local ID %d after settings load",

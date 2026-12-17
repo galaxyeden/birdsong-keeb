@@ -281,7 +281,7 @@ static int release_pressed_keys() {
 static inline int press_combo_behavior(int combo_idx, const struct combo_cfg *combo,
                                        int32_t timestamp) {
     struct birdsong_behavior_binding_event event = {
-        .position = ZMK_VIRTUAL_KEY_POSITION_COMBO(combo_idx),
+        .position = BIRDSONG_SENSOR_KEY_POSITION_COMBO(combo_idx),
         .timestamp = timestamp,
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
         .source = ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL,
@@ -290,20 +290,20 @@ static inline int press_combo_behavior(int combo_idx, const struct combo_cfg *co
 
     last_combo_timestamp = timestamp;
 
-    return zmk_behavior_invoke_binding(&combo->behavior, event, true);
+    return birdsong_behavior_invoke_binding(&combo->behavior, event, true);
 }
 
 static inline int release_combo_behavior(int combo_idx, const struct combo_cfg *combo,
                                          int32_t timestamp) {
     struct birdsong_behavior_binding_event event = {
-        .position = ZMK_VIRTUAL_KEY_POSITION_COMBO(combo_idx),
+        .position = BIRDSONG_SENSOR_KEY_POSITION_COMBO(combo_idx),
         .timestamp = timestamp,
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
         .source = ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL,
 #endif
     };
 
-    return zmk_behavior_invoke_binding(&combo->behavior, event, false);
+    return birdsong_behavior_invoke_binding(&combo->behavior, event, false);
 }
 
 static void move_pressed_keys_to_active_combo(struct active_combo *active_combo) {

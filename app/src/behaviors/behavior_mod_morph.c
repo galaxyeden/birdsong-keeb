@@ -36,7 +36,7 @@ struct behavior_mod_morph_data {
 
 static int on_mod_morph_binding_pressed(struct birdsong_behavior_binding *binding,
                                         struct birdsong_behavior_binding_event event) {
-    const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct device *dev = birdsong_behavior_get_binding(binding->behavior_dev);
     const struct behavior_mod_morph_config *cfg = dev->config;
     struct behavior_mod_morph_data *data = dev->data;
 
@@ -51,12 +51,12 @@ static int on_mod_morph_binding_pressed(struct birdsong_behavior_binding *bindin
     } else {
         data->pressed_binding = (struct birdsong_behavior_binding *)&cfg->normal_binding;
     }
-    return zmk_behavior_invoke_binding(data->pressed_binding, event, true);
+    return birdsong_behavior_invoke_binding(data->pressed_binding, event, true);
 }
 
 static int on_mod_morph_binding_released(struct birdsong_behavior_binding *binding,
                                          struct birdsong_behavior_binding_event event) {
-    const struct device *dev = zmk_behavior_get_binding(binding->behavior_dev);
+    const struct device *dev = birdsong_behavior_get_binding(binding->behavior_dev);
     struct behavior_mod_morph_data *data = dev->data;
 
     if (data->pressed_binding == NULL) {
@@ -67,7 +67,7 @@ static int on_mod_morph_binding_released(struct birdsong_behavior_binding *bindi
     struct birdsong_behavior_binding *pressed_binding = data->pressed_binding;
     data->pressed_binding = NULL;
     int err;
-    err = zmk_behavior_invoke_binding(pressed_binding, event, false);
+    err = birdsong_behavior_invoke_binding(pressed_binding, event, false);
     birdsong_hid_masked_modifiers_clear();
     return err;
 }
@@ -76,7 +76,7 @@ static const struct behavior_driver_api behavior_mod_morph_driver_api = {
     .binding_pressed = on_mod_morph_binding_pressed,
     .binding_released = on_mod_morph_binding_released,
 #if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
-    .get_parameter_metadata = zmk_behavior_get_empty_param_metadata,
+    .get_parameter_metadata = birdsong_behavior_get_empty_param_metadata,
 #endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 

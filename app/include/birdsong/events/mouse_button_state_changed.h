@@ -12,7 +12,7 @@
 #include <birdsong/pointing.h>
 
 struct birdsong_mouse_button_state_changed {
-    zmk_mouse_button_t buttons;
+    birdsong_mouse_button_t buttons;
     bool state;
     int64_t timestamp;
 };

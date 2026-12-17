@@ -19,11 +19,11 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 static birdsong_hid_indicators_t hid_indicators[ZMK_ENDPOINT_COUNT];
 
 birdsong_hid_indicators_t birdsong_hid_indicators_get_current_profile(void) {
-    return birdsong_hid_indicators_get_profile(zmk_endpoint_get_selected());
+    return birdsong_hid_indicators_get_profile(birdsong_endpoint_get_selected());
 }
 
-birdsong_hid_indicators_t birdsong_hid_indicators_get_profile(struct zmk_endpoint_instance endpoint) {
-    const int profile = zmk_endpoint_instance_to_index(endpoint);
+birdsong_hid_indicators_t birdsong_hid_indicators_get_profile(struct birdsong_endpoint_instance endpoint) {
+    const int profile = birdsong_endpoint_instance_to_index(endpoint);
     return hid_indicators[profile];
 }
 
@@ -40,8 +40,8 @@ static void raise_led_changed_event(struct k_work *_work) {
 static K_WORK_DEFINE(led_changed_work, raise_led_changed_event);
 
 void birdsong_hid_indicators_set_profile(birdsong_hid_indicators_t indicators,
-                                    struct zmk_endpoint_instance endpoint) {
-    int profile = zmk_endpoint_instance_to_index(endpoint);
+                                    struct birdsong_endpoint_instance endpoint) {
+    int profile = birdsong_endpoint_instance_to_index(endpoint);
 
     // This write is not happening on the main thread. To prevent potential data races, every
     // operation involving hid_indicators must be atomic. Currently, each function either reads
@@ -52,7 +52,7 @@ void birdsong_hid_indicators_set_profile(birdsong_hid_indicators_t indicators,
 }
 
 void birdsong_hid_indicators_process_report(struct birdsong_hid_led_report_body *report,
-                                       struct zmk_endpoint_instance endpoint) {
+                                       struct birdsong_endpoint_instance endpoint) {
     const birdsong_hid_indicators_t indicators = (birdsong_hid_indicators_t)report->leds;
     birdsong_hid_indicators_set_profile(indicators, endpoint);
 
@@ -65,4 +65,4 @@ static int profile_listener(const birdsong_event_t *eh) {
 }
 
 BIRDSONG_LISTENER(profile_listener, profile_listener);
-BIRDSONG_SUBSCRIPTION(profile_listener, zmk_endpoint_changed);
+BIRDSONG_SUBSCRIPTION(profile_listener, birdsong_endpoint_changed);

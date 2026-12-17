@@ -101,15 +101,15 @@ static int get_report_cb(const struct device *dev, const uint8_t type, const uin
         switch (id) {
 
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING) // this section hasn't been tested at all
-        case ZMK_HID_REPORT_ID_MOUSE: {
+        case BIRDSONG_HID_REPORT_ID_MOUSE: {
             struct birdsong_hid_mouse_resolution_feature_report res_feature_report = {
-                .report_id = ZMK_HID_REPORT_ID_MOUSE,
+                .report_id = BIRDSONG_HID_REPORT_ID_MOUSE,
             };
-            struct zmk_endpoint_instance endpoint = {
+            struct birdsong_endpoint_instance endpoint = {
                 .transport = BIRDSONG_TRANSPORT_USB,
             };
-            struct zmk_pointing_resolution_multipliers mult =
-            zmk_pointing_resolution_multipliers_get_profile(endpoint);
+            struct birdsong_pointingresolution_multipliers mult =
+            birdsong_pointingresolution_multipliers_get_profile(endpoint);
 
             res_feature_report.body.wheel_res = mult.wheel;
             res_feature_report.body.hwheel_res = mult.hor_wheel;
@@ -123,12 +123,12 @@ static int get_report_cb(const struct device *dev, const uint8_t type, const uin
         break;
     case HID_REPORT_TYPE_INPUT:
         // boot protocol reports have no report ID, so hosts request ID 0
-        if (id == ZMK_HID_REPORT_ID_KEYBOARD || (id == 0 && is_boot_protocol())) {
+        if (id == BIRDSONG_HID_REPORT_ID_KEYBOARD || (id == 0 && is_boot_protocol())) {
             size_t size;
             uint8_t *report = get_keyboard_report(&size);
             return copy_report(buf, len, report, size);
         }
-        if (id == ZMK_HID_REPORT_ID_CONSUMER && !is_boot_protocol()) {
+        if (id == BIRDSONG_HID_REPORT_ID_CONSUMER && !is_boot_protocol()) {
             struct birdsong_hid_consumer_report *report = birdsong_hid_get_consumer_report();
             return copy_report(buf, len, report, sizeof(*report));
         }
@@ -148,7 +148,7 @@ static int get_report_cb(const struct device *dev, const uint8_t type, const uin
 
 #if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 static void process_led_report(const struct birdsong_hid_led_report_body *report_body) {
-    struct zmk_endpoint_instance endpoint = {
+    struct birdsong_endpoint_instance endpoint = {
         .transport = BIRDSONG_TRANSPORT_USB,
     };
     struct birdsong_hid_led_report_body body = *report_body;
@@ -163,17 +163,17 @@ static int set_report_cb(const struct device *dev, const uint8_t type, const uin
         switch (id) {
 
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING) // again, this part is totally untested
-        case ZMK_HID_REPORT_ID_MOUSE:
+        case BIRDSONG_HID_REPORT_ID_MOUSE:
             if (len != sizeof(struct birdsong_hid_mouse_resolution_feature_report)) {
                 return -EINVAL;
             }
             const struct birdsong_hid_mouse_resolution_feature_report *report =
             (const struct birdsong_hid_mouse_resolution_feature_report *)buf;
-            struct zmk_endpoint_instance endpoint = {
+            struct birdsong_endpoint_instance endpoint = {
                 .transport = BIRDSONG_TRANSPORT_USB,
             };
 
-            zmk_pointing_resolution_multipliers_process_report(&report->body, endpoint);
+            birdsong_pointingresolution_multipliers_process_report(&report->body, endpoint);
             break;
 #endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
@@ -194,7 +194,7 @@ static int set_report_cb(const struct device *dev, const uint8_t type, const uin
             break;
         }
 
-        if (id == ZMK_HID_REPORT_ID_LEDS) {
+        if (id == BIRDSONG_HID_REPORT_ID_LEDS) {
             if (len != sizeof(struct birdsong_hid_led_report)) {
                 LOG_ERR("LED set report is malformed: length=%d", len);
                 return -EINVAL;

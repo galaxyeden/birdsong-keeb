@@ -18,19 +18,19 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 static int on_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
                                      struct birdsong_behavior_binding_event event) {
-    return ZMK_BEHAVIOR_TRANSPARENT;
+    return BIRDSONG_BEHAVIOR_TRANSPARENT;
 }
 
 static int on_keymap_binding_released(struct birdsong_behavior_binding *binding,
                                       struct birdsong_behavior_binding_event event) {
-    return ZMK_BEHAVIOR_TRANSPARENT;
+    return BIRDSONG_BEHAVIOR_TRANSPARENT;
 }
 
 static const struct behavior_driver_api behavior_transparent_driver_api = {
     .binding_pressed = on_keymap_binding_pressed,
     .binding_released = on_keymap_binding_released,
 #if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
-    .get_parameter_metadata = zmk_behavior_get_empty_param_metadata,
+    .get_parameter_metadata = birdsong_behavior_get_empty_param_metadata,
 #endif // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 

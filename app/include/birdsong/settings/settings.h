@@ -12,4 +12,4 @@
  * @note This does not automatically update any code using Zephyr's settings
  * subsystem. This should typically be followed by a call to sys_reboot().
  */
-int zmk_settings_erase(void);
+int birdsong_settings_erase(void);

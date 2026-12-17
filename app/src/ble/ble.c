@@ -482,7 +482,12 @@ static int ble_profiles_handle_set(const char *name, size_t len, settings_read_c
     const char *next;
 
     LOG_DBG("Setting BLE value %s", name);
-
+    if (k_sem_take(&birdsong_settings_sem, K_MSEC(SETTINGS_ACQ_LOCK_WAIT_MSEC)) == 0) {
+        LOG_DBG("Setting BLE value %s", name);
+    } else {
+        LOG_ERR("settings semaphore acq failed, shutting down anyway");
+        return -EBUSY;
+    };
     if (settings_name_steq(name, "profiles", &next) && next) {
         char *endptr;
         uint8_t idx = strtoul(next, &endptr, 10);
@@ -542,7 +547,7 @@ static int ble_profiles_handle_set(const char *name, size_t len, settings_read_c
         }
     }
 #endif
-
+    k_sem_give(&birdsong_settings_sem);
     return 0;
 };
 
@@ -740,35 +745,6 @@ static void birdsong_ble_ready(int err) {
 }
 
 static int birdsong_ble_complete_startup(void) {
-
-#if IS_ENABLED(CONFIG_BIRDSONG_BLE_CLEAR_BONDS_ON_START)
-    LOG_WRN("Clearing all existing BLE bond information from the keyboard");
-
-    bt_unpair(BT_ID_DEFAULT, NULL);
-
-    for (int i = 0; i < 8; i++) {
-        char setting_name[15];
-        sprintf(setting_name, "ble/profiles/%d", i);
-
-        int err = settings_delete(setting_name);
-        if (err) {
-            LOG_ERR("Failed to delete setting: %d", err);
-        }
-    }
-
-    // Hardcoding a reasonable hardcoded value of peripheral addresses
-    // to clear so we properly clear a split central as well.
-    for (int i = 0; i < 8; i++) {
-        char setting_name[32];
-        sprintf(setting_name, "ble/peripheral_addresses/%d", i);
-
-        int err = settings_delete(setting_name);
-        if (err) {
-            LOG_ERR("Failed to delete setting: %d", err);
-        }
-    }
-
-#endif // IS_ENABLED(CONFIG_BIRDSONG_BLE_CLEAR_BONDS_ON_START)
 
     bt_conn_cb_register(&conn_callbacks);
     bt_conn_auth_cb_register(&birdsong_ble_auth_cb_display);
