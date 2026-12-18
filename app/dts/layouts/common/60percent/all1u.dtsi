@@ -3,7 +3,7 @@
 
 / {
     layout_60_all1u: layout_60_all1u {
-        compatible = "zmk,physical-layout";
+        compatible = "skji,birdsong-physical-layout";
         display-name = "60% All 1U";
 
         keys  //                     w   h    x    y     rot    rx    ry

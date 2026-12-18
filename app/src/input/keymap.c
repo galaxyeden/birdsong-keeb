@@ -88,7 +88,7 @@ KEYMAP_VAR(skji_birdsong_keymap, COND_CODE_1(IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_S
 
 #if IS_ENABLED(CONFIG_BIRDSONG_KEYMAP_SETTINGS_STORAGE)
 
-KEYMAP_VAR(zmk_stock_keymap, const, 0)
+KEYMAP_VAR(birdsong_stock_keymap, const, 0)
 
 static char birdsong_keymap_layer_names[BIRDSONG_KEYMAP_LAYERS_LEN][CONFIG_BIRDSONG_KEYMAP_LAYER_NAME_MAX_LEN] = {
     BIRDSONG_KEYMAP_LAYERS_FOREACH_SEP(LAYER_NAME, (, ))};
@@ -612,7 +612,7 @@ static void load_stock_keymap_layer_ordering() {
 static void reload_from_stock_keymap(void) {
     for (int l = 0; l < BIRDSONG_KEYMAP_LAYERS_LEN; l++) {
         for (int k = 0; k < BIRDSONG_KEYMAP_LEN; k++) {
-            skji_birdsong_keymap[l][k] = zmk_stock_keymap[l][k];
+            skji_birdsong_keymap[l][k] = birdsong_stock_keymap[l][k];
         }
     }
 }
@@ -674,7 +674,7 @@ int birdsong_keymap_reset_settings(void) {
         uint8_t *changes = birdsong_keymap_layer_changes[l];
 
         for (int k = 0; k < BIRDSONG_KEYMAP_LEN; k++) {
-            if (memcmp(&skji_birdsong_keymap[l][k], &zmk_stock_keymap[l][k],
+            if (memcmp(&skji_birdsong_keymap[l][k], &birdsong_stock_keymap[l][k],
                        sizeof(struct birdsong_behavior_binding_setting)) == 0) {
                 continue;
             }
@@ -788,7 +788,7 @@ int birdsong_keymap_sensor_event(uint8_t sensor_index,
         };
 
         int ret = behavior_sensor_keymap_binding_accept_data(
-            binding, event, zmk_sensors_get_config_at_index(sensor_index), channel_data_size,
+            binding, event, birdsong_sensors_get_config_at_index(sensor_index), channel_data_size,
             channel_data);
 
         if (ret < 0) {

@@ -3,34 +3,34 @@
 
 menu "ZMK Display Widgets"
 
-config ZMK_WIDGET_LAYER_STATUS
+config BIRDSONG_WIDGET_LAYER_STATUS
     bool "Widget for highest, active layer using small icons"
     depends on !BIRDSONG_SPLIT || BIRDSONG_SPLIT_ROLE_CENTRAL
     select LV_USE_LABEL
 
-config ZMK_WIDGET_BATTERY_STATUS
+config BIRDSONG_WIDGET_BATTERY_STATUS
     bool "Widget for battery charge information, using small icons"
-    depends on ZMK_BATTERY_REPORTING
+    depends on BIRDSONG_BAS_REPORTING
     select LV_USE_LABEL
 
-if ZMK_WIDGET_BATTERY_STATUS
+if BIRDSONG_WIDGET_BATTERY_STATUS
 
-config ZMK_WIDGET_BATTERY_STATUS_SHOW_PERCENTAGE
+config BIRDSONG_WIDGET_BATTERY_STATUS_SHOW_PERCENTAGE
     bool "Show battery level percentage in text"
 
 endif
 
-config ZMK_WIDGET_OUTPUT_STATUS
+config BIRDSONG_WIDGET_OUTPUT_STATUS
     bool "Widget for keyboard output status icons"
     depends on BT && (!BIRDSONG_SPLIT_BLE || BIRDSONG_SPLIT_ROLE_CENTRAL)
     select LV_USE_LABEL
 
-config ZMK_WIDGET_PERIPHERAL_STATUS
+config BIRDSONG_WIDGET_PERIPHERAL_STATUS
     bool "Widget for split peripheral status icons"
     depends on BT && BIRDSONG_SPLIT_BLE && !BIRDSONG_SPLIT_ROLE_CENTRAL
     select LV_USE_LABEL
 
-config ZMK_WIDGET_WPM_STATUS
+config BIRDSONG_WIDGET_WPM_STATUS
     bool "Widget for displaying typed words per minute"
     depends on !BIRDSONG_SPLIT || BIRDSONG_SPLIT_ROLE_CENTRAL
     select LV_USE_LABEL

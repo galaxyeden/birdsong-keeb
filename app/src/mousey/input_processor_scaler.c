@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT birdsong_input_processor_scaler
+#define DT_DRV_COMPAT skji_birdsong_input_processor_scaler
 
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>

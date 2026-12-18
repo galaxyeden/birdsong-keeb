@@ -3,7 +3,7 @@
 
 / {
     layout_65_ansi: layout_65_ansi {
-        compatible = "zmk,physical-layout";
+        compatible = "skji,birdsong-physical-layout";
         display-name = "65% ANSI";
 
         keys  //                     w   h    x    y     rot    rx    ry

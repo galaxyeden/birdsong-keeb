@@ -6,7 +6,7 @@
 
 #include <errno.h>
 
-#include <birdsong/stdlib.h>
+#include <birdsong/sys/stdlib.h>
 #include <birdsong/split/transport/peripheral.h>
 
 #include <drivers/behavior.h>
@@ -177,7 +177,7 @@ int split_peripheral_listener(const birdsong_event_t *eh) {
     }
 #endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
-#if IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_BAS_REPORTING)
     const struct birdsong_battery_state_changed *battery_ev;
     if ((battery_ev = as_birdsong_battery_state_changed(eh)) != NULL) {
         struct birdsong_split_transport_peripheral_event ev = {
@@ -188,7 +188,7 @@ int split_peripheral_listener(const birdsong_event_t *eh) {
 
         birdsong_split_peripheral_report_event(&ev);
     }
-#endif // IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BAS_REPORTING)
 
     return BIRDSONG_EV_EVENT_BUBBLE;
 }
@@ -200,6 +200,6 @@ BIRDSONG_SUBSCRIPTION(split_peripheral, birdsong_position_state_changed);
 BIRDSONG_SUBSCRIPTION(split_peripheral, birdsong_sensor_event);
 #endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
-#if IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_BAS_REPORTING)
 BIRDSONG_SUBSCRIPTION(split_peripheral, birdsong_battery_state_changed);
 #endif

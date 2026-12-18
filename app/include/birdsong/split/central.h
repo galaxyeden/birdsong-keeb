@@ -11,7 +11,7 @@
 
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE)
 
-#include <birdsong/ble/ble.h
+#include <birdsong/ble/ble.h>
 #define BLE_PERIPHERAL_COUNT BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT
 
 #else
@@ -29,7 +29,7 @@
 #define BIRDSONG_SPLIT_CENTRAL_PERIPHERAL_COUNT MAX(BLE_PERIPHERAL_COUNT, WIRED_PERIPHERAL_COUNT)
 
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
-#include <birdsong/hid_indicators_types.h>
+#include <birdsong/sys/hid_indicators_types.h>
 #endif // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
 
 int birdsong_split_central_invoke_behavior(uint8_t source, struct birdsong_behavior_binding *binding,

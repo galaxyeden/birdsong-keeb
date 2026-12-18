@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <birdsong/hid_indicators_types.h>
+#include <birdsong/sys/hid_indicators_types.h>
 #include <birdsong/events/event_manager.h>
 
 struct birdsong_hid_indicators_changed {

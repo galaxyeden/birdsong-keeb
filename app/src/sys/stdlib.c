@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
-#include <birdsong/stdlib.h>
+#include <birdsong/sys/stdlib.h>
 #include <string.h>
 
 /*

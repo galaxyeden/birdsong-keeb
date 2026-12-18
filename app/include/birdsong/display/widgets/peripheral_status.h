@@ -9,11 +9,11 @@
 #include <lvgl.h>
 #include <zephyr/kernel.h>
 
-struct zmk_widget_peripheral_status {
+struct birdsong_widget_peripheral_status {
     sys_snode_t node;
     lv_obj_t *obj;
 };
 
-int zmk_widget_peripheral_status_init(struct zmk_widget_peripheral_status *widget,
+int birdsong_widget_peripheral_status_init(struct birdsong_widget_peripheral_status *widget,
                                       lv_obj_t *parent);
-lv_obj_t *zmk_widget_peripheral_status_obj(struct zmk_widget_peripheral_status *widget);
+lv_obj_t *birdsong_widget_peripheral_status_obj(struct birdsong_widget_peripheral_status *widget);

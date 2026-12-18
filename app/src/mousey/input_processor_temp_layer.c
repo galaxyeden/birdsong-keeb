@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT birdsong_input_processor_temp_layer
+#define DT_DRV_COMPAT skji_birdsong_input_processor_temp_layer
 
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
@@ -199,7 +199,7 @@ static int handle_keycode_state_changed(const struct device *dev, const birdsong
 }
 
 static int handle_state_changed_dispatcher(const struct device *dev, const birdsong_event_t *eh) {
-    if (as_zmk_layer_state_changed(eh) != NULL) {
+    if (as_birdsong_layer_state_changed(eh) != NULL) {
         LOG_DBG("Dispatching handle_layer_state_changed");
         return handle_layer_state_changed(dev, eh);
     } else if (as_birdsong_position_state_changed(eh) != NULL) {
@@ -290,7 +290,7 @@ static const struct birdsong_input_processor_driver_api temp_layer_driver_api = 
 
 /* Event Handlers Registration */
 BIRDSONG_LISTENER(processor_temp_layer, handle_event_dispatcher);
-BIRDSONG_SUBSCRIPTION(processor_temp_layer, zmk_layer_state_changed);
+BIRDSONG_SUBSCRIPTION(processor_temp_layer, birdsong_layer_state_changed);
 
 /* Individual Subscriptions */
 #if DT_INST_FOREACH_STATUS_OKAY_VARGS(NEEDS_POSITION_HANDLERS, ||)

@@ -22,11 +22,11 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
-#define ZMK_BHV_HOLD_TAP_MAX_HELD CONFIG_BIRDSONG_BEHAVIOR_HOLD_TAP_MAX_HELD
-#define ZMK_BHV_HOLD_TAP_MAX_CAPTURED_EVENTS CONFIG_BIRDSONG_BEHAVIOR_HOLD_TAP_MAX_CAPTURED_EVENTS
+#define BIRDSONG_BHV_HOLD_TAP_MAX_HELD CONFIG_BIRDSONG_BEHAVIOR_HOLD_TAP_MAX_HELD
+#define BIRDSONG_BHV_HOLD_TAP_MAX_CAPTURED_EVENTS CONFIG_BIRDSONG_BEHAVIOR_HOLD_TAP_MAX_CAPTURED_EVENTS
 
 // increase if you have keyboard with more keys.
-#define ZMK_BHV_HOLD_TAP_POSITION_NOT_USED 9999
+#define BIRDSONG_BHV_HOLD_TAP_POSITION_NOT_USED 9999
 
 enum flavor {
     FLAVOR_HOLD_PREFERRED,
@@ -96,7 +96,7 @@ struct active_hold_tap {
 // After the hold_tap is decided, it will stay in the active_hold_taps until
 // its key-up has been processed and the delayed work is cleaned up.
 struct active_hold_tap *undecided_hold_tap = NULL;
-struct active_hold_tap active_hold_taps[ZMK_BHV_HOLD_TAP_MAX_HELD] = {};
+struct active_hold_tap active_hold_taps[BIRDSONG_BHV_HOLD_TAP_MAX_HELD] = {};
 // We capture most position_state_changed events and some modifiers_state_changed events.
 
 enum captured_event_tag {
@@ -115,7 +115,7 @@ struct captured_event {
     union captured_event_data data;
 };
 
-struct captured_event captured_events[ZMK_BHV_HOLD_TAP_MAX_CAPTURED_EVENTS] = {};
+struct captured_event captured_events[BIRDSONG_BHV_HOLD_TAP_MAX_CAPTURED_EVENTS] = {};
 
 // Keep track of which key was tapped most recently for the standard, if it is a hold-tap
 // a position, will be given, if not it will just be INT32_MIN
@@ -150,7 +150,7 @@ static bool is_quick_tap(struct active_hold_tap *hold_tap) {
 }
 
 static int capture_event(struct captured_event *data) {
-    for (int i = 0; i < ZMK_BHV_HOLD_TAP_MAX_CAPTURED_EVENTS; i++) {
+    for (int i = 0; i < BIRDSONG_BHV_HOLD_TAP_MAX_CAPTURED_EVENTS; i++) {
         if (captured_events[i].tag == ET_NONE) {
             captured_events[i] = *data;
             return 0;
@@ -160,7 +160,7 @@ static int capture_event(struct captured_event *data) {
 }
 
 static bool have_captured_keydown_event(uint32_t position) {
-    for (int i = 0; i < ZMK_BHV_HOLD_TAP_MAX_CAPTURED_EVENTS; i++) {
+    for (int i = 0; i < BIRDSONG_BHV_HOLD_TAP_MAX_CAPTURED_EVENTS; i++) {
         struct captured_event *ev = &captured_events[i];
         if (ev->tag == ET_NONE) {
             return false;
@@ -209,7 +209,7 @@ static void release_captured_events() {
     // mt2_up event is not captured but causes release of mt2 behavior
     // [k1_down, k1_up, null, null, null, ...]
     // now mt2 will start releasing it's own captured positions.
-    for (int i = 0; i < ZMK_BHV_HOLD_TAP_MAX_CAPTURED_EVENTS; i++) {
+    for (int i = 0; i < BIRDSONG_BHV_HOLD_TAP_MAX_CAPTURED_EVENTS; i++) {
         struct captured_event *captured_event = &captured_events[i];
         enum captured_event_tag tag = captured_event->tag;
 
@@ -243,7 +243,7 @@ static void release_captured_events() {
 }
 
 static struct active_hold_tap *find_hold_tap(uint32_t position) {
-    for (int i = 0; i < ZMK_BHV_HOLD_TAP_MAX_HELD; i++) {
+    for (int i = 0; i < BIRDSONG_BHV_HOLD_TAP_MAX_HELD; i++) {
         if (active_hold_taps[i].position == position) {
             return &active_hold_taps[i];
         }
@@ -254,8 +254,8 @@ static struct active_hold_tap *find_hold_tap(uint32_t position) {
 static struct active_hold_tap *store_hold_tap(struct birdsong_behavior_binding_event *event,
                                               uint32_t param_hold, uint32_t param_tap,
                                               const struct behavior_hold_tap_config *config) {
-    for (int i = 0; i < ZMK_BHV_HOLD_TAP_MAX_HELD; i++) {
-        if (active_hold_taps[i].position != ZMK_BHV_HOLD_TAP_POSITION_NOT_USED) {
+    for (int i = 0; i < BIRDSONG_BHV_HOLD_TAP_MAX_HELD; i++) {
+        if (active_hold_taps[i].position != BIRDSONG_BHV_HOLD_TAP_POSITION_NOT_USED) {
             continue;
         }
         active_hold_taps[i].position = event->position;
@@ -274,7 +274,7 @@ static struct active_hold_tap *store_hold_tap(struct birdsong_behavior_binding_e
 }
 
 static void clear_hold_tap(struct active_hold_tap *hold_tap) {
-    hold_tap->position = ZMK_BHV_HOLD_TAP_POSITION_NOT_USED;
+    hold_tap->position = BIRDSONG_BHV_HOLD_TAP_POSITION_NOT_USED;
     hold_tap->status = STATUS_UNDECIDED;
     hold_tap->work_is_cancelled = false;
 }
@@ -587,10 +587,10 @@ static void decide_retro_tap(struct active_hold_tap *hold_tap) {
 }
 
 static void update_hold_status_for_retro_tap(uint32_t ignore_position) {
-    for (int i = 0; i < ZMK_BHV_HOLD_TAP_MAX_HELD; i++) {
+    for (int i = 0; i < BIRDSONG_BHV_HOLD_TAP_MAX_HELD; i++) {
         struct active_hold_tap *hold_tap = &active_hold_taps[i];
         if (hold_tap->position == ignore_position ||
-            hold_tap->position == ZMK_BHV_HOLD_TAP_POSITION_NOT_USED ||
+            hold_tap->position == BIRDSONG_BHV_HOLD_TAP_POSITION_NOT_USED ||
             hold_tap->config->retro_tap == false) {
             continue;
         }
@@ -618,7 +618,7 @@ static int on_hold_tap_binding_pressed(struct birdsong_behavior_binding *binding
 
     if (hold_tap == NULL) {
         LOG_ERR("unable to store hold-tap info, did you press more than %d hold-taps?",
-                ZMK_BHV_HOLD_TAP_MAX_HELD);
+                BIRDSONG_BHV_HOLD_TAP_MAX_HELD);
         return BIRDSONG_BEHAVIOR_OPAQUE;
     }
 
@@ -847,9 +847,9 @@ static int behavior_hold_tap_init(const struct device *dev) {
     static bool init_first_run = true;
 
     if (init_first_run) {
-        for (int i = 0; i < ZMK_BHV_HOLD_TAP_MAX_HELD; i++) {
+        for (int i = 0; i < BIRDSONG_BHV_HOLD_TAP_MAX_HELD; i++) {
             k_work_init_delayable(&active_hold_taps[i].work, behavior_hold_tap_timer_work_handler);
-            active_hold_taps[i].position = ZMK_BHV_HOLD_TAP_POSITION_NOT_USED;
+            active_hold_taps[i].position = BIRDSONG_BHV_HOLD_TAP_POSITION_NOT_USED;
         }
     }
     init_first_run = false;

@@ -9,8 +9,8 @@
 #include <zephyr/logging/log.h>
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-#include <birdsong/battery.h>
-#include <birdsong/display.h>
+#include <birdsong/pwrmgmt/battery.h>
+#include <birdsong/display/display.h>
 #include <birdsong/display/widgets/battery_status.h>
 #include <birdsong/usb/usb.h>
 #include <birdsong/events/usb_conn_state_changed.h>
@@ -39,7 +39,7 @@ static void set_battery_symbol(lv_obj_t *label, struct battery_status_state stat
     }
 #endif /* IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT) */
 
-#if IS_ENABLED(CONFIG_ZMK_WIDGET_BATTERY_STATUS_SHOW_PERCENTAGE)
+#if IS_ENABLED(CONFIG_BIRDSONG_WIDGET_BATTERY_STATUS_SHOW_PERCENTAGE)
     char perc[5] = {};
     snprintf(perc, sizeof(perc), "%3u%%", level);
     strcat(text, perc);
@@ -63,7 +63,7 @@ static void set_battery_symbol(lv_obj_t *label, struct battery_status_state stat
 }
 
 void battery_status_update_cb(struct battery_status_state state) {
-    struct zmk_widget_battery_status *widget;
+    struct birdsong_widget_battery_status *widget;
     SYS_SLIST_FOR_EACH_CONTAINER(&widgets, widget, node) { set_battery_symbol(widget->obj, state); }
 }
 
@@ -78,7 +78,7 @@ static struct battery_status_state battery_status_get_state(const birdsong_event
     };
 }
 
-ZMK_DISPLAY_WIDGET_LISTENER(widget_battery_status, struct battery_status_state,
+BIRDSONG_DISPLAY_WIDGET_LISTENER(widget_battery_status, struct battery_status_state,
                             battery_status_update_cb, battery_status_get_state)
 
 BIRDSONG_SUBSCRIPTION(widget_battery_status, birdsong_battery_state_changed);
@@ -86,7 +86,7 @@ BIRDSONG_SUBSCRIPTION(widget_battery_status, birdsong_battery_state_changed);
 BIRDSONG_SUBSCRIPTION(widget_battery_status, birdsong_usb_conn_state_changed);
 #endif /* IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT) */
 
-int zmk_widget_battery_status_init(struct zmk_widget_battery_status *widget, lv_obj_t *parent) {
+int birdsong_widget_battery_status_init(struct birdsong_widget_battery_status *widget, lv_obj_t *parent) {
     widget->obj = lv_label_create(parent);
 
     sys_slist_append(&widgets, &widget->node);
@@ -95,6 +95,6 @@ int zmk_widget_battery_status_init(struct zmk_widget_battery_status *widget, lv_
     return 0;
 }
 
-lv_obj_t *zmk_widget_battery_status_obj(struct zmk_widget_battery_status *widget) {
+lv_obj_t *birdsong_widget_battery_status_obj(struct birdsong_widget_battery_status *widget) {
     return widget->obj;
 }

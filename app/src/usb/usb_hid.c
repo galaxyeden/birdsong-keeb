@@ -30,7 +30,7 @@
 #endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
 #if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
-#include <birdsong/hid_indicators.h>
+#include <birdsong/sys/hid_indicators.h>
 #endif // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 
 #include <birdsong/events/event_manager.h>

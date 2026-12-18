@@ -20,7 +20,7 @@ typedef uint32_t birds_key_t;
 typedef uint8_t birds_mod_t;
 typedef uint8_t birds_mod_flags_t;
 
-struct zmk_key_event {
+struct birdsong_key_event {
     uint32_t column;
     uint32_t row;
     birds_key_t key;

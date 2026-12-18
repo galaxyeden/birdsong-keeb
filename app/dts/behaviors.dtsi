@@ -9,10 +9,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
-#include <behaviors/backlight.dtsi>
 #include <behaviors/bluetooth.dtsi>
 #include <behaviors/caps_word.dtsi>
-#include <behaviors/ext_power.dtsi>
 #include <behaviors/gresc.dtsi>
 #include <behaviors/key_press.dtsi>
 #include <behaviors/key_repeat.dtsi>
@@ -25,7 +23,6 @@
 #include <behaviors/none.dtsi>
 #include <behaviors/outputs.dtsi>
 #include <behaviors/pwr_ctrl.dtsi>
-#include <behaviors/reset.dtsi>
 #include <behaviors/rgb_underglow.dtsi>
 #include <behaviors/sensor_rotate_key_press.dtsi>
 #include <behaviors/sticky_key.dtsi>

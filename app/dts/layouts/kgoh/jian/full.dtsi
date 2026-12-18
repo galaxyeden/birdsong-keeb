@@ -3,7 +3,7 @@
 
 / {
     kgoh_jian_full_layout: kgoh_jian_full_layout {
-        compatible = "zmk,physical-layout";
+        compatible = "skji,birdsong-physical-layout";
         display-name = "Full (with pinky)";
 
         keys  //                     w   h    x    y     rot    rx    ry

@@ -14,7 +14,7 @@
 
 #include <birdsong/sys/endpoints.h>
 #include <birdsong/events/event_manager.h>
-#include <birdsong/hid_indicators.h>
+#include <birdsong/sys/hid_indicators.h>
 #include <birdsong/usb/usb.h>
 #include <birdsong/events/activity_state_changed.h>
 #include <birdsong/events/endpoint_changed.h>
@@ -221,6 +221,6 @@ static int indicator_led_init_pm_action(const struct device *dev, enum pm_device
                                                                                                    \
     DEVICE_DT_INST_DEFINE(n, &indicator_led_init, PM_DEVICE_DT_INST_GET(n),                        \
                           &indicator_led_data_##n, &indicator_led_config_##n, POST_KERNEL,         \
-                          CONFIG_ZMK_INDICATOR_LEDS_INIT_PRIORITY, NULL);
+                          CONFIG_BIRDSONG_INDICATOR_LEDS_INIT_PRIORITY, NULL);
 
 DT_INST_FOREACH_STATUS_OKAY(INDICATOR_LED_DEVICE);

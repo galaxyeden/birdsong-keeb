@@ -26,7 +26,7 @@
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/activity_state_changed.h>
 #include <birdsong/events/usb_conn_state_changed.h>
-#include <birdsong/workqueue.h>
+#include <birdsong/sys/workqueue.h>
 #include <zephyr/random/random.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
@@ -60,7 +60,7 @@ enum rgb_underglow_effect {
 };
 
 struct rgb_underglow_state {
-    struct zmk_led_hsb color;
+    struct birdsong_led_hsb color;
     uint8_t animation_speed;
     uint8_t current_effect;
     uint16_t animation_step;
@@ -73,18 +73,18 @@ static struct led_rgb pixels[STRIP_NUM_PIXELS];
 
 static struct rgb_underglow_state state;
 
-static struct zmk_led_hsb hsb_scale_min_max(struct zmk_led_hsb hsb) {
+static struct birdsong_led_hsb hsb_scale_min_max(struct birdsong_led_hsb hsb) {
     hsb.b = CONFIG_BIRDSONG_RGB_UNDERGLOW_BRT_MIN +
             (CONFIG_BIRDSONG_RGB_UNDERGLOW_BRT_MAX - CONFIG_BIRDSONG_RGB_UNDERGLOW_BRT_MIN) * hsb.b / BRT_MAX;
     return hsb;
 }
 
-static struct zmk_led_hsb hsb_scale_zero_max(struct zmk_led_hsb hsb) {
+static struct birdsong_led_hsb hsb_scale_zero_max(struct birdsong_led_hsb hsb) {
     hsb.b = hsb.b * CONFIG_BIRDSONG_RGB_UNDERGLOW_BRT_MAX / BRT_MAX;
     return hsb;
 }
 
-static struct led_rgb hsb_to_rgb(struct zmk_led_hsb hsb) {
+static struct led_rgb hsb_to_rgb(struct birdsong_led_hsb hsb) {
     float r = 0, g = 0, b = 0;
 
     uint8_t i = hsb.h / 60;
@@ -133,15 +133,15 @@ static struct led_rgb hsb_to_rgb(struct zmk_led_hsb hsb) {
     return rgb;
 }
 
-static void zmk_rgb_underglow_effect_solid(void) {
+static void birdsong_rgb_underglow_effect_solid(void) {
     for (int i = 0; i < STRIP_NUM_PIXELS; i++) {
         pixels[i] = hsb_to_rgb(hsb_scale_min_max(state.color));
     }
 }
 
-static void zmk_rgb_underglow_effect_breathe(void) {
+static void birdsong_rgb_underglow_effect_breathe(void) {
     for (int i = 0; i < STRIP_NUM_PIXELS; i++) {
-        struct zmk_led_hsb hsb = state.color;
+        struct birdsong_led_hsb hsb = state.color;
         hsb.b = abs(state.animation_step - 1200) / 12;
 
         pixels[i] = hsb_to_rgb(hsb_scale_zero_max(hsb));
@@ -154,9 +154,9 @@ static void zmk_rgb_underglow_effect_breathe(void) {
     }
 }
 
-static void zmk_rgb_underglow_effect_spectrum(void) {
+static void birdsong_rgb_underglow_effect_spectrum(void) {
     for (int i = 0; i < STRIP_NUM_PIXELS; i++) {
-        struct zmk_led_hsb hsb = state.color;
+        struct birdsong_led_hsb hsb = state.color;
         hsb.h = state.animation_step;
 
         pixels[i] = hsb_to_rgb(hsb_scale_min_max(hsb));
@@ -166,9 +166,9 @@ static void zmk_rgb_underglow_effect_spectrum(void) {
     state.animation_step = state.animation_step % HUE_MAX;
 }
 
-static void zmk_rgb_underglow_effect_swirl(void) {
+static void birdsong_rgb_underglow_effect_swirl(void) {
     for (int i = 0; i < STRIP_NUM_PIXELS; i++) {
-        struct zmk_led_hsb hsb = state.color;
+        struct birdsong_led_hsb hsb = state.color;
         hsb.h = (HUE_MAX / STRIP_NUM_PIXELS * i + state.animation_step) % HUE_MAX;
 
         pixels[i] = hsb_to_rgb(hsb_scale_min_max(hsb));
@@ -178,7 +178,7 @@ static void zmk_rgb_underglow_effect_swirl(void) {
     state.animation_step = state.animation_step % HUE_MAX;
 }
 
-static void zmk_rgb_underglow_effect_allofmystars(void) {
+static void birdsong_rgb_underglow_effect_allofmystars(void) {
     uint8_t rando = 0;
     uint8_t starspeed = 4;
     if (state.animation_speed <= 1) {
@@ -193,7 +193,7 @@ static void zmk_rgb_underglow_effect_allofmystars(void) {
     if (state.animation_step % starspeed == 0) {
         for (int i = 0; i < STRIP_NUM_PIXELS; i++) {
             rando = sys_rand8_get() % 11;
-            struct zmk_led_hsb hsb = state.color;
+            struct birdsong_led_hsb hsb = state.color;
             hsb.s = SAT_MAX;
             if (rando != 1) {
                 hsb.b = hsb.b / 9;
@@ -207,7 +207,7 @@ static void zmk_rgb_underglow_effect_allofmystars(void) {
     state.animation_step = state.animation_step % 1200;
 }
 
-static void zmk_rgb_underglow_effect_rainbowstars(void) {
+static void birdsong_rgb_underglow_effect_rainbowstars(void) {
     uint16_t randdata = 0;
     uint8_t rando = 0;
     uint8_t starspeed = 4;
@@ -224,7 +224,7 @@ static void zmk_rgb_underglow_effect_rainbowstars(void) {
         for (int i = 0; i < STRIP_NUM_PIXELS; i++) {
             randdata = sys_rand16_get();
             rando = (randdata & 0xFF) % 10;
-            struct zmk_led_hsb hsb = state.color;
+            struct birdsong_led_hsb hsb = state.color;
             hsb.h = (((randdata & 0xFF00) >> 8) % 20) * 18;
             hsb.s = SAT_MAX;
             if (rando != 1) {
@@ -239,7 +239,7 @@ static void zmk_rgb_underglow_effect_rainbowstars(void) {
     state.animation_step = state.animation_step % 1200;
 }
 
-static void zmk_rgb_underglow_effect_youandme(void) {
+static void birdsong_rgb_underglow_effect_youandme(void) {
     uint8_t rando = 0;
     uint8_t starspeed = 4;
     if (state.animation_speed <= 1) {
@@ -254,7 +254,7 @@ static void zmk_rgb_underglow_effect_youandme(void) {
     if (state.animation_step % starspeed == 0) {
         for (int i = 0; i < STRIP_NUM_PIXELS; i++) {
             rando = sys_rand8_get() % 18;
-            struct zmk_led_hsb hsb = state.color;
+            struct birdsong_led_hsb hsb = state.color;
             hsb.s = SAT_MAX;
             if (rando >= 2) {
                 hsb.b = hsb.b / 9;
@@ -270,7 +270,7 @@ static void zmk_rgb_underglow_effect_youandme(void) {
     state.animation_step = state.animation_step % 1200;
 }
 
-static void zmk_rgb_underglow_effect_fireflies(void) {
+static void birdsong_rgb_underglow_effect_fireflies(void) {
 #ifdef CONFIG_LED_STRIP_SPLIT_OFFSET
     int start = CONFIG_LED_STRIP_SPLIT_OFFSET;
 #else
@@ -279,14 +279,14 @@ static void zmk_rgb_underglow_effect_fireflies(void) {
     // body
     if (start != 0) {
         for (int i = 0; i < start; i++) {
-            struct zmk_led_hsb hsb = state.color;
+            struct birdsong_led_hsb hsb = state.color;
             hsb.h = (abs((state.animation_step / 4 % 72) - 36) + 80 + hsb.h) % 360;
             pixels[i] = hsb_to_rgb(hsb_scale_min_max(hsb));
         }
     }
 #if IS_ENABLED(CONFIG_SHIELD_COQUETTE_GACHLILIT)
     int addon = start + 42;
-    struct zmk_led_hsb hsb = state.color;
+    struct birdsong_led_hsb hsb = state.color;
     // feet
     int feetsies[10] = {28, 29, 30, 31, 36, 37, 38, 39, 40, 41};
 
@@ -326,7 +326,7 @@ static void zmk_rgb_underglow_effect_fireflies(void) {
 #endif /* IS_ENABLED(CONFIG_SHIELD_COQUETTE_GACHLILIT) */
     int addonNumber = STRIP_NUM_PIXELS - addon;
     for (int i = 0; i < addonNumber; i++) {
-        struct zmk_led_hsb hsb = state.color;
+        struct birdsong_led_hsb hsb = state.color;
         hsb.h = (HUE_MAX / addonNumber * i + state.animation_step) % HUE_MAX;
 
         pixels[(i + addon)] = hsb_to_rgb(hsb_scale_min_max(hsb));
@@ -335,31 +335,31 @@ static void zmk_rgb_underglow_effect_fireflies(void) {
     state.animation_step = state.animation_step % 4320;
 }
 
-static void zmk_rgb_underglow_tick(struct k_work *work) {
+static void birdsong_rgb_underglow_tick(struct k_work *work) {
     switch (state.current_effect) {
     case UNDERGLOW_EFFECT_SOLID:
-        zmk_rgb_underglow_effect_solid();
+        birdsong_rgb_underglow_effect_solid();
         break;
     case UNDERGLOW_EFFECT_BREATHE:
-        zmk_rgb_underglow_effect_breathe();
+        birdsong_rgb_underglow_effect_breathe();
         break;
     case UNDERGLOW_EFFECT_SPECTRUM:
-        zmk_rgb_underglow_effect_spectrum();
+        birdsong_rgb_underglow_effect_spectrum();
         break;
     case UNDERGLOW_EFFECT_SWIRL:
-        zmk_rgb_underglow_effect_swirl();
+        birdsong_rgb_underglow_effect_swirl();
         break;
     case UNDERGLOW_EFFECT_ALLOFMYSTARS:
-        zmk_rgb_underglow_effect_allofmystars();
+        birdsong_rgb_underglow_effect_allofmystars();
         break;
     case UNDERGLOW_EFFECT_RAINBOWSTARS:
-        zmk_rgb_underglow_effect_rainbowstars();
+        birdsong_rgb_underglow_effect_rainbowstars();
         break;
     case UNDERGLOW_EFFECT_YOUANDME:
-        zmk_rgb_underglow_effect_youandme();
+        birdsong_rgb_underglow_effect_youandme();
         break;
     case UNDERGLOW_EFFECT_FIREFLIES:
-        zmk_rgb_underglow_effect_fireflies();
+        birdsong_rgb_underglow_effect_fireflies();
         break;
     }
 
@@ -369,9 +369,9 @@ static void zmk_rgb_underglow_tick(struct k_work *work) {
     }
 }
 
-K_WORK_DEFINE(underglow_tick_work, zmk_rgb_underglow_tick);
+K_WORK_DEFINE(underglow_tick_work, birdsong_rgb_underglow_tick);
 
-static void zmk_rgb_underglow_tick_handler(struct k_timer *timer) {
+static void birdsong_rgb_underglow_tick_handler(struct k_timer *timer) {
     if (!state.on) {
         return;
     }
@@ -379,7 +379,7 @@ static void zmk_rgb_underglow_tick_handler(struct k_timer *timer) {
     k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &underglow_tick_work);
 }
 
-K_TIMER_DEFINE(underglow_tick, zmk_rgb_underglow_tick_handler, NULL);
+K_TIMER_DEFINE(underglow_tick, birdsong_rgb_underglow_tick_handler, NULL);
 
 #if IS_ENABLED(CONFIG_SETTINGS)
 static int rgb_settings_set(const char *name, size_t len, settings_read_cb read_cb, void *cb_arg) {
@@ -408,14 +408,14 @@ static int rgb_settings_set(const char *name, size_t len, settings_read_cb read_
 
 SETTINGS_STATIC_HANDLER_DEFINE(rgb_underglow, "rgb/underglow", NULL, rgb_settings_set, NULL, NULL);
 
-static void zmk_rgb_underglow_save_state_work(struct k_work *_work) {
+static void birdsong_rgb_underglow_save_state_work(struct k_work *_work) {
     settings_save_one("rgb/underglow/state", &state, sizeof(state));
 }
 
 static struct k_work_delayable underglow_save_work;
 #endif
 
-static int zmk_rgb_underglow_init(void) {
+static int birdsong_rgb_underglow_init(void) {
     led_strip = DEVICE_DT_GET(STRIP_CHOSEN);
 
     state = (struct rgb_underglow_state){
@@ -431,7 +431,7 @@ static int zmk_rgb_underglow_init(void) {
     };
 
 #if IS_ENABLED(CONFIG_SETTINGS)
-    k_work_init_delayable(&underglow_save_work, zmk_rgb_underglow_save_state_work);
+    k_work_init_delayable(&underglow_save_work, birdsong_rgb_underglow_save_state_work);
 #endif
 
 #if IS_ENABLED(CONFIG_BIRDSONG_RGB_UNDERGLOW_AUTO_OFF_USB)
@@ -445,7 +445,7 @@ static int zmk_rgb_underglow_init(void) {
     return 0;
 }
 
-int zmk_rgb_underglow_save_state(void) {
+int birdsong_rgb_underglow_save_state(void) {
 #if IS_ENABLED(CONFIG_SETTINGS)
     int ret = k_work_reschedule(&underglow_save_work, K_MSEC(CONFIG_BIRDSONG_SETTINGS_SAVE_DEBOUNCE));
     return MIN(ret, 0);
@@ -454,7 +454,7 @@ int zmk_rgb_underglow_save_state(void) {
 #endif
 }
 
-int zmk_rgb_underglow_get_state(bool *on_off) {
+int birdsong_rgb_underglow_get_state(bool *on_off) {
     if (!led_strip)
         return -ENODEV;
 
@@ -462,7 +462,7 @@ int zmk_rgb_underglow_get_state(bool *on_off) {
     return 0;
 }
 
-int zmk_rgb_underglow_on(void) {
+int birdsong_rgb_underglow_on(void) {
     if (!led_strip)
         return -ENODEV;
 #if IS_ENABLED(CONFIG_PM_DEVICE_RUNTIME)
@@ -480,10 +480,10 @@ int zmk_rgb_underglow_on(void) {
     state.animation_step = 0;
     k_timer_start(&underglow_tick, K_NO_WAIT, K_MSEC(50));
 
-    return zmk_rgb_underglow_save_state();
+    return birdsong_rgb_underglow_save_state();
 }
 
-static void zmk_rgb_underglow_off_handler(struct k_work *work) {
+static void birdsong_rgb_underglow_off_handler(struct k_work *work) {
     for (int i = 0; i < STRIP_NUM_PIXELS; i++) {
         pixels[i] = (struct led_rgb){r : 0, g : 0, b : 0};
     }
@@ -491,9 +491,9 @@ static void zmk_rgb_underglow_off_handler(struct k_work *work) {
     led_strip_update_rgb(led_strip, pixels, STRIP_NUM_PIXELS);
 }
 
-K_WORK_DEFINE(underglow_off_work, zmk_rgb_underglow_off_handler);
+K_WORK_DEFINE(underglow_off_work, birdsong_rgb_underglow_off_handler);
 
-int zmk_rgb_underglow_off(void) {
+int birdsong_rgb_underglow_off(void) {
     if (!led_strip)
         return -ENODEV;
 #if IS_ENABLED(CONFIG_PM_DEVICE_RUNTIME)
@@ -510,14 +510,14 @@ int zmk_rgb_underglow_off(void) {
     nrfx_clock_hfclk_divider_set(NRF_CLOCK_HFCLK_DIV_2);
 #endif // IS_ENABLED(CONFIG_SOC_NRF5340_CPUAPP)
 
-    return zmk_rgb_underglow_save_state();
+    return birdsong_rgb_underglow_save_state();
 }
 
-int zmk_rgb_underglow_calc_effect(int direction) {
+int birdsong_rgb_underglow_calc_effect(int direction) {
     return (state.current_effect + UNDERGLOW_EFFECT_NUMBER + direction) % UNDERGLOW_EFFECT_NUMBER;
 }
 
-int zmk_rgb_underglow_select_effect(int effect) {
+int birdsong_rgb_underglow_select_effect(int effect) {
     if (!led_strip)
         return -ENODEV;
 
@@ -528,18 +528,18 @@ int zmk_rgb_underglow_select_effect(int effect) {
     state.current_effect = effect;
     state.animation_step = 0;
 
-    return zmk_rgb_underglow_save_state();
+    return birdsong_rgb_underglow_save_state();
 }
 
-int zmk_rgb_underglow_cycle_effect(int direction) {
-    return zmk_rgb_underglow_select_effect(zmk_rgb_underglow_calc_effect(direction));
+int birdsong_rgb_underglow_cycle_effect(int direction) {
+    return birdsong_rgb_underglow_select_effect(birdsong_rgb_underglow_calc_effect(direction));
 }
 
-int zmk_rgb_underglow_toggle(void) {
-    return state.on ? zmk_rgb_underglow_off() : zmk_rgb_underglow_on();
+int birdsong_rgb_underglow_toggle(void) {
+    return state.on ? birdsong_rgb_underglow_off() : birdsong_rgb_underglow_on();
 }
 
-int zmk_rgb_underglow_set_hsb(struct zmk_led_hsb color) {
+int birdsong_rgb_underglow_set_hsb(struct birdsong_led_hsb color) {
     if (color.h > HUE_MAX || color.s > SAT_MAX || color.b > BRT_MAX) {
         return -ENOTSUP;
     }
@@ -549,8 +549,8 @@ int zmk_rgb_underglow_set_hsb(struct zmk_led_hsb color) {
     return 0;
 }
 
-struct zmk_led_hsb zmk_rgb_underglow_calc_hue(int direction) {
-    struct zmk_led_hsb color = state.color;
+struct birdsong_led_hsb birdsong_rgb_underglow_calc_hue(int direction) {
+    struct birdsong_led_hsb color = state.color;
 
     color.h += HUE_MAX + (direction * CONFIG_BIRDSONG_RGB_UNDERGLOW_HUE_STEP);
     color.h %= HUE_MAX;
@@ -558,8 +558,8 @@ struct zmk_led_hsb zmk_rgb_underglow_calc_hue(int direction) {
     return color;
 }
 
-struct zmk_led_hsb zmk_rgb_underglow_calc_sat(int direction) {
-    struct zmk_led_hsb color = state.color;
+struct birdsong_led_hsb birdsong_rgb_underglow_calc_sat(int direction) {
+    struct birdsong_led_hsb color = state.color;
 
     int s = color.s + (direction * CONFIG_BIRDSONG_RGB_UNDERGLOW_SAT_STEP);
     if (s < 0) {
@@ -572,8 +572,8 @@ struct zmk_led_hsb zmk_rgb_underglow_calc_sat(int direction) {
     return color;
 }
 
-struct zmk_led_hsb zmk_rgb_underglow_calc_brt(int direction) {
-    struct zmk_led_hsb color = state.color;
+struct birdsong_led_hsb birdsong_rgb_underglow_calc_brt(int direction) {
+    struct birdsong_led_hsb color = state.color;
 
     int b = color.b + (direction * CONFIG_BIRDSONG_RGB_UNDERGLOW_BRT_STEP);
     color.b = CLAMP(b, 0, BRT_MAX);
@@ -581,34 +581,34 @@ struct zmk_led_hsb zmk_rgb_underglow_calc_brt(int direction) {
     return color;
 }
 
-int zmk_rgb_underglow_change_hue(int direction) {
+int birdsong_rgb_underglow_change_hue(int direction) {
     if (!led_strip)
         return -ENODEV;
 
-    state.color = zmk_rgb_underglow_calc_hue(direction);
+    state.color = birdsong_rgb_underglow_calc_hue(direction);
 
-    return zmk_rgb_underglow_save_state();
+    return birdsong_rgb_underglow_save_state();
 }
 
-int zmk_rgb_underglow_change_sat(int direction) {
+int birdsong_rgb_underglow_change_sat(int direction) {
     if (!led_strip)
         return -ENODEV;
 
-    state.color = zmk_rgb_underglow_calc_sat(direction);
+    state.color = birdsong_rgb_underglow_calc_sat(direction);
 
-    return zmk_rgb_underglow_save_state();
+    return birdsong_rgb_underglow_save_state();
 }
 
-int zmk_rgb_underglow_change_brt(int direction) {
+int birdsong_rgb_underglow_change_brt(int direction) {
     if (!led_strip)
         return -ENODEV;
 
-    state.color = zmk_rgb_underglow_calc_brt(direction);
+    state.color = birdsong_rgb_underglow_calc_brt(direction);
 
-    return zmk_rgb_underglow_save_state();
+    return birdsong_rgb_underglow_save_state();
 }
 
-int zmk_rgb_underglow_change_spd(int direction) {
+int birdsong_rgb_underglow_change_spd(int direction) {
     if (!led_strip)
         return -ENODEV;
 
@@ -622,7 +622,7 @@ int zmk_rgb_underglow_change_spd(int direction) {
         state.animation_speed = 5;
     }
 
-    return zmk_rgb_underglow_save_state();
+    return birdsong_rgb_underglow_save_state();
 }
 
 #if IS_ENABLED(CONFIG_BIRDSONG_RGB_UNDERGLOW_AUTO_OFF_IDLE) ||                                          \
@@ -646,13 +646,13 @@ static int rgb_underglow_auto_state(bool target_wake_state) {
 
     if (sleep_state.is_awake) {
         if (sleep_state.rgb_state_before_sleeping) {
-            return zmk_rgb_underglow_on();
+            return birdsong_rgb_underglow_on();
         } else {
-            return zmk_rgb_underglow_off();
+            return birdsong_rgb_underglow_off();
         }
     } else {
         sleep_state.rgb_state_before_sleeping = state.on;
-        return zmk_rgb_underglow_off();
+        return birdsong_rgb_underglow_off();
     }
 }
 
@@ -685,4 +685,4 @@ BIRDSONG_SUBSCRIPTION(rgb_underglow, birdsong_activity_state_changed);
 BIRDSONG_SUBSCRIPTION(rgb_underglow, birdsong_usb_conn_state_changed);
 #endif
 
-SYS_INIT(zmk_rgb_underglow_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
+SYS_INIT(birdsong_rgb_underglow_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

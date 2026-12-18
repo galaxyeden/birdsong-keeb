@@ -19,7 +19,7 @@ config BIRDSONG_SPLIT_BLE
 config BIRDSONG_SPLIT_WIRED
     bool "Wired Split"
     default y
-    depends on DT_HAS_ZMK_WIRED_SPLIT_ENABLED
+    depends on DT_HAS_SKJI_BIRDSONG_WIRED_SPLIT_ENABLED
     select SERIAL
     select RING_BUFFER
     select CRC

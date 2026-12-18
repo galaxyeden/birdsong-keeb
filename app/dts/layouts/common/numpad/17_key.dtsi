@@ -3,7 +3,7 @@
 
 / {
     layout_numpad_17_key: layout_numpad_17_key {
-        compatible = "zmk,physical-layout";
+        compatible = "skji,birdsong-physical-layout";
         display-name = "17 Key Numpad";
 
         keys  //                     w   h    x    y     rot    rx    ry

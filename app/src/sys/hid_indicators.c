@@ -9,14 +9,14 @@
 
 #include <birdsong/ble/ble.h>
 #include <birdsong/sys/endpoints.h>
-#include <birdsong/hid_indicators.h>
+#include <birdsong/sys/hid_indicators.h>
 #include <birdsong/events/hid_indicators_changed.h>
 #include <birdsong/events/endpoint_changed.h>
 #include <birdsong/split/central.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-static birdsong_hid_indicators_t hid_indicators[ZMK_ENDPOINT_COUNT];
+static birdsong_hid_indicators_t hid_indicators[BIRDSONG_ENDPOINT_COUNT];
 
 birdsong_hid_indicators_t birdsong_hid_indicators_get_current_profile(void) {
     return birdsong_hid_indicators_get_profile(birdsong_endpoint_get_selected());

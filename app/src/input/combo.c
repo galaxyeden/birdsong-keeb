@@ -284,7 +284,7 @@ static inline int press_combo_behavior(int combo_idx, const struct combo_cfg *co
         .position = BIRDSONG_SENSOR_KEY_POSITION_COMBO(combo_idx),
         .timestamp = timestamp,
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
-        .source = ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL,
+        .source = BIRDSONG_POSITION_STATE_CHANGE_SOURCE_LOCAL,
 #endif
     };
 
@@ -299,7 +299,7 @@ static inline int release_combo_behavior(int combo_idx, const struct combo_cfg *
         .position = BIRDSONG_SENSOR_KEY_POSITION_COMBO(combo_idx),
         .timestamp = timestamp,
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
-        .source = ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL,
+        .source = BIRDSONG_POSITION_STATE_CHANGE_SOURCE_LOCAL,
 #endif
     };
 

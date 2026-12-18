@@ -14,7 +14,7 @@
 #include <zephyr/kernel.h>
 #include <birdsong/events/event_manager.h>
 
-#define ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL UINT8_MAX
+#define BIRDSONG_POSITION_STATE_CHANGE_SOURCE_LOCAL UINT8_MAX
 
 struct birdsong_position_state_changed {
     uint8_t source;

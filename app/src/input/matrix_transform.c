@@ -16,7 +16,7 @@
 #include <birdsong/input/matrix.h>
 #include <dt-bindings/birdsong/matrix_transform.h>
 
-#define DT_DRV_COMPAT skji_keeb_matrix_transform
+#define DT_DRV_COMPAT skji_birdsong_matrix_transform
 
 struct birdsong_matrix_transform {
     uint32_t const *lookup_table;
@@ -44,22 +44,22 @@ struct birdsong_matrix_transform {
 
 #define INDEX_OFFSET 1
 
-#if DT_HAS_COMPAT_STATUS_OKAY(birdsong_matrix_transform)
+#if DT_HAS_COMPAT_STATUS_OKAY(skji_birdsong_matrix_transform)
 
 #define TRANSFORM_LOOKUP_ENTRY(i, n)                                                               \
     [(KT_ROW(DT_INST_PROP_BY_IDX(n, map, i)) * DT_INST_PROP(n, columns)) +                         \
         KT_COL(DT_INST_PROP_BY_IDX(n, map, i))] = i + INDEX_OFFSET
 
 #define MATRIX_TRANSFORM_INIT(n)                                                                   \
-    static const uint32_t _CONCAT(zmk_transform_lookup_table_, n)[] = {                            \
+    static const uint32_t _CONCAT(birdsong_transform_lookup_table_, n)[] = {                            \
         LISTIFY(DT_INST_PROP_LEN(n, map), TRANSFORM_LOOKUP_ENTRY, (, ), n)};                       \
     const struct birdsong_matrix_transform _CONCAT(birdsong_matrix_transform_, DT_DRV_INST(n)) = {           \
         .rows = DT_INST_PROP(n, rows),                                                             \
         .columns = DT_INST_PROP(n, columns),                                                       \
         .col_offset = DT_INST_PROP(n, col_offset),                                                 \
         .row_offset = DT_INST_PROP(n, row_offset),                                                 \
-        .lookup_table = _CONCAT(zmk_transform_lookup_table_, n),                                   \
-        .len = ARRAY_SIZE(_CONCAT(zmk_transform_lookup_table_, n)),                                \
+        .lookup_table = _CONCAT(birdsong_transform_lookup_table_, n),                                   \
+        .len = ARRAY_SIZE(_CONCAT(birdsong_transform_lookup_table_, n)),                                \
     };
 
 DT_INST_FOREACH_STATUS_OKAY(MATRIX_TRANSFORM_INIT);
@@ -76,7 +76,7 @@ const struct birdsong_matrix_transform birdsong_matrix_transform_default = {
 
 #error "Need a matrix transform selected to determine keymap size!"
 
-#endif // DT_HAS_COMPAT_STATUS_OKAY(birdsong_matrix_transform)
+#endif // DT_HAS_COMPAT_STATUS_OKAY(skji_birdsong_matrix_transform)
 
 int32_t birdsong_matrix_transform_row_column_to_position(birdsong_matrix_transform_t mt, uint32_t row,
                                                     uint32_t column) {

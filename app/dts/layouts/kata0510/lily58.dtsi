@@ -2,7 +2,7 @@
 
 / {
     kata0510_lily58_layout: kata0510_lily58_layout {
-        compatible = "zmk,physical-layout";
+        compatible = "skji,birdsong-physical-layout";
         display-name = "Default";
 
         keys  //                     w   h    x    y     rot    rx    ry

@@ -8,7 +8,7 @@
 #include <zephyr/logging/log.h>
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-#include <birdsong/display.h>
+#include <birdsong/display/display.h>
 #include <birdsong/display/widgets/layer_status.h>
 #include <birdsong/events/layer_state_changed.h>
 #include <birdsong/events/event_manager.h>
@@ -39,7 +39,7 @@ static void set_layer_symbol(lv_obj_t *label, struct layer_status_state state) {
 }
 
 static void layer_status_update_cb(struct layer_status_state state) {
-    struct zmk_widget_layer_status *widget;
+    struct birdsong_widget_layer_status *widget;
     SYS_SLIST_FOR_EACH_CONTAINER(&widgets, widget, node) { set_layer_symbol(widget->obj, state); }
 }
 
@@ -49,12 +49,12 @@ static struct layer_status_state layer_status_get_state(const birdsong_event_t *
         .index = index, .label = birdsong_keymap_layer_name(birdsong_keymap_layer_index_to_id(index))};
 }
 
-ZMK_DISPLAY_WIDGET_LISTENER(widget_layer_status, struct layer_status_state, layer_status_update_cb,
+BIRDSONG_DISPLAY_WIDGET_LISTENER(widget_layer_status, struct layer_status_state, layer_status_update_cb,
                             layer_status_get_state)
 
-BIRDSONG_SUBSCRIPTION(widget_layer_status, zmk_layer_state_changed);
+BIRDSONG_SUBSCRIPTION(widget_layer_status, birdsong_layer_state_changed);
 
-int zmk_widget_layer_status_init(struct zmk_widget_layer_status *widget, lv_obj_t *parent) {
+int birdsong_widget_layer_status_init(struct birdsong_widget_layer_status *widget, lv_obj_t *parent) {
     widget->obj = lv_label_create(parent);
 
     sys_slist_append(&widgets, &widget->node);
@@ -63,6 +63,6 @@ int zmk_widget_layer_status_init(struct zmk_widget_layer_status *widget, lv_obj_
     return 0;
 }
 
-lv_obj_t *zmk_widget_layer_status_obj(struct zmk_widget_layer_status *widget) {
+lv_obj_t *birdsong_widget_layer_status_obj(struct birdsong_widget_layer_status *widget) {
     return widget->obj;
 }

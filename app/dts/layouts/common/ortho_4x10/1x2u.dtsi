@@ -3,7 +3,7 @@
 
 / {
     layout_ortho_4x10_1x2u: layout_ortho_4x10_1x2u {
-        compatible = "zmk,physical-layout";
+        compatible = "skji,birdsong-physical-layout";
         display-name = "1x2U Space";
 
         keys  //                     w   h    x    y     rot    rx    ry

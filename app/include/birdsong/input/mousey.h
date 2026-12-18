@@ -11,7 +11,7 @@
 
 #pragma once
 
-#include <dt-bindings/birdsong/pointing.h>
+#include <dt-bindings/birdsong/mousey.h>
 
 typedef uint8_t birdsong_mouse_button_flags_t;
 typedef uint16_t birdsong_mouse_button_t;

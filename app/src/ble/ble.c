@@ -36,6 +36,7 @@
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
+#include <birdsong.h>
 #include <birdsong/ble/ble.h>
 #include <birdsong/input/keys.h>
 #include <birdsong/split/bluetooth/uuid.h>
@@ -51,6 +52,8 @@ static struct bt_conn *auth_passkey_entry_conn;
 RING_BUF_DECLARE(passkey_entries, PASSKEY_DIGITS);
 
 #endif /* IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY) */
+
+extern struct k_sem birdsong_settings_sem;
 
 enum advertising_type {
     BIRDSONG_ADV_NONE,

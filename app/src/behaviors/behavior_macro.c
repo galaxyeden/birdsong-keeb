@@ -8,7 +8,7 @@
 #include <drivers/behavior.h>
 #include <zephyr/logging/log.h>
 #include <birdsong/input/behavior.h>
-#include <birdsong/behavior_queue.h>
+#include <birdsong/input/behavior_queue.h>
 #include <birdsong/input/keymap.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
@@ -48,18 +48,18 @@ struct behavior_macro_config {
     struct birdsong_behavior_binding bindings[];
 };
 
-#define TAP_MODE DEVICE_DT_NAME(DT_INST(0, zmk_macro_control_mode_tap))
-#define PRESS_MODE DEVICE_DT_NAME(DT_INST(0, zmk_macro_control_mode_press))
-#define REL_MODE DEVICE_DT_NAME(DT_INST(0, zmk_macro_control_mode_release))
+#define TAP_MODE DEVICE_DT_NAME(DT_INST(0, skji_birdsong_macro_control_mode_tap))
+#define PRESS_MODE DEVICE_DT_NAME(DT_INST(0, skji_birdsong_macro_control_mode_press))
+#define REL_MODE DEVICE_DT_NAME(DT_INST(0, skji_birdsong_macro_control_mode_release))
 
-#define TAP_TIME DEVICE_DT_NAME(DT_INST(0, zmk_macro_control_tap_time))
-#define WAIT_TIME DEVICE_DT_NAME(DT_INST(0, zmk_macro_control_wait_time))
-#define WAIT_REL DEVICE_DT_NAME(DT_INST(0, zmk_macro_pause_for_release))
+#define TAP_TIME DEVICE_DT_NAME(DT_INST(0, skji_birdsong_macro_control_tap_time))
+#define WAIT_TIME DEVICE_DT_NAME(DT_INST(0, skji_birdsong_macro_control_wait_time))
+#define WAIT_REL DEVICE_DT_NAME(DT_INST(0, skji_birdsong_macro_pause_for_release))
 
-#define P1TO1 DEVICE_DT_NAME(DT_INST(0, zmk_macro_param_1to1))
-#define P1TO2 DEVICE_DT_NAME(DT_INST(0, zmk_macro_param_1to2))
-#define P2TO1 DEVICE_DT_NAME(DT_INST(0, zmk_macro_param_2to1))
-#define P2TO2 DEVICE_DT_NAME(DT_INST(0, zmk_macro_param_2to2))
+#define P1TO1 DEVICE_DT_NAME(DT_INST(0, skji_birdsong_macro_param_1to1))
+#define P1TO2 DEVICE_DT_NAME(DT_INST(0, skji_birdsong_macro_param_1to2))
+#define P2TO1 DEVICE_DT_NAME(DT_INST(0, skji_birdsong_macro_param_2to1))
+#define P2TO2 DEVICE_DT_NAME(DT_INST(0, skji_birdsong_macro_param_2to2))
 
 #define ZM_IS_NODE_MATCH(a, b) (strcmp(a, b) == 0)
 #define IS_TAP_MODE(dev) ZM_IS_NODE_MATCH(dev, TAP_MODE)
@@ -326,6 +326,6 @@ static const struct behavior_driver_api behavior_macro_driver_api = {
                        &behavior_macro_config_##inst, POST_KERNEL,                                 \
                        CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, &behavior_macro_driver_api);
 
-DT_FOREACH_STATUS_OKAY(birdsong_behavior_macro, MACRO_INST)
-DT_FOREACH_STATUS_OKAY(birdsong_behavior_macro_one_param, MACRO_INST)
-DT_FOREACH_STATUS_OKAY(birdsong_behavior_macro_two_param, MACRO_INST)
+DT_FOREACH_STATUS_OKAY(skji_birdsong_behavior_macro, MACRO_INST)
+DT_FOREACH_STATUS_OKAY(skji_birdsong_behavior_macro_one_param, MACRO_INST)
+DT_FOREACH_STATUS_OKAY(skji_birdsong_behavior_macro_two_param, MACRO_INST)

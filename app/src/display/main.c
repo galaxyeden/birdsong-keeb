@@ -41,16 +41,16 @@ void display_tick_cb(struct k_work *work) { lv_task_handler(); }
 
 K_WORK_DEFINE(display_tick_work, display_tick_cb);
 
-#if IS_ENABLED(CONFIG_ZMK_DISPLAY_WORK_QUEUE_DEDICATED)
+#if IS_ENABLED(CONFIG_BIRDSONG_DISPLAY_WORK_QUEUE_DEDICATED)
 
-K_THREAD_STACK_DEFINE(display_work_stack_area, CONFIG_ZMK_DISPLAY_DEDICATED_THREAD_STACK_SIZE);
+K_THREAD_STACK_DEFINE(display_work_stack_area, CONFIG_BIRDSONG_DISPLAY_DEDICATED_THREAD_STACK_SIZE);
 
 static struct k_work_q display_work_q;
 
 #endif
 
 struct k_work_q *birdsong_display_work_q() {
-#if IS_ENABLED(CONFIG_ZMK_DISPLAY_WORK_QUEUE_DEDICATED)
+#if IS_ENABLED(CONFIG_BIRDSONG_DISPLAY_WORK_QUEUE_DEDICATED)
     return &display_work_q;
 #else
     return &k_sys_work_q;
@@ -67,12 +67,12 @@ void unblank_display_cb(struct k_work *work) {
 #endif
     display_blanking_off(display);
 #if !IS_ENABLED(CONFIG_ARCH_POSIX)
-    k_timer_start(&display_timer, K_MSEC(CONFIG_ZMK_DISPLAY_TICK_PERIOD_MS),
-                  K_MSEC(CONFIG_ZMK_DISPLAY_TICK_PERIOD_MS));
+    k_timer_start(&display_timer, K_MSEC(CONFIG_BIRDSONG_DISPLAY_TICK_PERIOD_MS),
+                  K_MSEC(CONFIG_BIRDSONG_DISPLAY_TICK_PERIOD_MS));
 #endif // !IS_ENABLED(CONFIG_ARCH_POSIX)
 }
 
-#if IS_ENABLED(CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE)
+#if IS_ENABLED(CONFIG_BIRDSONG_DISPLAY_BLANK_ON_IDLE)
 
 void blank_display_cb(struct k_work *work) {
 #if !IS_ENABLED(CONFIG_ARCH_POSIX)
@@ -110,8 +110,8 @@ static void initialize_theme() {
 #if IS_ENABLED(CONFIG_LV_USE_THEME_MONO)
     lv_disp_t *disp = lv_disp_get_default();
     lv_theme_t *theme =
-        lv_theme_mono_init(disp, IS_ENABLED(CONFIG_ZMK_DISPLAY_INVERT), CONFIG_LV_FONT_DEFAULT,
-                           CONFIG_ZMK_LV_FONT_DEFAULT_SMALL, CONFIG_LV_FONT_DEFAULT);
+        lv_theme_mono_init(disp, IS_ENABLED(CONFIG_BIRDSONG_DISPLAY_INVERT), CONFIG_LV_FONT_DEFAULT,
+                           CONFIG_BIRDSONG_LV_FONT_DEFAULT_SMALL, CONFIG_LV_FONT_DEFAULT);
 
     lv_display_set_theme(disp, theme);
 #endif // CONFIG_LV_USE_THEME_MONO
@@ -144,7 +144,7 @@ void initialize_display(struct k_work *work) {
 K_WORK_DEFINE(init_work, initialize_display);
 
 int birdsong_display_init() {
-#if IS_ENABLED(CONFIG_ZMK_DISPLAY_WORK_QUEUE_DEDICATED)
+#if IS_ENABLED(CONFIG_BIRDSONG_DISPLAY_WORK_QUEUE_DEDICATED)
     struct k_work_queue_config config = {
 #if IS_ENABLED(CONFIG_THREAD_NAME)
         .name = "display queue",
@@ -152,7 +152,7 @@ int birdsong_display_init() {
     };
     k_work_queue_start(&display_work_q, display_work_stack_area,
                        K_THREAD_STACK_SIZEOF(display_work_stack_area),
-                       CONFIG_ZMK_DISPLAY_DEDICATED_THREAD_PRIORITY, &config);
+                       CONFIG_BIRDSONG_DISPLAY_DEDICATED_THREAD_PRIORITY, &config);
 #endif
 
 #if IS_ENABLED(CONFIG_ARCH_POSIX)
@@ -165,7 +165,7 @@ int birdsong_display_init() {
     return 0;
 }
 
-#if IS_ENABLED(CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE)
+#if IS_ENABLED(CONFIG_BIRDSONG_DISPLAY_BLANK_ON_IDLE)
 int display_event_handler(const birdsong_event_t *eh) {
     struct birdsong_activity_state_changed *ev = as_birdsong_activity_state_changed(eh);
     if (ev == NULL) {
@@ -190,4 +190,4 @@ int display_event_handler(const birdsong_event_t *eh) {
 BIRDSONG_LISTENER(display, display_event_handler);
 BIRDSONG_SUBSCRIPTION(display, birdsong_activity_state_changed);
 
-#endif /* IS_ENABLED(CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE) */
+#endif /* IS_ENABLED(CONFIG_BIRDSONG_DISPLAY_BLANK_ON_IDLE) */

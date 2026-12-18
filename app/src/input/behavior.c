@@ -101,7 +101,7 @@ int birdsong_behavior_invoke_binding(const struct birdsong_behavior_binding *src
         return invoke_locally(&binding, event, pressed);
     case BEHAVIOR_LOCALITY_EVENT_SOURCE:
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT) && IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL)
-        if (event.source == ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL) {
+        if (event.source == BIRDSONG_POSITION_STATE_CHANGE_SOURCE_LOCAL) {
             return invoke_locally(&binding, event, pressed);
         } else {
             return birdsong_split_central_invoke_behavior(event.source, &binding, event, pressed);

@@ -3,7 +3,7 @@
 
 / {
     layout_60_hhkb: layout_60_hhkb {
-        compatible = "zmk,physical-layout";
+        compatible = "skji,birdsong-physical-layout";
         display-name = "60% HHKB/Tsangan layout";
 
         keys  //                     w   h    x    y     rot    rx    ry

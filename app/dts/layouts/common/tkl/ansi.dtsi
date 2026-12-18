@@ -3,7 +3,7 @@
 
 / {
     layout_tkl_ansi: layout_tkl_ansi {
-        compatible = "zmk,physical-layout";
+        compatible = "skji,birdsong-physical-layout";
         display-name = "TKL 87 Key ANSI";
 
         keys  //                     w   h    x    y     rot    rx    ry

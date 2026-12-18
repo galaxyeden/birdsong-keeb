@@ -3,7 +3,7 @@
 
 / {
     layout_65_iso: layout_65_iso {
-        compatible = "zmk,physical-layout";
+        compatible = "skji,birdsong-physical-layout";
         display-name = "65% ISO";
 
         keys  //                     w   h    x    y     rot    rx    ry

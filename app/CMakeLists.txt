@@ -14,10 +14,14 @@ set(CONFIG_APPLICATION_DEFINED_SYSCALL true)
 set(ZEPHYR_BOARD_ALIASES "boards/aliases.cmake")
 set(SNIPPET_ROOT "${CMAKE_CURRENT_SOURCE_DIR}")
 
+# append to BOARD_ROOT boards/post_boards_shields.cmake is included below
+# and keymap can be found
+list(APPEND BOARD_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
+
 # Find Zephyr in phases so custom keymap devicetree files can be added
 find_package(Zephyr REQUIRED COMPONENTS zephyr_default:shields HINTS ../zephyr)
 
-# ZMK customizations
+# load keymap from shield
 foreach(root ${BOARD_ROOT})
   if (EXISTS ${root}/boards/post_boards_shields.cmake)
     include(${root}/boards/post_boards_shields.cmake)
@@ -48,11 +52,11 @@ if(CONFIG_SOC_FAMILY_NORDIC_NRF)
   set(birdsong_nrf_binding_includes ${DTS_INCLUDE_FILES})
   list(FILTER birdsong_nrf_binding_includes INCLUDE REGEX "/dt-bindings/.*\.h$")
   list(FILTER birdsong_nrf_binding_includes INCLUDE REGEX "^${ZEPHYR_BASE}/")
-  set(zmk_include_flag $<TARGET_PROPERTY:compiler,include_file>$<SEMICOLON>)
+  set(birdsong_include_flag $<TARGET_PROPERTY:compiler,include_file>$<SEMICOLON>)
   set(birdsong_nrf_binding_opts "")
   if(birdsong_nrf_binding_includes)
     set(birdsong_nrf_binding_opts
-        "${zmk_include_flag}$<JOIN:${birdsong_nrf_binding_includes},;${zmk_include_flag}>")
+        "${birdsong_include_flag}$<JOIN:${birdsong_nrf_binding_includes},;${birdsong_include_flag}>")
   endif() # (birdsong_nrf_binding_includes)
   set_source_files_properties(
     ${ZEPHYR_BASE}/soc/nordic/validate_binding_headers.c
@@ -71,8 +75,6 @@ endif()
 zephyr_syscall_header(${APPLICATION_SOURCE_DIR}/include/drivers/behavior.h)
 zephyr_syscall_header(${APPLICATION_SOURCE_DIR}/include/drivers/input_processor.h)
 
-# Add your source file to the "app" target. This must come after
-# find_package(Zephyr) which defines the target.
 target_include_directories(app PRIVATE include)
 add_subdirectory("src")
 

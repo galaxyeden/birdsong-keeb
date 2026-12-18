@@ -463,7 +463,7 @@ static struct birdsong_endpoint_instance get_selected_instance(void) {
     return get_instance_from_transport(get_selected_transport());
 }
 
-static int zmk_endpoints_init(void) {
+static int birdsong_endpoints_init(void) {
 #if IS_ENABLED(CONFIG_SETTINGS)
     k_work_init_delayable(&endpoints_save_work, endpoints_save_preferred_work);
 #endif
@@ -514,4 +514,4 @@ BIRDSONG_SUBSCRIPTION(endpoint_listener, birdsong_usb_conn_state_changed);
 BIRDSONG_SUBSCRIPTION(endpoint_listener, birdsong_ble_active_profile_changed);
 #endif
 
-SYS_INIT(zmk_endpoints_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
+SYS_INIT(birdsong_endpoints_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);

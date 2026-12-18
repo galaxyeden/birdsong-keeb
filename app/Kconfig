@@ -13,6 +13,7 @@ config BIRDSONG_KEEB
     select INPUT
     select INPUT_SYNC
     imply BIRDSONG_PWRMGMT
+    imply BIRDSONG_SETTINGS
     imply FPU
     depends on !MCUBOOT
     default y
@@ -298,7 +299,7 @@ config BIRDSONG_RGB_UNDERGLOW_AUTO_OFF_USB
 
 endif # BIRDSONG_RGB_UNDERGLOW
 
-menuconfig ZMK_BACKLIGHT
+menuconfig BIRDSONG_BACKLIGHT
     bool "LED backlight"
     select LED
 
@@ -384,7 +385,7 @@ endif # BIRDSONG_KEEB_MATRIX_INPUT
 config BIRDSONG_INPUT_SIDEBAND_BEHAVIORS
     bool
     default y
-    depends on DT_HAS_BIRDSONG_INPUT_SIDEBAND_BEHAVIORS_ENABLED
+    depends on DT_HAS_SKJI_BIRDSONG_INPUT_SIDEBAND_BEHAVIORS_ENABLED
     select INPUT
 
 if BIRDSONG_INPUT_SIDEBAND_BEHAVIORS
@@ -520,7 +521,7 @@ endmenu # ZMK
 config BIRDSONG_KEYMAP_SENSORS
     bool "Enable Keymap Sensors support"
     default y
-    depends on DT_HAS_BIRDSONG_KEYMAP_SENSORS_ENABLED
+    depends on DT_HAS_SKJI_BIRDSONG_KEYMAP_SENSORS_ENABLED
     select SENSOR
 
 if BIRDSONG_KEYMAP_SENSORS

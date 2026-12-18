@@ -2,7 +2,7 @@
 
 / {
     gtips_reviung41_layout: gtips_reviung41_layout {
-        compatible = "zmk,physical-layout";
+        compatible = "skji,birdsong-physical-layout";
         display-name = "reviung41";
 
         keys

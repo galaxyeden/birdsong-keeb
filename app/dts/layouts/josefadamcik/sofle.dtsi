@@ -2,7 +2,7 @@
 
 / {
     josefadamcik_sofle_layout: josefadamcik_sofle_layout {
-        compatible = "zmk,physical-layout";
+        compatible = "skji,birdsong-physical-layout";
         display-name = "Sofle";
 
         keys  //                     w   h    x    y     rot    rx    ry

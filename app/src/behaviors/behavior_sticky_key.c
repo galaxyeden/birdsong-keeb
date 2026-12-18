@@ -24,11 +24,11 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
-#define KEY_PRESS DEVICE_DT_NAME(DT_INST(0, birdsong_behavior_key_press))
+#define KEY_PRESS DEVICE_DT_NAME(DT_INST(0, skji_birdsong_behavior_key_press))
 
-#define ZMK_BHV_STICKY_KEY_MAX_HELD CONFIG_BIRDSONG_BEHAVIOR_STICKY_KEY_MAX_HELD
+#define BIRDSONG_BHV_STICKY_KEY_MAX_HELD CONFIG_BIRDSONG_BEHAVIOR_STICKY_KEY_MAX_HELD
 
-#define ZMK_BHV_STICKY_KEY_POSITION_FREE UINT32_MAX
+#define BIRDSONG_BHV_STICKY_KEY_POSITION_FREE UINT32_MAX
 
 struct behavior_sticky_key_config {
     uint32_t release_after_ms;
@@ -55,14 +55,14 @@ struct active_sticky_key {
     uint32_t modified_key_keycode;
 };
 
-struct active_sticky_key active_sticky_keys[ZMK_BHV_STICKY_KEY_MAX_HELD] = {};
+struct active_sticky_key active_sticky_keys[BIRDSONG_BHV_STICKY_KEY_MAX_HELD] = {};
 
 static struct active_sticky_key *store_sticky_key(struct birdsong_behavior_binding_event *event,
                                                   uint32_t param1,
                                                   const struct behavior_sticky_key_config *config) {
-    for (int i = 0; i < ZMK_BHV_STICKY_KEY_MAX_HELD; i++) {
+    for (int i = 0; i < BIRDSONG_BHV_STICKY_KEY_MAX_HELD; i++) {
         struct active_sticky_key *const sticky_key = &active_sticky_keys[i];
-        if (sticky_key->position != ZMK_BHV_STICKY_KEY_POSITION_FREE ||
+        if (sticky_key->position != BIRDSONG_BHV_STICKY_KEY_POSITION_FREE ||
             sticky_key->timer_cancelled) {
             continue;
         }
@@ -85,12 +85,12 @@ static struct active_sticky_key *store_sticky_key(struct birdsong_behavior_bindi
 static void clear_sticky_key(struct active_sticky_key *sticky_key) {
     LOG_DBG("clearing sticky key at position %d, param %d", sticky_key->position,
             sticky_key->param1);
-    sticky_key->position = ZMK_BHV_STICKY_KEY_POSITION_FREE;
+    sticky_key->position = BIRDSONG_BHV_STICKY_KEY_POSITION_FREE;
 }
 
 static struct active_sticky_key *
 find_sticky_key(uint32_t position, struct birdsong_behavior_binding behavior, uint32_t binding_param) {
-    for (int i = 0; i < ZMK_BHV_STICKY_KEY_MAX_HELD; i++) {
+    for (int i = 0; i < BIRDSONG_BHV_STICKY_KEY_MAX_HELD; i++) {
         if (active_sticky_keys[i].position == position &&
             active_sticky_keys[i].config->behavior.behavior_dev == behavior.behavior_dev &&
             active_sticky_keys[i].param1 == binding_param &&
@@ -167,7 +167,7 @@ static int on_sticky_key_binding_pressed(struct birdsong_behavior_binding *bindi
     sticky_key = store_sticky_key(&event, binding->param1, cfg);
     if (sticky_key == NULL) {
         LOG_ERR("unable to store sticky key, did you press more than %d sticky_key?",
-                ZMK_BHV_STICKY_KEY_MAX_HELD);
+                BIRDSONG_BHV_STICKY_KEY_MAX_HELD);
         return BIRDSONG_BEHAVIOR_OPAQUE;
     }
 
@@ -259,19 +259,19 @@ static int sticky_key_keycode_state_changed_listener(const birdsong_event_t *eh)
     // the event gets reraised, and release their behavior after the event is reraised, so we keep
     // track of them. this allows us to ensure the sticky key is pressed and released "around" the
     // other key, especially in the case of lazy keys.
-    struct active_sticky_key *sticky_keys_to_press_before_reraise[ZMK_BHV_STICKY_KEY_MAX_HELD];
-    struct active_sticky_key *sticky_keys_to_release_after_reraise[ZMK_BHV_STICKY_KEY_MAX_HELD];
+    struct active_sticky_key *sticky_keys_to_press_before_reraise[BIRDSONG_BHV_STICKY_KEY_MAX_HELD];
+    struct active_sticky_key *sticky_keys_to_release_after_reraise[BIRDSONG_BHV_STICKY_KEY_MAX_HELD];
 
     // reraising the event frees it, so make a copy of any event data we might
     // need after it's been freed.
     const struct birdsong_keycode_state_changed ev_copy = *ev;
 
-    for (int i = 0; i < ZMK_BHV_STICKY_KEY_MAX_HELD; i++) {
+    for (int i = 0; i < BIRDSONG_BHV_STICKY_KEY_MAX_HELD; i++) {
         sticky_keys_to_press_before_reraise[i] = NULL;
         sticky_keys_to_release_after_reraise[i] = NULL;
 
         struct active_sticky_key *sticky_key = &active_sticky_keys[i];
-        if (sticky_key->position == ZMK_BHV_STICKY_KEY_POSITION_FREE) {
+        if (sticky_key->position == BIRDSONG_BHV_STICKY_KEY_POSITION_FREE) {
             continue;
         }
 
@@ -328,7 +328,7 @@ static int sticky_key_keycode_state_changed_listener(const birdsong_event_t *eh)
     }
 
     // give each sticky key a chance to press their behavior before the event is reraised
-    for (int i = 0; i < ZMK_BHV_STICKY_KEY_MAX_HELD; i++) {
+    for (int i = 0; i < BIRDSONG_BHV_STICKY_KEY_MAX_HELD; i++) {
         struct active_sticky_key *sticky_key = sticky_keys_to_press_before_reraise[i];
         if (!sticky_key) {
             continue;
@@ -339,7 +339,7 @@ static int sticky_key_keycode_state_changed_listener(const birdsong_event_t *eh)
     // give each sticky key a chance to release their behavior after the event is reraised, lazily
     // reraising. keep track whether the event has been reraised so we only reraise it once
     bool event_reraised = false;
-    for (int i = 0; i < ZMK_BHV_STICKY_KEY_MAX_HELD; i++) {
+    for (int i = 0; i < BIRDSONG_BHV_STICKY_KEY_MAX_HELD; i++) {
         struct active_sticky_key *sticky_key = sticky_keys_to_release_after_reraise[i];
         if (!sticky_key) {
             continue;
@@ -361,7 +361,7 @@ void behavior_sticky_key_timer_handler(struct k_work *item) {
     struct k_work_delayable *d_work = k_work_delayable_from_work(item);
     struct active_sticky_key *sticky_key =
         CONTAINER_OF(d_work, struct active_sticky_key, release_timer);
-    if (sticky_key->position == ZMK_BHV_STICKY_KEY_POSITION_FREE) {
+    if (sticky_key->position == BIRDSONG_BHV_STICKY_KEY_POSITION_FREE) {
         return;
     }
     if (sticky_key->timer_cancelled) {
@@ -374,10 +374,10 @@ void behavior_sticky_key_timer_handler(struct k_work *item) {
 static int behavior_sticky_key_init(const struct device *dev) {
     static bool init_first_run = true;
     if (init_first_run) {
-        for (int i = 0; i < ZMK_BHV_STICKY_KEY_MAX_HELD; i++) {
+        for (int i = 0; i < BIRDSONG_BHV_STICKY_KEY_MAX_HELD; i++) {
             k_work_init_delayable(&active_sticky_keys[i].release_timer,
                                   behavior_sticky_key_timer_handler);
-            active_sticky_keys[i].position = ZMK_BHV_STICKY_KEY_POSITION_FREE;
+            active_sticky_keys[i].position = BIRDSONG_BHV_STICKY_KEY_POSITION_FREE;
         }
     }
     init_first_run = false;

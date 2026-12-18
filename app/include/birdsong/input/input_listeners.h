@@ -16,4 +16,4 @@
 #define BIRDSONG_INPUT_LISTENERS_UTIL_ONE(n) 1 +
 
 #define BIRDSONG_INPUT_LISTENERS_LEN                                                                    \
-    (DT_FOREACH_STATUS_OKAY(birdsong_input_listener, BIRDSONG_INPUT_LISTENERS_UTIL_ONE) 0)
+    (DT_FOREACH_STATUS_OKAY(skji_birdsong_input_listener, BIRDSONG_INPUT_LISTENERS_UTIL_ONE) 0)

@@ -3,7 +3,7 @@
 
 / {
     kgoh_jian_6col_layout: kgoh_jian_6col_layout {
-        compatible = "zmk,physical-layout";
+        compatible = "skji,birdsong-physical-layout";
         display-name = "6 Column";
 
         keys  //                     w   h    x    y     rot    rx    ry

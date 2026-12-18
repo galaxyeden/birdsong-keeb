@@ -21,9 +21,9 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
-#define ZMK_BHV_TAP_DANCE_MAX_HELD CONFIG_BIRDSONG_BEHAVIOR_TAP_DANCE_MAX_HELD
+#define BIRDSONG_BHV_TAP_DANCE_MAX_HELD CONFIG_BIRDSONG_BEHAVIOR_TAP_DANCE_MAX_HELD
 
-#define ZMK_BHV_TAP_DANCE_POSITION_FREE UINT32_MAX
+#define BIRDSONG_BHV_TAP_DANCE_POSITION_FREE UINT32_MAX
 
 struct behavior_tap_dance_config {
     uint32_t tapping_term_ms;
@@ -51,10 +51,10 @@ struct active_tap_dance {
     struct k_work_delayable release_timer;
 };
 
-struct active_tap_dance active_tap_dances[ZMK_BHV_TAP_DANCE_MAX_HELD] = {};
+struct active_tap_dance active_tap_dances[BIRDSONG_BHV_TAP_DANCE_MAX_HELD] = {};
 
 static struct active_tap_dance *find_tap_dance(uint32_t position) {
-    for (int i = 0; i < ZMK_BHV_TAP_DANCE_MAX_HELD; i++) {
+    for (int i = 0; i < BIRDSONG_BHV_TAP_DANCE_MAX_HELD; i++) {
         if (active_tap_dances[i].position == position && !active_tap_dances[i].timer_cancelled) {
             return &active_tap_dances[i];
         }
@@ -65,9 +65,9 @@ static struct active_tap_dance *find_tap_dance(uint32_t position) {
 static int new_tap_dance(struct birdsong_behavior_binding_event *event,
                          const struct behavior_tap_dance_config *config,
                          struct active_tap_dance **tap_dance) {
-    for (int i = 0; i < ZMK_BHV_TAP_DANCE_MAX_HELD; i++) {
+    for (int i = 0; i < BIRDSONG_BHV_TAP_DANCE_MAX_HELD; i++) {
         struct active_tap_dance *const ref_dance = &active_tap_dances[i];
-        if (ref_dance->position == ZMK_BHV_TAP_DANCE_POSITION_FREE) {
+        if (ref_dance->position == BIRDSONG_BHV_TAP_DANCE_POSITION_FREE) {
             ref_dance->counter = 0;
             ref_dance->position = event->position;
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
@@ -87,7 +87,7 @@ static int new_tap_dance(struct birdsong_behavior_binding_event *event,
 }
 
 static void clear_tap_dance(struct active_tap_dance *tap_dance) {
-    tap_dance->position = ZMK_BHV_TAP_DANCE_POSITION_FREE;
+    tap_dance->position = BIRDSONG_BHV_TAP_DANCE_POSITION_FREE;
 }
 
 static int stop_timer(struct active_tap_dance *tap_dance) {
@@ -185,7 +185,7 @@ void behavior_tap_dance_timer_handler(struct k_work *item) {
     struct k_work_delayable *d_work = k_work_delayable_from_work(item);
     struct active_tap_dance *tap_dance =
         CONTAINER_OF(d_work, struct active_tap_dance, release_timer);
-    if (tap_dance->position == ZMK_BHV_TAP_DANCE_POSITION_FREE) {
+    if (tap_dance->position == BIRDSONG_BHV_TAP_DANCE_POSITION_FREE) {
         return;
     }
     if (tap_dance->timer_cancelled) {
@@ -221,9 +221,9 @@ static int tap_dance_position_state_changed_listener(const birdsong_event_t *eh)
         LOG_DBG("Ignore upstroke at position %d.", ev->position);
         return BIRDSONG_EV_EVENT_BUBBLE;
     }
-    for (int i = 0; i < ZMK_BHV_TAP_DANCE_MAX_HELD; i++) {
+    for (int i = 0; i < BIRDSONG_BHV_TAP_DANCE_MAX_HELD; i++) {
         struct active_tap_dance *tap_dance = &active_tap_dances[i];
-        if (tap_dance->position == ZMK_BHV_TAP_DANCE_POSITION_FREE) {
+        if (tap_dance->position == BIRDSONG_BHV_TAP_DANCE_POSITION_FREE) {
             continue;
         }
         if (tap_dance->position == ev->position) {
@@ -245,7 +245,7 @@ static int tap_dance_position_state_changed_listener(const birdsong_event_t *eh)
 static int behavior_tap_dance_init(const struct device *dev) {
     static bool init_first_run = true;
     if (init_first_run) {
-        for (int i = 0; i < ZMK_BHV_TAP_DANCE_MAX_HELD; i++) {
+        for (int i = 0; i < BIRDSONG_BHV_TAP_DANCE_MAX_HELD; i++) {
             k_work_init_delayable(&active_tap_dances[i].release_timer,
                                   behavior_tap_dance_timer_handler);
             clear_tap_dance(&active_tap_dances[i]);

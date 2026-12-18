@@ -38,13 +38,13 @@ config BIRDSONG_MOUSEY_SMOOTH_SCROLLING
 config BIRDSONG_INPUT_LISTENER
     bool "Input listener for processing input events in the system"
     default y
-    depends on DT_HAS_BIRDSONG_INPUT_LISTENER_ENABLED
+    depends on DT_HAS_SKJI_BIRDSONG_INPUT_LISTENER_ENABLED
 
 
 config BIRDSONG_INPUT_PROCESSOR_TEMP_LAYER
     bool "Temporary Layer Input Processor"
     default y
-    depends on DT_HAS_BIRDSONG_INPUT_PROCESSOR_TEMP_LAYER_ENABLED
+    depends on DT_HAS_SKJI_BIRDSONG_INPUT_PROCESSOR_TEMP_LAYER_ENABLED
 
 config BIRDSONG_INPUT_PROCESSOR_TEMP_LAYER_MAX_ACTION_EVENTS
     int "Temporary Layer Input Processor Max Action Events"
@@ -56,27 +56,27 @@ endif
 config BIRDSONG_INPUT_PROCESSOR_TRANSFORM
     bool "Transform Input Processor"
     default y
-    depends on DT_HAS_BIRDSONG_INPUT_PROCESSOR_TRANSFORM_ENABLED
+    depends on DT_HAS_SKJI_BIRDSONG_INPUT_PROCESSOR_TRANSFORM_ENABLED
 
 config BIRDSONG_INPUT_PROCESSOR_SCALER
     bool "Scaling Input Processor"
     default y
-    depends on DT_HAS_BIRDSONG_INPUT_PROCESSOR_SCALER_ENABLED
+    depends on DT_HAS_SKJI_BIRDSONG_INPUT_PROCESSOR_SCALER_ENABLED
 
 config BIRDSONG_INPUT_PROCESSOR_CODE_MAPPER
     bool "Code Mapper Input Processor"
     default y
-    depends on DT_HAS_BIRDSONG_INPUT_PROCESSOR_CODE_MAPPER_ENABLED
+    depends on DT_HAS_SKJI_BIRDSONG_INPUT_PROCESSOR_CODE_MAPPER_ENABLED
 
 config BIRDSONG_INPUT_PROCESSOR_BEHAVIORS
     bool "Behaviors Input Processor"
     default y
-    depends on DT_HAS_BIRDSONG_INPUT_PROCESSOR_BEHAVIORS_ENABLED
+    depends on DT_HAS_SKJI_BIRDSONG_INPUT_PROCESSOR_BEHAVIORS_ENABLED
 
 config BIRDSONG_INPUT_SPLIT
     bool "Split input support"
     default y
-    depends on DT_HAS_BIRDSONG_INPUT_SPLIT_ENABLED && BIRDSONG_SPLIT
+    depends on DT_HAS_SKJI_BIRDSONG_INPUT_SPLIT_ENABLED && BIRDSONG_SPLIT
 
 if BIRDSONG_INPUT_SPLIT
 

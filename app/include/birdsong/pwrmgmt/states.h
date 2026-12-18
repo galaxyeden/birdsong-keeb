@@ -16,7 +16,7 @@
 #define BIRDSONG_SLEEP_TIME_MSEC CONFIG_BIRDSONG_SLEEP_TIMER
 #define BIRDSONG_SOFT_OFF_TIME_MSEC CONFIG_BIRDSONG_SOFT_OFF_TIMER
 
-enum birdsong_power_state {
+enum birdsong_pwr_state {
     PWR_STATE_HIGH, // highest performance/low latency state
     PWR_STATE_BALANCED, // normal use
     PWR_STATE_LOW, // idle
@@ -29,4 +29,4 @@ enum birdsong_power_state {
     PWR_STATE_COUNT,
 };
 
-int set_birdsong_pwrmgmt_state(enum birdsong_power_state);
+int set_birdsong_pwrmgmt_state(enum birdsong_pwr_state);

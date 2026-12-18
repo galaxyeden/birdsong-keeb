@@ -18,7 +18,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <zephyr/bluetooth/uuid.h>
 
 #include <drivers/behavior.h>
-#include <birdsong/stdlib.h>
+#include <birdsong/sys/stdlib.h>
 #include <birdsong/input/behavior.h>
 #include <birdsong/input/matrix.h>
 #include <birdsong/input/physical_layouts.h>
@@ -195,7 +195,7 @@ BT_GATT_SERVICE_DEFINE(
                            split_svc_sensor_state, NULL, &last_sensor_event),
     BT_GATT_CCC(split_svc_sensor_state_ccc, BT_GATT_PERM_READ_ENCRYPT | BT_GATT_PERM_WRITE_ENCRYPT),
 #endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
-    DT_FOREACH_STATUS_OKAY(birdsong_input_split, INPUT_SPLIT_CHARS)
+    DT_FOREACH_STATUS_OKAY(skji_birdsong_input_split, INPUT_SPLIT_CHARS)
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
         BT_GATT_CHARACTERISTIC(BT_UUID_DECLARE_128(BIRDSONG_SPLIT_BT_UPDATE_HID_INDICATORS_UUID),
                                BT_GATT_CHRC_WRITE_WITHOUT_RESP, BT_GATT_PERM_WRITE_ENCRYPT, NULL,
@@ -370,7 +370,7 @@ int birdsong_split_transport_peripheral_bt_report_event(
                                          ev->data.input_event.sync);
 #endif
 
-#if IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_BAS_REPORTING)
     case BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT:
         // The BLE transport uses standard BAS service for propagation, so just return success here.
         return 0;

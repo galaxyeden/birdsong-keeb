@@ -15,22 +15,22 @@
 
 #define BIRDSONG_DANCE_MATRIX_NODE_ID DT_CHOSEN(birdsong_dance)
 #define BIRDSONG_INPUT_MATRIX_NODE_ID DT_CHOSEN(skji_birdsong_matrix_input)
-#define BIRDSONG_KEEB_MATRIX_HAS_TRANSFORM DT_HAS_CHOSEN(birdsong_matrix_transform)
+#define BIRDSONG_KEEB_MATRIX_HAS_TRANSFORM DT_HAS_CHOSEN(skji_birdsong_matrix_transform)
 
-#if DT_HAS_COMPAT_STATUS_OKAY(birdsong_physical_layout)
+#if DT_HAS_COMPAT_STATUS_OKAY(skji_birdsong_physical_layout)
 
 #define BIRDSONG_PHYS_LAYOUT_BYTE_ARRAY(node_id)                                                    \
     uint8_t _CONCAT(prop_, node_id)[DT_PROP_LEN(DT_PHANDLE(node_id, transform), map)];
 
 #define BIRDSONG_KEYMAP_LEN                                                                             \
-    sizeof(union {DT_FOREACH_STATUS_OKAY(birdsong_physical_layout, BIRDSONG_PHYS_LAYOUT_BYTE_ARRAY)})
+    sizeof(union {DT_FOREACH_STATUS_OKAY(skji_birdsong_physical_layout, BIRDSONG_PHYS_LAYOUT_BYTE_ARRAY)})
 
 #elif BIRDSONG_KEEB_MATRIX_HAS_TRANSFORM
 
-#define BIRDSONG_KEYMAP_TRANSFORM_NODE DT_CHOSEN(birdsong_matrix_transform)
+#define BIRDSONG_KEYMAP_TRANSFORM_NODE DT_CHOSEN(skji_birdsong_matrix_transform)
 #define BIRDSONG_KEYMAP_LEN DT_PROP_LEN(BIRDSONG_KEYMAP_TRANSFORM_NODE, map)
 
-#else /* DT_HAS_CHOSEN(birdsong_matrix_transform) */
+#else /* DT_HAS_CHOSEN(skji_birdsong_matrix_transform) */
 
 #if DT_HAS_CHOSEN(skji_birdsong_matrix_input)
 #define MATRIX_NODE BIRDSONG_INPUT_MATRIX_NODE_ID
@@ -51,4 +51,4 @@
 
 #define BIRDSONG_KEYMAP_LEN (BIRDSONG_KEEB_MATRIX_COLS * BIRDSONG_KEEB_MATRIX_ROWS)
 
-#endif /* !DT_HAS_CHOSEN(birdsong_matrix_transform) */
+#endif /* !DT_HAS_CHOSEN(skji_birdsong_matrix_transform) */

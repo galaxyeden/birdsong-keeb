@@ -9,10 +9,10 @@
 #include <lvgl.h>
 #include <zephyr/kernel.h>
 
-struct zmk_widget_layer_status {
+struct birdsong_widget_layer_status {
     sys_snode_t node;
     lv_obj_t *obj;
 };
 
-int zmk_widget_layer_status_init(struct zmk_widget_layer_status *widget, lv_obj_t *parent);
-lv_obj_t *zmk_widget_layer_status_obj(struct zmk_widget_layer_status *widget);
+int birdsong_widget_layer_status_init(struct birdsong_widget_layer_status *widget, lv_obj_t *parent);
+lv_obj_t *birdsong_widget_layer_status_obj(struct birdsong_widget_layer_status *widget);

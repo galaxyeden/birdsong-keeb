@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <birdsong/hid_indicators_types.h>
+#include <birdsong/sys/hid_indicators_types.h>
 #include <birdsong/input/sensors.h>
 #include <zephyr/sys/util.h>
 

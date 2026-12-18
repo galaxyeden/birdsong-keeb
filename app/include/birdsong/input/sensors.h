@@ -13,7 +13,7 @@
 
 #include <zephyr/drivers/sensor.h>
 
-#define BIRDSONG_KEYMAP_SENSORS_NODE DT_INST(0, zmk_keymap_sensors)
+#define BIRDSONG_KEYMAP_SENSORS_NODE DT_INST(0, skji_birdsong_keymap_sensors)
 #define BIRDSONG_KEYMAP_HAS_SENSORS DT_NODE_HAS_STATUS(BIRDSONG_KEYMAP_SENSORS_NODE, okay)
 #define BIRDSONG_KEYMAP_SENSORS_BY_IDX(idx) DT_PHANDLE_BY_IDX(BIRDSONG_KEYMAP_SENSORS_NODE, sensors, idx)
 
@@ -23,7 +23,7 @@
 #define BIRDSONG_KEYMAP_SENSORS_LEN 0
 #endif
 
-const struct birdsong_sensor_config *zmk_sensors_get_config_at_index(uint8_t sensor_index);
+const struct birdsong_sensor_config *birdsong_sensors_get_config_at_index(uint8_t sensor_index);
 
 struct birdsong_sensor_config {
     uint16_t triggers_per_rotation;

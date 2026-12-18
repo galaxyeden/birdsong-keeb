@@ -65,4 +65,4 @@ int birdsong_ble_set_device_name(char *name);
 int birdsong_ble_put_peripheral_addr(const bt_addr_le_t *addr);
 #endif /* IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL) */
 
-int birdsong_update_ble_mode(enum birdsong_ble_mode)
+int birdsong_update_ble_mode(enum birdsong_ble_mode);

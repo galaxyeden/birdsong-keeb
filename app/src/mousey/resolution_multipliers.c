@@ -7,14 +7,14 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
-#include <birdsong/ble/ble.h
+#include <birdsong/ble/ble.h>
 #include <birdsong/sys/endpoints.h>
 #include <birdsong/pointing/resolution_multipliers.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-static struct birdsong_pointingresolution_multipliers multipliers[ZMK_ENDPOINT_COUNT] = {
-    [0 ... ZMK_ENDPOINT_COUNT - 1] =
+static struct birdsong_pointingresolution_multipliers multipliers[BIRDSONG_ENDPOINT_COUNT] = {
+    [0 ... BIRDSONG_ENDPOINT_COUNT - 1] =
         {
             .wheel = 15,
             .hor_wheel = 15,

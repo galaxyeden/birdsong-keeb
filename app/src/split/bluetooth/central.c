@@ -19,8 +19,8 @@
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-#include <birdsong/stdlib.h>
-#include <birdsong/ble/ble.h
+#include <birdsong/sys/stdlib.h>
+#include <birdsong/ble/ble.h>
 #include <birdsong/input/behavior.h>
 #include <birdsong/input/sensors.h>
 #include <birdsong/split/transport/central.h>
@@ -31,7 +31,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/events/sensor_event.h>
 #include <birdsong/events/battery_state_changed.h>
 #include <birdsong/pointing/input_split.h>
-#include <birdsong/hid_indicators_types.h>
+#include <birdsong/sys/hid_indicators_types.h>
 #include <birdsong/input/physical_layouts.h>
 
 static int start_scanning(void);
@@ -78,7 +78,7 @@ struct peripheral_input_slot {
 #define COUNT_INPUT_SPLIT(n) +1
 
 static struct peripheral_input_slot
-    peripheral_input_slots[(0 DT_FOREACH_STATUS_OKAY(birdsong_input_split, COUNT_INPUT_SPLIT))];
+    peripheral_input_slots[(0 DT_FOREACH_STATUS_OKAY(skji_birdsong_input_split, COUNT_INPUT_SPLIT))];
 
 static bool input_slot_is_open(size_t i) {
     return i < ARRAY_SIZE(peripheral_input_slots) && peripheral_input_slots[i].conn == NULL;

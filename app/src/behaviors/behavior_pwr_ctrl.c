@@ -24,6 +24,10 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
+struct behavior_pwr_ctrl_config {
+  int type;
+};
+
 #if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 static const struct behavior_parameter_value_metadata no_arg_values[] = {
     {

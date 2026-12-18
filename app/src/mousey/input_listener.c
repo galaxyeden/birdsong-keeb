@@ -18,7 +18,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #include <birdsong/sys/endpoints.h>
 #include <drivers/input_processor.h>
-#include <birdsong/pointing.h>
+#include <birdsong/input/mousey.h>
 
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 #include <birdsong/pointing/resolution_multipliers.h>
@@ -118,7 +118,7 @@ static void input_sync_cb(struct k_work *work)
         }
 
         if (ev.button_set != 0) {
-            for (int i = 0; i < ZMK_HID_MOUSE_NUM_BUTTONS; i++) {
+            for (int i = 0; i < BIRDSONG_HID_MOUSE_NUM_BUTTONS; i++) {
                 if ((ev.button_set & BIT(i)) != 0) {
                     birdsong_hid_mouse_button_press(i);
                 }
@@ -126,7 +126,7 @@ static void input_sync_cb(struct k_work *work)
         }
 
         if (ev.button_clear != 0) {
-            for (int i = 0; i < ZMK_HID_MOUSE_NUM_BUTTONS; i++) {
+            for (int i = 0; i < BIRDSONG_HID_MOUSE_NUM_BUTTONS; i++) {
                 if ((ev.button_clear & BIT(i)) != 0) {
                     birdsong_hid_mouse_button_release(i);
                 }

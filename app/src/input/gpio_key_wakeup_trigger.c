@@ -27,7 +27,7 @@ struct gpio_key_wakeup_trigger_config {
     struct gpio_dt_spec extra_gpios[];
 };
 
-static int zmk_gpio_key_wakeup_trigger_init(const struct device *dev) {
+static int birdsong_gpio_key_wakeup_trigger_init(const struct device *dev) {
 #if IS_ENABLED(CONFIG_PM_DEVICE)
     pm_device_init_suspended(dev);
     pm_device_wakeup_enable(dev, true);
@@ -110,7 +110,7 @@ static int gpio_key_wakeup_trigger_pm_action(const struct device *dev,
         .extra_gpios_count = DT_PROP_LEN_OR(DT_DRV_INST(n), extra_gpios, 0),                       \
     };                                                                                             \
     PM_DEVICE_DT_INST_DEFINE(n, gpio_key_wakeup_trigger_pm_action);                                \
-    DEVICE_DT_INST_DEFINE(n, zmk_gpio_key_wakeup_trigger_init, PM_DEVICE_DT_INST_GET(n), NULL,     \
+    DEVICE_DT_INST_DEFINE(n, birdsong_gpio_key_wakeup_trigger_init, PM_DEVICE_DT_INST_GET(n), NULL,     \
                           &wtk_cfg_##n, PRE_KERNEL_2, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT, NULL);
 
 DT_INST_FOREACH_STATUS_OKAY(GPIO_KEY_WAKEUP_TRIGGER_INST)

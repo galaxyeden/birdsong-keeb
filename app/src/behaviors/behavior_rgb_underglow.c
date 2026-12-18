@@ -137,7 +137,7 @@ on_keymap_binding_convert_central_state_dependent_params(struct birdsong_behavio
     switch (binding->param1) {
     case RGB_TOG_CMD: {
         bool state;
-        int err = zmk_rgb_underglow_get_state(&state);
+        int err = birdsong_rgb_underglow_get_state(&state);
         if (err) {
             LOG_ERR("Failed to get RGB underglow state (err %d)", err);
             return err;
@@ -147,42 +147,42 @@ on_keymap_binding_convert_central_state_dependent_params(struct birdsong_behavio
         break;
     }
     case RGB_BRI_CMD: {
-        struct zmk_led_hsb color = zmk_rgb_underglow_calc_brt(1);
+        struct birdsong_led_hsb color = birdsong_rgb_underglow_calc_brt(1);
 
         binding->param1 = RGB_COLOR_HSB_CMD;
         binding->param2 = RGB_COLOR_HSB_VAL(color.h, color.s, color.b);
         break;
     }
     case RGB_BRD_CMD: {
-        struct zmk_led_hsb color = zmk_rgb_underglow_calc_brt(-1);
+        struct birdsong_led_hsb color = birdsong_rgb_underglow_calc_brt(-1);
 
         binding->param1 = RGB_COLOR_HSB_CMD;
         binding->param2 = RGB_COLOR_HSB_VAL(color.h, color.s, color.b);
         break;
     }
     case RGB_HUI_CMD: {
-        struct zmk_led_hsb color = zmk_rgb_underglow_calc_hue(1);
+        struct birdsong_led_hsb color = birdsong_rgb_underglow_calc_hue(1);
 
         binding->param1 = RGB_COLOR_HSB_CMD;
         binding->param2 = RGB_COLOR_HSB_VAL(color.h, color.s, color.b);
         break;
     }
     case RGB_HUD_CMD: {
-        struct zmk_led_hsb color = zmk_rgb_underglow_calc_hue(-1);
+        struct birdsong_led_hsb color = birdsong_rgb_underglow_calc_hue(-1);
 
         binding->param1 = RGB_COLOR_HSB_CMD;
         binding->param2 = RGB_COLOR_HSB_VAL(color.h, color.s, color.b);
         break;
     }
     case RGB_SAI_CMD: {
-        struct zmk_led_hsb color = zmk_rgb_underglow_calc_sat(1);
+        struct birdsong_led_hsb color = birdsong_rgb_underglow_calc_sat(1);
 
         binding->param1 = RGB_COLOR_HSB_CMD;
         binding->param2 = RGB_COLOR_HSB_VAL(color.h, color.s, color.b);
         break;
     }
     case RGB_SAD_CMD: {
-        struct zmk_led_hsb color = zmk_rgb_underglow_calc_sat(-1);
+        struct birdsong_led_hsb color = birdsong_rgb_underglow_calc_sat(-1);
 
         binding->param1 = RGB_COLOR_HSB_CMD;
         binding->param2 = RGB_COLOR_HSB_VAL(color.h, color.s, color.b);
@@ -190,12 +190,12 @@ on_keymap_binding_convert_central_state_dependent_params(struct birdsong_behavio
     }
     case RGB_EFR_CMD: {
         binding->param1 = RGB_EFS_CMD;
-        binding->param2 = zmk_rgb_underglow_calc_effect(-1);
+        binding->param2 = birdsong_rgb_underglow_calc_effect(-1);
         break;
     }
     case RGB_EFF_CMD: {
         binding->param1 = RGB_EFS_CMD;
-        binding->param2 = zmk_rgb_underglow_calc_effect(1);
+        binding->param2 = birdsong_rgb_underglow_calc_effect(1);
         break;
     }
     default:
@@ -211,35 +211,35 @@ static int on_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
                                      struct birdsong_behavior_binding_event event) {
     switch (binding->param1) {
     case RGB_TOG_CMD:
-        return zmk_rgb_underglow_toggle();
+        return birdsong_rgb_underglow_toggle();
     case RGB_ON_CMD:
-        return zmk_rgb_underglow_on();
+        return birdsong_rgb_underglow_on();
     case RGB_OFF_CMD:
-        return zmk_rgb_underglow_off();
+        return birdsong_rgb_underglow_off();
     case RGB_HUI_CMD:
-        return zmk_rgb_underglow_change_hue(1);
+        return birdsong_rgb_underglow_change_hue(1);
     case RGB_HUD_CMD:
-        return zmk_rgb_underglow_change_hue(-1);
+        return birdsong_rgb_underglow_change_hue(-1);
     case RGB_SAI_CMD:
-        return zmk_rgb_underglow_change_sat(1);
+        return birdsong_rgb_underglow_change_sat(1);
     case RGB_SAD_CMD:
-        return zmk_rgb_underglow_change_sat(-1);
+        return birdsong_rgb_underglow_change_sat(-1);
     case RGB_BRI_CMD:
-        return zmk_rgb_underglow_change_brt(1);
+        return birdsong_rgb_underglow_change_brt(1);
     case RGB_BRD_CMD:
-        return zmk_rgb_underglow_change_brt(-1);
+        return birdsong_rgb_underglow_change_brt(-1);
     case RGB_SPI_CMD:
-        return zmk_rgb_underglow_change_spd(1);
+        return birdsong_rgb_underglow_change_spd(1);
     case RGB_SPD_CMD:
-        return zmk_rgb_underglow_change_spd(-1);
+        return birdsong_rgb_underglow_change_spd(-1);
     case RGB_EFS_CMD:
-        return zmk_rgb_underglow_select_effect(binding->param2);
+        return birdsong_rgb_underglow_select_effect(binding->param2);
     case RGB_EFF_CMD:
-        return zmk_rgb_underglow_cycle_effect(1);
+        return birdsong_rgb_underglow_cycle_effect(1);
     case RGB_EFR_CMD:
-        return zmk_rgb_underglow_cycle_effect(-1);
+        return birdsong_rgb_underglow_cycle_effect(-1);
     case RGB_COLOR_HSB_CMD:
-        return zmk_rgb_underglow_set_hsb((struct zmk_led_hsb){.h = (binding->param2 >> 16) & 0xFFFF,
+        return birdsong_rgb_underglow_set_hsb((struct birdsong_led_hsb){.h = (binding->param2 >> 16) & 0xFFFF,
                                                               .s = (binding->param2 >> 8) & 0xFF,
                                                               .b = binding->param2 & 0xFF});
     }

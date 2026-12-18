@@ -16,7 +16,7 @@
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #include <birdsong/events/event_manager.h>
-#include <birdsong/battery.h>
+#include <birdsong/pwrmgmt/battery.h>
 #include <birdsong/events/battery_state_changed.h>
 #include <birdsong/split/central.h>
 

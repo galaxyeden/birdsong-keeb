@@ -38,7 +38,7 @@
  * Note that this value may change between firmware versions, so it should not
  * be used in any persistent storage.
  */
-#define ZMK_ENDPOINT_COUNT                                                                         \
+#define BIRDSONG_ENDPOINT_COUNT                                                                         \
     (BIRDSONG_ENDPOINT_NONE_COUNT + BIRDSONG_ENDPOINT_USB_COUNT + BIRDSONG_ENDPOINT_BLE_COUNT)
 
 bool birdsong_endpoint_instance_eq(struct birdsong_endpoint_instance a, struct birdsong_endpoint_instance b);
@@ -55,7 +55,7 @@ int birdsong_endpoint_instance_to_str(struct birdsong_endpoint_instance endpoint
 
 /**
  * Gets a unique index for an endpoint instance. This can be used together with
- * ZMK_ENDPOINT_COUNT to manage separate state for each endpoint instance.
+ * BIRDSONG_ENDPOINT_COUNT to manage separate state for each endpoint instance.
  *
  * Note that the index for a specific instance may change between firmware versions,
  * so it should not be used in any persistent storage.

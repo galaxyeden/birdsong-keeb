@@ -3,7 +3,7 @@
 
 / {
     layout_ortho_4x10_all1u: layout_ortho_4x10_all1u {
-        compatible = "zmk,physical-layout";
+        compatible = "skji,birdsong-physical-layout";
         display-name = "All 1U/Grid";
 
         keys  //                     w   h    x    y     rot    rx    ry

@@ -65,7 +65,7 @@ static void birdsong_physical_layout_input_event_cb(struct input_event *evt, voi
     DEVICE_DT_GET(COND_CODE_1(DT_INST_PROP_LEN(n, input), (DT_INST_PHANDLE(n, input)),             \
                               (DT_CHOSEN(skji_birdsong_matrix_input))))
 
-#define ZMK_LAYOUT_INST(n)                                                                         \
+#define BIRDSONG_LAYOUT_INST(n)                                                                         \
     static const struct birdsong_key_physical_attrs _CONCAT(_birdsong_physical_layout_keys_,                 \
                                                        n)[DT_INST_PROP_LEN_OR(n, keys, 0)] = {     \
         LISTIFY(DT_INST_PROP_LEN_OR(n, keys, 0), ZKPA_INIT, (, ), n)};                             \
@@ -84,7 +84,7 @@ static void birdsong_physical_layout_input_event_cb(struct input_event *evt, voi
                                (void *)&(_CONCAT(_birdsong_physical_layout_, DT_DRV_INST(n))), birdsong_physical_layout_input_cb_##n);),       \
         ())
 
-DT_INST_FOREACH_STATUS_OKAY(ZMK_LAYOUT_INST)
+DT_INST_FOREACH_STATUS_OKAY(BIRDSONG_LAYOUT_INST)
 
 #define POS_MAP_COMPAT birdsong_physical_layout_position_map
 #define HAVE_POS_MAP DT_HAS_COMPAT_STATUS_OKAY(POS_MAP_COMPAT)
@@ -94,24 +94,24 @@ DT_INST_FOREACH_STATUS_OKAY(ZMK_LAYOUT_INST)
 #if HAVE_POS_MAP
 
 // Using sizeof + union trick to calculate the "positions" length statically.
-#define ZMK_POS_MAP_POSITIONS_ARRAY(node_id)                                                       \
+#define BIRDSONG_POS_MAP_POSITIONS_ARRAY(node_id)                                                       \
     uint8_t _CONCAT(prop_, node_id)[DT_PROP_LEN(node_id, positions)];
 
-#define ZMK_POS_MAP_LEN                                                                            \
-    sizeof(union {DT_FOREACH_CHILD(DT_INST(0, POS_MAP_COMPAT), ZMK_POS_MAP_POSITIONS_ARRAY)})
+#define BIRDSONG_POS_MAP_LEN                                                                            \
+    sizeof(union {DT_FOREACH_CHILD(DT_INST(0, POS_MAP_COMPAT), BIRDSONG_POS_MAP_POSITIONS_ARRAY)})
 
 struct position_map_entry {
     const struct birdsong_physical_layout *layout;
-    const uint32_t positions[ZMK_POS_MAP_LEN];
+    const uint32_t positions[BIRDSONG_POS_MAP_LEN];
 };
 
-#define ZMK_POS_MAP_LEN_CHECK(node_id)                                                             \
-    BUILD_ASSERT(ZMK_POS_MAP_LEN == DT_PROP_LEN(node_id, positions),                               \
+#define BIRDSONG_POS_MAP_LEN_CHECK(node_id)                                                             \
+    BUILD_ASSERT(BIRDSONG_POS_MAP_LEN == DT_PROP_LEN(node_id, positions),                               \
                  "Position maps must all have the same number of entries")
 
-DT_FOREACH_CHILD_SEP(DT_INST(0, POS_MAP_COMPAT), ZMK_POS_MAP_LEN_CHECK, (;));
+DT_FOREACH_CHILD_SEP(DT_INST(0, POS_MAP_COMPAT), BIRDSONG_POS_MAP_LEN_CHECK, (;));
 
-#define ZMK_POS_MAP_ENTRY(node_id)                                                                 \
+#define BIRDSONG_POS_MAP_ENTRY(node_id)                                                                 \
     {                                                                                              \
         .layout = COND_CODE_1(                                                                     \
             UTIL_AND(DT_NODE_HAS_COMPAT(DT_PHANDLE(node_id, physical_layout), DT_DRV_COMPAT),      \
@@ -121,16 +121,16 @@ DT_FOREACH_CHILD_SEP(DT_INST(0, POS_MAP_COMPAT), ZMK_POS_MAP_LEN_CHECK, (;));
     }
 
 static const struct position_map_entry positions_maps[] = {
-    DT_FOREACH_CHILD_SEP(DT_INST(0, POS_MAP_COMPAT), ZMK_POS_MAP_ENTRY, (, ))};
+    DT_FOREACH_CHILD_SEP(DT_INST(0, POS_MAP_COMPAT), BIRDSONG_POS_MAP_ENTRY, (, ))};
 
 #endif
 
-#define ZMK_LAYOUT_REF(n) &_CONCAT(_birdsong_physical_layout_, DT_DRV_INST(n)),
+#define BIRDSONG_LAYOUT_REF(n) &_CONCAT(_birdsong_physical_layout_, DT_DRV_INST(n)),
 
 static const struct birdsong_physical_layout *const layouts[] = {
-    DT_INST_FOREACH_STATUS_OKAY(ZMK_LAYOUT_REF)};
+    DT_INST_FOREACH_STATUS_OKAY(BIRDSONG_LAYOUT_REF)};
 
-#elif DT_HAS_CHOSEN(birdsong_matrix_transform)
+#elif DT_HAS_CHOSEN(skji_birdsong_matrix_transform)
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
@@ -139,11 +139,11 @@ static const struct birdsong_physical_layout *const layouts[] = {
 
 #endif
 
-BIRDSONG_KEEB_MATRIX_TRANSFORM_EXTERN(DT_CHOSEN(birdsong_matrix_transform));
+BIRDSONG_KEEB_MATRIX_TRANSFORM_EXTERN(DT_CHOSEN(skji_birdsong_matrix_transform));
 
 static const struct birdsong_physical_layout _CONCAT(_birdsong_physical_layout_, chosen) = {
     .display_name = "Default",
-    .matrix_transform = BIRDSONG_KEEB_MATRIX_TRANSFORM_T_FOR_NODE(DT_CHOSEN(birdsong_matrix_transform)),
+    .matrix_transform = BIRDSONG_KEEB_MATRIX_TRANSFORM_T_FOR_NODE(DT_CHOSEN(skji_birdsong_matrix_transform)),
 };
 
 static const struct birdsong_physical_layout *const layouts[] = {
@@ -239,6 +239,7 @@ static void birdsong_physical_layout_input_event_cb(struct input_event *evt, voi
     case INPUT_EV_SYN:
         k_msgq_put(&physical_layouts_dance_msgq, &pending_input_event, K_NO_WAIT);
         k_work_submit(&msg_processor.work);
+        break;
     default:
         LOG_WRN("Unknown type");
         return;
@@ -264,7 +265,7 @@ static void birdsong_physical_layouts_dance_process_msgq(struct k_work *item) {
         LOG_DBG("Row: %d, col: %d, position: %d, pressed: %s", ev.row, ev.column, position,
                 (pressed ? "true" : "false"));
         raise_birdsong_position_state_changed(
-            (struct birdsong_position_state_changed){.source = ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL,
+            (struct birdsong_position_state_changed){.source = BIRDSONG_POSITION_STATE_CHANGE_SOURCE_LOCAL,
                                                 .state = pressed,
                                                 .position = position,
                                                 .timestamp = k_uptime_get()});
@@ -274,8 +275,8 @@ static void birdsong_physical_layouts_dance_process_msgq(struct k_work *item) {
 static const struct birdsong_physical_layout *get_default_layout(void) {
     const struct birdsong_physical_layout *initial;
 
-#if USE_PHY_LAYOUTS && DT_HAS_CHOSEN(birdsong_physical_layout)
-    initial = &_CONCAT(_birdsong_physical_layout_, DT_CHOSEN(birdsong_physical_layout));
+#if USE_PHY_LAYOUTS && DT_HAS_CHOSEN(skji_birdsong_physical_layout)
+    initial = &_CONCAT(_birdsong_physical_layout_, DT_CHOSEN(skji_birdsong_physical_layout));
 #else
     initial = layouts[0];
 #endif
@@ -447,7 +448,7 @@ int birdsong_physical_layouts_get_position_map(uint8_t source, uint8_t dest, siz
     // Maps can place items "off the end" of other layouts so they are
     // preserved but not visible, so adjust our max here if that is being used.
     if (src_pos_map && dest_pos_map) {
-        for (int mp = 0; mp < ZMK_POS_MAP_LEN; mp++) {
+        for (int mp = 0; mp < BIRDSONG_POS_MAP_LEN; mp++) {
             max_kp =
                 MAX(max_kp, MAX(src_pos_map->positions[mp] + 1, dest_pos_map->positions[mp] + 1));
         }
@@ -465,7 +466,7 @@ int birdsong_physical_layouts_get_position_map(uint8_t source, uint8_t dest, siz
 
 #if HAVE_POS_MAP
         if (src_pos_map && dest_pos_map) {
-            for (int m = 0; m < ZMK_POS_MAP_LEN; m++) {
+            for (int m = 0; m < BIRDSONG_POS_MAP_LEN; m++) {
                 if (dest_pos_map->positions[m] == b) {
                     map[b] = src_pos_map->positions[m];
                     found = true;

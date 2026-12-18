@@ -1,6 +1,6 @@
 / {
     layouts_common_65_percent_position_map: layouts_common_65_percent_position_map {
-        compatible = "zmk,physical-layout-position-map";
+        compatible = "skji,birdsong-physical-layout-position-map";
 
         complete;
     };

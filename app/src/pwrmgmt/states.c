@@ -5,12 +5,16 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
-#include <birdsong/birdsong.h>
+#include <birdsong.h>
 #include <birdsong/ble/ble.h>
 #include <birdsong/pwrmgmt/states.h>
 
+#include <zephyr/logging/log.h>
+#include <zephyr/pm/device_runtime.h>
+#include <zephyr/pm/device.h>
 #include <zephyr/retention/bootmode.h>
 #include <zephyr/retention/retention.h>
+#include <zephyr/sys/poweroff.h>
 #include <zephyr/sys/reboot.h>
 
 extern struct k_sem birdsong_settings_sem; 
@@ -44,38 +48,38 @@ void birdsong_state_sleep_handler(struct k_work* work) {
 };
 
 void birdsong_state_off_handler(struct k_work* work) {
-#if IS_ENABLED(CONFIG_BIRDSONG_SETTINGS)
+#if IS_ENABLED(CONFIG_SETTINGS)
     if (k_sem_take(&birdsong_settings_sem, K_MSEC(SETTINGS_ACQ_LOCK_WAIT_MSEC)) == 0) {
         LOG_INF("settings semaphore acquired, shutting down now");
     } else {
         LOG_WARN("settings semaphore acq failed, shutting down anyway");
     };
-#endif // IS_ENABLED(CONFIG_BIRDSONG_SETTINGS)
+#endif // IS_ENABLED(CONFIG_SETTINGS)
 };
 
 void birdsong_state_reboop_handler(struct k_work* work) {
-#if IS_ENABLED(CONFIG_BIRDSONG_SETTINGS)
+#if IS_ENABLED(CONFIG_SETTINGS)
     if (k_sem_take(&birdsong_settings_sem, K_MSEC(SETTINGS_ACQ_LOCK_WAIT_MSEC)) == 0) {
         LOG_INF("settings semaphore acquired, rebooting now");
     } else {
         LOG_WARN("settings semaphore acq failed, rebooting anyway");
     };
-#endif // IS_ENABLED(CONFIG_BIRDSONG_SETTINGS)
-    sys_reboot(SYS_REBOOT_DEFAULT);
+#endif // IS_ENABLED(CONFIG_SETTINGS)
+    sys_reboot(SYS_REBOOT_WARM);
 };
 
 #if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
 void birdsong_state_hw_reboop_handler(struct k_work* work) {
     LOG_WARN("charger doesn't support hardware power cycle, sending reboot cmd");
-    sys_reboot(SYS_REBOOT_DEFAULT);
+    sys_reboot(SYS_REBOOT_COLD);
     return;
-#if IS_ENABLED(CONFIG_BIRDSONG_SETTINGS)
+#if IS_ENABLED(CONFIG_SETTINGS)
     if (k_sem_take(&birdsong_settings_sem, K_MSEC(SETTINGS_ACQ_LOCK_WAIT_MSEC)) == 0) {
         LOG_INF("settings semaphore acquired, hw rebooting now");
     } else {
         LOG_WARN("settings semaphore acq failed, hw rebooting anyway");
     };
-#endif // IS_ENABLED(CONFIG_BIRDSONG_SETTINGS)
+#endif // IS_ENABLED(CONFIG_SETTINGS)
 };
 #endif // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
 

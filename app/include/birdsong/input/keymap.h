@@ -26,8 +26,8 @@
                 (DT_FOREACH_CHILD_SEP(DT_INST(0, skji_birdsong_keymap), _fn, _sep)),                         \
                 (DT_FOREACH_CHILD_STATUS_OKAY_SEP(DT_INST(0, skji_birdsong_keymap), _fn, _sep)))
 
-#define ZMK_LAYER_CHILD_LEN_PLUS_ONE(node) 1 +
-#define BIRDSONG_KEYMAP_LAYERS_LEN (BIRDSONG_KEYMAP_LAYERS_FOREACH(ZMK_LAYER_CHILD_LEN_PLUS_ONE) 0)
+#define BIRDSONG_LAYER_CHILD_LEN_PLUS_ONE(node) 1 +
+#define BIRDSONG_KEYMAP_LAYERS_LEN (BIRDSONG_KEYMAP_LAYERS_FOREACH(BIRDSONG_LAYER_CHILD_LEN_PLUS_ONE) 0)
 
 /**
  * @brief A layer ID is a stable identifier to refer to a layer, regardless of ordering.

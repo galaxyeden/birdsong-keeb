@@ -3,7 +3,7 @@
 
 / {
     layout_65_all1u: layout_65_all1u {
-        compatible = "zmk,physical-layout";
+        compatible = "skji,birdsong-physical-layout";
         display-name = "65% All 1U";
 
         transform = <&matrix_transform_65_all1u>;

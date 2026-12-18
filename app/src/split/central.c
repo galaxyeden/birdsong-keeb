@@ -6,10 +6,10 @@
 
 #include <errno.h>
 
-#include <birdsong/stdlib.h>
+#include <birdsong/sys/stdlib.h>
 #include <birdsong/split/transport/central.h>
 #include <birdsong/split/central.h>
-#include <birdsong/hid_indicators_types.h>
+#include <birdsong/sys/hid_indicators_types.h>
 #include <birdsong/pointing/input_split.h>
 
 #include <zephyr/logging/log.h>

@@ -19,7 +19,7 @@
 #include <birdsong/usb/usb_hid.h>
 
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
-#include <birdsong/pointing.h>
+#include <birdsong/input/mousey.h>
 #endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
 #include <dt-bindings/birdsong/hid_usage.h>
@@ -50,7 +50,7 @@
 #error "Unknown keyboard report usages configuration"
 #endif
 
-#define ZMK_HID_MOUSE_NUM_BUTTONS 0x05
+#define BIRDSONG_HID_MOUSE_NUM_BUTTONS 0x05
 
 // See https://www.usb.org/sites/default/files/hid1_11.pdf section 6.2.2.4 Main Items
 
@@ -198,7 +198,7 @@ static const uint8_t birdsong_hid_report_desc[] = {
     HID_COLLECTION(HID_COLLECTION_PHYSICAL),
     HID_USAGE_PAGE(HID_USAGE_BUTTON),
     HID_USAGE_MIN8(0x1),
-    HID_USAGE_MAX8(ZMK_HID_MOUSE_NUM_BUTTONS),
+    HID_USAGE_MAX8(BIRDSONG_HID_MOUSE_NUM_BUTTONS),
     HID_LOGICAL_MIN8(0x00),
     HID_LOGICAL_MAX8(0x01),
     HID_REPORT_SIZE(0x01),

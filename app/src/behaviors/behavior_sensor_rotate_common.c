@@ -4,7 +4,7 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/kernel.h>
 
-#include <birdsong/behavior_queue.h>
+#include <birdsong/input/behavior_queue.h>
 #include <birdsong/input/virtual_key_position.h>
 #include <birdsong/events/position_state_changed.h>
 
@@ -92,7 +92,7 @@ int birdsong_behavior_sensor_rotate_common_process(struct birdsong_behavior_bind
 
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
     // set this value so that it always triggers on central, can be handled more properly later
-    event.source = ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL;
+    event.source = BIRDSONG_POSITION_STATE_CHANGE_SOURCE_LOCAL;
 #endif
 
     for (int i = 0; i < triggers; i++) {

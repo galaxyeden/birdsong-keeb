@@ -2,7 +2,7 @@
 
 / {
     cuddlykeyboards_ferris_layout: cuddlykeyboards_ferris_layout {
-        compatible = "zmk,physical-layout";
+        compatible = "skji,birdsong-physical-layout";
         display-name = "Default";
 
         keys  //                     w   h    x    y     rot    rx    ry

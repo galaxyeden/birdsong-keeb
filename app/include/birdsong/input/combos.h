@@ -16,6 +16,6 @@
 #define BIRDSONG_COMBOS_UTIL_ONE(n) +1
 
 #define BIRDSONG_COMBOS_LEN                                                                             \
-    COND_CODE_1(DT_HAS_COMPAT_STATUS_OKAY(zmk_combos),                                             \
-                (0 DT_FOREACH_CHILD_STATUS_OKAY(DT_INST(0, zmk_combos), BIRDSONG_COMBOS_UTIL_ONE)),     \
+    COND_CODE_1(DT_HAS_COMPAT_STATUS_OKAY(skji_birdsong_combos),                                             \
+                (0 DT_FOREACH_CHILD_STATUS_OKAY(DT_INST(0, skji_birdsong_combos), BIRDSONG_COMBOS_UTIL_ONE)),     \
                 (0))

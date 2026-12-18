@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-#define DT_DRV_COMPAT birdsong_input_processor_behaviors
+#define DT_DRV_COMPAT skji_birdsong_input_processor_behaviors
 
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 
@@ -45,7 +45,7 @@ static int ip_behaviors_handle_event(const struct device *dev, struct input_even
                     state->input_device_index, cfg->index),
                 .timestamp = k_uptime_get(),
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
-                .source = ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL,
+                .source = BIRDSONG_POSITION_STATE_CHANGE_SOURCE_LOCAL,
 #endif
             };
 

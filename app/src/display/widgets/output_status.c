@@ -9,13 +9,13 @@
 #include <zephyr/logging/log.h>
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-#include <birdsong/display.h>
+#include <birdsong/display/display.h>
 #include <birdsong/display/widgets/output_status.h>
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/ble_active_profile_changed.h>
 #include <birdsong/events/endpoint_changed.h>
 #include <birdsong/usb/usb.h>
-#include <birdsong/ble/ble.h
+#include <birdsong/ble/ble.h>
 #include <birdsong/sys/endpoints.h>
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
@@ -79,11 +79,11 @@ static void set_status_symbol(lv_obj_t *label, struct output_status_state state)
 }
 
 static void output_status_update_cb(struct output_status_state state) {
-    struct zmk_widget_output_status *widget;
+    struct birdsong_widget_output_status *widget;
     SYS_SLIST_FOR_EACH_CONTAINER(&widgets, widget, node) { set_status_symbol(widget->obj, state); }
 }
 
-ZMK_DISPLAY_WIDGET_LISTENER(widget_output_status, struct output_status_state,
+BIRDSONG_DISPLAY_WIDGET_LISTENER(widget_output_status, struct output_status_state,
                             output_status_update_cb, get_state)
 BIRDSONG_SUBSCRIPTION(widget_output_status, birdsong_endpoint_changed);
 // We don't get an endpoint changed event when the active profile connects/disconnects
@@ -92,7 +92,7 @@ BIRDSONG_SUBSCRIPTION(widget_output_status, birdsong_endpoint_changed);
 BIRDSONG_SUBSCRIPTION(widget_output_status, birdsong_ble_active_profile_changed);
 #endif
 
-int zmk_widget_output_status_init(struct zmk_widget_output_status *widget, lv_obj_t *parent) {
+int birdsong_widget_output_status_init(struct birdsong_widget_output_status *widget, lv_obj_t *parent) {
     widget->obj = lv_label_create(parent);
 
     sys_slist_append(&widgets, &widget->node);
@@ -101,6 +101,6 @@ int zmk_widget_output_status_init(struct zmk_widget_output_status *widget, lv_ob
     return 0;
 }
 
-lv_obj_t *zmk_widget_output_status_obj(struct zmk_widget_output_status *widget) {
+lv_obj_t *birdsong_widget_output_status_obj(struct birdsong_widget_output_status *widget) {
     return widget->obj;
 }

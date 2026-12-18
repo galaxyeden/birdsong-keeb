@@ -127,6 +127,6 @@ static int layer_state_changed_listener(const birdsong_event_t *ev) {
 }
 
 BIRDSONG_LISTENER(conditional_layer, layer_state_changed_listener);
-BIRDSONG_SUBSCRIPTION(conditional_layer, zmk_layer_state_changed);
+BIRDSONG_SUBSCRIPTION(conditional_layer, birdsong_layer_state_changed);
 
 #endif

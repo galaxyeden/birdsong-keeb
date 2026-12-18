@@ -12,7 +12,3 @@
 #define BOOP_CMD    2
 #define PWROFF_CMD  3
 #define SHIP_CMD    4
-
-struct behavior_pwr_ctrl_config {
-  int type;
-};

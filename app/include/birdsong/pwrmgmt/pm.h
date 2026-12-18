@@ -8,6 +8,7 @@
 #pragma once
 
 #include "states.h"
+#include <zephyr/drivers/sensor.h>
 
 enum birdsong_pwr_indicator {
     BATTERY_EMPTY,
@@ -30,10 +31,8 @@ struct birdsong_pwr_stats {
     uint8_t                     bat_percent;
     bool                        pg;
     bool                        eepy;
-    bool                        sys_idle;
 };
 
-int mv_to_lion_percent(int mv);
 int birdsong_awake(void);
 int birdsong_pwroff(void);
 int birdsong_reboop(void);

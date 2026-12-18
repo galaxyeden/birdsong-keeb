@@ -20,7 +20,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/uart.h>
 
-#include <birdsong/stdlib.h>
+#include <birdsong/sys/stdlib.h>
 #include <birdsong/input/behavior.h>
 #include <birdsong/input/sensors.h>
 #include <birdsong/split/transport/peripheral.h>
@@ -29,7 +29,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/events/position_state_changed.h>
 #include <birdsong/events/sensor_event.h>
 #include <birdsong/pointing/input_split.h>
-#include <birdsong/hid_indicators_types.h>
+#include <birdsong/sys/hid_indicators_types.h>
 #include <birdsong/input/physical_layouts.h>
 
 #include "wired.h"

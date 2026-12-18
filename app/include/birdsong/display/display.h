@@ -30,7 +30,7 @@ int birdsong_display_init(void);
  * @retval listener##_init Generates a function `listener##_init` that should be called by the
  * widget once ready to be updated.
  **/
-#define ZMK_DISPLAY_WIDGET_LISTENER(listener, state_type, cb, state_func)                          \
+#define BIRDSONG_DISPLAY_WIDGET_LISTENER(listener, state_type, cb, state_func)                          \
     K_MUTEX_DEFINE(listener##_mutex);                                                              \
     static state_type __##listener##_state;                                                        \
     static state_type listener##_get_local_state() {                                               \

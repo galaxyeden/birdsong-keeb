@@ -22,7 +22,7 @@
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 struct birdsong_activity_stats  birdsong_act_stats = {
-    .last_act_change    = 0,
+    .last_act_time      = 0,
     .state              = BIRDSONG_ACTIVITY_BOOT,
 };
 
