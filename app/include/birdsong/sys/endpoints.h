@@ -14,9 +14,7 @@
 #include <birdsong/ble/ble.h>
 #include <birdsong/sys/endpoints_types.h>
 
-/**
- * Recommended length of string buffer for printing endpoint identifiers.
- */
+// Recommended length of string buffer for printing endpoint identifiers.
 #define BIRDS_ENDPOINT_STR_LEN 10
 
 #define BIRDSONG_ENDPOINT_NONE_COUNT 1

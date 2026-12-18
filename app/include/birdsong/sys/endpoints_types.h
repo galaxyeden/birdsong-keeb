@@ -11,31 +11,18 @@
 
 #pragma once
 
-/**
- * The method by which data is sent.
- * @note This type is used in settings. Do not modify existing values.
- */
 enum birdsong_transport {
     BIRDSONG_TRANSPORT_NONE = 0,
     BIRDSONG_TRANSPORT_USB = 1,
     BIRDSONG_TRANSPORT_BLE = 2,
 };
 
-/**
- * Configuration to select an endpoint on BIRDSONG_TRANSPORT_USB.
- */
 struct birdsong_transport_usb_data {};
 
-/**
- * Configuration to select an endpoint on BIRDSONG_TRANSPORT_BLE.
- */
 struct birdsong_transport_ble_data {
     int profile_index;
 };
 
-/**
- * A specific endpoint to which data may be sent.
- */
 struct birdsong_endpoint_instance {
     enum birdsong_transport transport;
     union {
