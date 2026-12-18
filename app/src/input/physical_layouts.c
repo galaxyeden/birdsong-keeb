@@ -18,7 +18,7 @@
 
 #if IS_ENABLED(CONFIG_SETTINGS)
 #include <zephyr/settings/settings.h>
-#endif
+#endif // IS_ENABLED(CONFIG_SETTINGS)
 
 #include <zephyr/logging/log.h>
 
@@ -35,7 +35,7 @@ BIRDSONG_EVENT_IMPL(birdsong_physical_layout_selection_changed);
 
 #define MATRIX_INPUT_SUPPORT                                                                       \
     UTIL_AND(IS_ENABLED(CONFIG_INPUT),                                                             \
-             UTIL_OR(DT_ANY_INST_HAS_PROP_STATUS_OKAY(input), DT_HAS_CHOSEN(zmk_matrix_input)))
+             UTIL_OR(DT_ANY_INST_HAS_PROP_STATUS_OKAY(input), DT_HAS_CHOSEN(skji_birdsong_matrix_input)))
 
 #if MATRIX_INPUT_SUPPORT
 
@@ -44,15 +44,7 @@ static void birdsong_physical_layout_input_event_cb(struct input_event *evt, voi
 #endif
 
 #define USE_PHY_LAYOUTS                                                                            \
-    (DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT) && !DT_HAS_CHOSEN(birdsong_matrix_transform))
-
-BUILD_ASSERT(
-    !IS_ENABLED(CONFIG_ZMK_STUDIO) || USE_PHY_LAYOUTS,
-    "ISSUE FOUND: Keyboards require additional configuration to allow for firmware with ZMK "
-    "Studio enabled. You have attempted to build a keyboard lacking such configuration. Please see "
-    "https://zmk.dev/docs/features/studio#adding-birdsong-studio-support-to-a-keyboard for "
-    "more information on how to resolve this error, or contact the maintainer of your keyboard's "
-    "firmware for assistance.");
+    (DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT) && !DT_HAS_CHOSEN(skji_birdsong_matrix_transform))
 
 #if USE_PHY_LAYOUTS
 
@@ -71,12 +63,9 @@ BUILD_ASSERT(
 
 #define INPUT_FOR_INST(n)                                                                          \
     DEVICE_DT_GET(COND_CODE_1(DT_INST_PROP_LEN(n, input), (DT_INST_PHANDLE(n, input)),             \
-                              (DT_CHOSEN(zmk_matrix_input))))
+                              (DT_CHOSEN(skji_birdsong_matrix_input))))
 
 #define ZMK_LAYOUT_INST(n)                                                                         \
-    BUILD_ASSERT(!IS_ENABLED(CONFIG_ZMK_STUDIO) || DT_INST_NODE_HAS_PROP(n, keys),                 \
-                 "ZMK Studio requires physical layouts with key positions. See "                   \
-                 "https://zmk.dev/docs/hardware-integration/studio-setup");                        \
     static const struct birdsong_key_physical_attrs _CONCAT(_birdsong_physical_layout_keys_,                 \
                                                        n)[DT_INST_PROP_LEN_OR(n, keys, 0)] = {     \
         LISTIFY(DT_INST_PROP_LEN_OR(n, keys, 0), ZKPA_INIT, (, ), n)};                             \
@@ -86,11 +75,11 @@ BUILD_ASSERT(
         .matrix_transform = BIRDSONG_KEEB_MATRIX_TRANSFORM_T_FOR_NODE(DT_INST_PHANDLE(n, transform)),        \
         .keys = _CONCAT(_birdsong_physical_layout_keys_, n),                                            \
         .keys_len = DT_INST_PROP_LEN_OR(n, keys, 0),                                               \
-        COND_CODE_1(UTIL_AND(MATRIX_INPUT_SUPPORT, UTIL_OR(DT_HAS_CHOSEN(zmk_matrix_input), DT_INST_PROP_LEN(n, input))),                    \
+        COND_CODE_1(UTIL_AND(MATRIX_INPUT_SUPPORT, UTIL_OR(DT_HAS_CHOSEN(skji_birdsong_matrix_input), DT_INST_PROP_LEN(n, input))),                    \
                     (.input = INPUT_FOR_INST(n)), ())                                              \
         };                                                                                         \
     COND_CODE_1(                                                                                   \
-        UTIL_AND(MATRIX_INPUT_SUPPORT, UTIL_OR(DT_HAS_CHOSEN(zmk_matrix_input), DT_INST_PROP_LEN(n, input))),                                \
+        UTIL_AND(MATRIX_INPUT_SUPPORT, UTIL_OR(DT_HAS_CHOSEN(skji_birdsong_matrix_input), DT_INST_PROP_LEN(n, input))),                                \
         (INPUT_CALLBACK_DEFINE_NAMED(INPUT_FOR_INST(n), birdsong_physical_layout_input_event_cb,              \
                                (void *)&(_CONCAT(_birdsong_physical_layout_, DT_DRV_INST(n))), birdsong_physical_layout_input_cb_##n);),       \
         ())
@@ -160,7 +149,7 @@ static const struct birdsong_physical_layout _CONCAT(_birdsong_physical_layout_,
 static const struct birdsong_physical_layout *const layouts[] = {
     &_CONCAT(_birdsong_physical_layout_, chosen)};
 
-#elif DT_HAS_CHOSEN(zmk_matrix_input)
+#elif DT_HAS_CHOSEN(skji_birdsong_matrix_input)
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
@@ -173,11 +162,11 @@ BIRDSONG_KEEB_MATRIX_TRANSFORM_DEFAULT_EXTERN();
 static const struct birdsong_physical_layout _CONCAT(_birdsong_physical_layout_, chosen) = {
     .display_name = "Default",
     .matrix_transform = &birdsong_matrix_transform_default,
-    .input = DEVICE_DT_GET(DT_CHOSEN(zmk_matrix_input)),
+    .input = DEVICE_DT_GET(DT_CHOSEN(skji_birdsong_matrix_input)),
 };
 
-#if DT_HAS_CHOSEN(zmk_matrix_input)
-INPUT_CALLBACK_DEFINE(DEVICE_DT_GET(DT_CHOSEN(zmk_matrix_input)),
+#if DT_HAS_CHOSEN(skji_birdsong_matrix_input)
+INPUT_CALLBACK_DEFINE(DEVICE_DT_GET(DT_CHOSEN(skji_birdsong_matrix_input)),
                       birdsong_physical_layout_input_event_cb,
                       (void *)&(_CONCAT(_birdsong_physical_layout_, chosen)));
 #endif
@@ -247,14 +236,12 @@ static void birdsong_physical_layout_input_event_cb(struct input_event *evt, voi
             return;
         }
         break;
+    case INPUT_EV_SYN:
+        k_msgq_put(&physical_layouts_dance_msgq, &pending_input_event, K_NO_WAIT);
+        k_work_submit(&msg_processor.work);
     default:
         LOG_WRN("Unknown type");
         return;
-    }
-
-    if (evt->sync) {
-        k_msgq_put(&physical_layouts_dance_msgq, &pending_input_event, K_NO_WAIT);
-        k_work_submit(&msg_processor.work);
     }
 }
 

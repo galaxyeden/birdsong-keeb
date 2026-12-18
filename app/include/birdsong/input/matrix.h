@@ -14,7 +14,7 @@
 #include <zephyr/devicetree.h>
 
 #define BIRDSONG_DANCE_MATRIX_NODE_ID DT_CHOSEN(birdsong_dance)
-#define BIRDSONG_INPUT_MATRIX_NODE_ID DT_CHOSEN(zmk_matrix_input)
+#define BIRDSONG_INPUT_MATRIX_NODE_ID DT_CHOSEN(skji_birdsong_matrix_input)
 #define BIRDSONG_KEEB_MATRIX_HAS_TRANSFORM DT_HAS_CHOSEN(birdsong_matrix_transform)
 
 #if DT_HAS_COMPAT_STATUS_OKAY(birdsong_physical_layout)
@@ -32,7 +32,7 @@
 
 #else /* DT_HAS_CHOSEN(birdsong_matrix_transform) */
 
-#if DT_HAS_CHOSEN(zmk_matrix_input)
+#if DT_HAS_CHOSEN(skji_birdsong_matrix_input)
 #define MATRIX_NODE BIRDSONG_INPUT_MATRIX_NODE_ID
 #else
 #define MATRIX_NODE BIRDSONG_DANCE_MATRIX_NODE_ID

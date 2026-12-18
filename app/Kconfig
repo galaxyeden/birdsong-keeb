@@ -11,6 +11,7 @@ menu "internal config"
 config BIRDSONG_KEEB
     bool
     select INPUT
+    select INPUT_SYNC
     imply BIRDSONG_PWRMGMT
     imply FPU
     depends on !MCUBOOT

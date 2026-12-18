@@ -14,7 +14,7 @@
 #include <zephyr/sys/util.h>
 #include <birdsong/input/matrix_transform.h>
 #include <birdsong/input/matrix.h>
-#include <dt-bindings/birdsong/input/matrix_transform.h>
+#include <dt-bindings/birdsong/matrix_transform.h>
 
 #define DT_DRV_COMPAT skji_keeb_matrix_transform
 
@@ -64,7 +64,7 @@ struct birdsong_matrix_transform {
 
 DT_INST_FOREACH_STATUS_OKAY(MATRIX_TRANSFORM_INIT);
 
-#elif (DT_HAS_CHOSEN(birdsong_dance) || DT_HAS_CHOSEN(zmk_matrix_input)) && defined(BIRDSONG_KEEB_MATRIX_COLS) && defined(BIRDSONG_KEEB_MATRIX_ROWS)
+#elif (DT_HAS_CHOSEN(birdsong_dance) || DT_HAS_CHOSEN(skji_birdsong_matrix_input)) && defined(BIRDSONG_KEEB_MATRIX_COLS) && defined(BIRDSONG_KEEB_MATRIX_ROWS)
 
 const struct birdsong_matrix_transform birdsong_matrix_transform_default = {
     .rows = BIRDSONG_KEEB_MATRIX_ROWS,
