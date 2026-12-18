@@ -8,7 +8,7 @@
 #include <zephyr/logging/log.h>
 
 #include <birdsong/ble/ble.h
-#include <birdsong/endpoints.h>
+#include <birdsong/sys/endpoints.h>
 #include <birdsong/pointing/resolution_multipliers.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);

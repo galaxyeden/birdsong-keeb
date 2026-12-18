@@ -75,7 +75,9 @@ configdefault BT_PERIPHERAL_PREF_LATENCY
     default 0 # starting at 0, will subrate to achieve power efficiency
 configdefault BT_PERIPHERAL_PREF_TIMEOUT
     default 800
-configdefault BT_SUBRATING
-    default y
+
+config BIRDSONG_BLE_INIT_PRIORITY
+    int "BLE Init Priority"
+    default 50
 
 endif # BIRDSONG_BLE

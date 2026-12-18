@@ -16,7 +16,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 
-#include <birdsong/endpoints.h>
+#include <birdsong/sys/endpoints.h>
 #include <drivers/input_processor.h>
 #include <birdsong/pointing.h>
 
@@ -24,8 +24,8 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/pointing/resolution_multipliers.h>
 #endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 
-#include <birdsong/hid.h>
-#include <birdsong/keymap.h>
+#include <birdsong/sys/hid.h>
+#include <birdsong/input/keymap.h>
 
 #define ONE_IF_DEV_OK(n)                                                                           \
     COND_CODE_1(DT_NODE_HAS_STATUS(DT_INST_PHANDLE(n, device), okay), (1 +), (0 +))

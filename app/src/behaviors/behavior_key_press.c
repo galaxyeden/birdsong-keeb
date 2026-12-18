@@ -1,7 +1,12 @@
 /*
- * Copyright (c) 2020 The ZMK Contributors
+ * birdsong project keyboard firmware
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #define DT_DRV_COMPAT skji_birdsong_behavior_key_press
@@ -12,7 +17,7 @@
 
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/keycode_state_changed.h>
-#include <birdsong/behavior.h>
+#include <birdsong/input/behavior.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
@@ -40,13 +45,13 @@ static const struct behavior_parameter_metadata metadata = {
 static int on_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
                                      struct birdsong_behavior_binding_event event) {
     LOG_DBG("position %d keycode 0x%02X", event.position, binding->param1);
-    return raise_zmk_keycode_state_changed_from_encoded(binding->param1, true, event.timestamp);
+    return raise_birdsong_keycode_state_changed_from_encoded(binding->param1, true, event.timestamp);
 }
 
 static int on_keymap_binding_released(struct birdsong_behavior_binding *binding,
                                       struct birdsong_behavior_binding_event event) {
     LOG_DBG("position %d keycode 0x%02X", event.position, binding->param1);
-    return raise_zmk_keycode_state_changed_from_encoded(binding->param1, false, event.timestamp);
+    return raise_birdsong_keycode_state_changed_from_encoded(binding->param1, false, event.timestamp);
 }
 
 static const struct behavior_driver_api behavior_key_press_driver_api = {

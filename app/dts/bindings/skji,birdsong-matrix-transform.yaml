@@ -1,3 +1,9 @@
+# birdsong keyboard matrix transform
+# Copyright (c) 2026 the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
+#
+# Based on ZMK, which is MIT licensed and Copyright (c) The ZMK Contributors
+
 description: |
   Defines a mapping from keymap logical positions to matrix physical positions
 

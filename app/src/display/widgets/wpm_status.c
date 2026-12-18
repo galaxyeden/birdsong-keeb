@@ -11,7 +11,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/display/widgets/wpm_status.h>
 #include <birdsong/events/wpm_state_changed.h>
 #include <birdsong/events/event_manager.h>
-#include <birdsong/endpoints.h>
+#include <birdsong/sys/endpoints.h>
 #include <birdsong/wpm.h>
 
 static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);

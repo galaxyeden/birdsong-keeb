@@ -10,10 +10,10 @@
 
 #pragma once
 
-struct k_work_q *zmk_display_work_q(void);
+struct k_work_q *birdsong_display_work_q(void);
 
-bool zmk_display_is_initialized(void);
-int zmk_display_init(void);
+bool birdsong_display_is_initialized(void);
+int birdsong_display_init(void);
 
 /**
  * @brief Macro to define a ZMK event listener that handles the thread safety of fetching
@@ -51,9 +51,9 @@ int zmk_display_init(void);
         listener##_work_cb(NULL);                                                                  \
     }                                                                                              \
     static int listener##_cb(const birdsong_event_t *eh) {                                              \
-        if (zmk_display_is_initialized()) {                                                        \
+        if (birdsong_display_is_initialized()) {                                                        \
             listener##_refresh_state(eh);                                                          \
-            k_work_submit_to_queue(zmk_display_work_q(), &listener##_work);                        \
+            k_work_submit_to_queue(birdsong_display_work_q(), &listener##_work);                        \
         }                                                                                          \
         return BIRDSONG_EV_EVENT_BUBBLE;                                                                \
     }                                                                                              \

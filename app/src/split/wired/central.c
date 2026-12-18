@@ -21,15 +21,15 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <zephyr/drivers/uart.h>
 
 #include <birdsong/stdlib.h>
-#include <birdsong/behavior.h>
-#include <birdsong/sensors.h>
+#include <birdsong/input/behavior.h>
+#include <birdsong/input/sensors.h>
 #include <birdsong/split/transport/central.h>
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/position_state_changed.h>
 #include <birdsong/events/sensor_event.h>
 #include <birdsong/pointing/input_split.h>
 #include <birdsong/hid_indicators_types.h>
-#include <birdsong/physical_layouts.h>
+#include <birdsong/input/physical_layouts.h>
 
 #include "wired.h"
 
@@ -89,7 +89,7 @@ K_WORK_DEFINE(publish_events, publish_events_work);
 
 uint8_t async_rx_buf[2][RX_BUFFER_SIZE / 2];
 
-static struct zmk_split_wired_async_state async_state = {
+static struct birdsong_split_wired_async_state async_state = {
     .process_tx_work = &publish_events,
     .rx_bufs = {async_rx_buf[0], async_rx_buf[1]},
     .rx_bufs_len = RX_BUFFER_SIZE / 2,
@@ -120,7 +120,7 @@ static void send_pending_tx_work_cb(struct k_work *work);
 static K_WORK_DEFINE(wired_central_tx_work, send_pending_tx_work_cb);
 
 static void read_timer_cb(struct k_timer *_timer) {
-    zmk_split_wired_poll_in(&rx_buf, uart, &publish_events, NULL);
+    birdsong_split_wired_poll_in(&rx_buf, uart, &publish_events, NULL);
     // Check if we found any bytes, read some, or read all the bytes in the RX
 }
 
@@ -132,7 +132,7 @@ static void begin_tx(void) {
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_INTERRUPT)
     uart_irq_tx_enable(uart);
 #elif IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_ASYNC)
-    zmk_split_wired_async_tx(&async_state);
+    birdsong_split_wired_async_tx(&async_state);
 #else
     k_work_submit(&wired_central_tx_work);
 #endif
@@ -148,7 +148,7 @@ static void begin_rx(void) {
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_INTERRUPT)
     uart_irq_rx_enable(uart);
 #elif IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_ASYNC)
-    zmk_split_wired_async_rx(&async_state);
+    birdsong_split_wired_async_rx(&async_state);
 #else
     k_timer_start(&wired_central_read_timer, K_TICKS(CONFIG_BIRDSONG_SPLIT_WIRED_POLLING_RX_PERIOD),
                   K_TICKS(CONFIG_BIRDSONG_SPLIT_WIRED_POLLING_RX_PERIOD));
@@ -161,7 +161,7 @@ static void stop_rx(void) {
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_INTERRUPT)
     uart_irq_rx_disable(uart);
 #elif IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_ASYNC)
-    zmk_split_wired_async_rx_cancel(&async_state);
+    birdsong_split_wired_async_rx_cancel(&async_state);
 #else
     k_timer_stop(&wired_central_read_timer);
 #endif
@@ -175,7 +175,7 @@ static void stop_rx(void) {
 
 #endif // HAS_DETECT_GPIO
 
-static ssize_t get_payload_data_size(const struct zmk_split_transport_central_command *cmd) {
+static ssize_t get_payload_data_size(const struct birdsong_split_transport_central_command *cmd) {
     switch (cmd->type) {
     case BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_POLL_EVENTS:
         return 0;
@@ -191,7 +191,7 @@ static ssize_t get_payload_data_size(const struct zmk_split_transport_central_co
 }
 
 static int split_central_wired_send_command(uint8_t source,
-                                            struct zmk_split_transport_central_command cmd) {
+                                            struct birdsong_split_transport_central_command cmd) {
     if (source != 0) {
         return -EINVAL;
     }
@@ -204,7 +204,7 @@ static int split_central_wired_send_command(uint8_t source,
 
     // Data + type + source
     size_t payload_size =
-        data_size + sizeof(source) + sizeof(enum zmk_split_transport_central_command_type);
+        data_size + sizeof(source) + sizeof(enum birdsong_split_transport_central_command_type);
 
     if (ring_buf_space_get(&tx_buf) < MSG_EXTRA_SIZE + payload_size) {
         LOG_WRN("No room to send command to the peripheral %d", source);
@@ -245,7 +245,7 @@ void rx_done_cb(struct k_work *work) {
 
     // Poll for the next event data!
     split_central_wired_send_command(0,
-                                     (struct zmk_split_transport_central_command){
+                                     (struct birdsong_split_transport_central_command){
                                          .type = BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_POLL_EVENTS,
                                      });
 
@@ -260,7 +260,7 @@ static void serial_cb(const struct device *dev, void *user_data) {
 
     while (uart_irq_update(dev) && uart_irq_is_pending(dev)) {
         if (uart_irq_rx_ready(dev)) {
-            zmk_split_wired_fifo_read(dev, &rx_buf, &publish_events, NULL);
+            birdsong_split_wired_fifo_read(dev, &rx_buf, &publish_events, NULL);
 #if IS_HALF_DUPLEX_MODE
             k_work_reschedule(&rx_done_work,
                               K_TICKS(CONFIG_BIRDSONG_SPLIT_WIRED_HALF_DUPLEX_RX_COMPLETE_TIMEOUT));
@@ -281,7 +281,7 @@ static void serial_cb(const struct device *dev, void *user_data) {
 #if HAS_DIR_GPIO
             gpio_pin_set_dt(&dir_gpio, 1);
 #endif
-            zmk_split_wired_fifo_fill(dev, &tx_buf);
+            birdsong_split_wired_fifo_fill(dev, &tx_buf);
         }
     }
 }
@@ -289,7 +289,7 @@ static void serial_cb(const struct device *dev, void *user_data) {
 #elif IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_POLLING)
 
 static void send_pending_tx_work_cb(struct k_work *work) {
-    zmk_split_wired_poll_out(&tx_buf, uart);
+    birdsong_split_wired_poll_out(&tx_buf, uart);
 }
 
 #endif
@@ -311,7 +311,7 @@ static void detect_pin_irq_callback_handler(const struct device *port, struct gp
 
 #endif
 
-static int zmk_split_wired_central_init(void) {
+static int birdsong_split_wired_central_init(void) {
     if (!device_is_ready(uart)) {
         return -ENODEV;
     }
@@ -342,7 +342,7 @@ static int zmk_split_wired_central_init(void) {
 #elif IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_ASYNC)
 
     async_state.uart = uart;
-    int ret = zmk_split_wired_async_init(&async_state);
+    int ret = birdsong_split_wired_async_init(&async_state);
     if (ret < 0) {
         LOG_ERR("Failed to set up async wired split UART (%d)", ret);
         return ret;
@@ -380,7 +380,7 @@ static int zmk_split_wired_central_init(void) {
     return 0;
 }
 
-SYS_INIT(zmk_split_wired_central_init, APPLICATION, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT);
+SYS_INIT(birdsong_split_wired_central_init, APPLICATION, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT);
 
 static int split_central_wired_get_available_source_ids(uint8_t *sources) {
     sources[0] = 0;
@@ -410,25 +410,25 @@ static int split_central_wired_set_enabled(bool enabled) {
 
 #if HAS_DETECT_GPIO
 
-static zmk_split_transport_central_status_changed_cb_t transport_status_cb;
+static birdsong_split_transport_central_status_changed_cb_t transport_status_cb;
 
 static int
-split_central_wired_set_status_callback(zmk_split_transport_central_status_changed_cb_t cb) {
+split_central_wired_set_status_callback(birdsong_split_transport_central_status_changed_cb_t cb) {
     transport_status_cb = cb;
     return 0;
 }
 
-static struct zmk_split_transport_status split_central_wired_get_status() {
+static struct birdsong_split_transport_status split_central_wired_get_status() {
     int detected = gpio_pin_get_dt(&detect_gpio);
     if (detected > 0) {
-        return (struct zmk_split_transport_status){
+        return (struct birdsong_split_transport_status){
             .available = true,
             .enabled = true, // Track this
             .connections = BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_ALL_CONNECTED,
 
         };
     } else {
-        return (struct zmk_split_transport_status){
+        return (struct birdsong_split_transport_status){
             .available = false,
             .enabled = true, // Track this
             .connections = BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_DISCONNECTED,
@@ -439,7 +439,7 @@ static struct zmk_split_transport_status split_central_wired_get_status() {
 
 #endif // HAS_DETECT_GPIO
 
-static const struct zmk_split_transport_central_api central_api = {
+static const struct birdsong_split_transport_central_api central_api = {
     .send_command = split_central_wired_send_command,
     .get_available_source_ids = split_central_wired_get_available_source_ids,
     .set_enabled = split_central_wired_set_enabled,
@@ -471,10 +471,10 @@ static void publish_events_work(struct k_work *work) {
     while (ring_buf_size_get(&rx_buf) > MSG_EXTRA_SIZE) {
         struct event_envelope env;
         int item_err =
-            zmk_split_wired_get_item(&rx_buf, (uint8_t *)&env, sizeof(struct event_envelope));
+            birdsong_split_wired_get_item(&rx_buf, (uint8_t *)&env, sizeof(struct event_envelope));
         switch (item_err) {
         case 0:
-            zmk_split_transport_central_peripheral_event_handler(&wired_central, env.payload.source,
+            birdsong_split_transport_central_peripheral_event_handler(&wired_central, env.payload.source,
                                                                  env.payload.event);
             break;
         case -EAGAIN:

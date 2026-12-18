@@ -1,5 +1,8 @@
-# Copyright (c) 2023, The ZMK Contributors
-# SPDX-License-Identifier: MIT
+# birdsong keyboard input sideband behaviors
+# Copyright (c) 2026 the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
+#
+# Based on ZMK, which is MIT licensed and Copyright (c) The ZMK Contributors
 
 description: |
   input sideband behavior runner. Only basic system behaviors should be used,

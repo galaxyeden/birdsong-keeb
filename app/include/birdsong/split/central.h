@@ -7,7 +7,7 @@
 #pragma once
 
 #include <zephyr/bluetooth/addr.h>
-#include <birdsong/behavior.h>
+#include <birdsong/input/behavior.h>
 
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE)
 
@@ -32,17 +32,17 @@
 #include <birdsong/hid_indicators_types.h>
 #endif // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
 
-int zmk_split_central_invoke_behavior(uint8_t source, struct birdsong_behavior_binding *binding,
+int birdsong_split_central_invoke_behavior(uint8_t source, struct birdsong_behavior_binding *binding,
                                       struct birdsong_behavior_binding_event event, bool state);
 
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
 
-int zmk_split_central_update_hid_indicator(birdsong_hid_indicators_t indicators);
+int birdsong_split_central_update_hid_indicator(birdsong_hid_indicators_t indicators);
 
 #endif // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
 
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)
 
-int zmk_split_central_get_peripheral_battery_level(uint8_t source, uint8_t *level);
+int birdsong_split_central_get_peripheral_battery_level(uint8_t source, uint8_t *level);
 
 #endif // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)

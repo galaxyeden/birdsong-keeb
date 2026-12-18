@@ -15,7 +15,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_POLLING)
 
-void zmk_split_wired_poll_out(struct ring_buf *tx_buf, const struct device *uart) {
+void birdsong_split_wired_poll_out(struct ring_buf *tx_buf, const struct device *uart) {
     uint8_t *buf;
     uint32_t claim_len;
     while ((claim_len = ring_buf_get_claim(tx_buf, &buf, MIN(32, tx_buf->size))) > 0) {
@@ -28,9 +28,9 @@ void zmk_split_wired_poll_out(struct ring_buf *tx_buf, const struct device *uart
     }
 }
 
-int zmk_split_wired_poll_in(struct ring_buf *rx_buf, const struct device *uart,
+int birdsong_split_wired_poll_in(struct ring_buf *rx_buf, const struct device *uart,
                             struct k_work *process_data_work,
-                            zmk_split_wired_process_tx_callback_t process_data_cb) {
+                            birdsong_split_wired_process_tx_callback_t process_data_cb) {
     uint8_t *buf;
     uint32_t read = 0;
     uint32_t claim_len = ring_buf_put_claim(rx_buf, &buf, ring_buf_space_get(rx_buf));
@@ -67,9 +67,9 @@ int zmk_split_wired_poll_in(struct ring_buf *rx_buf, const struct device *uart,
 
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_WIRED_UART_MODE_INTERRUPT)
 
-void zmk_split_wired_fifo_read(const struct device *dev, struct ring_buf *buf,
+void birdsong_split_wired_fifo_read(const struct device *dev, struct ring_buf *buf,
                                struct k_work *process_work,
-                               zmk_split_wired_process_tx_callback_t process_cb) {
+                               birdsong_split_wired_process_tx_callback_t process_cb) {
     // TODO: Add error checking on platforms that support it
     uint32_t last_read = 0, len = 0;
     do {
@@ -94,7 +94,7 @@ void zmk_split_wired_fifo_read(const struct device *dev, struct ring_buf *buf,
     }
 }
 
-void zmk_split_wired_fifo_fill(const struct device *dev, struct ring_buf *tx_buf) {
+void birdsong_split_wired_fifo_fill(const struct device *dev, struct ring_buf *tx_buf) {
     uint32_t len;
     while ((len = ring_buf_size_get(tx_buf)) > 0) {
         uint8_t *buf;
@@ -127,7 +127,7 @@ enum ASYNC_STATE_BITS {
     ASYNC_STATE_BIT_RXBUF1_USED,
 };
 
-void zmk_split_wired_async_tx(struct zmk_split_wired_async_state *state) {
+void birdsong_split_wired_async_tx(struct birdsong_split_wired_async_state *state) {
     uint8_t *buf;
     uint32_t claim_len = ring_buf_get_claim(state->tx_buf, &buf, ring_buf_size_get(state->tx_buf));
 
@@ -148,7 +148,7 @@ void zmk_split_wired_async_tx(struct zmk_split_wired_async_state *state) {
     }
 }
 
-int zmk_split_wired_async_rx(struct zmk_split_wired_async_state *state) {
+int birdsong_split_wired_async_rx(struct birdsong_split_wired_async_state *state) {
 
     atomic_set_bit(&state->state, ASYNC_STATE_BIT_RXBUF0_USED);
     atomic_clear_bit(&state->state, ASYNC_STATE_BIT_RXBUF1_USED);
@@ -162,20 +162,20 @@ int zmk_split_wired_async_rx(struct zmk_split_wired_async_state *state) {
     return ret;
 }
 
-int zmk_split_wired_async_rx_cancel(struct zmk_split_wired_async_state *state) {
+int birdsong_split_wired_async_rx_cancel(struct birdsong_split_wired_async_state *state) {
     return uart_rx_disable(state->uart);
 }
 
 static void restart_rx_work_cb(struct k_work *work) {
     struct k_work_delayable *dwork = k_work_delayable_from_work(work);
-    struct zmk_split_wired_async_state *state =
-        CONTAINER_OF(dwork, struct zmk_split_wired_async_state, restart_rx_work);
+    struct birdsong_split_wired_async_state *state =
+        CONTAINER_OF(dwork, struct birdsong_split_wired_async_state, restart_rx_work);
 
-    zmk_split_wired_async_rx(state);
+    birdsong_split_wired_async_rx(state);
 }
 
 static void async_uart_cb(const struct device *dev, struct uart_event *ev, void *user_data) {
-    struct zmk_split_wired_async_state *state = (struct zmk_split_wired_async_state *)user_data;
+    struct birdsong_split_wired_async_state *state = (struct birdsong_split_wired_async_state *)user_data;
 
     switch (ev->type) {
     case UART_TX_ABORTED:
@@ -187,7 +187,7 @@ static void async_uart_cb(const struct device *dev, struct uart_event *ev, void 
         LOG_DBG("TX Done %d", ev->data.tx.len);
         ring_buf_get_finish(state->tx_buf, ev->data.tx.len);
         if (ring_buf_size_get(state->tx_buf) > 0) {
-            zmk_split_wired_async_tx(state);
+            birdsong_split_wired_async_tx(state);
         } else {
             if (state->dir_gpio) {
                 gpio_pin_set_dt(state->dir_gpio, 0);
@@ -245,7 +245,7 @@ static void async_uart_cb(const struct device *dev, struct uart_event *ev, void 
     }
 }
 
-int zmk_split_wired_async_init(struct zmk_split_wired_async_state *state) {
+int birdsong_split_wired_async_init(struct birdsong_split_wired_async_state *state) {
     __ASSERT(state != NULL, "State is null");
 
     k_work_init_delayable(&state->restart_rx_work, restart_rx_work_cb);
@@ -270,7 +270,7 @@ int zmk_split_wired_async_init(struct zmk_split_wired_async_state *state) {
 
 #endif
 
-int zmk_split_wired_get_item(struct ring_buf *rx_buf, uint8_t *env, size_t env_size) {
+int birdsong_split_wired_get_item(struct ring_buf *rx_buf, uint8_t *env, size_t env_size) {
     while (ring_buf_size_get(rx_buf) > sizeof(struct msg_prefix) + sizeof(struct msg_postfix)) {
         struct msg_prefix prefix;
 

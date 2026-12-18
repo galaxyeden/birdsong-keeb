@@ -28,9 +28,9 @@
 #endif
 
 #include <drivers/behavior.h>
-#include <birdsong/behavior.h>
-#include <birdsong/hid.h>
-#include <birdsong/matrix.h>
+#include <birdsong/input/behavior.h>
+#include <birdsong/sys/hid.h>
+#include <birdsong/input/matrix.h>
 
 #include <birdsong/events/position_state_changed.h>
 
@@ -104,7 +104,7 @@ int birdsong_behavior_invoke_binding(const struct birdsong_behavior_binding *src
         if (event.source == ZMK_POSITION_STATE_CHANGE_SOURCE_LOCAL) {
             return invoke_locally(&binding, event, pressed);
         } else {
-            return zmk_split_central_invoke_behavior(event.source, &binding, event, pressed);
+            return birdsong_split_central_invoke_behavior(event.source, &binding, event, pressed);
         }
 #else
         return invoke_locally(&binding, event, pressed);
@@ -112,7 +112,7 @@ int birdsong_behavior_invoke_binding(const struct birdsong_behavior_binding *src
     case BEHAVIOR_LOCALITY_GLOBAL:
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT) && IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL)
         for (int i = 0; i < BIRDSONG_SPLIT_CENTRAL_PERIPHERAL_COUNT; i++) {
-            zmk_split_central_invoke_behavior(i, &binding, event, pressed);
+            birdsong_split_central_invoke_behavior(i, &binding, event, pressed);
         }
 #endif
         return invoke_locally(&binding, event, pressed);

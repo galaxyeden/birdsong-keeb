@@ -11,30 +11,35 @@
     behaviors {
         reboop: reboop {
             compatible = "skji,birdsong-behavior-pwr-ctrl";
+            type = <RST_CMD>;
             #binding-cells = <0>;
             display-name = "reboop";
         };
 
         hw_reboop: hwreboop {
             compatible = "skji,birdsong-behavior-pwr-ctrl";
+            type = <HWRST_CMD>;
             #binding-cells = <0>;
             display-name = "hardware reboop";
         };
 
         booploader: boop {
             compatible = "skji,birdsong-behavior-pwr-ctrl";
+            type = <BOOP_CMD>;
             #binding-cells = <0>;
             display-name = "booploader";
         };
 
         poweroff: poweroff {
             compatible = "skji,birdsong-behavior-pwr-ctrl";
+            type = <PWROFF_CMD>;
             #binding-cells = <0>;
             display-name = "system off";
         };
 
         ship: ship {
             compatible = "skji,birdsong-behavior-pwr-ctrl";
+            type = <SHIP_CMD>;
             #binding-cells = <0>;
             display-name = "ship mode";
         };

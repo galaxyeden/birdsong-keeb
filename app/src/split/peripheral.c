@@ -10,8 +10,8 @@
 #include <birdsong/split/transport/peripheral.h>
 
 #include <drivers/behavior.h>
-#include <birdsong/behavior.h>
-#include <birdsong/physical_layouts.h>
+#include <birdsong/input/behavior.h>
+#include <birdsong/input/physical_layouts.h>
 
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/position_state_changed.h>
@@ -27,11 +27,11 @@
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-const struct zmk_split_transport_peripheral *active_transport;
+const struct birdsong_split_transport_peripheral *active_transport;
 
-int zmk_split_transport_peripheral_command_handler(
-    const struct zmk_split_transport_peripheral *transport,
-    struct zmk_split_transport_central_command cmd) {
+int birdsong_split_transport_peripheral_command_handler(
+    const struct birdsong_split_transport_peripheral *transport,
+    struct birdsong_split_transport_central_command cmd) {
     LOG_DBG("");
 
     switch (cmd.type) {
@@ -73,7 +73,7 @@ int zmk_split_transport_peripheral_command_handler(
     return 0;
 }
 
-int zmk_split_peripheral_report_event(const struct zmk_split_transport_peripheral_event *event) {
+int birdsong_split_peripheral_report_event(const struct birdsong_split_transport_peripheral_event *event) {
     if (!active_transport || !active_transport->api || !active_transport->api->report_event) {
         LOG_WRN("No active transport that supports reporting events!");
         return -ENODEV;
@@ -87,7 +87,7 @@ static int select_first_available_transport(void) {
     // One that's available, and enable it. Any transport that
     // Doesn't support `get_status` is assumed to be always
     // available and fully connected.
-    STRUCT_SECTION_FOREACH(zmk_split_transport_peripheral, t) {
+    STRUCT_SECTION_FOREACH(birdsong_split_transport_peripheral, t) {
         if (!t->api->get_status || t->api->get_status().available) {
             if (active_transport == t) {
                 LOG_DBG("First available is already selected, moving on");
@@ -114,8 +114,8 @@ static int select_first_available_transport(void) {
     return -ENODEV;
 }
 
-static int transport_status_changed_cb(const struct zmk_split_transport_peripheral *p,
-                                       struct zmk_split_transport_status status) {
+static int transport_status_changed_cb(const struct birdsong_split_transport_peripheral *p,
+                                       struct birdsong_split_transport_status status) {
     if (p == active_transport) {
         LOG_DBG("Peripheral at %p changed status: enabled %d, available %d, connections %d", p,
                 status.enabled, status.available, status.connections);
@@ -132,7 +132,7 @@ static int transport_status_changed_cb(const struct zmk_split_transport_peripher
 }
 
 static int peripheral_init(void) {
-    STRUCT_SECTION_FOREACH(zmk_split_transport_peripheral, t) {
+    STRUCT_SECTION_FOREACH(birdsong_split_transport_peripheral, t) {
         if (!t->api->set_status_callback) {
             continue;
         }
@@ -149,14 +149,14 @@ int split_peripheral_listener(const birdsong_event_t *eh) {
     LOG_DBG("");
     const struct birdsong_position_state_changed *pos_ev;
     if ((pos_ev = as_birdsong_position_state_changed(eh)) != NULL) {
-        struct zmk_split_transport_peripheral_event ev = {
+        struct birdsong_split_transport_peripheral_event ev = {
             .type = BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT,
             .data = {.key_position_event = {
                          .position = pos_ev->position,
                          .pressed = pos_ev->state,
                      }}};
 
-        zmk_split_peripheral_report_event(&ev);
+        birdsong_split_peripheral_report_event(&ev);
     }
 
 #if BIRDSONG_KEYMAP_HAS_SENSORS
@@ -166,27 +166,27 @@ int split_peripheral_listener(const birdsong_event_t *eh) {
             return -ENOTSUP;
         }
 
-        struct zmk_split_transport_peripheral_event ev = {
+        struct birdsong_split_transport_peripheral_event ev = {
             .type = BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_SENSOR_EVENT,
             .data = {.sensor_event = {
                          .channel_data = sensor_ev->channel_data[0],
                          .sensor_index = sensor_ev->sensor_index,
                      }}};
 
-        zmk_split_peripheral_report_event(&ev);
+        birdsong_split_peripheral_report_event(&ev);
     }
 #endif /* BIRDSONG_KEYMAP_HAS_SENSORS */
 
 #if IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING)
     const struct birdsong_battery_state_changed *battery_ev;
     if ((battery_ev = as_birdsong_battery_state_changed(eh)) != NULL) {
-        struct zmk_split_transport_peripheral_event ev = {
+        struct birdsong_split_transport_peripheral_event ev = {
             .type = BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT,
             .data = {.battery_event = {
                          .level = battery_ev->state_of_charge,
                      }}};
 
-        zmk_split_peripheral_report_event(&ev);
+        birdsong_split_peripheral_report_event(&ev);
     }
 #endif // IS_ENABLED(CONFIG_ZMK_BATTERY_REPORTING)
 

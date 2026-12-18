@@ -12,9 +12,9 @@
 #include <zephyr/init.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/util.h>
-#include <birdsong/matrix_transform.h>
-#include <birdsong/matrix.h>
-#include <dt-bindings/zmk/matrix_transform.h>
+#include <birdsong/input/matrix_transform.h>
+#include <birdsong/input/matrix.h>
+#include <dt-bindings/birdsong/input/matrix_transform.h>
 
 #define DT_DRV_COMPAT skji_keeb_matrix_transform
 

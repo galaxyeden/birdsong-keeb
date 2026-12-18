@@ -7,33 +7,33 @@
 #pragma once
 
 #include <birdsong/hid_indicators_types.h>
-#include <birdsong/sensors.h>
+#include <birdsong/input/sensors.h>
 #include <zephyr/sys/util.h>
 
-enum zmk_split_transport_connections_status {
+enum birdsong_split_transport_connections_status {
     BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_DISCONNECTED = 0,
     BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_SOME_CONNECTED,
     BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_ALL_CONNECTED,
 };
 
-struct zmk_split_transport_status {
+struct birdsong_split_transport_status {
     bool available;
     bool enabled;
-    enum zmk_split_transport_connections_status connections;
+    enum birdsong_split_transport_connections_status connections;
 };
 
-typedef struct zmk_split_transport_status (*zmk_split_transport_get_status_t)(void);
-typedef int (*zmk_split_transport_set_enabled_t)(bool enabled);
+typedef struct birdsong_split_transport_status (*birdsong_split_transport_get_status_t)(void);
+typedef int (*birdsong_split_transport_set_enabled_t)(bool enabled);
 
-enum zmk_split_transport_peripheral_event_type {
+enum birdsong_split_transport_peripheral_event_type {
     BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT,
     BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_SENSOR_EVENT,
     BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT,
     BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_BATTERY_EVENT,
 };
 
-struct zmk_split_transport_peripheral_event {
-    enum zmk_split_transport_peripheral_event_type type;
+struct birdsong_split_transport_peripheral_event {
+    enum birdsong_split_transport_peripheral_event_type type;
 
     union {
         struct {
@@ -61,15 +61,15 @@ struct zmk_split_transport_peripheral_event {
     } data;
 } __packed;
 
-enum zmk_split_transport_central_command_type {
+enum birdsong_split_transport_central_command_type {
     BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_POLL_EVENTS,
     BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_INVOKE_BEHAVIOR,
     BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_PHYSICAL_LAYOUT,
     BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_SET_HID_INDICATORS,
 } __packed;
 
-struct zmk_split_transport_central_command {
-    enum zmk_split_transport_central_command_type type;
+struct birdsong_split_transport_central_command {
+    enum birdsong_split_transport_central_command_type type;
 
     union {
         struct {

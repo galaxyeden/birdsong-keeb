@@ -14,7 +14,7 @@
 #include <zephyr/kernel.h>
 #include <dt-bindings/birdsong/hid_usage.h>
 #include <dt-bindings/birdsong/hid_usage_pages.h>
-#include <dt-bindings/zmk/modifiers.h>
+#include <dt-bindings/birdsong/modifiers.h>
 
 typedef uint32_t birds_key_t;
 typedef uint8_t birds_mod_t;

@@ -8,15 +8,15 @@
 
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
-#include <birdsong/keys.h>
+#include <birdsong/input/keys.h>
 #include <zephyr/logging/log.h>
-#include <birdsong/behavior.h>
-#include <birdsong/matrix.h>
-#include <birdsong/endpoints.h>
+#include <birdsong/input/behavior.h>
+#include <birdsong/input/matrix.h>
+#include <birdsong/sys/endpoints.h>
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/position_state_changed.h>
 #include <birdsong/events/keycode_state_changed.h>
-#include <birdsong/behavior.h>
+#include <birdsong/input/behavior.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
@@ -107,7 +107,7 @@ enum captured_event_tag {
 
 union captured_event_data {
     struct birdsong_position_state_changed_event position;
-    struct zmk_keycode_state_changed_event keycode;
+    struct birdsong_keycode_state_changed_event keycode;
 };
 
 struct captured_event {
@@ -786,7 +786,7 @@ static int position_state_changed_listener(const birdsong_event_t *eh) {
 
 static int keycode_state_changed_listener(const birdsong_event_t *eh) {
     // we want to catch layer-up events too... how?
-    struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
+    struct birdsong_keycode_state_changed *ev = as_birdsong_keycode_state_changed(eh);
 
     if (ev->state && !is_mod(ev->usage_page, ev->keycode)) {
         store_last_tapped(ev->timestamp);
@@ -813,7 +813,7 @@ static int keycode_state_changed_listener(const birdsong_event_t *eh) {
     LOG_DBG("%d capturing 0x%02X %s event", undecided_hold_tap->position, ev->keycode,
             ev->state ? "down" : "up");
     struct captured_event capture = {
-        .tag = ET_CODE_CHANGED, .data = {.keycode = copy_raised_zmk_keycode_state_changed(ev)}};
+        .tag = ET_CODE_CHANGED, .data = {.keycode = copy_raised_birdsong_keycode_state_changed(ev)}};
     capture_event(&capture);
     return BIRDSONG_EV_EVENT_CAPTURED;
 }
@@ -821,7 +821,7 @@ static int keycode_state_changed_listener(const birdsong_event_t *eh) {
 int behavior_hold_tap_listener(const birdsong_event_t *eh) {
     if (as_birdsong_position_state_changed(eh) != NULL) {
         return position_state_changed_listener(eh);
-    } else if (as_zmk_keycode_state_changed(eh) != NULL) {
+    } else if (as_birdsong_keycode_state_changed(eh) != NULL) {
         return keycode_state_changed_listener(eh);
     }
     return BIRDSONG_EV_EVENT_BUBBLE;
@@ -830,7 +830,7 @@ int behavior_hold_tap_listener(const birdsong_event_t *eh) {
 BIRDSONG_LISTENER(behavior_hold_tap, behavior_hold_tap_listener);
 BIRDSONG_SUBSCRIPTION(behavior_hold_tap, birdsong_position_state_changed);
 // this should be modifiers_state_changed, but unfrotunately that's not implemented yet.
-BIRDSONG_SUBSCRIPTION(behavior_hold_tap, zmk_keycode_state_changed);
+BIRDSONG_SUBSCRIPTION(behavior_hold_tap, birdsong_keycode_state_changed);
 
 void behavior_hold_tap_timer_work_handler(struct k_work *item) {
     struct k_work_delayable *d_work = k_work_delayable_from_work(item);

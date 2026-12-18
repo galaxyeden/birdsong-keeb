@@ -21,7 +21,7 @@
 #endif // #if IS_ENABLED(CONFIG_SOC_NRF5340_CPUAPP)
 
 #include <birdsong/rgb_underglow.h>
-#include <birdsong/activity.h>
+#include <birdsong/pwrmgmt/activity.h>
 #include <birdsong/usb/usb.h>
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/activity_state_changed.h>

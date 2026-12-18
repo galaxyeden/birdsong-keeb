@@ -5,7 +5,7 @@
 #include <zephyr/kernel.h>
 
 #include <birdsong/behavior_queue.h>
-#include <birdsong/virtual_key_position.h>
+#include <birdsong/input/virtual_key_position.h>
 #include <birdsong/events/position_state_changed.h>
 
 #include "behavior_sensor_rotate_common.h"

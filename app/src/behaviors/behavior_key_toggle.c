@@ -10,10 +10,10 @@
 #include <drivers/behavior.h>
 #include <zephyr/logging/log.h>
 
-#include <birdsong/hid.h>
+#include <birdsong/sys/hid.h>
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/keycode_state_changed.h>
-#include <birdsong/behavior.h>
+#include <birdsong/input/behavior.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
@@ -34,13 +34,13 @@ static int on_keymap_binding_pressed(struct birdsong_behavior_binding *binding,
         birdsong_behavior_get_binding(binding->behavior_dev)->config;
     switch (cfg->toggle_mode) {
     case ON:
-        return raise_zmk_keycode_state_changed_from_encoded(binding->param1, true, event.timestamp);
+        return raise_birdsong_keycode_state_changed_from_encoded(binding->param1, true, event.timestamp);
     case OFF:
-        return raise_zmk_keycode_state_changed_from_encoded(binding->param1, false,
+        return raise_birdsong_keycode_state_changed_from_encoded(binding->param1, false,
                                                             event.timestamp);
     case FLIP:
         bool pressed = birdsong_hid_is_pressed(binding->param1);
-        return raise_zmk_keycode_state_changed_from_encoded(binding->param1, !pressed,
+        return raise_birdsong_keycode_state_changed_from_encoded(binding->param1, !pressed,
                                                             event.timestamp);
     default:
         return -ENOTSUP;

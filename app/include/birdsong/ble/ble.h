@@ -14,10 +14,10 @@
 #include <birdsong/input/keys.h>
 #include <birdsong/ble/profile.h>
 
-#define BLE_ADVERT_INTERVAL_MIN_ACTIVE
-#define BLE_ADVERT_INTERVAL_MAX_ACTIVE
-#define BLE_ADVERT_INTERVAL_MIN_CONN_OR_INACT
-#define BLE_ADVERT_INTERVAL_MAX_CONN_OR_INACT
+#define BLE_ADVERT_INTERVAL_MIN_ACTIVE_SEEKING 32 // 20ms
+#define BLE_ADVERT_INTERVAL_MAX_ACTIVE_SEEKING 32
+#define BLE_ADVERT_INTERVAL_MIN_CONN_OR_INACT 1216 // 760ms
+#define BLE_ADVERT_INTERVAL_MAX_CONN_OR_INACT 1216
 
 #define BIRDSONG_BLE_IS_CENTRAL                                                                         \
     (IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE) && IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL))
@@ -28,6 +28,13 @@
 #else
 #define BIRDSONG_BLE_PROFILE_COUNT CONFIG_BT_MAX_PAIRED
 #endif
+
+enum birdsong_ble_mode {
+    BLE_MODE_ACTIVE,
+    BLE_MODE_IDLE,
+    BLE_MODE_SLEEP,
+    BLE_MODE_COUNT,
+};
 
 void birdsong_ble_clear_bonds(void);
 int birdsong_ble_prof_next(void);
@@ -57,3 +64,5 @@ int birdsong_ble_set_device_name(char *name);
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL)
 int birdsong_ble_put_peripheral_addr(const bt_addr_le_t *addr);
 #endif /* IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL) */
+
+int birdsong_update_ble_mode(enum birdsong_ble_mode)

@@ -125,7 +125,7 @@ int birdsong_input_split_peripheral_disconnected(uint8_t reg) {
                 return;                                                                            \
             }                                                                                      \
         }                                                                                          \
-        struct zmk_split_transport_peripheral_event ev = {                                         \
+        struct birdsong_split_transport_peripheral_event ev = {                                         \
             .type = BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT,                         \
             .data = {.input_event = {                                                              \
                          .reg = DT_INST_REG_ADDR(n),                                               \
@@ -134,7 +134,7 @@ int birdsong_input_split_peripheral_disconnected(uint8_t reg) {
                          .value = evt->value,                                                      \
                          .sync = evt->sync,                                                        \
                      }}};                                                                          \
-        zmk_split_peripheral_report_event(&ev);                                                    \
+        birdsong_split_peripheral_report_event(&ev);                                                    \
     }                                                                                              \
     INPUT_CALLBACK_DEFINE(DEVICE_DT_GET(DT_INST_PHANDLE(n, device)), split_input_handler_##n, NULL);
 

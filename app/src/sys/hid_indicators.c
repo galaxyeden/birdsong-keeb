@@ -8,7 +8,7 @@
 #include <zephyr/logging/log.h>
 
 #include <birdsong/ble/ble.h>
-#include <birdsong/endpoints.h>
+#include <birdsong/sys/endpoints.h>
 #include <birdsong/hid_indicators.h>
 #include <birdsong/events/hid_indicators_changed.h>
 #include <birdsong/events/endpoint_changed.h>
@@ -33,7 +33,7 @@ static void raise_led_changed_event(struct k_work *_work) {
     raise_birdsong_hid_indicators_changed((struct birdsong_hid_indicators_changed){.indicators = indicators});
 
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS) && IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
-    zmk_split_central_update_hid_indicator(indicators);
+    birdsong_split_central_update_hid_indicator(indicators);
 #endif
 }
 

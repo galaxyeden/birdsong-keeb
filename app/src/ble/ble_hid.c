@@ -21,9 +21,9 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <zephyr/bluetooth/gatt.h>
 
 #include <birdsong/ble/ble.h>
-#include <birdsong/endpoints_types.h>
+#include <birdsong/sys/endpoints_types.h>
 #include <birdsong/ble/ble_hid.h>
-#include <birdsong/hid.h>
+#include <birdsong/sys/hid.h>
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 #include <birdsong/pointing/resolution_multipliers.h>
 #endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)

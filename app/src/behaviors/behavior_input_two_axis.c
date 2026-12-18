@@ -12,8 +12,8 @@
 #include <zephyr/logging/log.h>
 #include <zephyr/sys/util.h> // CLAMP
 
-#include <birdsong/behavior.h>
-#include <dt-bindings/zmk/pointing.h>
+#include <birdsong/input/behavior.h>
+#include <dt-bindings/birdsong/pointing.h>
 
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 #include <birdsong/pointing/resolution_multipliers.h>

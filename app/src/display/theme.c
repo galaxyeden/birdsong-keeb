@@ -62,7 +62,7 @@
 #define CONFIG_ZMK_LV_FONT_DEFAULT_SMALL &lv_font_unscii_16
 #endif
 
-void zmk_display_theme_init(lv_obj_t *obj) {
+void birdsong_display_theme_init(lv_obj_t *obj) {
     lv_theme_t *theme = lv_theme_get_from_obj(obj);
 
     if (theme == NULL) {

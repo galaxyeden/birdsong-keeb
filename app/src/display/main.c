@@ -24,10 +24,10 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 static const struct device *display = DEVICE_DT_GET(DT_CHOSEN(zephyr_display));
 
-#if DT_HAS_CHOSEN(zmk_display_led)
+#if DT_HAS_CHOSEN(birdsong_display_led)
 
-static const struct device *display_led = DEVICE_DT_GET(DT_PARENT(DT_CHOSEN(zmk_display_led)));
-static const uint8_t display_led_idx = DT_NODE_CHILD_IDX(DT_CHOSEN(zmk_display_led));
+static const struct device *display_led = DEVICE_DT_GET(DT_PARENT(DT_CHOSEN(birdsong_display_led)));
+static const uint8_t display_led_idx = DT_NODE_CHILD_IDX(DT_CHOSEN(birdsong_display_led));
 
 #endif
 
@@ -35,7 +35,7 @@ static bool initialized = false;
 
 static lv_obj_t *screen;
 
-__attribute__((weak)) lv_obj_t *zmk_display_status_screen() { return NULL; }
+__attribute__((weak)) lv_obj_t *birdsong_display_status_screen() { return NULL; }
 
 void display_tick_cb(struct k_work *work) { lv_task_handler(); }
 
@@ -49,7 +49,7 @@ static struct k_work_q display_work_q;
 
 #endif
 
-struct k_work_q *zmk_display_work_q() {
+struct k_work_q *birdsong_display_work_q() {
 #if IS_ENABLED(CONFIG_ZMK_DISPLAY_WORK_QUEUE_DEDICATED)
     return &display_work_q;
 #else
@@ -57,12 +57,12 @@ struct k_work_q *zmk_display_work_q() {
 #endif
 }
 
-void display_timer_cb() { k_work_submit_to_queue(zmk_display_work_q(), &display_tick_work); }
+void display_timer_cb() { k_work_submit_to_queue(birdsong_display_work_q(), &display_tick_work); }
 
 K_TIMER_DEFINE(display_timer, display_timer_cb, NULL);
 
 void unblank_display_cb(struct k_work *work) {
-#if DT_HAS_CHOSEN(zmk_display_led)
+#if DT_HAS_CHOSEN(birdsong_display_led)
     led_on(display_led, display_led_idx);
 #endif
     display_blanking_off(display);
@@ -79,7 +79,7 @@ void blank_display_cb(struct k_work *work) {
     k_timer_stop(&display_timer);
 #endif // !IS_ENABLED(CONFIG_ARCH_POSIX)
     display_blanking_on(display);
-#if DT_HAS_CHOSEN(zmk_display_led)
+#if DT_HAS_CHOSEN(birdsong_display_led)
     led_off(display_led, display_led_idx);
 #endif
 }
@@ -91,7 +91,7 @@ static void start_display_updates() {
         return;
     }
 
-    k_work_submit_to_queue(zmk_display_work_q(), &unblank_display_work);
+    k_work_submit_to_queue(birdsong_display_work_q(), &unblank_display_work);
 }
 
 static void stop_display_updates() {
@@ -99,12 +99,12 @@ static void stop_display_updates() {
         return;
     }
 
-    k_work_submit_to_queue(zmk_display_work_q(), &blank_display_work);
+    k_work_submit_to_queue(birdsong_display_work_q(), &blank_display_work);
 }
 
 #endif
 
-int zmk_display_is_initialized() { return initialized; }
+int birdsong_display_is_initialized() { return initialized; }
 
 static void initialize_theme() {
 #if IS_ENABLED(CONFIG_LV_USE_THEME_MONO)
@@ -129,7 +129,7 @@ void initialize_display(struct k_work *work) {
 
     initialize_theme();
 
-    screen = zmk_display_status_screen();
+    screen = birdsong_display_status_screen();
 
     if (screen == NULL) {
         LOG_ERR("No status screen provided");
@@ -143,7 +143,7 @@ void initialize_display(struct k_work *work) {
 
 K_WORK_DEFINE(init_work, initialize_display);
 
-int zmk_display_init() {
+int birdsong_display_init() {
 #if IS_ENABLED(CONFIG_ZMK_DISPLAY_WORK_QUEUE_DEDICATED)
     struct k_work_queue_config config = {
 #if IS_ENABLED(CONFIG_THREAD_NAME)
@@ -158,7 +158,7 @@ int zmk_display_init() {
 #if IS_ENABLED(CONFIG_ARCH_POSIX)
     initialize_display(NULL);
 #else
-    k_work_submit_to_queue(zmk_display_work_q(), &init_work);
+    k_work_submit_to_queue(birdsong_display_work_q(), &init_work);
 #endif
 
     LOG_DBG("");

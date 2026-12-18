@@ -10,13 +10,13 @@
 #include <zephyr/device.h>
 #include <drivers/input_processor.h>
 
-#include <dt-bindings/zmk/input_transform.h>
+#include <dt-bindings/birdsong/input_transform.h>
 
 #include <zephyr/logging/log.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-#include <birdsong/keymap.h>
+#include <birdsong/input/keymap.h>
 
 struct ipt_config {
     size_t x_codes_size;

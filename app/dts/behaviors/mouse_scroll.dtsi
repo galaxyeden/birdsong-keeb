@@ -20,7 +20,7 @@
     };
 
     msc_input_listener: msc_input_listener {
-        compatible = "zmk,input-listener";
+        compatible = "skji,birdsong-input-listener";
         device = <&msc>;
     };
 };

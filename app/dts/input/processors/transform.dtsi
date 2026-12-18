@@ -8,7 +8,7 @@
 
 / {
     /omit-if-no-ref/ zip_xy_transform: zip_xy_transform {
-        compatible = "zmk,input-processor-transform";
+        compatible = "skji,birdsong-input-processor-transform";
         #input-processor-cells = <1>;
         type = <INPUT_EV_REL>;
         y-codes = <INPUT_REL_Y>;
@@ -16,7 +16,7 @@
     };
 
     /omit-if-no-ref/ zip_scroll_transform: zip_scroll_transform {
-        compatible = "zmk,input-processor-transform";
+        compatible = "skji,birdsong-input-processor-transform";
         #input-processor-cells = <1>;
         type = <INPUT_EV_REL>;
         y-codes = <INPUT_REL_WHEEL>;

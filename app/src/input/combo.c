@@ -14,14 +14,14 @@
 
 #include <drivers/behavior.h>
 
-#include <birdsong/behavior.h>
+#include <birdsong/input/behavior.h>
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/position_state_changed.h>
 #include <birdsong/events/keycode_state_changed.h>
-#include <birdsong/hid.h>
-#include <birdsong/matrix.h>
-#include <birdsong/keymap.h>
-#include <birdsong/virtual_key_position.h>
+#include <birdsong/sys/hid.h>
+#include <birdsong/input/matrix.h>
+#include <birdsong/input/keymap.h>
+#include <birdsong/input/virtual_key_position.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
@@ -500,7 +500,7 @@ static int position_state_changed_listener(const birdsong_event_t *ev) {
 }
 
 static int keycode_state_changed_listener(const birdsong_event_t *eh) {
-    struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
+    struct birdsong_keycode_state_changed *ev = as_birdsong_keycode_state_changed(eh);
     if (ev->state && !is_mod(ev->usage_page, ev->keycode)) {
         store_last_tapped(ev->timestamp);
     }
@@ -510,7 +510,7 @@ static int keycode_state_changed_listener(const birdsong_event_t *eh) {
 int behavior_combo_listener(const birdsong_event_t *eh) {
     if (as_birdsong_position_state_changed(eh) != NULL) {
         return position_state_changed_listener(eh);
-    } else if (as_zmk_keycode_state_changed(eh) != NULL) {
+    } else if (as_birdsong_keycode_state_changed(eh) != NULL) {
         return keycode_state_changed_listener(eh);
     }
     return BIRDSONG_EV_EVENT_BUBBLE;
@@ -518,7 +518,7 @@ int behavior_combo_listener(const birdsong_event_t *eh) {
 
 BIRDSONG_LISTENER(combo, behavior_combo_listener);
 BIRDSONG_SUBSCRIPTION(combo, birdsong_position_state_changed);
-BIRDSONG_SUBSCRIPTION(combo, zmk_keycode_state_changed);
+BIRDSONG_SUBSCRIPTION(combo, birdsong_keycode_state_changed);
 
 static int combo_init(void) {
     for (size_t i = 0; i < CONFIG_BIRDSONG_COMBO_MAX_PRESSED; i++) {

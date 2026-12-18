@@ -18,7 +18,9 @@
 #include <birdsong/pwrmgmt/states.h>
 #include <dt-bindings/birdsong/pwr_ctrl.h>
 
-LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);;
+#include <zephyr/logging/log.h>
+
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #if DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)
 
@@ -42,7 +44,7 @@ static const struct behavior_parameter_value_metadata no_arg_values[] = {
     {
      .display_name = "system off",
      .type         = BEHAVIOR_PARAMETER_VALUE_TYPE_VALUE,
-     .value        = PWR_CMD,
+     .value        = PWROFF_CMD,
      },
     {
      .display_name = "ship mode",
@@ -64,43 +66,56 @@ static const struct behavior_parameter_metadata metadata = {
 };
 #endif /*IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)*/
 
-static int on_keymap_binding_pressed(struct birdsong_behavior_binding*      binding,
-                                     struct birdsong_behavior_binding_event event) {
+static int on_keymap_binding_pressed(
+    struct birdsong_behavior_binding*      binding,
+    struct birdsong_behavior_binding_event event) {
+  const struct device* dev =
+      birdsong_behavior_get_binding(binding->behavior_dev);
+  const struct behavior_pwr_ctrl_config* cfg = dev->config;
 #if IS_ENABLED(CONFIG_BIRDSONG_PWRMGMT)
-  switch (binding->param1) {
+  switch (cfg->type) {
     case RST_CMD:
-      return set_birdsong_pwrmgmt_state(REBOOP);
+      return set_birdsong_pwrmgmt_state(PWR_STATE_REBOOP);
     case HWRST_CMD:
-      return set_birdsong_pwrmgmt_state(HW_REBOOP);
+      return set_birdsong_pwrmgmt_state(PWR_STATE_HW_REBOOP);
     case BOOP_CMD:
       return set_birdsong_pwrmgmt_state(PWR_STATE_BOOPLOADER);
-    case PWR_CMD:
+    case PWROFF_CMD:
       return set_birdsong_pwrmgmt_state(PWR_STATE_OFF);
     case SHIP_CMD:
       return set_birdsong_pwrmgmt_state(PWR_STATE_SHIP);
     default:
       return -ENOTSUP;
   }
-#endif // IS_ENABLED(CONFIG_BIRDSONG_PWRMGMT)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_PWRMGMT)
   return -ENOTSUP;
 }
 
-static int on_keymap_binding_released(struct birdsong_behavior_binding*      binding,
-                                      struct birdsong_behavior_binding_event event) {
+static int on_keymap_binding_released(
+    struct birdsong_behavior_binding*      binding,
+    struct birdsong_behavior_binding_event event) {
   return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
-static const struct behavior_driver_api behavior_birdsong_pwr_ctrl_driver_api = {
-    .binding_pressed  = on_keymap_binding_pressed,
-    .binding_released = on_keymap_binding_released,
-    .locality         = BEHAVIOR_LOCALITY_GLOBAL,
+static const struct behavior_driver_api behavior_birdsong_pwr_ctrl_driver_api =
+    {
+        .binding_pressed  = on_keymap_binding_pressed,
+        .binding_released = on_keymap_binding_released,
+        .locality         = BEHAVIOR_LOCALITY_GLOBAL,
 #if IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
-    .parameter_metadata = &metadata,
+        .parameter_metadata = &metadata,
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_BEHAVIOR_METADATA)
 };
 
-BEHAVIOR_DT_INST_DEFINE(0, NULL, NULL, NULL, NULL, POST_KERNEL,
-                        CONFIG_KERNEL_INIT_PRIORITY_DEFAULT,
-                        &behavior_birdsong_pwr_ctrl_driver_api);
+#define PWRCTRL_INST(n)                                                       \
+  static const struct behavior_pwr_ctrl_config behavior_pwr_ctrl_config_##n = \
+      {                                                                       \
+          .type = DT_INST_PROP(n, type),                                      \
+  };                                                                          \
+  BEHAVIOR_DT_INST_DEFINE(n, NULL, NULL, NULL, &behavior_pwr_ctrl_config_##n, \
+                          POST_KERNEL, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT,   \
+                          &behavior_birdsong_pwr_ctrl_driver_api);
+
+DT_INST_FOREACH_STATUS_OKAY(PWRCTRL_INST)
 
 #endif  // DT_HAS_COMPAT_STATUS_OKAY(DT_DRV_COMPAT)

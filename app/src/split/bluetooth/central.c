@@ -21,8 +21,8 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #include <birdsong/stdlib.h>
 #include <birdsong/ble/ble.h
-#include <birdsong/behavior.h>
-#include <birdsong/sensors.h>
+#include <birdsong/input/behavior.h>
+#include <birdsong/input/sensors.h>
 #include <birdsong/split/transport/central.h>
 #include <birdsong/split/bluetooth/uuid.h>
 #include <birdsong/split/bluetooth/service.h>
@@ -32,7 +32,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/events/battery_state_changed.h>
 #include <birdsong/pointing/input_split.h>
 #include <birdsong/hid_indicators_types.h>
-#include <birdsong/physical_layouts.h>
+#include <birdsong/input/physical_layouts.h>
 
 static int start_scanning(void);
 
@@ -129,7 +129,7 @@ void release_peripheral_input_subs(struct bt_conn *conn) {
 
 #endif // IS_ENABLED(CONFIG_BIRDSONG_INPUT_SPLIT)
 
-static zmk_split_transport_central_status_changed_cb_t transport_status_cb;
+static birdsong_split_transport_central_status_changed_cb_t transport_status_cb;
 static bool is_enabled;
 
 static struct peripheral_slot peripherals[BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT];
@@ -140,7 +140,7 @@ static const struct bt_uuid_128 split_service_uuid = BT_UUID_INIT_128(BIRDSONG_S
 
 struct peripheral_event_wrapper {
     uint8_t source;
-    struct zmk_split_transport_peripheral_event event;
+    struct birdsong_split_transport_peripheral_event event;
 };
 
 K_MSGQ_DEFINE(peripheral_event_msgq, sizeof(struct peripheral_event_wrapper),
@@ -314,13 +314,13 @@ static uint8_t peripheral_input_event_notify_cb(struct bt_conn *conn,
 
     LOG_DBG("[INPUT EVENT] data %p length %u", data, length);
 
-    if (length != sizeof(struct zmk_split_input_event_payload)) {
+    if (length != sizeof(struct birdsong_split_input_event_payload)) {
         LOG_WRN("Ignoring input event notify with incorrect data length (%d)", length);
         return BT_GATT_ITER_STOP;
     }
 
-    struct zmk_split_input_event_payload payload;
-    memcpy(&payload, data, MIN(length, sizeof(struct zmk_split_input_event_payload)));
+    struct birdsong_split_input_event_payload payload;
+    memcpy(&payload, data, MIN(length, sizeof(struct birdsong_split_input_event_payload)));
 
     for (size_t i = 0; i < ARRAY_SIZE(peripheral_input_slots); i++) {
         if (&peripheral_input_slots[i].sub == params) {
@@ -1016,10 +1016,10 @@ struct k_work_q split_central_split_run_q;
 
 struct central_cmd_wrapper {
     uint8_t source;
-    struct zmk_split_transport_central_command cmd;
+    struct birdsong_split_transport_central_command cmd;
 };
 
-K_MSGQ_DEFINE(zmk_split_central_split_run_msgq, sizeof(struct central_cmd_wrapper),
+K_MSGQ_DEFINE(birdsong_split_central_split_run_msgq, sizeof(struct central_cmd_wrapper),
               CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_SPLIT_RUN_QUEUE_SIZE, 4);
 
 void split_central_split_run_callback(struct k_work *work) {
@@ -1027,7 +1027,7 @@ void split_central_split_run_callback(struct k_work *work) {
 
     LOG_DBG("");
 
-    while (k_msgq_get(&zmk_split_central_split_run_msgq, &payload_wrapper, K_NO_WAIT) == 0) {
+    while (k_msgq_get(&birdsong_split_central_split_run_msgq, &payload_wrapper, K_NO_WAIT) == 0) {
         if (peripherals[payload_wrapper.source].state != PERIPHERAL_SLOT_STATE_CONNECTED) {
             LOG_ERR("Source not connected");
             continue;
@@ -1040,7 +1040,7 @@ void split_central_split_run_callback(struct k_work *work) {
                 continue;
             }
 
-            struct zmk_split_run_behavior_payload payload = {
+            struct birdsong_split_run_behavior_payload payload = {
                 .data = {
                     .param1 = payload_wrapper.cmd.data.invoke_behavior.param1,
                     .param2 = payload_wrapper.cmd.data.invoke_behavior.param2,
@@ -1059,7 +1059,7 @@ void split_central_split_run_callback(struct k_work *work) {
             int err = bt_gatt_write_without_response(
                 peripherals[payload_wrapper.source].conn,
                 peripherals[payload_wrapper.source].run_behavior_handle, &payload,
-                sizeof(struct zmk_split_run_behavior_payload), true);
+                sizeof(struct birdsong_split_run_behavior_payload), true);
 
             if (err) {
                 LOG_ERR("Failed to write the behavior characteristic (err %d)", err);
@@ -1105,13 +1105,13 @@ K_WORK_DEFINE(split_central_split_run_work, split_central_split_run_callback);
 static int split_bt_invoke_behavior_payload(struct central_cmd_wrapper payload_wrapper) {
     LOG_DBG("");
 
-    int err = k_msgq_put(&zmk_split_central_split_run_msgq, &payload_wrapper, K_MSEC(100));
+    int err = k_msgq_put(&birdsong_split_central_split_run_msgq, &payload_wrapper, K_MSEC(100));
     if (err) {
         switch (err) {
         case -EAGAIN: {
             LOG_WRN("Run command message queue full, popping first message and queueing again");
             struct central_cmd_wrapper discarded_report;
-            k_msgq_get(&zmk_split_central_split_run_msgq, &discarded_report, K_NO_WAIT);
+            k_msgq_get(&birdsong_split_central_split_run_msgq, &discarded_report, K_NO_WAIT);
             return split_bt_invoke_behavior_payload(payload_wrapper);
         }
         default:
@@ -1141,7 +1141,7 @@ static struct settings_handler ble_central_settings_handler = {
 
 #endif // IS_ENABLED(CONFIG_SETTINGS)
 
-static int zmk_split_bt_central_init(void) {
+static int birdsong_split_bt_central_init(void) {
     k_work_queue_start(&split_central_split_run_q, split_central_split_run_q_stack,
                        K_THREAD_STACK_SIZEOF(split_central_split_run_q_stack),
                        CONFIG_BIRDSONG_BLE_THREAD_PRIORITY, NULL);
@@ -1155,20 +1155,20 @@ static int zmk_split_bt_central_init(void) {
 #endif // IS_ENABLED(CONFIG_SETTINGS)
 }
 
-SYS_INIT(zmk_split_bt_central_init, APPLICATION, CONFIG_BIRDSONG_BLE_INIT_PRIORITY);
+SYS_INIT(birdsong_split_bt_central_init, APPLICATION, CONFIG_BIRDSONG_BLE_INIT_PRIORITY);
 
-static int zmk_split_bt_central_listener_cb(const birdsong_event_t *eh) {
+static int birdsong_split_bt_central_listener_cb(const birdsong_event_t *eh) {
     if (as_birdsong_physical_layout_selection_changed(eh)) {
         k_work_submit(&update_peripherals_selected_layouts_work);
     }
     return BIRDSONG_EV_EVENT_BUBBLE;
 }
 
-BIRDSONG_LISTENER(zmk_split_bt_central, zmk_split_bt_central_listener_cb);
-BIRDSONG_SUBSCRIPTION(zmk_split_bt_central, birdsong_physical_layout_selection_changed);
+BIRDSONG_LISTENER(birdsong_split_bt_central, birdsong_split_bt_central_listener_cb);
+BIRDSONG_SUBSCRIPTION(birdsong_split_bt_central, birdsong_physical_layout_selection_changed);
 
 static int split_central_bt_send_command(uint8_t source,
-                                         struct zmk_split_transport_central_command cmd) {
+                                         struct birdsong_split_transport_central_command cmd) {
     if (source >= ARRAY_SIZE(peripherals)) {
         return -EINVAL;
     }
@@ -1228,17 +1228,17 @@ static int split_central_bt_set_enabled(bool enabled) {
 }
 
 static int
-split_central_bt_set_status_callback(zmk_split_transport_central_status_changed_cb_t cb) {
+split_central_bt_set_status_callback(birdsong_split_transport_central_status_changed_cb_t cb) {
     transport_status_cb = cb;
     return 0;
 }
 
-static struct zmk_split_transport_status split_central_bt_get_status() {
+static struct birdsong_split_transport_status split_central_bt_get_status() {
     uint8_t _source_ids[BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT];
 
     int count = split_central_bt_get_available_source_ids(_source_ids);
 
-    enum zmk_split_transport_connections_status conn_status;
+    enum birdsong_split_transport_connections_status conn_status;
 
     if (count == 0) {
         conn_status = BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_DISCONNECTED;
@@ -1248,14 +1248,14 @@ static struct zmk_split_transport_status split_central_bt_get_status() {
         conn_status = BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_SOME_CONNECTED;
     }
 
-    return (struct zmk_split_transport_status){
+    return (struct birdsong_split_transport_status){
         .available = !IS_ENABLED(CONFIG_BIRDSONG_BLE_CLEAR_BONDS_ON_START) && settings_loaded,
         .enabled = is_enabled,
         .connections = conn_status,
     };
 }
 
-static const struct zmk_split_transport_central_api central_api = {
+static const struct birdsong_split_transport_central_api central_api = {
     .send_command = split_central_bt_send_command,
     .get_available_source_ids = split_central_bt_get_available_source_ids,
     .set_enabled = split_central_bt_set_enabled,
@@ -1285,6 +1285,6 @@ void peripheral_event_work_callback(struct k_work *work) {
     struct peripheral_event_wrapper ev;
     while (k_msgq_get(&peripheral_event_msgq, &ev, K_NO_WAIT) == 0) {
         LOG_DBG("Trigger key position state change of type %d", ev.event.type);
-        zmk_split_transport_central_peripheral_event_handler(&bt_central, ev.source, ev.event);
+        birdsong_split_transport_central_peripheral_event_handler(&bt_central, ev.source, ev.event);
     }
 }

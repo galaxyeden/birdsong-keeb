@@ -1,6 +1,6 @@
 /*
  * birdsong project keyboard firmware
- * Copyright (c) 2026 eden ariel and the birdsong team
+ * Copyright (c) 2026 the birdsong team
  *
  * Based on ZMK, which was released under the MIT license
  * and can be found at https://github.com/zmkfirmware/zmk
@@ -11,8 +11,8 @@
 
 #pragma once
 
-#include <birdsong/keys.h>
-#include <birdsong/hid.h>
+#include <birdsong/input/keys.h>
+#include <birdsong/sys/hid.h>
 
 int birdsong_ble_hid_send_keyboard_report(struct birdsong_hid_keyboard_report_body *body);
 int birdsong_ble_hid_send_consumer_report(struct birdsong_hid_consumer_report_body *body);

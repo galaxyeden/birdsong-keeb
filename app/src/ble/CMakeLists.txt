@@ -4,5 +4,4 @@
 target_sources(app PRIVATE ble.c)
 target_sources(app PRIVATE ble_hid.c)
 
-target_sources_ifdef(CONFIG_BT_STM32WBA app PRIVATE stm32wba_quirks.c)
 target_sources_ifdef(CONFIG_BIRDSONG_BLE_NRF53_NET_WATCHDOG app PRIVATE ble_nrf53_watchdog.c)

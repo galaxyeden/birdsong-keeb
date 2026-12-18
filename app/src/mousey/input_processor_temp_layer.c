@@ -10,8 +10,8 @@
 #include <zephyr/device.h>
 #include <drivers/input_processor.h>
 #include <zephyr/logging/log.h>
-#include <birdsong/keymap.h>
-#include <birdsong/behavior.h>
+#include <birdsong/input/keymap.h>
+#include <birdsong/input/behavior.h>
 #include <birdsong/events/position_state_changed.h>
 #include <birdsong/events/keycode_state_changed.h>
 #include <birdsong/events/layer_state_changed.h>
@@ -175,7 +175,7 @@ static int handle_position_state_changed(const struct device *dev, const birdson
 }
 
 static int handle_keycode_state_changed(const struct device *dev, const birdsong_event_t *eh) {
-    const struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
+    const struct birdsong_keycode_state_changed *ev = as_birdsong_keycode_state_changed(eh);
     if (!ev->state) {
         return BIRDSONG_EV_EVENT_BUBBLE;
     }
@@ -205,7 +205,7 @@ static int handle_state_changed_dispatcher(const struct device *dev, const birds
     } else if (as_birdsong_position_state_changed(eh) != NULL) {
         LOG_DBG("Dispatching handle_position_state_changed");
         return handle_position_state_changed(dev, eh);
-    } else if (as_zmk_keycode_state_changed(eh) != NULL) {
+    } else if (as_birdsong_keycode_state_changed(eh) != NULL) {
         LOG_DBG("Dispatching handle_keycode_state_changed");
         return handle_keycode_state_changed(dev, eh);
     }
@@ -298,7 +298,7 @@ BIRDSONG_SUBSCRIPTION(processor_temp_layer, birdsong_position_state_changed);
 #endif
 
 #if DT_INST_FOREACH_STATUS_OKAY_VARGS(NEEDS_KEYCODE_HANDLERS, ||)
-BIRDSONG_SUBSCRIPTION(processor_temp_layer, zmk_keycode_state_changed);
+BIRDSONG_SUBSCRIPTION(processor_temp_layer, birdsong_keycode_state_changed);
 #endif
 
 /* Device Instantiation */

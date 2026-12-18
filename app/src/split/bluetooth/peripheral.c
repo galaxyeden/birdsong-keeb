@@ -147,18 +147,18 @@ static struct bt_conn_cb conn_callbacks = {
 
 static void auth_pairing_complete(struct bt_conn *conn, bool bonded) { is_bonded = bonded; }
 
-static struct bt_conn_auth_info_cb zmk_peripheral_ble_auth_info_cb = {
+static struct bt_conn_auth_info_cb birdsong_peripheral_ble_auth_info_cb = {
     .pairing_complete = auth_pairing_complete,
 };
 
-bool zmk_split_bt_peripheral_is_connected(void) { return is_connected; }
+bool birdsong_split_bt_peripheral_is_connected(void) { return is_connected; }
 
-bool zmk_split_bt_peripheral_is_bonded(void) { return is_bonded; }
+bool birdsong_split_bt_peripheral_is_bonded(void) { return is_bonded; }
 
-static zmk_split_transport_peripheral_status_changed_cb_t transport_status_cb;
+static birdsong_split_transport_peripheral_status_changed_cb_t transport_status_cb;
 
 static int
-split_peripheral_bt_set_status_callback(zmk_split_transport_peripheral_status_changed_cb_t cb) {
+split_peripheral_bt_set_status_callback(birdsong_split_transport_peripheral_status_changed_cb_t cb) {
     transport_status_cb = cb;
     return 0;
 }
@@ -204,18 +204,18 @@ static K_WORK_DEFINE(notify_status_work, notify_status_work_cb);
 
 static bool settings_loaded = false;
 
-static struct zmk_split_transport_status split_peripheral_bt_get_status(void) {
-    return (struct zmk_split_transport_status){
+static struct birdsong_split_transport_status split_peripheral_bt_get_status(void) {
+    return (struct birdsong_split_transport_status){
         .available = !IS_ENABLED(CONFIG_BIRDSONG_BLE_CLEAR_BONDS_ON_START) && settings_loaded,
         .enabled = enabled,
-        .connections = zmk_split_bt_peripheral_is_connected()
+        .connections = birdsong_split_bt_peripheral_is_connected()
                            ? BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_ALL_CONNECTED
                            : BIRDSONG_SPLIT_TRANSPORT_CONNECTIONS_STATUS_DISCONNECTED,
     };
 }
 
-static const struct zmk_split_transport_peripheral_api peripheral_api = {
-    .report_event = zmk_split_transport_peripheral_bt_report_event,
+static const struct birdsong_split_transport_peripheral_api peripheral_api = {
+    .report_event = birdsong_split_transport_peripheral_bt_report_event,
     .set_enabled = split_peripheral_bt_set_enabled,
     .set_status_callback = split_peripheral_bt_set_status_callback,
     .get_status = split_peripheral_bt_get_status,
@@ -224,7 +224,7 @@ static const struct zmk_split_transport_peripheral_api peripheral_api = {
 BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_REGISTER(bt_peripheral, &peripheral_api,
                                         CONFIG_BIRDSONG_SPLIT_BLE_PRIORITY);
 
-struct zmk_split_transport_peripheral *zmk_split_transport_peripheral_bt(void) {
+struct birdsong_split_transport_peripheral *birdsong_split_transport_peripheral_bt(void) {
     return &bt_peripheral;
 }
 
@@ -234,14 +234,14 @@ static void notify_transport_status(void) {
     }
 }
 
-static int zmk_peripheral_ble_complete_startup(void) {
+static int birdsong_peripheral_ble_complete_startup(void) {
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_CLEAR_BONDS_ON_START)
     LOG_WRN("Clearing all existing BLE bond information from the keyboard");
 
     bt_unpair(BT_ID_DEFAULT, NULL);
 #else
     bt_conn_cb_register(&conn_callbacks);
-    bt_conn_auth_info_cb_register(&zmk_peripheral_ble_auth_info_cb);
+    bt_conn_auth_info_cb_register(&birdsong_peripheral_ble_auth_info_cb);
 
     low_duty_advertising = false;
 
@@ -262,11 +262,11 @@ static int peripheral_ble_handle_set(const char *name, size_t len, settings_read
 static struct settings_handler ble_peripheral_settings_handler = {
     .name = "ble_peripheral",
     .h_set = peripheral_ble_handle_set,
-    .h_commit = zmk_peripheral_ble_complete_startup};
+    .h_commit = birdsong_peripheral_ble_complete_startup};
 
 #endif // IS_ENABLED(CONFIG_SETTINGS)
 
-static int zmk_peripheral_ble_init(void) {
+static int birdsong_peripheral_ble_init(void) {
     int err = bt_enable(NULL);
 
     if (err) {
@@ -277,10 +277,10 @@ static int zmk_peripheral_ble_init(void) {
 #if IS_ENABLED(CONFIG_SETTINGS)
     settings_register(&ble_peripheral_settings_handler);
 #else
-    zmk_peripheral_ble_complete_startup();
+    birdsong_peripheral_ble_complete_startup();
 #endif
 
     return 0;
 }
 
-SYS_INIT(zmk_peripheral_ble_init, APPLICATION, CONFIG_BIRDSONG_BLE_INIT_PRIORITY);
+SYS_INIT(birdsong_peripheral_ble_init, APPLICATION, CONFIG_BIRDSONG_BLE_INIT_PRIORITY);

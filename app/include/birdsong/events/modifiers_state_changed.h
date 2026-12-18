@@ -7,7 +7,7 @@
 #pragma once
 
 #include <zephyr/kernel.h>
-#include <birdsong/keys.h>
+#include <birdsong/input/keys.h>
 #include <birdsong/events/event_manager.h>
 
 struct birdsong_modifiers_state_changed {

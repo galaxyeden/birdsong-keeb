@@ -7,7 +7,7 @@
 #pragma once
 
 #include <zephyr/kernel.h>
-#include <birdsong/matrix_transform.h>
+#include <birdsong/input/matrix_transform.h>
 #include <birdsong/events/event_manager.h>
 
 struct birdsong_physical_layout_selection_changed {

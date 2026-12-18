@@ -283,7 +283,7 @@ struct birdsong_hid_keyboard_report_body {
 #if IS_ENABLED(CONFIG_BIRDSONG_HID_REPORT_TYPE_NKRO)
     uint8_t keys[DIV_ROUND_UP(BIRDSONG_HID_KEEB_NKRO_MAX_USAGE + 1, 8)];
 #elif IS_ENABLED(CONFIG_BIRDSONG_HID_REPORT_TYPE_HKRO)
-    uint8_t keys[HID_KEYBOARD_REPORT_MAK_KEYS];
+    uint8_t keys[HID_KEYBOARD_REPORT_MAX_KEYS];
 #endif
 } __packed;
 

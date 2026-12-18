@@ -5,9 +5,9 @@
  */
 
 #include <drivers/behavior.h>
-#include <birdsong/behavior.h>
-#include <birdsong/keymap.h>
-#include <birdsong/sensors.h>
+#include <birdsong/input/behavior.h>
+#include <birdsong/input/keymap.h>
+#include <birdsong/input/sensors.h>
 
 struct behavior_sensor_rotate_config {
     struct birdsong_behavior_binding cw_binding;

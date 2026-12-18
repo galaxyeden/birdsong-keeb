@@ -19,7 +19,7 @@
     };
 
     mkp_input_listener: mkp_input_listener {
-        compatible = "zmk,input-listener";
+        compatible = "skji,birdsong-input-listener";
         device = <&mkp>;
     };
 };

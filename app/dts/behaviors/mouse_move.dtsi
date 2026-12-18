@@ -19,7 +19,7 @@
     };
 
     mmv_input_listener: mmv_input_listener {
-        compatible = "zmk,input-listener";
+        compatible = "skji,birdsong-input-listener";
         device = <&mmv>;
     };
 };

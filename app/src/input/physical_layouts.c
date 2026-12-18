@@ -24,8 +24,8 @@
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-#include <birdsong/matrix.h>
-#include <birdsong/physical_layouts.h>
+#include <birdsong/input/matrix.h>
+#include <birdsong/input/physical_layouts.h>
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/position_state_changed.h>
 
@@ -50,7 +50,7 @@ BUILD_ASSERT(
     !IS_ENABLED(CONFIG_ZMK_STUDIO) || USE_PHY_LAYOUTS,
     "ISSUE FOUND: Keyboards require additional configuration to allow for firmware with ZMK "
     "Studio enabled. You have attempted to build a keyboard lacking such configuration. Please see "
-    "https://zmk.dev/docs/features/studio#adding-zmk-studio-support-to-a-keyboard for "
+    "https://zmk.dev/docs/features/studio#adding-birdsong-studio-support-to-a-keyboard for "
     "more information on how to resolve this error, or contact the maintainer of your keyboard's "
     "firmware for assistance.");
 

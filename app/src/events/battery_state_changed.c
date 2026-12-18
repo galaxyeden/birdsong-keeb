@@ -9,4 +9,4 @@
 
 BIRDSONG_EVENT_IMPL(birdsong_battery_state_changed);
 
-BIRDSONG_EVENT_IMPL(zmk_peripheral_battery_state_changed);
+BIRDSONG_EVENT_IMPL(birdsong_peripheral_battery_state_changed);

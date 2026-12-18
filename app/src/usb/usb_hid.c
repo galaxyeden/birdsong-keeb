@@ -22,8 +22,8 @@
 
 #include <birdsong/usb/usb.h>
 #include <birdsong/usb/usb_hid.h>
-#include <birdsong/hid.h>
-#include <birdsong/keymap.h>
+#include <birdsong/sys/hid.h>
+#include <birdsong/input/keymap.h>
 
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 #include <birdsong/pointing/resolution_multipliers.h>

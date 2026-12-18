@@ -46,7 +46,7 @@ static struct birdsong_battery_widget birdbat_widget;
 extern const lv_image_dsc_t cq_background;
 #endif // IS_ENABLED(CONFIG_BOARD_COQUETTE)
 
-lv_obj_t *zmk_display_status_screen() {
+lv_obj_t *birdsong_display_status_screen() {
     lv_obj_t *screen;
     screen = lv_obj_create(NULL);
     lv_obj_set_style_bg_img_src(screen, &cq_background, 0);

@@ -4,3 +4,7 @@
  *
  * SPDX-License-Identifier: EUPL-1.2
  */
+
+#include 
+
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);

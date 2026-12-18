@@ -13,7 +13,7 @@
 
 #include <dt-bindings/birdsong/hid_usage.h>
 #include <dt-bindings/birdsong/hid_usage_pages.h>
-#include <dt-bindings/zmk/modifiers.h>
+#include <dt-bindings/birdsong/modifiers.h>
 
 /* System Power Down */
 #define SYSTEM_POWER (BIRDSONG_HID_USAGE(HID_USAGE_DESKTOP, HID_USAGE_DESKTOP_SYSTEM_POWER_DOWN))

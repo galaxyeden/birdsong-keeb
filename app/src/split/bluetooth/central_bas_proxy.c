@@ -32,7 +32,7 @@ static ssize_t read_blvl(struct bt_conn *conn, const struct bt_gatt_attr *attr, 
                          uint16_t len, uint16_t offset) {
     const uint8_t source = *(uint8_t *)attr->user_data;
     uint8_t level = 0;
-    int rc = zmk_split_central_get_peripheral_battery_level(source, &level);
+    int rc = birdsong_split_central_get_peripheral_battery_level(source, &level);
 
     if (rc == -EINVAL) {
         LOG_ERR("Invalid peripheral index requested for battery level read: %d", source);
@@ -69,8 +69,8 @@ BT_GATT_SERVICE_DEFINE(bas_aux, BT_GATT_PRIMARY_SERVICE(BT_UUID_BAS),
                                ()));
 
 int peripheral_batt_lvl_listener(const birdsong_event_t *eh) {
-    const struct zmk_peripheral_battery_state_changed *ev =
-        as_zmk_peripheral_battery_state_changed(eh);
+    const struct birdsong_peripheral_battery_state_changed *ev =
+        as_birdsong_peripheral_battery_state_changed(eh);
     if (ev == NULL) {
         return BIRDSONG_EV_EVENT_BUBBLE;
     };
@@ -95,4 +95,4 @@ int peripheral_batt_lvl_listener(const birdsong_event_t *eh) {
 };
 
 BIRDSONG_LISTENER(peripheral_batt_lvl_listener, peripheral_batt_lvl_listener);
-BIRDSONG_SUBSCRIPTION(peripheral_batt_lvl_listener, zmk_peripheral_battery_state_changed);
+BIRDSONG_SUBSCRIPTION(peripheral_batt_lvl_listener, birdsong_peripheral_battery_state_changed);

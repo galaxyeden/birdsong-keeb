@@ -37,7 +37,7 @@
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #include <birdsong/ble/ble.h>
-#include <birdsong/keys.h>
+#include <birdsong/input/keys.h>
 #include <birdsong/split/bluetooth/uuid.h>
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/ble_active_profile_changed.h>
@@ -72,6 +72,9 @@ static uint8_t active_profile;
 BUILD_ASSERT(
     DEVICE_NAME_LEN <= CONFIG_BT_DEVICE_NAME_MAX,
     "ERROR: BLE device name is too long. Max length: " STRINGIFY(CONFIG_BT_DEVICE_NAME_MAX));
+
+K_SEM_DEFINE(latency_sem, 0, 1);
+K_SEM_DEFINE(subrating_sem, 0, 1);
 
 static struct bt_data birdsong_ble_ad[] = {
     BT_DATA_BYTES(BT_DATA_GAP_APPEARANCE, BT_BYTES_LIST_LE16(CONFIG_BT_DEVICE_APPEARANCE)),
@@ -485,7 +488,7 @@ static int ble_profiles_handle_set(const char *name, size_t len, settings_read_c
     if (k_sem_take(&birdsong_settings_sem, K_MSEC(SETTINGS_ACQ_LOCK_WAIT_MSEC)) == 0) {
         LOG_DBG("Setting BLE value %s", name);
     } else {
-        LOG_ERR("settings semaphore acq failed, shutting down anyway");
+        LOG_ERR("settings semaphore acq failed, not storing setting");
         return -EBUSY;
     };
     if (settings_name_steq(name, "profiles", &next) && next) {
@@ -493,24 +496,28 @@ static int ble_profiles_handle_set(const char *name, size_t len, settings_read_c
         uint8_t idx = strtoul(next, &endptr, 10);
         if (*endptr != '\0') {
             LOG_WRN("Invalid profile index: %s", next);
+            k_sem_give(&birdsong_settings_sem);
             return -EINVAL;
         }
 
         if (len != sizeof(struct birdsong_ble_profile)) {
             LOG_ERR("Invalid profile size (got %d expected %d)", len,
                     sizeof(struct birdsong_ble_profile));
+            k_sem_give(&birdsong_settings_sem);
             return -EINVAL;
         }
 
         if (idx >= BIRDSONG_BLE_PROFILE_COUNT) {
             LOG_WRN("Profile address for index %d is larger than max of %d", idx,
                     BIRDSONG_BLE_PROFILE_COUNT);
+            k_sem_give(&birdsong_settings_sem);
             return -EINVAL;
         }
 
         int err = read_cb(cb_arg, &profiles[idx], sizeof(struct birdsong_ble_profile));
         if (err <= 0) {
             LOG_ERR("Failed to handle profile address from settings (err %d)", err);
+            k_sem_give(&birdsong_settings_sem);
             return err;
         }
 
@@ -520,28 +527,33 @@ static int ble_profiles_handle_set(const char *name, size_t len, settings_read_c
         LOG_DBG("Loaded %s address for profile %d", addr_str, idx);
     } else if (settings_name_steq(name, "active_profile", &next) && !next) {
         if (len != sizeof(active_profile)) {
+            k_sem_give(&birdsong_settings_sem);
             return -EINVAL;
         }
 
         int err = read_cb(cb_arg, &active_profile, sizeof(active_profile));
         if (err <= 0) {
             LOG_ERR("Failed to handle active profile from settings (err %d)", err);
+            k_sem_give(&birdsong_settings_sem);
             return err;
         }
     }
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE) && IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL)
     else if (settings_name_steq(name, "peripheral_addresses", &next) && next) {
         if (len != sizeof(bt_addr_le_t)) {
+            k_sem_give(&birdsong_settings_sem);
             return -EINVAL;
         }
 
         int i = atoi(next);
         if (i < 0 || i >= BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT) {
             LOG_ERR("Failed to store peripheral address in memory");
+            return -EINVAL;
         } else {
             int err = read_cb(cb_arg, &peripheral_addrs[i], sizeof(bt_addr_le_t));
             if (err <= 0) {
                 LOG_ERR("Failed to handle peripheral address from settings (err %d)", err);
+                k_sem_give(&birdsong_settings_sem);
                 return err;
             }
         }
@@ -785,7 +797,7 @@ static bool birdsong_ble_numeric_usage_to_value(const birds_key_t key, const bir
     return true;
 }
 
-static int birdsong_ble_handle_key_user(struct zmk_keycode_state_changed *event) {
+static int birdsong_ble_handle_key_user(struct birdsong_keycode_state_changed *event) {
     birds_key_t key = event->keycode;
 
     LOG_DBG("key %d", key);
@@ -842,9 +854,9 @@ static int birdsong_ble_handle_key_user(struct zmk_keycode_state_changed *event)
 }
 
 static int birdsong_ble_listener(const birdsong_event_t *eh) {
-    struct zmk_keycode_state_changed *kc_state;
+    struct birdsong_keycode_state_changed *kc_state;
 
-    kc_state = as_zmk_keycode_state_changed(eh);
+    kc_state = as_birdsong_keycode_state_changed(eh);
 
     if (kc_state != NULL) {
         return birdsong_ble_handle_key_user(kc_state);
@@ -854,7 +866,7 @@ static int birdsong_ble_listener(const birdsong_event_t *eh) {
 }
 
 BIRDSONG_LISTENER(birdsong_ble, birdsong_ble_listener);
-BIRDSONG_SUBSCRIPTION(birdsong_ble, zmk_keycode_state_changed);
+BIRDSONG_SUBSCRIPTION(birdsong_ble, birdsong_keycode_state_changed);
 #endif /* IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY) */
 
 SYS_INIT(birdsong_ble_init, APPLICATION, CONFIG_BIRDSONG_BLE_INIT_PRIORITY);

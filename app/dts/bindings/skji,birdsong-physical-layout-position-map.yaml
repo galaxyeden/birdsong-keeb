@@ -1,7 +1,8 @@
+# birdsong keyboard layout position map
+# Copyright (c) 2026 the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
 #
-# Copyright (c) 2024 The ZMK Contributors
-#
-# SPDX-License-Identifier: MIT
+# Based on ZMK, which is MIT licensed and Copyright (c) The ZMK Contributors
 
 description: |
   Describes how to correlate equivalent keys between layouts that don't have the exact same X,Y location.

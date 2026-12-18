@@ -10,10 +10,10 @@
 #include <zephyr/devicetree.h>
 #include <drivers/behavior.h>
 
-#include <dt-bindings/zmk/outputs.h>
+#include <dt-bindings/birdsong/outputs.h>
 
-#include <birdsong/behavior.h>
-#include <birdsong/endpoints.h>
+#include <birdsong/input/behavior.h>
+#include <birdsong/sys/endpoints.h>
 
 #include <zephyr/logging/log.h>
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);

@@ -9,16 +9,16 @@
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
 #include <zephyr/logging/log.h>
-#include <birdsong/behavior.h>
+#include <birdsong/input/behavior.h>
 
-#include <birdsong/matrix.h>
-#include <birdsong/endpoints.h>
+#include <birdsong/input/matrix.h>
+#include <birdsong/sys/endpoints.h>
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/position_state_changed.h>
 #include <birdsong/events/keycode_state_changed.h>
 #include <birdsong/events/modifiers_state_changed.h>
-#include <birdsong/hid.h>
-#include <birdsong/keymap.h>
+#include <birdsong/sys/hid.h>
+#include <birdsong/input/keymap.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
@@ -247,10 +247,10 @@ static const struct behavior_driver_api behavior_sticky_key_driver_api = {
 static int sticky_key_keycode_state_changed_listener(const birdsong_event_t *eh);
 
 BIRDSONG_LISTENER(behavior_sticky_key, sticky_key_keycode_state_changed_listener);
-BIRDSONG_SUBSCRIPTION(behavior_sticky_key, zmk_keycode_state_changed);
+BIRDSONG_SUBSCRIPTION(behavior_sticky_key, birdsong_keycode_state_changed);
 
 static int sticky_key_keycode_state_changed_listener(const birdsong_event_t *eh) {
-    struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
+    struct birdsong_keycode_state_changed *ev = as_birdsong_keycode_state_changed(eh);
     if (ev == NULL) {
         return BIRDSONG_EV_EVENT_BUBBLE;
     }
@@ -264,7 +264,7 @@ static int sticky_key_keycode_state_changed_listener(const birdsong_event_t *eh)
 
     // reraising the event frees it, so make a copy of any event data we might
     // need after it's been freed.
-    const struct zmk_keycode_state_changed ev_copy = *ev;
+    const struct birdsong_keycode_state_changed ev_copy = *ev;
 
     for (int i = 0; i < ZMK_BHV_STICKY_KEY_MAX_HELD; i++) {
         sticky_keys_to_press_before_reraise[i] = NULL;
@@ -346,8 +346,8 @@ static int sticky_key_keycode_state_changed_listener(const birdsong_event_t *eh)
         }
 
         if (!event_reraised) {
-            struct zmk_keycode_state_changed_event dupe_ev =
-                copy_raised_zmk_keycode_state_changed(ev);
+            struct birdsong_keycode_state_changed_event dupe_ev =
+                copy_raised_birdsong_keycode_state_changed(ev);
             BIRDSONG_EVENT_RAISE_AFTER(dupe_ev, behavior_sticky_key);
             event_reraised = true;
         }

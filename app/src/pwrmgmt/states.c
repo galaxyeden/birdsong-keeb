@@ -6,7 +6,8 @@
  */
 
 #include <birdsong/birdsong.h>
-#include <birdsong/pwrmgmt/states.c>
+#include <birdsong/ble/ble.h>
+#include <birdsong/pwrmgmt/states.h>
 
 #include <zephyr/retention/bootmode.h>
 #include <zephyr/retention/retention.h>
@@ -15,15 +16,31 @@
 extern struct k_sem birdsong_settings_sem; 
 
 void birdsong_state_fast_handler(struct k_work* work) {
+    int err;
+#if IS_ENABLED(BIRDSONG_BLE)
+    err = birdsong_update_ble_mode(BLE_MODE_ACTIVE);
+#endif // IS_ENABLED(BIRDSONG_BLE)
 };
 
 void birdsong_state_balanced_handler(struct k_work* work) {
+    int err;
+#if IS_ENABLED(BIRDSONG_BLE)
+    err = birdsong_update_ble_mode(BLE_MODE_ACTIVE);
+#endif // IS_ENABLED(BIRDSONG_BLE)
 };
 
 void birdsong_state_slow_handler(struct k_work* work) {
+    int err;
+#if IS_ENABLED(BIRDSONG_BLE)
+    err = birdsong_update_ble_mode(BLE_MODE_IDLE);
+#endif // IS_ENABLED(BIRDSONG_BLE)
 };
 
 void birdsong_state_sleep_handler(struct k_work* work) {
+    int err;
+#if IS_ENABLED(BIRDSONG_BLE)
+    err = birdsong_update_ble_mode(BLE_MODE_SLEEP);
+#endif // IS_ENABLED(BIRDSONG_BLE)
 };
 
 void birdsong_state_off_handler(struct k_work* work) {
@@ -98,16 +115,16 @@ K_WORK_DEFINE(birdsong_state_ship_work, birdsong_state_ship_handler);
 int set_birdsong_pwrmgmt_state(enum birdsong_power_state state) {
     switch (state) {
         case PWR_STATE_HIGH:
-            k_work_submit(&birsong_state_fast_work);
+            k_work_submit(&birdsong_state_fast_work);
             break;
         case PWR_STATE_BALANCED:
-            k_work_submit(&birsong_state_balanced_work);
+            k_work_submit(&birdsong_state_balanced_work);
             break;
         case PWR_STATE_LOW:
-            k_work_submit(&birsong_state_slow_work);
+            k_work_submit(&birdsong_state_slow_work);
             break;
         case PWR_STATE_SLEEP:
-            k_work_submit(&birsong_state_sleep_work);
+            k_work_submit(&birdsong_state_sleep_work);
             break;
         case PWR_STATE_OFF:
             k_work_submit(&birdsong_state_off_work);
@@ -120,7 +137,7 @@ int set_birdsong_pwrmgmt_state(enum birdsong_power_state state) {
             k_work_submit(&birdsong_state_hw_reboop_work);
             break;
 #endif // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
-            LOG_WARN("charger doesn't support hardware power cycle, sending MCU reboot instead")
+            LOG_WRN("charger doesn't support hardware power cycle, sending MCU reboot instead");
             k_work_submit(&birdsong_state_reboop_work);
             break;
         case PWR_STATE_BOOPLOADER:
@@ -133,6 +150,7 @@ int set_birdsong_pwrmgmt_state(enum birdsong_power_state state) {
 #if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_SHIP)
             k_work_submit(&birdsong_state_ship_work);
 #endif // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_SHIP)
+            LOG_WRN("birdsong ship mode command not supported by charger");
             break;
         default:
             return -ENOTSUP;

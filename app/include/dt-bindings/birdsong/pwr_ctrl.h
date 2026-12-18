@@ -7,16 +7,12 @@
 
 #pragma once
 
-// devicetree binding commands
-
 #define RST_CMD     0
 #define HWRST_CMD   1
 #define BOOP_CMD    2
-#define PWR_CMD     3
+#define PWROFF_CMD  3
 #define SHIP_CMD    4
 
-#define RST         RST_CMD 0
-#define HWRST       HWRST_CMD 0
-#define BOOP        BOOP_CMD 0
-#define PWR         PWR_CMD 0
-#define SHIP        SHIP_CMD 0
+struct behavior_pwr_ctrl_config {
+  int type;
+};

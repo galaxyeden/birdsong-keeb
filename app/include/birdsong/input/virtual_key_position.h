@@ -6,10 +6,10 @@
 
 #pragma once
 
-#include <birdsong/matrix.h>
-#include <birdsong/combos.h>
-#include <birdsong/input_listeners.h>
-#include <birdsong/sensors.h>
+#include <birdsong/input/matrix.h>
+#include <birdsong/input/combos.h>
+#include <birdsong/input/input_listeners.h>
+#include <birdsong/input/sensors.h>
 
 /**
  * Gets the virtual key position to use for the sensor with the given index.

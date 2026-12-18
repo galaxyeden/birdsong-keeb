@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include <birdsong/ble/ble.h>
+
 enum birdsong_activity_state {
     BIRDSONG_ACTIVITY_ACTIVE, // active use state for the highest performance
     BIRDSONG_ACTIVITY_IDLE, // this state slows down activity but will resume to active in short time
@@ -19,6 +21,7 @@ enum birdsong_activity_state {
 struct birdsong_activity_stats {
     int64_t                         last_act_time;
     enum birdsong_activity_state    state;
+    enum birdsong_ble_mode          mode;
 };
 
 enum birdsong_activity_state birdsong_activity_get_state(void);

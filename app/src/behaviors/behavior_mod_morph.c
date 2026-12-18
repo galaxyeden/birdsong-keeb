@@ -9,15 +9,15 @@
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
 #include <zephyr/logging/log.h>
-#include <birdsong/behavior.h>
+#include <birdsong/input/behavior.h>
 
-#include <birdsong/matrix.h>
-#include <birdsong/endpoints.h>
+#include <birdsong/input/matrix.h>
+#include <birdsong/sys/endpoints.h>
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/position_state_changed.h>
 #include <birdsong/events/keycode_state_changed.h>
 #include <birdsong/events/modifiers_state_changed.h>
-#include <birdsong/hid.h>
+#include <birdsong/sys/hid.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 

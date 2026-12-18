@@ -1,19 +1,26 @@
 /*
- * Copyright (c) 2026 The ZMK Contributors
+ * birdsong project keyboard firmware
+ * Copyright (c) 2026 the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #pragma once
 
-#include <zephyr/types.h>
 #include <stddef.h>
-#include <zephyr/sys/util.h>
 #include <string.h>
+
+#include <birdsong/input/behavior.h>
+#include <birdsong/input/keys.h>
+#include <birdsong/input/sensors.h>
+
 #include <zephyr/device.h>
-#include <birdsong/keys.h>
-#include <birdsong/sensors.h>
-#include <birdsong/behavior.h>
+#include <zephyr/sys/util.h>
+#include <zephyr/types.h>
 
 /**
  * @cond INTERNAL_HIDDEN

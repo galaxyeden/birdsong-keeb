@@ -8,7 +8,7 @@
 
 #include <zephyr/kernel.h>
 
-#include <birdsong/endpoints_types.h>
+#include <birdsong/sys/endpoints_types.h>
 #include <birdsong/events/event_manager.h>
 
 struct birdsong_endpoint_changed {

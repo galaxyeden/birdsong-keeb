@@ -7,9 +7,9 @@
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
 #include <zephyr/logging/log.h>
-#include <birdsong/behavior.h>
+#include <birdsong/input/behavior.h>
 #include <birdsong/behavior_queue.h>
-#include <birdsong/keymap.h>
+#include <birdsong/input/keymap.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 

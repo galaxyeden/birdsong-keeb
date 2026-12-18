@@ -6,7 +6,7 @@
 
 
 #include <dt-bindings/birdsong/behaviors.h>
-#include <dt-bindings/birdsong/keys.h>
+#include <dt-bindings/birdsong/input/keys.h>
 
 / {
     behaviors {

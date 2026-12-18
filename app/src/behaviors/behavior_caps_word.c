@@ -9,16 +9,16 @@
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
 #include <zephyr/logging/log.h>
-#include <birdsong/behavior.h>
+#include <birdsong/input/behavior.h>
 
-#include <birdsong/endpoints.h>
+#include <birdsong/sys/endpoints.h>
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/position_state_changed.h>
 #include <birdsong/events/keycode_state_changed.h>
 #include <birdsong/events/modifiers_state_changed.h>
-#include <birdsong/keys.h>
-#include <birdsong/hid.h>
-#include <birdsong/keymap.h>
+#include <birdsong/input/keys.h>
+#include <birdsong/sys/hid.h>
+#include <birdsong/input/keymap.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
@@ -82,7 +82,7 @@ static const struct behavior_driver_api behavior_caps_word_driver_api = {
 static int caps_word_keycode_state_changed_listener(const birdsong_event_t *eh);
 
 BIRDSONG_LISTENER(behavior_caps_word, caps_word_keycode_state_changed_listener);
-BIRDSONG_SUBSCRIPTION(behavior_caps_word, zmk_keycode_state_changed);
+BIRDSONG_SUBSCRIPTION(behavior_caps_word, birdsong_keycode_state_changed);
 
 #define GET_DEV(inst) DEVICE_DT_INST_GET(inst),
 static const struct device *devs[] = {DT_INST_FOREACH_STATUS_OKAY(GET_DEV)};
@@ -118,7 +118,7 @@ static bool caps_word_is_numeric(uint8_t usage_id) {
 }
 
 static void caps_word_enhance_usage(const struct behavior_caps_word_config *config,
-                                    struct zmk_keycode_state_changed *ev) {
+                                    struct birdsong_keycode_state_changed *ev) {
     if (ev->usage_page != HID_USAGE_KEY || !caps_word_is_alpha(ev->keycode)) {
         return;
     }
@@ -128,7 +128,7 @@ static void caps_word_enhance_usage(const struct behavior_caps_word_config *conf
 }
 
 static int caps_word_keycode_state_changed_listener(const birdsong_event_t *eh) {
-    struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
+    struct birdsong_keycode_state_changed *ev = as_birdsong_keycode_state_changed(eh);
     if (ev == NULL || !ev->state) {
         return BIRDSONG_EV_EVENT_BUBBLE;
     }

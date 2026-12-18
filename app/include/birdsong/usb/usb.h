@@ -11,8 +11,8 @@
 
 #pragma once
 
-#include <birdsong/keys.h>
-#include <birdsong/hid.h>
+#include <birdsong/input/keys.h>
+#include <birdsong/sys/hid.h>
 
 #include <zephyr/usb/usbd.h>
 

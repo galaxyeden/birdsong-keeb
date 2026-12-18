@@ -13,8 +13,8 @@
 #include <zephyr/pm/device.h>
 
 #include <birdsong/events/event_manager.h>
-#include <birdsong/behavior.h>
-#include <birdsong/keymap.h>
+#include <birdsong/input/behavior.h>
+#include <birdsong/input/keymap.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 

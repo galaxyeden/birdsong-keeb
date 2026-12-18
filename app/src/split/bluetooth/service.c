@@ -19,9 +19,9 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #include <drivers/behavior.h>
 #include <birdsong/stdlib.h>
-#include <birdsong/behavior.h>
-#include <birdsong/matrix.h>
-#include <birdsong/physical_layouts.h>
+#include <birdsong/input/behavior.h>
+#include <birdsong/input/matrix.h>
+#include <birdsong/input/physical_layouts.h>
 #include <birdsong/split/transport/peripheral.h>
 #include <birdsong/split/bluetooth/uuid.h>
 #include <birdsong/split/bluetooth/service.h>
@@ -33,7 +33,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #endif // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_PERIPHERAL_HID_INDICATORS)
 
 #include <birdsong/events/sensor_event.h>
-#include <birdsong/sensors.h>
+#include <birdsong/input/sensors.h>
 
 #if BIRDSONG_KEYMAP_HAS_SENSORS
 static struct sensor_event last_sensor_event;
@@ -54,7 +54,7 @@ static void split_svc_sensor_state_ccc(const struct bt_gatt_attr *attr, uint16_t
 static uint8_t num_of_positions = BIRDSONG_KEYMAP_LEN;
 static uint8_t position_state[POS_STATE_LEN];
 
-static struct zmk_split_run_behavior_payload behavior_run_payload;
+static struct birdsong_split_run_behavior_payload behavior_run_payload;
 
 static ssize_t split_svc_pos_state(struct bt_conn *conn, const struct bt_gatt_attr *attrs,
                                    void *buf, uint16_t len, uint16_t offset) {
@@ -248,12 +248,12 @@ int send_position_state() {
     return 0;
 }
 
-static int zmk_split_bt_position_pressed(uint8_t position) {
+static int birdsong_split_bt_position_pressed(uint8_t position) {
     WRITE_BIT(position_state[position / 8], position % 8, true);
     return send_position_state();
 }
 
-static int zmk_split_bt_position_released(uint8_t position) {
+static int birdsong_split_bt_position_released(uint8_t position) {
     WRITE_BIT(position_state[position / 8], position % 8, false);
     return send_position_state();
 }
@@ -295,7 +295,7 @@ int send_sensor_state(struct sensor_event ev) {
     return 0;
 }
 
-static int zmk_split_bt_sensor_triggered(uint8_t sensor_index,
+static int birdsong_split_bt_sensor_triggered(uint8_t sensor_index,
                                          const struct birdsong_sensor_channel_data channel_data[],
                                          size_t channel_data_size) {
     if (channel_data_size > BIRDSONG_SENSOR_EVENT_MAX_CHANNELS) {
@@ -312,14 +312,14 @@ static int zmk_split_bt_sensor_triggered(uint8_t sensor_index,
 
 #if IS_ENABLED(CONFIG_BIRDSONG_INPUT_SPLIT)
 
-static int zmk_split_bt_report_input(uint8_t reg, uint8_t type, uint16_t code, int32_t value,
+static int birdsong_split_bt_report_input(uint8_t reg, uint8_t type, uint16_t code, int32_t value,
                                      bool sync) {
 
     for (size_t i = 0; i < split_svc.attr_count; i++) {
         if (bt_uuid_cmp(split_svc.attrs[i].uuid,
                         BT_UUID_DECLARE_128(BIRDSONG_SPLIT_BT_INPUT_EVENT_UUID)) == 0 &&
             (uint8_t)(uint32_t)split_svc.attrs[i + 2].user_data == reg) {
-            struct zmk_split_input_event_payload payload = {
+            struct birdsong_split_input_event_payload payload = {
                 .type = type,
                 .code = code,
                 .value = value,
@@ -345,19 +345,19 @@ static int service_init(void) {
 
 SYS_INIT(service_init, APPLICATION, CONFIG_BIRDSONG_BLE_INIT_PRIORITY);
 
-int zmk_split_transport_peripheral_bt_report_event(
-    const struct zmk_split_transport_peripheral_event *ev) {
+int birdsong_split_transport_peripheral_bt_report_event(
+    const struct birdsong_split_transport_peripheral_event *ev) {
     switch (ev->type) {
     case BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_KEY_POSITION_EVENT:
         if (ev->data.key_position_event.pressed) {
-            zmk_split_bt_position_pressed(ev->data.key_position_event.position);
+            birdsong_split_bt_position_pressed(ev->data.key_position_event.position);
         } else {
-            zmk_split_bt_position_released(ev->data.key_position_event.position);
+            birdsong_split_bt_position_released(ev->data.key_position_event.position);
         }
         break;
 #if BIRDSONG_KEYMAP_HAS_SENSORS
     case BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_SENSOR_EVENT:
-        zmk_split_bt_sensor_triggered(ev->data.sensor_event.sensor_index,
+        birdsong_split_bt_sensor_triggered(ev->data.sensor_event.sensor_index,
                                       &ev->data.sensor_event.channel_data, 1);
 
         break;
@@ -365,7 +365,7 @@ int zmk_split_transport_peripheral_bt_report_event(
 
 #if IS_ENABLED(CONFIG_BIRDSONG_INPUT_SPLIT)
     case BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT:
-        return zmk_split_bt_report_input(ev->data.input_event.reg, ev->data.input_event.type,
+        return birdsong_split_bt_report_input(ev->data.input_event.reg, ev->data.input_event.type,
                                          ev->data.input_event.code, ev->data.input_event.value,
                                          ev->data.input_event.sync);
 #endif
@@ -386,12 +386,12 @@ int zmk_split_transport_peripheral_bt_report_event(
 static ssize_t split_svc_run_behavior(struct bt_conn *conn, const struct bt_gatt_attr *attrs,
                                       const void *buf, uint16_t len, uint16_t offset,
                                       uint8_t flags) {
-    struct zmk_split_run_behavior_payload *payload = attrs->user_data;
+    struct birdsong_split_run_behavior_payload *payload = attrs->user_data;
     uint16_t end_addr = offset + len;
 
     LOG_DBG("offset %d len %d", offset, len);
 
-    if (end_addr > sizeof(struct zmk_split_run_behavior_payload)) {
+    if (end_addr > sizeof(struct birdsong_split_run_behavior_payload)) {
         return BT_GATT_ERR(BT_ATT_ERR_INVALID_OFFSET);
     }
 
@@ -401,11 +401,11 @@ static ssize_t split_svc_run_behavior(struct bt_conn *conn, const struct bt_gatt
     // 1: We've gotten all the position/state/param data.
     // 2: We have a null terminated string for the behavior device label.
     const size_t behavior_dev_offset =
-        offsetof(struct zmk_split_run_behavior_payload, behavior_dev);
-    if ((end_addr > sizeof(struct zmk_split_run_behavior_data)) &&
+        offsetof(struct birdsong_split_run_behavior_payload, behavior_dev);
+    if ((end_addr > sizeof(struct birdsong_split_run_behavior_data)) &&
         payload->behavior_dev[end_addr - behavior_dev_offset - 1] == '\0') {
 
-        struct zmk_split_transport_central_command cmd = {
+        struct birdsong_split_transport_central_command cmd = {
             .type = BIRDSONG_SPLIT_TRANSPORT_CENTRAL_CMD_TYPE_INVOKE_BEHAVIOR,
             .data = {.invoke_behavior = {
                          .param1 = payload->data.param1,
@@ -425,8 +425,8 @@ static ssize_t split_svc_run_behavior(struct bt_conn *conn, const struct bt_gatt
                 cmd.data.invoke_behavior.param1, cmd.data.invoke_behavior.param2,
                 cmd.data.invoke_behavior.state);
 
-        int err = zmk_split_transport_peripheral_command_handler(
-            zmk_split_transport_peripheral_bt(), cmd);
+        int err = birdsong_split_transport_peripheral_command_handler(
+            birdsong_split_transport_peripheral_bt(), cmd);
 
         if (err) {
             LOG_ERR("Failed to invoke behavior %s: %d", payload->behavior_dev, err);

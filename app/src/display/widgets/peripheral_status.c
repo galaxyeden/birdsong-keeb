@@ -22,7 +22,7 @@ struct peripheral_status_state {
 };
 
 static struct peripheral_status_state get_state(const birdsong_event_t *_eh) {
-    return (struct peripheral_status_state){.connected = zmk_split_bt_peripheral_is_connected()};
+    return (struct peripheral_status_state){.connected = birdsong_split_bt_peripheral_is_connected()};
 }
 
 static void set_status_symbol(lv_obj_t *label, struct peripheral_status_state state) {

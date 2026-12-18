@@ -8,7 +8,7 @@
 
 / {
     /omit-if-no-ref/ zip_xy_swap_mapper: zip_xy_swap_mapper {
-        compatible = "zmk,input-processor-code-mapper";
+        compatible = "skji,birdsong-input-processor-code-mapper";
         #input-processor-cells = <0>;
         type = <INPUT_EV_REL>;
         map
@@ -18,7 +18,7 @@
     };
 
     /omit-if-no-ref/ zip_xy_to_scroll_mapper: zip_xy_to_scroll_mapper {
-        compatible = "zmk,input-processor-code-mapper";
+        compatible = "skji,birdsong-input-processor-code-mapper";
         #input-processor-cells = <0>;
         type = <INPUT_EV_REL>;
         map

@@ -17,7 +17,7 @@
 
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/usb_conn_state_changed.h>
-#include <birdsong/keymap.h>
+#include <birdsong/input/keymap.h>
 #include <birdsong/usb/usb.h>
 #include <birdsong/usb/usb_hid.h>
 

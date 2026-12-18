@@ -13,7 +13,7 @@
 #include <zephyr/logging/log.h>
 
 #include <birdsong/events/event_manager.h>
-#include <birdsong/keymap.h>
+#include <birdsong/input/keymap.h>
 #include <birdsong/events/layer_state_changed.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);

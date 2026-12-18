@@ -9,8 +9,8 @@
 #include <zephyr/device.h>
 #include <drivers/behavior.h>
 #include <zephyr/logging/log.h>
-#include <birdsong/behavior.h>
-#include <birdsong/hid.h>
+#include <birdsong/input/behavior.h>
+#include <birdsong/sys/hid.h>
 
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/keycode_state_changed.h>
@@ -26,8 +26,8 @@ struct behavior_key_repeat_config {
 };
 
 struct behavior_key_repeat_data {
-    struct zmk_keycode_state_changed last_keycode_pressed;
-    struct zmk_keycode_state_changed current_keycode_pressed;
+    struct birdsong_keycode_state_changed last_keycode_pressed;
+    struct birdsong_keycode_state_changed current_keycode_pressed;
 };
 
 static int on_key_repeat_binding_pressed(struct birdsong_behavior_binding *binding,
@@ -40,10 +40,10 @@ static int on_key_repeat_binding_pressed(struct birdsong_behavior_binding *bindi
     }
 
     memcpy(&data->current_keycode_pressed, &data->last_keycode_pressed,
-           sizeof(struct zmk_keycode_state_changed));
+           sizeof(struct birdsong_keycode_state_changed));
     data->current_keycode_pressed.timestamp = k_uptime_get();
 
-    raise_zmk_keycode_state_changed(data->current_keycode_pressed);
+    raise_birdsong_keycode_state_changed(data->current_keycode_pressed);
 
     return BIRDSONG_BEHAVIOR_OPAQUE;
 }
@@ -60,7 +60,7 @@ static int on_key_repeat_binding_released(struct birdsong_behavior_binding *bind
     data->current_keycode_pressed.timestamp = k_uptime_get();
     data->current_keycode_pressed.state = false;
 
-    raise_zmk_keycode_state_changed(data->current_keycode_pressed);
+    raise_birdsong_keycode_state_changed(data->current_keycode_pressed);
     return BIRDSONG_BEHAVIOR_OPAQUE;
 }
 
@@ -75,13 +75,13 @@ static const struct behavior_driver_api behavior_key_repeat_driver_api = {
 static int key_repeat_keycode_state_changed_listener(const birdsong_event_t *eh);
 
 BIRDSONG_LISTENER(behavior_key_repeat, key_repeat_keycode_state_changed_listener);
-BIRDSONG_SUBSCRIPTION(behavior_key_repeat, zmk_keycode_state_changed);
+BIRDSONG_SUBSCRIPTION(behavior_key_repeat, birdsong_keycode_state_changed);
 
 #define GET_DEV(inst) DEVICE_DT_INST_GET(inst),
 static const struct device *devs[] = {DT_INST_FOREACH_STATUS_OKAY(GET_DEV)};
 
 static int key_repeat_keycode_state_changed_listener(const birdsong_event_t *eh) {
-    struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
+    struct birdsong_keycode_state_changed *ev = as_birdsong_keycode_state_changed(eh);
     if (ev == NULL || !ev->state) {
         return BIRDSONG_EV_EVENT_BUBBLE;
     }
@@ -94,7 +94,7 @@ static int key_repeat_keycode_state_changed_listener(const birdsong_event_t *eh)
 
         for (int u = 0; u < config->usage_pages_count; u++) {
             if (config->usage_pages[u] == ev->usage_page) {
-                memcpy(&data->last_keycode_pressed, ev, sizeof(struct zmk_keycode_state_changed));
+                memcpy(&data->last_keycode_pressed, ev, sizeof(struct birdsong_keycode_state_changed));
                 data->last_keycode_pressed.implicit_modifiers |= birdsong_hid_get_explicit_mods();
                 break;
             }

@@ -15,12 +15,12 @@
 #include <stdio.h>
 
 #include <birdsong/ble/ble.h>
-#include <birdsong/endpoints.h>
-#include <birdsong/hid.h>
+#include <birdsong/sys/endpoints.h>
+#include <birdsong/sys/hid.h>
 #include <dt-bindings/birdsong/hid_usage_pages.h>
 #include <birdsong/usb/usb_hid.h>
 #include <birdsong/ble/ble_hid.h>
-#include <birdsong/endpoints.h>
+#include <birdsong/sys/endpoints.h>
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/ble_active_profile_changed.h>
 #include <birdsong/events/usb_conn_state_changed.h>

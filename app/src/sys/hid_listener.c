@@ -17,11 +17,11 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/keycode_state_changed.h>
 #include <birdsong/events/modifiers_state_changed.h>
-#include <birdsong/hid.h>
+#include <birdsong/sys/hid.h>
 #include <dt-bindings/birdsong/hid_usage_pages.h>
-#include <birdsong/endpoints.h>
+#include <birdsong/sys/endpoints.h>
 
-static int hid_listener_keycode_pressed(const struct zmk_keycode_state_changed *ev) {
+static int hid_listener_keycode_pressed(const struct birdsong_keycode_state_changed *ev) {
     int err, explicit_mods_changed, implicit_mods_changed;
 
     if (!is_mod(ev->usage_page, ev->keycode) &&
@@ -60,7 +60,7 @@ static int hid_listener_keycode_pressed(const struct zmk_keycode_state_changed *
     return birdsong_endpoint_send_report(ev->usage_page);
 }
 
-static int hid_listener_keycode_released(const struct zmk_keycode_state_changed *ev) {
+static int hid_listener_keycode_released(const struct birdsong_keycode_state_changed *ev) {
     int err, explicit_mods_changed, implicit_mods_changed;
 
     LOG_DBG("usage_page 0x%02X keycode 0x%02X implicit_mods 0x%02X explicit_mods 0x%02X",
@@ -102,7 +102,7 @@ static int hid_listener_keycode_released(const struct zmk_keycode_state_changed 
 }
 
 int hid_listener(const birdsong_event_t *eh) {
-    const struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
+    const struct birdsong_keycode_state_changed *ev = as_birdsong_keycode_state_changed(eh);
     if (ev) {
         if (ev->state) {
             hid_listener_keycode_pressed(ev);
@@ -114,4 +114,4 @@ int hid_listener(const birdsong_event_t *eh) {
 }
 
 BIRDSONG_LISTENER(hid_listener, hid_listener);
-BIRDSONG_SUBSCRIPTION(hid_listener, zmk_keycode_state_changed);
+BIRDSONG_SUBSCRIPTION(hid_listener, birdsong_keycode_state_changed);

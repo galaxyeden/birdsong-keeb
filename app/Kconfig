@@ -174,15 +174,16 @@ menuconfig BIRDSONG_USB
 menuconfig BIRDSONG_BLE
     bool "BLE (HID over GATT)"
     select BT
+    select BT_DIS
+    select BT_PERIPHERAL
     select BT_SMP
     select BT_SMP_SC_PAIR_ONLY
     select BT_SMP_APP_PAIRING_ACCEPT
-    select BT_PERIPHERAL
-    select BT_DIS
+    select BT_SUBRATING
     imply BT_CTLR_CONN_INTERVAL_LOW_LATENCY
     imply BT_DEVICE_NAME_DYNAMIC
     imply BT_SETTINGS
-    imply SETTING
+    imply SETTINGS
     imply BIRDSONG_BATTERY
     imply BIRDSONG_BAS_REPORTING
     default y
@@ -302,8 +303,6 @@ menuconfig ZMK_BACKLIGHT
 
 endmenu # Display/LED Options
 
-rsource "src/pointing/Kconfig"
-
 menuconfig BIRDSONG_PWRMGMT
     bool "birdsong power management"
     select PM_DEVICE
@@ -359,14 +358,6 @@ config BIRDSONG_USB_HID_INIT_PRIORITY
     default 95
 
 endif # USB_DEVICE_STACK_NEXT
-
-if BIRDSONG_BLE || BIRDSONG_SPLIT_BLE
-
-config BIRDSONG_BLE_INIT_PRIORITY
-    int "BLE Init Priority"
-    default 50
-
-endif # BIRDSONG_BLE || BIRDSONG_SPLIT_BLE
 
 endmenu # Initialization Priorities
 

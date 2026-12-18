@@ -11,8 +11,8 @@
 
 #pragma once
 
-#include <birdsong/hid.h>
-#include <birdsong/endpoints.h>
+#include <birdsong/sys/hid.h>
+#include <birdsong/sys/endpoints.h>
 
 struct birdsong_pointingresolution_multipliers {
     uint8_t wheel;

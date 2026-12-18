@@ -12,7 +12,7 @@
 #include <zephyr/drivers/led.h>
 #include <zephyr/pm/device.h>
 
-#include <birdsong/endpoints.h>
+#include <birdsong/sys/endpoints.h>
 #include <birdsong/events/event_manager.h>
 #include <birdsong/hid_indicators.h>
 #include <birdsong/usb/usb.h>

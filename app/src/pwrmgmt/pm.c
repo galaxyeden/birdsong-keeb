@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include <birdsong/activity.h>
+#include <birdsong/pwrmgmt/activity.h>
 #include <birdsong/events/activity_state_changed.h>
 #include <birdsong/pwrmgmt/pm.c>
 

@@ -10,9 +10,9 @@
 #include <drivers/behavior.h>
 #include <zephyr/logging/log.h>
 
-#include <dt-bindings/zmk/rgb.h>
+#include <dt-bindings/birdsong/rgb.h>
 #include <birdsong/rgb_underglow.h>
-#include <birdsong/keymap.h>
+#include <birdsong/input/keymap.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 

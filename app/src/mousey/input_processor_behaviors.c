@@ -16,9 +16,9 @@
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-#include <birdsong/keymap.h>
-#include <birdsong/behavior.h>
-#include <birdsong/virtual_key_position.h>
+#include <birdsong/input/keymap.h>
+#include <birdsong/input/behavior.h>
+#include <birdsong/input/virtual_key_position.h>
 
 struct ip_behaviors_config {
     uint8_t index;
