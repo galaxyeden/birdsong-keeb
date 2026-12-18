@@ -1,6 +1,6 @@
 /*
  * birdsong project keyboard firmware
- * Copyright (c) 2026 eden ariel and the birdsong team
+ * Copyright (c) 2026 the birdsong team
  *
  * Based on ZMK, which was released under the MIT license
  * and can be found at https://github.com/zmkfirmware/zmk
@@ -11,4 +11,4 @@
 
 #include <zephyr/linker/linker-defs.h>
 
-ITERABLE_SECTION_ROM(zmk_split_transport_peripheral, 4)
+ITERABLE_SECTION_ROM(birdsong_split_transport_peripheral, 4)
