@@ -9,6 +9,7 @@
 #include <birdsong/ble/ble.h>
 #include <birdsong/pwrmgmt/pm.h>
 #include <birdsong/pwrmgmt/states.h>
+#include <birdsong/sys/workqueue.h>
 
 #include <zephyr/logging/log.h>
 #include <zephyr/pm/device.h>
@@ -53,9 +54,10 @@ void birdsong_state_sleep_handler(struct k_work* work) {
 
 void birdsong_state_off_handler(struct k_work* work) {
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
-  ret = bootmode_clear();
-  if (ret < 0) {
-    LOG_INF("failed to clear boot mode, err %d", ret);
+  int err;
+  err = bootmode_clear();
+  if (err < 0) {
+    LOG_INF("failed to clear boot mode, err %d", err);
   };
 #endif  // IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
 #if IS_ENABLED(CONFIG_SETTINGS)
@@ -70,9 +72,10 @@ void birdsong_state_off_handler(struct k_work* work) {
 
 void birdsong_state_reboop_handler(struct k_work* work) {
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
-  ret = bootmode_clear();
-  if (ret < 0) {
-    LOG_INF("failed to clear boot mode, err %d", ret);
+  int err;
+  err = bootmode_clear();
+  if (err < 0) {
+    LOG_INF("failed to clear boot mode, err %d", err);
   };
 #endif  // IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
 #if IS_ENABLED(CONFIG_SETTINGS)
@@ -89,8 +92,8 @@ void birdsong_state_reboop_handler(struct k_work* work) {
 #if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
 void birdsong_state_hw_reboop_handler(struct k_work* work) {
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
-  ret = bootmode_clear();
-  if (ret < 0) {
+  err = bootmode_clear();
+  if (err < 0) {
     LOG_INF("failed to clear boot mode, err %d", ret);
   };
 #endif  // IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
@@ -110,9 +113,9 @@ void birdsong_state_hw_reboop_handler(struct k_work* work) {
 
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
 void birdsong_state_booploader_handler(struct k_work* work) {
-  int ret = bootmode_set(BOOT_MODE_TYPE_BOOTLOADER);
-  if (ret < 0) {
-    LOG_ERR("failed to set bootloader retention mode, err %d", ret);
+  int err = bootmode_set(BOOT_MODE_TYPE_BOOTLOADER);
+  if (err < 0) {
+    LOG_ERR("failed to set bootloader retention mode, err %d", err);
   } else {
     sys_reboot(SYS_REBOOT_WARM);
   };
@@ -145,42 +148,42 @@ K_WORK_DEFINE(birdsong_state_ship_work, birdsong_state_ship_handler);
 int set_birdsong_pwrmgmt_state(enum birdsong_pwr_state state) {
   switch (state) {
     case PWR_STATE_HIGH:
-      k_work_submit(&birdsong_state_fast_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_fast_work);
       break;
     case PWR_STATE_BALANCED:
-      k_work_submit(&birdsong_state_balanced_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_balanced_work);
       break;
     case PWR_STATE_LOW:
-      k_work_submit(&birdsong_state_slow_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_slow_work);
       break;
     case PWR_STATE_SLEEP:
-      k_work_submit(&birdsong_state_sleep_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_sleep_work);
       break;
     case PWR_STATE_OFF:
-      k_work_submit(&birdsong_state_off_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_off_work);
       break;
     case PWR_STATE_REBOOP:
-      k_work_submit(&birdsong_state_reboop_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_reboop_work);
       break;
     case PWR_STATE_HW_REBOOP:
 #if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
-      k_work_submit(&birdsong_state_hw_reboop_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_hw_reboop_work);
       break;
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
       LOG_WRN(
           "charger doesn't support hardware power cycle, sending MCU reboot "
           "instead");
-      k_work_submit(&birdsong_state_reboop_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_reboop_work);
       break;
     case PWR_STATE_BOOPLOADER:
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
-      k_work_submit(&birdsong_state_booploader_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_booploader_work);
       break;
 #endif  // IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
       break;
     case PWR_STATE_SHIP:
 #if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_SHIP)
-      k_work_submit(&birdsong_state_ship_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_ship_work);
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_SHIP)
       LOG_WRN("birdsong ship mode command not supported by charger");
       break;

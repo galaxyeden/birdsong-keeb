@@ -9,6 +9,7 @@
 #include <birdsong/pwrmgmt/activity.h>
 #include <birdsong/pwrmgmt/battery.h>
 #include <birdsong/pwrmgmt/pm.h>
+#include <birdsong/sys/workqueue.h>
 
 #include <zephyr/bluetooth/services/bas.h>
 #include <zephyr/logging/log.h>
@@ -140,7 +141,7 @@ void birdsong_update_battery_status_handler(struct k_work* work) {
     birdbat_update_icon_callback();
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_DISPLAY_BATTERY)
 
-    switch (birds_act->state) {
+    switch (bird_pwr->pwr_state) {
         case PWR_STATE_HIGH:
         case PWR_STATE_BALANCED:
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
@@ -157,13 +158,18 @@ void birdsong_update_battery_status_handler(struct k_work* work) {
 K_WORK_DEFINE(birdsong_update_battery_status, birdsong_update_battery_status_handler);
 
 void birdbat_checkin_handler(struct k_timer* dummy) {
-    k_work_submit(&birdsong_update_battery_status);
+    k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_update_battery_status);
+};
+
+void birdsong_battery_checkin(void) {
+    k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_update_battery_status);
 };
 
 K_TIMER_DEFINE(birdbat_checkin, birdbat_checkin_handler, NULL);
 
 static int birdsong_battery_init(void) {
     k_timer_start(&birdbat_checkin, K_MSEC(1100), K_SECONDS(CONFIG_BIRDSONG_BATTERY_REPORT_INT));
+    
     return 0;
 };
 

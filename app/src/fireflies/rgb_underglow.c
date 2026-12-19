@@ -31,9 +31,9 @@
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-BUILD_ASSERT(DT_HAS_CHOSEN(zmk_underglow), "A zmk,underglow chosen node must be declared");
+BUILD_ASSERT(DT_HAS_CHOSEN(skji,birdsong_underglow), "A skji,birdsong-underglow chosen node must be declared");
 
-#define STRIP_CHOSEN DT_CHOSEN(zmk_underglow)
+#define STRIP_CHOSEN DT_CHOSEN(skji_birdsong_underglow)
 #define STRIP_NUM_PIXELS DT_PROP(STRIP_CHOSEN, chain_length)
 
 #define HUE_MAX 360

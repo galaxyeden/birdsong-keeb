@@ -13,8 +13,10 @@
 #include <birdsong.h>
 #include <birdsong/events/activity_state_changed.h>
 #include <birdsong/pwrmgmt/activity.h>
+#include <birdsong/pwrmgmt/battery.h>
 #include <birdsong/pwrmgmt/pm.h>
 #include <birdsong/pwrmgmt/states.h>
+#include <birdsong/sys/workqueue.h>
 
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/conn.h>
@@ -70,7 +72,7 @@ static const struct device* keeb =
 #endif  // DT_HAS_CHOSEN(skji_birdsong_keeb_matrix)
 
 struct birdsong_pwr_stats birdsong_pwr_stats = {
-    .last_act_time       = k_uptime_get(),
+    .last_act_time       = 0,
     .last_battery_update = 0,
     .indicator           = BATTERY_EMPTY,
     .bat_percent         = 0,
@@ -79,9 +81,8 @@ struct birdsong_pwr_stats birdsong_pwr_stats = {
     .eepy                = false,
     .ble_mode            = BLE_MODE_ACTIVE,
     .pwr_state           = PWR_STATE_HIGH,
-    .act_state           = BIRDSONG_ACTIVITY_ACTIVE;
-}
-;
+    .act_state           = BIRDSONG_ACTIVITY_ACTIVE,
+};
 
 struct birdsong_pwr_stats* bird_pwr = &birdsong_pwr_stats;
 
@@ -136,6 +137,7 @@ void birdsong_morning_handler(struct k_work* work) {
                             BQ25186_SHIP_RST_EN_RST_SHIP_MSK, 0x00);
 #endif  // CHARGER_IS_BIRDSONG_BQ25186
 };
+K_WORK_DEFINE(birdsong_morning_work, birdsong_morning_handler);
 
 static void bird_pwr_callback(struct input_event* evt, void* user_data) {
   int ret;
@@ -160,7 +162,7 @@ static void bird_pwr_callback(struct input_event* evt, void* user_data) {
     case INPUT_KEY_SYSRQ:
 #if IS_ENABLED(CONFIG_BIRDSONG_BATTERY)
       if (evt->value) {
-        k_work_submit(&birdsong_update_battery_status);
+        birdsong_battery_checkin();
       }
       break;
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_BATTERY)
@@ -187,7 +189,7 @@ static int birdsong_pwrmgmt_init(void) {
   };
 #endif  // DT_HAS_CHOSEN(skji_fireflies_argb_pwr)
 #if CHARGER_IS_BIRDSONG_BQ25186
-  k_work_submit(&birdsong_morning_work);
+  k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_morning_work);
 #endif  // CHARGER_IS_BIRDSONG_BQ25186
 
   return 0;

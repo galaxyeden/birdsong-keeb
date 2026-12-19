@@ -9,5 +9,4 @@ if(CONFIG_BIRDSONG_PRIMARY)
 endif() # CONFIG_BIRDSONG_PRIMARY
 
 target_sources(app PRIVATE stdlib.c)
-
-target_sources_ifdef(CONFIG_BIRDSONG_LOW_PRI_WORK_Q app PRIVATE workqueue.c)
+target_sources(app PRIVATE workqueue.c)

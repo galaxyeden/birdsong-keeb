@@ -35,25 +35,25 @@ bool birdsong_usb_powered(void) {
 int raise_event(void) {
     int ret;
     ret = raise_birdsong_activity_state_changed(
-        (struct birdsong_activity_state_changed){.state = birds_act->state});
+        (struct birdsong_activity_state_changed){.state = bird_pwr->act_state});
     return ret;
 }
 
 int set_state(enum birdsong_activity_state state) {
-    if (birds_act->state == state) {
+    if (bird_pwr->act_state == state) {
         return 0;
     } else {
-        birds_act->state = state;
+        bird_pwr->act_state = state;
     };
     return raise_event();
 }
 
 enum birdsong_activity_state birdsong_activity_get_state(void) {
-    return birds_act->state; 
+    return bird_pwr->act_state; 
 }
 
 static int note_activity(void) {
-    birds_act->last_act_time = k_uptime_get();
+    bird_pwr->last_act_time = k_uptime_get();
     return set_state(BIRDSONG_ACTIVITY_ACTIVE);
 }
 
@@ -63,7 +63,7 @@ static int activity_event_listener(const birdsong_event_t *eh) {
 
 void activity_work_handler(struct k_work *work) {
     int64_t current = k_uptime_get();
-    int64_t inactive_time = current - birds_act->last_act_time;
+    int64_t inactive_time = current - bird_pwr->last_act_time;
     // to-do: implement sleep, here's the ZMK code that did this:
     // if (inactive_time > MAX_SLEEP_MS && !is_usb_power_present()) {
     //     // Put devices in suspend power mode before sleeping
@@ -89,7 +89,7 @@ void activity_expiry_function(struct k_timer *_timer) { k_work_submit(&activity_
 K_TIMER_DEFINE(activity_timer, activity_expiry_function, NULL);
 
 static int activity_init(void) {
-    birds_act->last_act_time = k_uptime_get();
+    bird_pwr->last_act_time = k_uptime_get();
     
     k_timer_start(&activity_timer, K_SECONDS(1), K_SECONDS(1));
     return 0;
