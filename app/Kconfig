@@ -482,7 +482,7 @@ config BIRDSONG_BAS_REPORT_INTERVAL
 
 config BIRDSONG_LOW_PRI_THREAD_STACK_SIZE
     int "Low priority thread stack size"
-    default 1024
+    default 2048
 
 config BIRDSONG_LOW_PRI_THREAD_PRIORITY
     int "Low priority thread priority"

@@ -182,6 +182,10 @@ static enum advertising_rate desired_advertising_rate(void) {
     return BIRDSONG_ADV_RATE_SLOW;
   }
 
+  if (birdsong_ble_active_profile_is_open()) {
+    return BIRDSONG_ADV_RATE_FAST;
+  }
+
 #if IS_ENABLED(CONFIG_BIRDSONG_PRIMARY)
   if (birdsong_endpoint_get_selected().transport == BIRDSONG_TRANSPORT_BLE) {
     return BIRDSONG_ADV_RATE_SLOW;
@@ -217,7 +221,10 @@ static int configure_adv_set(const bt_addr_le_t*   peer,
   if (adv_set == NULL) {
     err = bt_le_ext_adv_create(&param, NULL, &adv_set);
   } else {
-    err = bt_le_ext_adv_update_param(adv_set, &param);
+    err = bt_le_ext_adv_stop(adv_set);
+    if (!err) {
+      err = bt_le_ext_adv_update_param(adv_set, &param);
+    }
   }
 
   if (err) {

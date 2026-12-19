@@ -224,7 +224,7 @@ int birdsong_status_callback(const struct shell* shell, size_t argc,
   shell_fprintf(shell, SHELL_NORMAL, "%sapp:          %s%s%s\n",
                 TERM_COLOR(165), TERM_COLOR(9), CONFIG_RUNNING_APP_NAME,
                 TERM_CLR_STYLE);
-#if IS_ENABLED(CONFIG_BIRDSONG_PWR_MANAGED)
+#if IS_ENABLED(CONFIG_BIRDSONG_PWRMGMT)
   shell_fprintf(shell, SHELL_NORMAL, "%sbat voltage:  %s%d%s%s\n",
                 TERM_COLOR(165), TERM_COLOR(225), bird_pwr->mv, " mV",
                 TERM_CLR_STYLE);
@@ -235,7 +235,7 @@ int birdsong_status_callback(const struct shell* shell, size_t argc,
   shell_fprintf(shell, SHELL_NORMAL, "%spower good?:  %s%s%s\n",
                 TERM_COLOR(165), TERM_COLOR(198), bird_pwr->pg ? "yes" : "no",
                 TERM_CLR_STYLE);
-#endif  // IS_ENABLED(CONFIG_BIRDSONG_PWR_MANAGED)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_PWRMGMT)
   k_usleep(86);
   shell_fprintf(shell, SHELL_NORMAL, "%suptime:       %s%lld%s\n",
                 TERM_COLOR(165), TERM_COLOR(46), k_uptime_get(),
@@ -299,7 +299,7 @@ static int print_birdsong_cmd_list(const struct shell* shell) {
                 TERM_COLOR(45), TERM_COLOR(255), TERM_COLOR(45),
                 TERM_COLOR(129), TERM_COLOR(9), CONFIG_RUNNING_APP_NAME,
                 TERM_CLR_STYLE);
-#if IS_ENABLED(CONFIG_BIRDSONG_PWR_MANAGED)
+#if IS_ENABLED(CONFIG_BIRDSONG_PWRMGMT)
   shell_fprintf(
       shell, SHELL_NORMAL,
       "%s     🬁🬈🬋🬭🬭🬭🬭🬭🬭🬭🬋🬅🬀    %sbattery lvl: %d%s  %spower good?: %s%s\n\n",
@@ -308,7 +308,7 @@ static int print_birdsong_cmd_list(const struct shell* shell) {
 #else
   shell_fprintf(shell, SHELL_NORMAL, "%s      🬂🬋🬭🬭🬭🬭🬭🬭🬭🬋🬂 %s\n\n",
                 TERM_COLOR(45), TERM_CLR_STYLE);
-#endif  //  IS_ENABLED(CONFIG_BIRDSONG_PWR_MANAGED)
+#endif  //  IS_ENABLED(CONFIG_BIRDSONG_PWRMGMT)
   shell_fprintf(
       shell, SHELL_NORMAL,
       "  %s©2026 eden ariel, ember ana, and rest of the birdsong team%s\n\n",
@@ -485,7 +485,7 @@ int reboop_callback(const struct shell* shell, size_t argc, char** argv) {
 };
 
 int booploader_callback(const struct shell* shell, size_t argc, char** argv) {
-#if IS_ENABLED(CONFIG_BIRDSONG_PWR_MANAGED)
+#if IS_ENABLED(CONFIG_BIRDSONG_PWRMGMT)
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
   int ret;
   shell_fprintf(shell, SHELL_NORMAL, "%s\nupgrade time??? 🥺🥺🥺%s\n",
@@ -499,7 +499,7 @@ int booploader_callback(const struct shell* shell, size_t argc, char** argv) {
 #endif  // IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
   shell_fprintf(shell, SHELL_NORMAL, "\nretention boot mode isn't enabled\n");
   return 0;
-#endif  // IS_ENABLED(CONFIG_BIRDSONG_PWR_MANAGED)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_PWRMGMT)
   shell_fprintf(shell, SHELL_NORMAL,
                 "\n%simpossible! birdsong pwrmgmt disabled%s\n",
                 TERM_COLOR(196), TERM_CLR_STYLE);

@@ -19,6 +19,14 @@ configdefault BT_DEVICE_NAME
     default BIRDSONG_KEYBOARD_NAME
 configdefault BT_RX_STACK_SIZE
     default 2048 if BIRDSONG_BLE
+configdefault BT_TX_PROCESSOR_STACK_SIZE
+    default 3072 if BIRDSONG_BLE
+configdefault BT_LONG_WQ_STACK_SIZE
+    default 2048 if BIRDSONG_BLE
+configdefault STM32WBA_BLE_CTLR_THREAD_STACK_SIZE
+    default 1024 if BIRDSONG_BLE
+configdefault STM32WBA_LL_THREAD_STACK_SIZE
+    default 2048 if BIRDSONG_BLE
 configdefault KERNEL_BIN_NAME
     default "birdsong_keeb"
 
