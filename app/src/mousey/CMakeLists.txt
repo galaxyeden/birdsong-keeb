@@ -1,5 +1,11 @@
-# Copyright (c) 2024 The ZMK Contributors
-# SPDX-License-Identifier: MIT
+# birdsong keyboard firmware application
+# 
+# Based on ZMK, which was released under the MIT license
+# and can be found at https://github.com/zmkfirmware/zmk
+# ZMK is Copyright (c) The ZMK Contributors
+#
+# Copyright (c) 2026 the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
 
 target_sources_ifdef(CONFIG_BIRDSONG_INPUT_LISTENER app PRIVATE input_listener.c)
 target_sources_ifdef(CONFIG_BIRDSONG_INPUT_PROCESSOR_TRANSFORM app PRIVATE input_processor_transform.c)

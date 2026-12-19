@@ -43,6 +43,26 @@ config BIRDSONG_BLE_IDLE_SUBRATE_CONTINUATION_MS
       long so the request to leave idle subrating can complete without
       further key presses waiting for subrated events
 
+config BIRDSONG_BLE_IDLE_LATENCY_FALLBACK
+    bool "raise peripheral latency while idle if host doesn't support subrating"
+    depends on BT_SUBRATING
+    default y
+    help
+      once a host has returned an error for a subrating request, send a peripheral
+      latency request while idle instead, and restore it as soon as the keyboard is 
+      active so that STM32WBA's inability to Tx in skipped slots doesn't impact Ux
+
+config BIRDSONG_BLE_IDLE_LATENCY
+    int "peripheral latency while idle on hosts that don't support subrating"
+    depends on BIRDSONG_BLE_IDLE_LATENCY_FALLBACK
+    range 1 499
+    default 8 if BT_STM32WBA
+    default 30
+    help
+      set lower on STM32WBA to avoid repeated keys or noticeable delay on first
+      keypress after returning from idle. nRF will instead Tx on slots skipped
+      for Rx.    
+
 config BIRDSONG_BLE_NRF53_NET_WATCHDOG
     bool "Reboot when the nRF5340 network core crashes"
     depends on SOC_NRF5340_CPUAPP && !BT_HCI_RAW

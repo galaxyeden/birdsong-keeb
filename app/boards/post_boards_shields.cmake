@@ -7,8 +7,8 @@
 
 list(APPEND KEYMAP_DIRS "${BOARD_DIRECTORIES}")
 get_filename_component(BOARD_DIR_NAME ${BOARD_DIR} NAME)
-# Give a shield like `kyria_rev2_left` we want to use `kyria_rev2` and `kyria` as candidate names for
-# overlay/conf/keymap files.
+# Given a shield like `kyria_rev2_left` we want to use `kyria_rev2` and `kyria` 
+# as candidate names for overlay/conf/keymap files.
 if(DEFINED SHIELD)
     list(APPEND KEYMAP_DIRS ${SHIELD_DIRS})
     foreach(s ${SHIELD_AS_LIST})
@@ -28,55 +28,6 @@ if(DEFINED SHIELD)
         endwhile()
     endforeach()
 endif()
-
-if (BIRDSONG_CONFIG)
-    if (EXISTS ${BIRDSONG_CONFIG})
-        message(STATUS "ZMK Config directory: ${BIRDSONG_CONFIG}")
-        list(PREPEND KEYMAP_DIRS "${BIRDSONG_CONFIG}")
-
-        if (DEFINED SHIELD)
-            foreach (s ${shield_candidate_names} ${SHIELD_AS_LIST})
-                if (DEFINED ${SHIELD_DIR_${s}})
-                    get_filename_component(shield_dir_name ${SHIELD_DIR_${s}} NAME)
-                endif()
-                list(APPEND overlay_candidates "${BIRDSONG_CONFIG}/${s}_${BOARD}.overlay")
-                list(APPEND overlay_candidates "${BIRDSONG_CONFIG}/${s}.overlay")
-                if (NOT "${shield_dir_name}" STREQUAL "${s}")
-                    list(APPEND config_candidates "${BIRDSONG_CONFIG}/${shield_dir_name}_${BOARD}.conf")
-                    list(APPEND config_candidates "${BIRDSONG_CONFIG}/${shield_dir_name}.conf")
-                endif()
-                list(APPEND config_candidates "${BIRDSONG_CONFIG}/${s}_${BOARD}.conf")
-                list(APPEND config_candidates "${BIRDSONG_CONFIG}/${s}.conf")
-            endforeach()
-        endif()
-
-        # TODO: Board revisions?
-        list(APPEND overlay_candidates "${BIRDSONG_CONFIG}/${BOARD_DIR_NAME}.overlay")
-        list(APPEND overlay_candidates "${BIRDSONG_CONFIG}/${BOARD}.overlay")
-        list(APPEND overlay_candidates "${BIRDSONG_CONFIG}/default.overlay")
-        list(APPEND config_candidates "${BIRDSONG_CONFIG}/${BOARD_DIR_NAME}.conf")
-        list(APPEND config_candidates "${BIRDSONG_CONFIG}/${BOARD}.conf")
-        list(APPEND config_candidates "${BIRDSONG_CONFIG}/default.conf")
-
-        foreach(overlay ${overlay_candidates})
-            if (EXISTS "${overlay}")
-                message(STATUS "ZMK Config devicetree overlay: ${overlay}")
-                list(APPEND shield_dts_files "${overlay}")
-                break()
-            endif()
-        endforeach()
-
-        foreach(conf ${config_candidates})
-            if (EXISTS "${conf}")
-                message(STATUS "ZMK Config Kconfig: ${conf}")
-                list(APPEND shield_conf_files "${conf}")
-            endif()
-        endforeach()
-    else()
-        message(WARNING "Unable to locate ZMK config at: ${BIRDSONG_CONFIG}")
-    endif()
-endif()
-
 
 if(NOT KEYMAP_FILE)
     message("${NORMALIZED_BOARD_TARGET} for ${NORMALIZED_BOARD_QUALIFIERS} for ${BOARD} with version ${BOARD_REVISION}")
