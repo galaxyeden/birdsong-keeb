@@ -26,34 +26,39 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 extern struct birdsong_pwr_stats* bird_pwr;
 
 void birdsong_state_fast_handler(struct k_work* work) {
-  int err;
+  bird_pwr->pwr_state = PWR_STATE_HIGH;
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
+  int err;
   err = birdsong_update_ble_mode(BLE_MODE_ACTIVE);
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE)
 };
 
 void birdsong_state_balanced_handler(struct k_work* work) {
-  int err;
+  bird_pwr->pwr_state = PWR_STATE_BALANCED;
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
+  int err;
   err = birdsong_update_ble_mode(BLE_MODE_ACTIVE);
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE)
 };
 
 void birdsong_state_slow_handler(struct k_work* work) {
-  int err;
+  bird_pwr->pwr_state = PWR_STATE_LOW;
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
+  int err;
   err = birdsong_update_ble_mode(BLE_MODE_IDLE);
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE)
 };
 
 void birdsong_state_sleep_handler(struct k_work* work) {
-  int err;
+  bird_pwr->pwr_state = PWR_STATE_SLEEP;
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
+  int err;
   err = birdsong_update_ble_mode(BLE_MODE_SLEEP);
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE)
 };
 
 void birdsong_state_off_handler(struct k_work* work) {
+  bird_pwr->pwr_state = PWR_STATE_OFF;
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
   int err;
   err = bootmode_clear();
@@ -64,6 +69,7 @@ void birdsong_state_off_handler(struct k_work* work) {
 };
 
 void birdsong_state_reboop_handler(struct k_work* work) {
+  bird_pwr->pwr_state = PWR_STATE_REBOOP;
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
   int err;
   err = bootmode_clear();
@@ -76,6 +82,7 @@ void birdsong_state_reboop_handler(struct k_work* work) {
 
 #if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
 void birdsong_state_hw_reboop_handler(struct k_work* work) {
+  bird_pwr->pwr_state = PWR_STATE_HW_REBOOP;
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
   err = bootmode_clear();
   if (err < 0) {
@@ -90,6 +97,7 @@ void birdsong_state_hw_reboop_handler(struct k_work* work) {
 
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
 void birdsong_state_booploader_handler(struct k_work* work) {
+  bird_pwr->pwr_state = PWR_STATE_BOOPLOADER;
   int err = bootmode_set(BOOT_MODE_TYPE_BOOTLOADER);
   if (err < 0) {
     LOG_ERR("failed to set bootloader retention mode, err %d", err);
@@ -101,7 +109,7 @@ void birdsong_state_booploader_handler(struct k_work* work) {
 
 #if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_SHIP)
 void birdsong_state_ship_handler(struct k_work* work) {
-
+  bird_pwr->pwr_state = PWR_STATE_SHIP;
 };
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_SHIP)
 
