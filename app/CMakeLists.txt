@@ -75,7 +75,8 @@ endif()
 zephyr_syscall_header(${APPLICATION_SOURCE_DIR}/include/drivers/behavior.h)
 zephyr_syscall_header(${APPLICATION_SOURCE_DIR}/include/drivers/input_processor.h)
 
-target_include_directories(app PRIVATE include)
+# Exported to all Zephyr libraries so out-of-tree module drivers can include birdsong headers
+zephyr_include_directories(include)
 add_subdirectory("src")
 
 zephyr_cc_option(-Wfatal-errors)

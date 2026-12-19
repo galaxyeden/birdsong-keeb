@@ -239,7 +239,7 @@ static void birdsong_physical_layout_input_event_cb(struct input_event *evt, voi
     case INPUT_EV_SYN:
         k_msgq_put(&physical_layouts_dance_msgq, &pending_input_event, K_NO_WAIT);
         k_work_submit(&msg_processor.work);
-        break;
+        break;f
     default:
         LOG_WRN("Unknown type");
         return;

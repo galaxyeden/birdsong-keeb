@@ -23,7 +23,7 @@ LOG_MODULE_REGISTER(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #if IS_ENABLED(CONFIG_BIRDSONG_DISPLAY)
 #include <birdsong/display/display.h>
 #include <lvgl.h>
-#endif
+#endif // IS_ENABLED(CONFIG_BIRDSONG_DISPLAY)
 
 #if IS_ENABLED(CONFIG_SETTINGS)
 K_SEM_DEFINE(birdsong_settings_sem, 0, 1);
@@ -36,22 +36,13 @@ int main(void) {
     settings_subsys_init();
     settings_load();
     k_sem_give(&birdsong_settings_sem);
-#endif
+#endif // IS_ENABLED(CONFIG_SETTINGS)
 
-#ifdef CONFIG_BIRDSONG_DISPLAY
+#if IS_ENABLED(CONFIG_BIRDSONG_DISPLAY)
     birdsong_display_init();
+#endif // IS_ENABLED(CONFIG_BIRDSONG_DISPLAY)
 
-#if IS_ENABLED(CONFIG_ARCH_POSIX)
-    // Workaround for an SDL display issue:
-    // https://github.com/zephyrproject-rtos/zephyr/issues/71410
-    while (1) {
-        lv_task_handler();
-        k_sleep(K_MSEC(10));
-    }
-#endif
-
-#endif /* CONFIG_BIRDSONG_DISPLAY */
     LOG_INF("birdsong keeb startup complete\n");
-    printf("welcome to birdsong!\n");
+    printk("welcome to birdsong!\n");
     return 0;
 }

@@ -7,6 +7,7 @@
 
 #include <birdsong/pwrmgmt/activity.h>
 #include <birdsong/pwrmgmt/pm.h>
+#include <birdsong/pwrmgmt/states.h>
 #include <birdsong/events/event_manager.h>
 #include <birdsong/events/activity_state_changed.h>
 #include <birdsong/events/position_state_changed.h>
@@ -21,12 +22,7 @@
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-struct birdsong_activity_stats  birdsong_act_stats = {
-    .last_act_time      = 0,
-    .state              = BIRDSONG_ACTIVITY_BOOT,
-};
-
-struct birdsong_activity_stats* birds_act   = &birdsong_act_stats;
+extern struct birdsong_pwr_stats* bird_pwr;
 
 bool birdsong_usb_powered(void) {
     #if IS_ENABLED(CONFIG_BIRDSONG_USB)
@@ -39,8 +35,8 @@ bool birdsong_usb_powered(void) {
 int raise_event(void) {
     int ret;
     ret = raise_birdsong_activity_state_changed(
-        (struct birdsong_activity_state_changed){.state = activity_state});
-    return ;
+        (struct birdsong_activity_state_changed){.state = birds_act->state});
+    return ret;
 }
 
 int set_state(enum birdsong_activity_state state) {
@@ -81,7 +77,7 @@ void activity_work_handler(struct k_work *work) {
     
     //     sys_poweroff();
     // } else
-    if (inactive_time > MAX_IDLE_MS) {
+    if (inactive_time > BIRDSONG_IDLE_TIME_MSEC) {
         set_state(BIRDSONG_ACTIVITY_IDLE);
     }
 }
@@ -93,7 +89,7 @@ void activity_expiry_function(struct k_timer *_timer) { k_work_submit(&activity_
 K_TIMER_DEFINE(activity_timer, activity_expiry_function, NULL);
 
 static int activity_init(void) {
-    birds_act->last_update = k_uptime_get();
+    birds_act->last_act_time = k_uptime_get();
     
     k_timer_start(&activity_timer, K_SECONDS(1), K_SECONDS(1));
     return 0;

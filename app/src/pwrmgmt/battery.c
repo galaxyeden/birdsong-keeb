@@ -5,9 +5,12 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+#include <birdsong/ble/ble.h>
+#include <birdsong/pwrmgmt/activity.h>
 #include <birdsong/pwrmgmt/battery.h>
 #include <birdsong/pwrmgmt/pm.h>
 
+#include <zephyr/bluetooth/services/bas.h>
 #include <zephyr/logging/log.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
