@@ -8,7 +8,9 @@
  *
  * SPDX-License-Identifier: EUPL-1.2
  */
- 
+
+// clang-format Language: C
+
 #pragma once
 
 #include <lvgl.h>

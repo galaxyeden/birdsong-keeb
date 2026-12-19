@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 
+// clang-format Language: C
+
 #pragma once
 
 #include <birdsong/input/matrix.h>

@@ -9,22 +9,27 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+// clang-format Language: C
+
 #pragma once
 
-#include <birdsong/sys/hid.h>
 #include <birdsong/events/event_manager.h>
 #include <birdsong/input/mousey.h>
+#include <birdsong/sys/hid.h>
 
 struct birdsong_mouse_button_state_changed {
-    birdsong_mouse_button_t buttons;
-    bool state;
-    int64_t timestamp;
+  birdsong_mouse_button_t buttons;
+  bool                    state;
+  int64_t                 timestamp;
 };
 
 BIRDSONG_EVENT_DECLARE(birdsong_mouse_button_state_changed);
 
-static inline int raise_birdsong_mouse_button_state_changed_from_encoded(uint32_t encoded, bool pressed,
-                                                                    int64_t timestamp) {
-    return raise_birdsong_mouse_button_state_changed((struct birdsong_mouse_button_state_changed){
-        .buttons = BIRDSONG_HID_USAGE_ID(encoded), .state = pressed, .timestamp = timestamp});
+static inline int raise_birdsong_mouse_button_state_changed_from_encoded(
+    uint32_t encoded, bool pressed, int64_t timestamp) {
+  return raise_birdsong_mouse_button_state_changed(
+      (struct birdsong_mouse_button_state_changed){
+          .buttons   = BIRDSONG_HID_USAGE_ID(encoded),
+          .state     = pressed,
+          .timestamp = timestamp});
 }

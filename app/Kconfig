@@ -96,10 +96,6 @@ config BIRDSONG_DEV_SHELL
 	help
 	  enable dev shell
 
-config BIRDSONG_SHELL_INIT_PRI
-    int "init priority for the birdsong shell"
-    default 96
-
 menu "HID reporting"
 
 choice BIRDSONG_HID_REPORT_TYPE

@@ -14,5 +14,7 @@ target_sources(app PRIVATE position_state_changed.c)
 target_sources(app PRIVATE sensor_event.c)
 
 target_sources_ifdef(CONFIG_BIRDSONG_BATTERY app PRIVATE battery_state_changed.c)
+target_sources_ifdef(CONFIG_BIRDSONG_BLE app PRIVATE ble_active_profile_changed.c)
 target_sources_ifdef(CONFIG_BIRDSONG_HID_INDICATORS app PRIVATE hid_indicators_changed.c)
 target_sources_ifdef(CONFIG_BIRDSONG_SPLIT app PRIVATE split_peripheral_status_changed.c)
+target_sources_ifdef(CONFIG_USB_DEVICE_STACK_NEXT app PRIVATE usb_conn_state_changed.c)

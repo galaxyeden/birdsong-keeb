@@ -9,6 +9,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+// clang-format Language: C
+
 #pragma once
 
 #include <dt-bindings/birdsong/input.h>

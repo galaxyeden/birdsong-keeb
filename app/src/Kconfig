@@ -3,5 +3,6 @@
 
 rsource "ble/Kconfig"
 rsource "pwrmgmt/Kconfig"
+rsource "shell/Kconfig"
 rsource "sys/Kconfig"
 rsource "usb/Kconfig"

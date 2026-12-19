@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 
+// clang-format Language: C
+
 #pragma once
 
 #include <birdsong/sys/hid_indicators_types.h>

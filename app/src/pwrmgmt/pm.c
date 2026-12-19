@@ -145,7 +145,7 @@ static void bird_pwr_callback(struct input_event* evt, void* user_data) {
   switch (evt->code) {
     case INPUT_KEY_SLEEP:
       if (evt->value) {
-        ret = birdsong_pwroff();
+        ret = set_birdsong_pwrmgmt_state(PWR_STATE_SHIP);
         if (ret < 0) {
           LOG_ERR("power command failed");
         };
@@ -153,7 +153,7 @@ static void bird_pwr_callback(struct input_event* evt, void* user_data) {
       break;
     case INPUT_KEY_COFFEE:
       if (evt->value) {
-        ret = birdsong_booploader();
+        ret = set_birdsong_pwrmgmt_state(PWR_STATE_BOOPLOADER);
         if (ret < 0) {
           LOG_ERR("booploader failed");
         };

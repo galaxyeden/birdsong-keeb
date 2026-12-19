@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 
+// clang-format Language: C
+
 /** @file display.h
  *  @brief Display functions and macros.
  */

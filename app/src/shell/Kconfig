@@ -1,0 +1,10 @@
+# Copyright (c) 2026 the birdsong project
+# SPDX-License-Identifier: EUPL-1.2
+
+if BIRDSONG_SHELL
+
+config BIRDSONG_SHELL_INIT_PRI
+    int "init priority for the birdsong shell"
+    default 96
+
+endif # BIRDSONG_SHELL

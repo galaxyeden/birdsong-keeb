@@ -9,6 +9,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+// clang-format Language: C
+
 #pragma once
 
 typedef uint8_t birdsong_hid_indicators_t;

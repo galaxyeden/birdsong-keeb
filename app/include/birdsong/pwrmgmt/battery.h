@@ -5,6 +5,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+// clang-format Language: C
+
 #pragma once
 
 int mv_to_lion_percent(int mv);

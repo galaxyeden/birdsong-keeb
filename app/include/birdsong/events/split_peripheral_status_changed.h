@@ -9,13 +9,15 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+// clang-format Language: C
+
 #pragma once
 
-#include <zephyr/kernel.h>
 #include <birdsong/events/event_manager.h>
+#include <zephyr/kernel.h>
 
 struct birdsong_split_peripheral_status_changed {
-    bool connected;
+  bool connected;
 };
 
 BIRDSONG_EVENT_DECLARE(birdsong_split_peripheral_status_changed);

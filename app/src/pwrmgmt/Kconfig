@@ -15,6 +15,10 @@ config BIRDSONG_BAS_REPORTING
     depends on BIRDSONG_BLE && BIRDSONG_BATTERY
     default y
 
+config BIRDSONG_PWRMGMT_INIT_PRIO
+    int "priority to initialize power management"
+    default 96
+
 config BIRDSONG_SLEEP_TIMER
     int "Milliseconds of inactivity before entering sleep state"
     default 300000
