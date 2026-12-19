@@ -86,7 +86,7 @@ static void birdsong_physical_layout_input_event_cb(struct input_event *evt, voi
 
 DT_INST_FOREACH_STATUS_OKAY(BIRDSONG_LAYOUT_INST)
 
-#define POS_MAP_COMPAT birdsong_physical_layout_position_map
+#define POS_MAP_COMPAT skji_birdsong_physical_layout_position_map
 #define HAVE_POS_MAP DT_HAS_COMPAT_STATUS_OKAY(POS_MAP_COMPAT)
 
 #define POS_MAP_COMPLETE (HAVE_POS_MAP && DT_PROP(DT_INST(0, POS_MAP_COMPAT), complete))
@@ -237,6 +237,9 @@ static void birdsong_physical_layout_input_event_cb(struct input_event *evt, voi
         }
         break;
     case INPUT_EV_SYN:
+        if (evt->code != INPUT_SYN_REPORT) {
+            return;
+        }
         k_msgq_put(&physical_layouts_dance_msgq, &pending_input_event, K_NO_WAIT);
         k_work_submit(&msg_processor.work);
         break;

@@ -6,5 +6,3 @@
  */
 
 #pragma once
-
-#define SETTINGS_ACQ_LOCK_WAIT_MSEC 400

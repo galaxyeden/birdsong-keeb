@@ -9,469 +9,416 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+#include <string.h>
 
-#include <zephyr/settings/settings.h>
-#include <zephyr/init.h>
+#include <zephyr/kernel.h>
+#include <zephyr/sys/util.h>
 
 #include <zephyr/logging/log.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 #include <zephyr/bluetooth/bluetooth.h>
+#include <zephyr/bluetooth/conn.h>
 #include <zephyr/bluetooth/gatt.h>
+#include <zephyr/bluetooth/services/hids.h>
 
 #include <birdsong/ble/ble.h>
-#include <birdsong/sys/endpoints_types.h>
 #include <birdsong/ble/ble_hid.h>
+#include <birdsong/sys/endpoints_types.h>
 #include <birdsong/sys/hid.h>
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
+#include <birdsong/events/ble_active_profile_changed.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/pointing/resolution_multipliers.h>
-#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
 #if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 #include <birdsong/sys/hid_indicators.h>
-#endif // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 
-enum {
-    HIDS_REMOTE_WAKE = BIT(0),
-    HIDS_NORMALLY_CONNECTABLE = BIT(1),
-};
+#define BIRDSONG_BLE_HID_BCD_HID 0x0111
 
-struct hids_info {
-    uint16_t version; /* version number of base USB HID Specification */
-    uint8_t code;     /* country HID Device hardware is localized for. */
-    uint8_t flags;
-} __packed;
+BUILD_ASSERT(sizeof(birdsong_hid_report_desc) <= BT_HIDS_REPORT_MAP_MAX_LEN,
+             "HID report descriptor is too long for the HID Service");
+BUILD_ASSERT(
+    CONFIG_BT_HIDS_INPUT_REPORT_COUNT == 2 + IS_ENABLED(CONFIG_BIRDSONG_MOUSEY),
+    "BT_HIDS_INPUT_REPORT_COUNT must match the registered input reports");
+BUILD_ASSERT(
+    CONFIG_BT_HIDS_OUTPUT_REPORT_COUNT ==
+        IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS),
+    "BT_HIDS_OUTPUT_REPORT_COUNT must match the registered output reports");
+BUILD_ASSERT(
+    CONFIG_BT_HIDS_FEATURE_REPORT_COUNT ==
+        IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING),
+    "BT_HIDS_FEATURE_REPORT_COUNT must match the registered feature reports");
+BUILD_ASSERT(sizeof(struct birdsong_hid_keyboard_report_body) <=
+             CONFIG_BT_HIDS_MAX_REPORT_LEN);
+BUILD_ASSERT(sizeof(struct birdsong_hid_consumer_report_body) <=
+             CONFIG_BT_HIDS_MAX_REPORT_LEN);
 
-struct hids_report {
-    uint8_t id;   /* report id */
-    uint8_t type; /* report type */
-} __packed;
+#if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS) || \
+    IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
+static int profile_endpoint(struct bt_conn*                    conn,
+                            struct birdsong_endpoint_instance* endpoint) {
+  int profile = birdsong_ble_profile_index(bt_conn_get_dst(conn));
+  if (profile < 0) {
+    return profile;
+  }
 
-static struct hids_info info = {
-    .version = 0x0000,
-    .code = 0x00,
-    .flags = HIDS_NORMALLY_CONNECTABLE | HIDS_REMOTE_WAKE,
-};
+  *endpoint = (struct birdsong_endpoint_instance){
+      .transport = BIRDSONG_TRANSPORT_BLE,
+      .ble       = {.profile_index = profile},
+  };
 
-enum {
-    HIDS_INPUT = 0x01,
-    HIDS_OUTPUT = 0x02,
-    HIDS_FEATURE = 0x03,
-};
+  return 0;
+}
+#endif
 
-static struct hids_report input = {
-    .id = BIRDSONG_HID_REPORT_ID_KEYBOARD,
-    .type = HIDS_INPUT,
-};
-
+static int set_report(struct bt_conn*          conn,
+                      enum bt_hids_report_type report_type, uint8_t report_id,
+                      const uint8_t* data, uint16_t len) {
 #if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
+  if (report_type == BT_HIDS_REPORT_TYPE_OUTPUT &&
+      report_id == BIRDSONG_HID_REPORT_ID_LEDS) {
+    struct birdsong_hid_led_report_body report;
+    struct birdsong_endpoint_instance   endpoint;
 
-static struct hids_report led_indicators = {
-    .id = BIRDSONG_HID_REPORT_ID_LEDS,
-    .type = HIDS_OUTPUT,
-};
+    if (len != sizeof(report)) {
+      return BT_GATT_ERR(BT_ATT_ERR_INVALID_ATTRIBUTE_LEN);
+    }
+    if (profile_endpoint(conn, &endpoint) < 0) {
+      return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
+    }
 
-#endif // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
-
-static struct hids_report consumer_input = {
-    .id = BIRDSONG_HID_REPORT_ID_CONSUMER,
-    .type = HIDS_INPUT,
-};
-
-#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
-
-static struct hids_report mouse_input = {
-    .id = BIRDSONG_HID_REPORT_ID_MOUSE,
-    .type = HIDS_INPUT,
-};
+    memcpy(&report, data, sizeof(report));
+    birdsong_hid_indicators_process_report(&report, endpoint);
+    return 0;
+  }
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
+  if (report_type == BT_HIDS_REPORT_TYPE_FEATURE &&
+      report_id == BIRDSONG_HID_REPORT_ID_MOUSE) {
+    struct birdsong_hid_mouse_resolution_feature_report_body report;
+    struct birdsong_endpoint_instance                        endpoint;
 
-static struct hids_report mouse_feature = {
-    .id = BIRDSONG_HID_REPORT_ID_MOUSE,
-    .type = HIDS_FEATURE,
+    if (len != sizeof(report)) {
+      return BT_GATT_ERR(BT_ATT_ERR_INVALID_ATTRIBUTE_LEN);
+    }
+    if (profile_endpoint(conn, &endpoint) < 0) {
+      return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
+    }
+
+    memcpy(&report, data, sizeof(report));
+    birdsong_pointingresolution_multipliers_process_report(&report, endpoint);
+    return 0;
+  }
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
+
+  return BT_GATT_ERR(BT_ATT_ERR_VALUE_NOT_ALLOWED);
+}
+
+static int set_boot_report(struct bt_conn*          conn,
+                           enum bt_hids_boot_report report, const void* data,
+                           uint16_t len) {
+#if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
+  if (report == BT_HIDS_BOOT_REPORT_KEYBOARD_OUTPUT) {
+    return set_report(conn, BT_HIDS_REPORT_TYPE_OUTPUT,
+                      BIRDSONG_HID_REPORT_ID_LEDS, data, len);
+  }
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
+
+  return 0;
+}
+
+static void protocol_mode_changed(struct bt_conn*            conn,
+                                  enum bt_hids_protocol_mode protocol) {
+  LOG_DBG("Host selected %s protocol mode",
+          protocol == BT_HIDS_PROTOCOL_BOOT ? "boot" : "report");
+}
+
+static void ctrl_point(struct bt_conn* conn, enum bt_hids_ctrl_point cmd) {
+  LOG_DBG("Host %s suspend",
+          cmd == BT_HIDS_CTRL_SUSPEND ? "entered" : "exited");
+}
+
+static const struct bt_hids_cb hids_cb = {
+    .set_report            = set_report,
+    .protocol_mode_changed = protocol_mode_changed,
+    .ctrl_point            = ctrl_point,
+    .set_boot_report       = set_boot_report,
 };
 
-#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
+static bool host_in_boot_mode(struct bt_conn* conn) {
+#if IS_ENABLED(CONFIG_BT_HIDS_PROTOCOL_MODE)
+  enum bt_hids_protocol_mode mode;
 
-#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
-
-static bool host_requests_notification = false;
-static uint8_t ctrl_point;
-// static uint8_t proto_mode;
-
-static ssize_t read_hids_info(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf,
-                              uint16_t len, uint16_t offset) {
-    return bt_gatt_attr_read(conn, attr, buf, len, offset, attr->user_data,
-                             sizeof(struct hids_info));
+  return bt_hids_protocol_mode_get(conn, &mode) == 0 &&
+         mode == BT_HIDS_PROTOCOL_BOOT;
+#else
+  return false;
+#endif
 }
 
-static ssize_t read_hids_report_ref(struct bt_conn *conn, const struct bt_gatt_attr *attr,
-                                    void *buf, uint16_t len, uint16_t offset) {
-    return bt_gatt_attr_read(conn, attr, buf, len, offset, attr->user_data,
-                             sizeof(struct hids_report));
+static void handle_send_err(struct bt_conn* conn, int err) {
+  if (err == -EPERM) {
+    bt_conn_set_security(conn, BT_SECURITY_L2);
+  } else if (err) {
+    LOG_DBG("Error notifying %d", err);
+  }
 }
 
-static ssize_t read_hids_report_map(struct bt_conn *conn, const struct bt_gatt_attr *attr,
-                                    void *buf, uint16_t len, uint16_t offset) {
-    return bt_gatt_attr_read(conn, attr, buf, len, offset, birdsong_hid_report_desc,
-                             sizeof(birdsong_hid_report_desc));
+static void send_input_report(uint8_t report_id, const void* report,
+                              uint16_t len) {
+  int err =
+      bt_hids_report_set(BT_HIDS_REPORT_TYPE_INPUT, report_id, report, len);
+  if (err) {
+    LOG_WRN("Failed to set input report %d (%d)", report_id, err);
+  }
+
+  struct bt_conn* conn = birdsong_ble_active_profile_conn();
+  if (conn == NULL) {
+    return;
+  }
+
+  if (!host_in_boot_mode(conn)) {
+    handle_send_err(
+        conn, bt_hids_report_send(conn, report_id, report, len, NULL, NULL));
+  }
+
+  bt_conn_unref(conn);
 }
 
-static ssize_t read_hids_input_report(struct bt_conn *conn, const struct bt_gatt_attr *attr,
-                                      void *buf, uint16_t len, uint16_t offset) {
-    struct birdsong_hid_keyboard_report_body *report_body = &birdsong_hid_get_keyboard_report()->body;
-    return bt_gatt_attr_read(conn, attr, buf, len, offset, report_body,
-                             sizeof(struct birdsong_hid_keyboard_report_body));
+static void send_boot_report(enum bt_hids_boot_report boot, const void* report,
+                             uint16_t len) {
+  int err = bt_hids_boot_report_set(boot, report, len);
+  if (err) {
+    LOG_WRN("Failed to set boot report %d (%d)", boot, err);
+  }
+
+  struct bt_conn* conn = birdsong_ble_active_profile_conn();
+  if (conn == NULL) {
+    return;
+  }
+
+  if (host_in_boot_mode(conn)) {
+    handle_send_err(
+        conn, bt_hids_boot_report_send(conn, boot, report, len, NULL, NULL));
+  }
+
+  bt_conn_unref(conn);
 }
 
-#if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
-static ssize_t write_hids_leds_report(struct bt_conn *conn, const struct bt_gatt_attr *attr,
-                                      const void *buf, uint16_t len, uint16_t offset,
-                                      uint8_t flags) {
-    if (offset != 0) {
-        return BT_GATT_ERR(BT_ATT_ERR_INVALID_OFFSET);
-    }
-    if (len != sizeof(struct birdsong_hid_led_report_body)) {
-        return BT_GATT_ERR(BT_ATT_ERR_INVALID_ATTRIBUTE_LEN);
-    }
+static void keyboard_boot_report(
+    const struct birdsong_hid_keyboard_report_body* body,
+    struct bt_hids_boot_kb_in_report*               boot) {
+  *boot = (struct bt_hids_boot_kb_in_report){.modifier = body->modifiers};
 
-    struct birdsong_hid_led_report_body *report = (struct birdsong_hid_led_report_body *)buf;
-    int profile = birdsong_ble_profile_index(bt_conn_get_dst(conn));
-    if (profile < 0) {
-        return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
-    }
+#if IS_ENABLED(CONFIG_BIRDSONG_HID_REPORT_TYPE_NKRO)
+  size_t count = 0;
 
-    struct birdsong_endpoint_instance endpoint = {.transport = BIRDSONG_TRANSPORT_BLE,
-                                             .ble = {
-                                                 .profile_index = profile,
-                                             }};
-    birdsong_hid_indicators_process_report(report, endpoint);
-
-    return len;
-}
-
-#endif // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
-
-static ssize_t read_hids_consumer_input_report(struct bt_conn *conn,
-                                               const struct bt_gatt_attr *attr, void *buf,
-                                               uint16_t len, uint16_t offset) {
-    struct birdsong_hid_consumer_report_body *report_body = &birdsong_hid_get_consumer_report()->body;
-    return bt_gatt_attr_read(conn, attr, buf, len, offset, report_body,
-                             sizeof(struct birdsong_hid_consumer_report_body));
-}
-
-#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
-
-static ssize_t read_hids_mouse_input_report(struct bt_conn *conn, const struct bt_gatt_attr *attr,
-                                            void *buf, uint16_t len, uint16_t offset) {
-    struct birdsong_hid_mouse_report_body *report_body = &birdsong_hid_get_mouse_report()->body;
-    return bt_gatt_attr_read(conn, attr, buf, len, offset, report_body,
-                             sizeof(struct birdsong_hid_mouse_report_body));
-}
-
-#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
-
-static ssize_t read_hids_mouse_feature_report(struct bt_conn *conn, const struct bt_gatt_attr *attr,
-                                              void *buf, uint16_t len, uint16_t offset) {
-
-    int profile = birdsong_ble_profile_index(bt_conn_get_dst(conn));
-    if (profile < 0) {
-        LOG_DBG("   BT_ATT_ERR_UNLIKELY");
-        return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
+  for (uint16_t usage = 0; usage <= BIRDSONG_HID_KEEB_NKRO_MAX_USAGE; usage++) {
+    if (!(body->keys[usage / 8] & BIT(usage % 8))) {
+      continue;
     }
 
-    struct birdsong_endpoint_instance endpoint = {
-        .transport = BIRDSONG_TRANSPORT_BLE,
-        .ble = {.profile_index = profile},
-    };
-
-    struct birdsong_pointingresolution_multipliers mult =
-        birdsong_pointingresolution_multipliers_get_profile(endpoint);
-
-    struct birdsong_hid_mouse_resolution_feature_report_body report = {
-        .wheel_res = mult.wheel,
-        .hwheel_res = mult.hor_wheel,
-    };
-
-    return bt_gatt_attr_read(conn, attr, buf, len, offset, &report,
-                             sizeof(struct birdsong_hid_mouse_resolution_feature_report_body));
-}
-
-static ssize_t write_hids_mouse_feature_report(struct bt_conn *conn,
-                                               const struct bt_gatt_attr *attr, const void *buf,
-                                               uint16_t len, uint16_t offset, uint8_t flags) {
-    if (offset != 0) {
-        return BT_GATT_ERR(BT_ATT_ERR_INVALID_OFFSET);
-    }
-    if (len != sizeof(struct birdsong_hid_mouse_resolution_feature_report_body)) {
-        return BT_GATT_ERR(BT_ATT_ERR_INVALID_ATTRIBUTE_LEN);
+    if (count == ARRAY_SIZE(boot->keys)) {
+      // too many keys for the boot report: report ErrorRollOver in every slot
+      memset(boot->keys, HID_ERROR_ROLLOVER, sizeof(boot->keys));
+      return;
     }
 
-    struct birdsong_hid_mouse_resolution_feature_report_body *report =
-        (struct birdsong_hid_mouse_resolution_feature_report_body *)buf;
-    int profile = birdsong_ble_profile_index(bt_conn_get_dst(conn));
-    if (profile < 0) {
-        return BT_GATT_ERR(BT_ATT_ERR_UNLIKELY);
-    }
-
-    struct birdsong_endpoint_instance endpoint = {.transport = BIRDSONG_TRANSPORT_BLE,
-                                             .ble = {
-                                                 .profile_index = profile,
-                                             }};
-    birdsong_pointingresolution_multipliers_process_report(report, endpoint);
-
-    return len;
+    boot->keys[count++] = usage;
+  }
+#else
+  BUILD_ASSERT(sizeof(body->keys) == sizeof(boot->keys));
+  memcpy(boot->keys, body->keys, sizeof(boot->keys));
+#endif
 }
-
-#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
-
-#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
-
-static void input_ccc_changed(const struct bt_gatt_attr *attr, uint16_t value) {
-    host_requests_notification = (value == BT_GATT_CCC_NOTIFY) ? 1 : 0;
-}
-
-static ssize_t write_ctrl_point(struct bt_conn *conn, const struct bt_gatt_attr *attr,
-                                const void *buf, uint16_t len, uint16_t offset, uint8_t flags) {
-    uint8_t *value = attr->user_data;
-
-    if (offset + len > sizeof(ctrl_point)) {
-        return BT_GATT_ERR(BT_ATT_ERR_INVALID_OFFSET);
-    }
-
-    memcpy(value + offset, buf, len);
-
-    return len;
-}
-
-/* HID Service Declaration */
-BT_GATT_SERVICE_DEFINE(
-    hog_svc, BT_GATT_PRIMARY_SERVICE(BT_UUID_HIDS),
-    //    BT_GATT_CHARACTERISTIC(BT_UUID_HIDS_PROTOCOL_MODE, BT_GATT_CHRC_WRITE_WITHOUT_RESP,
-    //                           BT_GATT_PERM_WRITE, NULL, write_proto_mode, &proto_mode),
-    BT_GATT_CHARACTERISTIC(BT_UUID_HIDS_INFO, BT_GATT_CHRC_READ, BT_GATT_PERM_READ, read_hids_info,
-                           NULL, &info),
-    BT_GATT_CHARACTERISTIC(BT_UUID_HIDS_REPORT_MAP, BT_GATT_CHRC_READ, BT_GATT_PERM_READ_ENCRYPT,
-                           read_hids_report_map, NULL, NULL),
-
-    BT_GATT_CHARACTERISTIC(BT_UUID_HIDS_REPORT, BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
-                           BT_GATT_PERM_READ_ENCRYPT, read_hids_input_report, NULL, NULL),
-    BT_GATT_CCC(input_ccc_changed, BT_GATT_PERM_READ_ENCRYPT | BT_GATT_PERM_WRITE_ENCRYPT),
-    BT_GATT_DESCRIPTOR(BT_UUID_HIDS_REPORT_REF, BT_GATT_PERM_READ_ENCRYPT, read_hids_report_ref,
-                       NULL, &input),
-
-    BT_GATT_CHARACTERISTIC(BT_UUID_HIDS_REPORT, BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
-                           BT_GATT_PERM_READ_ENCRYPT, read_hids_consumer_input_report, NULL, NULL),
-    BT_GATT_CCC(input_ccc_changed, BT_GATT_PERM_READ_ENCRYPT | BT_GATT_PERM_WRITE_ENCRYPT),
-    BT_GATT_DESCRIPTOR(BT_UUID_HIDS_REPORT_REF, BT_GATT_PERM_READ_ENCRYPT, read_hids_report_ref,
-                       NULL, &consumer_input),
-
-#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
-    BT_GATT_CHARACTERISTIC(BT_UUID_HIDS_REPORT, BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
-                           BT_GATT_PERM_READ_ENCRYPT, read_hids_mouse_input_report, NULL, NULL),
-    BT_GATT_CCC(input_ccc_changed, BT_GATT_PERM_READ_ENCRYPT | BT_GATT_PERM_WRITE_ENCRYPT),
-    BT_GATT_DESCRIPTOR(BT_UUID_HIDS_REPORT_REF, BT_GATT_PERM_READ_ENCRYPT, read_hids_report_ref,
-                       NULL, &mouse_input),
-
-#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
-    BT_GATT_CHARACTERISTIC(BT_UUID_HIDS_REPORT,
-                           BT_GATT_CHRC_READ | BT_GATT_CHRC_WRITE | BT_GATT_CHRC_WRITE_WITHOUT_RESP,
-                           BT_GATT_PERM_READ_ENCRYPT | BT_GATT_PERM_WRITE_ENCRYPT,
-                           read_hids_mouse_feature_report, write_hids_mouse_feature_report, NULL),
-    BT_GATT_DESCRIPTOR(BT_UUID_HIDS_REPORT_REF, BT_GATT_PERM_READ_ENCRYPT, read_hids_report_ref,
-                       NULL, &mouse_feature),
-#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
-
-#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
-
-#if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
-    BT_GATT_CHARACTERISTIC(BT_UUID_HIDS_REPORT,
-                           BT_GATT_CHRC_READ | BT_GATT_CHRC_WRITE | BT_GATT_CHRC_WRITE_WITHOUT_RESP,
-                           BT_GATT_PERM_READ_ENCRYPT | BT_GATT_PERM_WRITE_ENCRYPT, NULL,
-                           write_hids_leds_report, NULL),
-    BT_GATT_DESCRIPTOR(BT_UUID_HIDS_REPORT_REF, BT_GATT_PERM_READ_ENCRYPT, read_hids_report_ref,
-                       NULL, &led_indicators),
-#endif // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
-
-    BT_GATT_CHARACTERISTIC(BT_UUID_HIDS_CTRL_POINT, BT_GATT_CHRC_WRITE_WITHOUT_RESP,
-                           BT_GATT_PERM_WRITE, NULL, write_ctrl_point, &ctrl_point));
 
 K_THREAD_STACK_DEFINE(hog_q_stack, CONFIG_BIRDSONG_BLE_THREAD_STACK_SIZE);
 
-struct k_work_q hog_work_q;
+static struct k_work_q hog_work_q;
 
-K_MSGQ_DEFINE(birdsong_ble_hid_keyboard_msgq, sizeof(struct birdsong_hid_keyboard_report_body),
-              CONFIG_BIRDSONG_BLE_KEYBOARD_REPORT_QUEUE_SIZE, 4);
+#define HOG_REPORT_QUEUE(name, body_type, queue_size, send_fn, label)          \
+  K_MSGQ_DEFINE(birdsong_ble_hid_##name##_msgq, sizeof(body_type), queue_size, \
+                4);                                                            \
+                                                                               \
+  static void send_##name##_report_callback(struct k_work* work) {             \
+    body_type report;                                                          \
+                                                                               \
+    while (k_msgq_get(&birdsong_ble_hid_##name##_msgq, &report, K_NO_WAIT) ==  \
+           0) {                                                                \
+      send_fn(&report);                                                        \
+    }                                                                          \
+  }                                                                            \
+                                                                               \
+  static K_WORK_DEFINE(hog_##name##_work, send_##name##_report_callback);      \
+                                                                               \
+  int birdsong_ble_hid_send_##name##_report(body_type* report) {               \
+    int err =                                                                  \
+        k_msgq_put(&birdsong_ble_hid_##name##_msgq, report, K_MSEC(100));      \
+    while (err == -EAGAIN || err == -ENOMSG) {                                 \
+      body_type discarded;                                                     \
+                                                                               \
+      LOG_WRN(                                                                 \
+          label                                                                \
+          " message queue full, popping first message and queueing again");    \
+      k_msgq_get(&birdsong_ble_hid_##name##_msgq, &discarded, K_NO_WAIT);      \
+      err = k_msgq_put(&birdsong_ble_hid_##name##_msgq, report, K_NO_WAIT);    \
+    }                                                                          \
+    if (err) {                                                                 \
+      LOG_WRN("Failed to queue " label " report to send (%d)", err);           \
+      return err;                                                              \
+    }                                                                          \
+                                                                               \
+    k_work_submit_to_queue(&hog_work_q, &hog_##name##_work);                   \
+                                                                               \
+    return 0;                                                                  \
+  }
 
-void send_report_callback(struct bt_conn *conn, void *user_data) {
-    LOG_DBG("GATT HID Report Send Completed");
+static void send_keyboard(
+    const struct birdsong_hid_keyboard_report_body* report) {
+  send_input_report(BIRDSONG_HID_REPORT_ID_KEYBOARD, report, sizeof(*report));
+
+  struct bt_hids_boot_kb_in_report boot;
+  keyboard_boot_report(report, &boot);
+  send_boot_report(BT_HIDS_BOOT_REPORT_KEYBOARD_INPUT, &boot, sizeof(boot));
 }
 
-void send_keyboard_report_callback(struct k_work *work) {
-    struct birdsong_hid_keyboard_report_body report;
+HOG_REPORT_QUEUE(keyboard, struct birdsong_hid_keyboard_report_body,
+                 CONFIG_BIRDSONG_BLE_KEYBOARD_REPORT_QUEUE_SIZE, send_keyboard,
+                 "Keyboard")
 
-    while (k_msgq_get(&birdsong_ble_hid_keyboard_msgq, &report, K_NO_WAIT) == 0) {
-        struct bt_conn *conn = birdsong_ble_active_profile_conn();
-        if (conn == NULL) {
-            return;
-        }
-
-        struct bt_gatt_notify_params notify_params = {
-            .attr = &hog_svc.attrs[5],
-            .data = &report,
-            .len = sizeof(report),
-            .func = send_report_callback,
-        };
-
-        int err = bt_gatt_notify_cb(conn, &notify_params);
-        if (err == -EPERM) {
-            bt_conn_set_security(conn, BT_SECURITY_L2);
-        } else if (err) {
-            LOG_DBG("Error notifying %d", err);
-        }
-
-        bt_conn_unref(conn);
-    }
+static void send_consumer(
+    const struct birdsong_hid_consumer_report_body* report) {
+  // the boot protocol has no consumer report
+  send_input_report(BIRDSONG_HID_REPORT_ID_CONSUMER, report, sizeof(*report));
 }
 
-K_WORK_DEFINE(hog_keyboard_work, send_keyboard_report_callback);
-
-int birdsong_ble_hid_send_keyboard_report(struct birdsong_hid_keyboard_report_body *report) {
-    int err = k_msgq_put(&birdsong_ble_hid_keyboard_msgq, report, K_MSEC(100));
-    if (err) {
-        switch (err) {
-        case -EAGAIN: {
-            LOG_WRN("Keyboard message queue full, popping first message and queueing again");
-            struct birdsong_hid_keyboard_report_body discarded_report;
-            k_msgq_get(&birdsong_ble_hid_keyboard_msgq, &discarded_report, K_NO_WAIT);
-            return birdsong_ble_hid_send_keyboard_report(report);
-        }
-        default:
-            LOG_WRN("Failed to queue keyboard report to send (%d)", err);
-            return err;
-        }
-    }
-
-    k_work_submit_to_queue(&hog_work_q, &hog_keyboard_work);
-
-    return 0;
-};
-
-K_MSGQ_DEFINE(birdsong_ble_hid_consumer_msgq, sizeof(struct birdsong_hid_consumer_report_body),
-              CONFIG_BIRDSONG_BLE_CONSUMER_REPORT_QUEUE_SIZE, 4);
-
-void send_consumer_report_callback(struct k_work *work) {
-    struct birdsong_hid_consumer_report_body report;
-
-    while (k_msgq_get(&birdsong_ble_hid_consumer_msgq, &report, K_NO_WAIT) == 0) {
-        struct bt_conn *conn = birdsong_ble_active_profile_conn();
-        if (conn == NULL) {
-            return;
-        }
-
-        struct bt_gatt_notify_params notify_params = {
-            .attr = &hog_svc.attrs[9],
-            .data = &report,
-            .len = sizeof(report),
-            .func = send_report_callback,
-        };
-
-        int err = bt_gatt_notify_cb(conn, &notify_params);
-        if (err == -EPERM) {
-            bt_conn_set_security(conn, BT_SECURITY_L2);
-        } else if (err) {
-            LOG_DBG("Error notifying %d", err);
-        }
-
-        bt_conn_unref(conn);
-    }
-};
-
-K_WORK_DEFINE(hog_consumer_work, send_consumer_report_callback);
-
-int birdsong_ble_hid_send_consumer_report(struct birdsong_hid_consumer_report_body *report) {
-    int err = k_msgq_put(&birdsong_ble_hid_consumer_msgq, report, K_MSEC(100));
-    if (err) {
-        switch (err) {
-        case -EAGAIN: {
-            LOG_WRN("Consumer message queue full, popping first message and queueing again");
-            struct birdsong_hid_consumer_report_body discarded_report;
-            k_msgq_get(&birdsong_ble_hid_consumer_msgq, &discarded_report, K_NO_WAIT);
-            return birdsong_ble_hid_send_consumer_report(report);
-        }
-        default:
-            LOG_WRN("Failed to queue consumer report to send (%d)", err);
-            return err;
-        }
-    }
-
-    k_work_submit_to_queue(&hog_work_q, &hog_consumer_work);
-
-    return 0;
-};
+HOG_REPORT_QUEUE(consumer, struct birdsong_hid_consumer_report_body,
+                 CONFIG_BIRDSONG_BLE_CONSUMER_REPORT_QUEUE_SIZE, send_consumer,
+                 "Consumer")
 
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 
-K_MSGQ_DEFINE(birdsong_ble_hid_mouse_msgq, sizeof(struct birdsong_hid_mouse_report_body),
-              CONFIG_BIRDSONG_BLE_MOUSE_REPORT_QUEUE_SIZE, 4);
+BUILD_ASSERT(sizeof(struct birdsong_hid_mouse_report_body) <=
+             CONFIG_BT_HIDS_MAX_REPORT_LEN);
 
-void send_mouse_report_callback(struct k_work *work) {
-    struct birdsong_hid_mouse_report_body report;
-    while (k_msgq_get(&birdsong_ble_hid_mouse_msgq, &report, K_NO_WAIT) == 0) {
-        struct bt_conn *conn = birdsong_ble_active_profile_conn();
-        if (conn == NULL) {
-            return;
-        }
+static void send_mouse(const struct birdsong_hid_mouse_report_body* report) {
+  send_input_report(BIRDSONG_HID_REPORT_ID_MOUSE, report, sizeof(*report));
 
-        struct bt_gatt_notify_params notify_params = {
-            .attr = &hog_svc.attrs[13],
-            .data = &report,
-            .len = sizeof(report),
-            .func = send_report_callback,
-        };
-
-        int err = bt_gatt_notify_cb(conn, &notify_params);
-        if (err == -EPERM) {
-            bt_conn_set_security(conn, BT_SECURITY_L2);
-        } else if (err) {
-            LOG_DBG("Error notifying %d", err);
-        }
-
-        bt_conn_unref(conn);
-    }
-};
-
-K_WORK_DEFINE(hog_mouse_work, send_mouse_report_callback);
-
-int birdsong_ble_hid_send_mouse_report(struct birdsong_hid_mouse_report_body *report) {
-    int err = k_msgq_put(&birdsong_ble_hid_mouse_msgq, report, K_MSEC(100));
-    if (err) {
-        switch (err) {
-        case -EAGAIN: {
-            LOG_WRN("Consumer message queue full, popping first message and queueing again");
-            struct birdsong_hid_mouse_report_body discarded_report;
-            k_msgq_get(&birdsong_ble_hid_mouse_msgq, &discarded_report, K_NO_WAIT);
-            return birdsong_ble_hid_send_mouse_report(report);
-        }
-        default:
-            LOG_WRN("Failed to queue mouse report to send (%d)", err);
-            return err;
-        }
-    }
-
-    k_work_submit_to_queue(&hog_work_q, &hog_mouse_work);
-
-    return 0;
-};
-#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
-
-static int birdsong_ble_hid_init(void) {
-    static const struct k_work_queue_config queue_config = {.name = "HID Over GATT Send Work"};
-    k_work_queue_start(&hog_work_q, hog_q_stack, K_THREAD_STACK_SIZEOF(hog_q_stack),
-                       CONFIG_BIRDSONG_BLE_THREAD_PRIORITY, &queue_config);
-
-    return 0;
+  struct bt_hids_boot_mouse_in_report boot = {
+      .buttons = report->buttons,
+      .x       = CLAMP(report->d_x, INT8_MIN, INT8_MAX),
+      .y       = CLAMP(report->d_y, INT8_MIN, INT8_MAX),
+  };
+  send_boot_report(BT_HIDS_BOOT_REPORT_MOUSE_INPUT, &boot, sizeof(boot));
 }
 
-SYS_INIT(birdsong_ble_hid_init, APPLICATION, CONFIG_BIRDSONG_BLE_INIT_PRIORITY);
+HOG_REPORT_QUEUE(mouse, struct birdsong_hid_mouse_report_body,
+                 CONFIG_BIRDSONG_BLE_MOUSE_REPORT_QUEUE_SIZE, send_mouse,
+                 "Mouse")
+
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
+
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
+
+static void update_mouse_feature_report(uint8_t profile) {
+  struct birdsong_endpoint_instance endpoint = {
+      .transport = BIRDSONG_TRANSPORT_BLE,
+      .ble       = {.profile_index = profile},
+  };
+  struct birdsong_pointingresolution_multipliers mult =
+      birdsong_pointingresolution_multipliers_get_profile(endpoint);
+  struct birdsong_hid_mouse_resolution_feature_report_body report = {
+      .wheel_res  = mult.wheel,
+      .hwheel_res = mult.hor_wheel,
+  };
+
+  int err = bt_hids_report_set(BT_HIDS_REPORT_TYPE_FEATURE,
+                               BIRDSONG_HID_REPORT_ID_MOUSE,
+                               (const uint8_t*)&report, sizeof(report));
+  if (err) {
+    LOG_WRN("Failed to set mouse feature report (%d)", err);
+  }
+}
+
+static int ble_hid_profile_listener(const birdsong_event_t* eh) {
+  const struct birdsong_ble_active_profile_changed* ev =
+      as_birdsong_ble_active_profile_changed(eh);
+  if (ev != NULL) {
+    update_mouse_feature_report(ev->index);
+  }
+
+  return BIRDSONG_EV_EVENT_BUBBLE;
+}
+
+BIRDSONG_LISTENER(birdsong_ble_hid, ble_hid_profile_listener);
+BIRDSONG_SUBSCRIPTION(birdsong_ble_hid, birdsong_ble_active_profile_changed);
+
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
+
+int birdsong_ble_hid_init(void) {
+  static const struct k_work_queue_config queue_config = {
+      .name = "HID Over GATT Send Work"};
+  const struct bt_hids_register_param param = {
+      .bcd_hid        = BIRDSONG_BLE_HID_BCD_HID,
+      .country_code   = 0,
+      .flags          = BT_HIDS_INFO_FLAG_REMOTE_WAKE |
+                        BT_HIDS_INFO_FLAG_NORMALLY_CONNECTABLE,
+      .report_map     = birdsong_hid_report_desc,
+      .report_map_len = sizeof(birdsong_hid_report_desc),
+      .input_report_ids =
+          {
+                             BIRDSONG_HID_REPORT_ID_KEYBOARD, BIRDSONG_HID_REPORT_ID_CONSUMER,
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
+                             BIRDSONG_HID_REPORT_ID_MOUSE,
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
+                             },
+#if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
+      .output_report_ids = {BIRDSONG_HID_REPORT_ID_LEDS},
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
+      .feature_report_ids = {BIRDSONG_HID_REPORT_ID_MOUSE},
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
+      .cb = &hids_cb,
+  };
+
+  int err = bt_hids_register(&param);
+  if (err) {
+    LOG_ERR("Failed to register the HID Service (%d)", err);
+    return err;
+  }
+
+  struct birdsong_hid_keyboard_report_body keyboard      = {0};
+  struct birdsong_hid_consumer_report_body consumer      = {0};
+  struct bt_hids_boot_kb_in_report         boot_keyboard = {0};
+
+  bt_hids_report_set(BT_HIDS_REPORT_TYPE_INPUT, BIRDSONG_HID_REPORT_ID_KEYBOARD,
+                     (const uint8_t*)&keyboard, sizeof(keyboard));
+  bt_hids_report_set(BT_HIDS_REPORT_TYPE_INPUT, BIRDSONG_HID_REPORT_ID_CONSUMER,
+                     (const uint8_t*)&consumer, sizeof(consumer));
+  bt_hids_boot_report_set(BT_HIDS_BOOT_REPORT_KEYBOARD_INPUT, &boot_keyboard,
+                          sizeof(boot_keyboard));
+
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
+  struct birdsong_hid_mouse_report_body mouse      = {0};
+  struct bt_hids_boot_mouse_in_report   boot_mouse = {0};
+
+  bt_hids_report_set(BT_HIDS_REPORT_TYPE_INPUT, BIRDSONG_HID_REPORT_ID_MOUSE,
+                     (const uint8_t*)&mouse, sizeof(mouse));
+  bt_hids_boot_report_set(BT_HIDS_BOOT_REPORT_MOUSE_INPUT, &boot_mouse,
+                          sizeof(boot_mouse));
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
+
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
+  update_mouse_feature_report(0);
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
+
+  k_work_queue_start(&hog_work_q, hog_q_stack,
+                     K_THREAD_STACK_SIZEOF(hog_q_stack),
+                     CONFIG_BIRDSONG_BLE_THREAD_PRIORITY, &queue_config);
+
+  return 0;
+}

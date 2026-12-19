@@ -65,6 +65,10 @@ static int start_advertising(bool low_duty) {
         is_bonded = true;
         struct bt_le_adv_param adv_param = low_duty ? *BT_LE_ADV_CONN_DIR_LOW_DUTY(&central_addr)
                                                     : *BT_LE_ADV_CONN_DIR(&central_addr);
+        if (IS_ENABLED(CONFIG_BT_PRIVACY)) {
+            // the central uses a resolvable private address, target that rather than its identity
+            adv_param.options |= BT_LE_ADV_OPT_DIR_ADDR_RPA;
+        }
         return bt_le_adv_start(&adv_param, NULL, 0, NULL, 0);
     } else {
         is_bonded = false;
@@ -281,6 +285,12 @@ static int birdsong_peripheral_ble_init(void) {
 #endif
 
     return 0;
+}
+
+// ble.c isn't built on split peripherals, idle subrating of the link to the central isn't
+// implemented yet, so the link always stays at the full connection rate
+int birdsong_update_ble_mode(enum birdsong_ble_mode mode) {
+    return mode < BLE_MODE_COUNT ? 0 : -EINVAL;
 }
 
 SYS_INIT(birdsong_peripheral_ble_init, APPLICATION, CONFIG_BIRDSONG_BLE_INIT_PRIORITY);

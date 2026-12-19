@@ -38,6 +38,8 @@ struct movement_state_2d {
 };
 
 struct behavior_input_two_axis_data {
+    // must be first, input_report() uses it to track pending sync events
+    struct input_common_data common;
     struct k_work_delayable tick_work;
     const struct device *dev;
 
@@ -193,12 +195,15 @@ static void tick_work_cb(struct k_work *work) {
     bool have_x = is_non_zero_1d_movement(move.x);
     bool have_y = is_non_zero_1d_movement(move.y);
     if (have_x) {
-        ret = input_report_rel(dev, cfg->x_code, (int16_t)CLAMP(move.x, INT16_MIN, INT16_MAX),
-                               !have_y, K_NO_WAIT);
+        ret = input_report(dev, INPUT_EV_REL, cfg->x_code,
+                           (int16_t)CLAMP(move.x, INT16_MIN, INT16_MAX), K_NO_WAIT);
     }
     if (have_y) {
-        ret = input_report_rel(dev, cfg->y_code, (int16_t)CLAMP(move.y, INT16_MIN, INT16_MAX), true,
-                               K_NO_WAIT);
+        ret = input_report(dev, INPUT_EV_REL, cfg->y_code,
+                           (int16_t)CLAMP(move.y, INT16_MIN, INT16_MAX), K_NO_WAIT);
+    }
+    if (have_x || have_y) {
+        ret = input_report(dev, INPUT_EV_SYN, INPUT_SYN_REPORT, 0, K_NO_WAIT);
     }
 
     if (should_be_working(data)) {

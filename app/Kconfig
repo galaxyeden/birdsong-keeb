@@ -178,6 +178,12 @@ menuconfig BIRDSONG_BLE
     select BT_SMP_SC_PAIR_ONLY
     select BT_SMP_APP_PAIRING_ACCEPT
     select BT_SUBRATING
+    select BT_EXT_ADV
+    select BT_PRIVACY
+    select BT_GATT_DYNAMIC_DB if BIRDSONG_PRIMARY
+    select BT_HIDS if BIRDSONG_PRIMARY
+    select BT_HIDS_BOOT_KEYBOARD if BIRDSONG_PRIMARY
+    select BT_HIDS_BOOT_MOUSE if BIRDSONG_PRIMARY && BIRDSONG_MOUSEY
     imply BT_CTLR_CONN_INTERVAL_LOW_LATENCY
     imply BT_DEVICE_NAME_DYNAMIC
     imply BT_SETTINGS
@@ -419,27 +425,6 @@ config BIRDSONG_USB_LOGGING
     select UART_LINE_CTRL
     select UART_CONSOLE
 
-# the section below is removed to see if it's actually needed with the new USB device stack
-# if BIRDSONG_USB_LOGGING
-#
-# choice USB_CDC_ACM_LOG_LEVEL_CHOICE
-#     default USB_CDC_ACM_LOG_LEVEL_OFF
-# endchoice
-#
-# choice USB_DRIVER_LOG_LEVEL_CHOICE
-#     default USB_DRIVER_LOG_LEVEL_OFF
-# endchoice
-#
-# # We do this to avoid log loop where logging to USB generates more log messages.
-#
-# config USB_CDC_ACM_RINGBUF_SIZE
-#     default 1024
-#
-# config LOG_PROCESS_THREAD_STARTUP_DELAY_MS
-#     default 1000
-#
-# endif # BIRDSONG_USB_LOGGING
-
 config BIRDSONG_RTT_LOGGING
     bool "Enable RTT logging to help debug"
     select LOG
@@ -505,7 +490,7 @@ config BIRDSONG_LOW_PRI_THREAD_PRIORITY
 
 endmenu # Advanced
 
-endmenu # ZMK
+endmenu # birdsong keeb
 
 config BIRDSONG_KEYMAP_SENSORS
     bool "Enable Keymap Sensors support"

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 
 rsource "ble/Kconfig"
+rsource "mousey/Kconfig"
 rsource "pwrmgmt/Kconfig"
 rsource "shell/Kconfig"
 rsource "sys/Kconfig"

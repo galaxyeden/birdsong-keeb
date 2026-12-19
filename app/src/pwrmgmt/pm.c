@@ -142,6 +142,9 @@ K_WORK_DEFINE(birdsong_morning_work, birdsong_morning_handler);
 static void bird_pwr_callback(struct input_event* evt, void* user_data) {
   int ret;
   ARG_UNUSED(user_data);
+  if (evt->type != INPUT_EV_KEY) {
+    return;
+  }
   switch (evt->code) {
     case INPUT_KEY_SLEEP:
       if (evt->value) {

@@ -1,7 +1,12 @@
 /*
- * Copyright (c) 2024 The ZMK Contributors
+ * birdsong project keyboard firmware
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #define DT_DRV_COMPAT skji_birdsong_input_split
@@ -40,8 +45,8 @@ static int replace_active_key(size_t input, uint16_t find, uint16_t replace) {
     return -ENODEV;
 }
 
-int birdsong_input_split_report_peripheral_event(uint8_t reg, uint8_t type, uint16_t code, int32_t value,
-                                            bool sync) {
+int birdsong_input_split_report_peripheral_event(uint8_t reg, uint8_t type, uint16_t code,
+                                                 int32_t value) {
     LOG_DBG("Got peripheral event for %d!", reg);
     for (size_t i = 0; i < ARRAY_SIZE(proxy_inputs); i++) {
         if (reg == proxy_inputs[i].reg) {
@@ -62,7 +67,7 @@ int birdsong_input_split_report_peripheral_event(uint8_t reg, uint8_t type, uint
                             ret);
                 }
             }
-            return input_report(proxy_inputs[i].dev, type, code, value, sync, K_NO_WAIT);
+            return input_report(proxy_inputs[i].dev, type, code, value, K_NO_WAIT);
         }
     }
 
@@ -72,28 +77,19 @@ int birdsong_input_split_report_peripheral_event(uint8_t reg, uint8_t type, uint
 int birdsong_input_split_peripheral_disconnected(uint8_t reg) {
     for (size_t i = 0; i < ARRAY_SIZE(proxy_inputs); i++) {
         if (reg == proxy_inputs[i].reg) {
-            uint16_t prev = 0;
             for (size_t k = 0; k < CONFIG_BIRDSONG_INPUT_SPLIT_MAX_TRACKED_KEYS; k++) {
                 if (proxy_active_keys[i][k] != 0) {
-                    if (prev != 0) {
-                        int ret = input_report(proxy_inputs[i].dev, INPUT_EV_KEY, prev, 0, false,
-                                               K_NO_WAIT);
-                        if (ret < 0) {
-                            LOG_WRN("Failed to report release event on disconnect (%d)", ret);
-                        }
+                    int ret = input_report(proxy_inputs[i].dev, INPUT_EV_KEY,
+                                           proxy_active_keys[i][k], 0, K_NO_WAIT);
+                    if (ret < 0) {
+                        LOG_WRN("Failed to report release event on disconnect (%d)", ret);
                     }
 
-                    prev = proxy_active_keys[i][k];
                     proxy_active_keys[i][k] = 0;
                 }
             }
 
-            if (prev != 0) {
-                int ret = input_report(proxy_inputs[i].dev, INPUT_EV_KEY, prev, 0, true, K_NO_WAIT);
-                if (ret < 0) {
-                    LOG_WRN("Failed to report release event on disconnect (%d)", ret);
-                }
-            }
+            input_report(proxy_inputs[i].dev, INPUT_EV_SYN, INPUT_SYN_REPORT, 0, K_NO_WAIT);
         }
     }
 
@@ -101,7 +97,8 @@ int birdsong_input_split_peripheral_disconnected(uint8_t reg) {
 }
 
 #define ZIS_INST(n)                                                                                \
-    DEVICE_DT_INST_DEFINE(n, NULL, NULL, NULL, NULL, POST_KERNEL,                                  \
+    static struct input_common_data zis_data_##n;                                                  \
+    DEVICE_DT_INST_DEFINE(n, NULL, NULL, &zis_data_##n, NULL, POST_KERNEL,                         \
                           CONFIG_BIRDSONG_INPUT_SPLIT_INIT_PRIORITY, NULL);
 
 #else
@@ -117,7 +114,7 @@ int birdsong_input_split_peripheral_disconnected(uint8_t reg) {
     BUILD_ASSERT(DT_INST_NODE_HAS_PROP(n, device),                                                 \
                  "Peripheral input splits need an `input` property set");                          \
     void split_input_handler_##n(struct input_event *evt, void *user_data) {                       \
-        for (size_t i = 0; i < ARRAY_SIZE(processors_##n); i++) {                                  \
+        for (size_t i = 0; evt->type != INPUT_EV_SYN && i < ARRAY_SIZE(processors_##n); i++) {     \
             int ret = birdsong_input_processor_handle_event(processors_##n[i].dev, evt,                 \
                                                        processors_##n[i].param1,                   \
                                                        processors_##n[i].param2, NULL);            \
@@ -132,7 +129,6 @@ int birdsong_input_split_peripheral_disconnected(uint8_t reg) {
                          .type = evt->type,                                                        \
                          .code = evt->code,                                                        \
                          .value = evt->value,                                                      \
-                         .sync = evt->sync,                                                        \
                      }}};                                                                          \
         birdsong_split_peripheral_report_event(&ev);                                                    \
     }                                                                                              \

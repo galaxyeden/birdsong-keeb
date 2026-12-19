@@ -50,7 +50,7 @@ int birdsong_split_transport_central_peripheral_event_handler(
     case BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT: {
         return birdsong_input_split_report_peripheral_event(
             ev.data.input_event.reg, ev.data.input_event.type, ev.data.input_event.code,
-            ev.data.input_event.value, ev.data.input_event.sync);
+            ev.data.input_event.value);
     }
 #endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_FETCHING)

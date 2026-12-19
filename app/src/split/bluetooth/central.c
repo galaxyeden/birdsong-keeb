@@ -329,7 +329,6 @@ static uint8_t peripheral_input_event_notify_cb(struct bt_conn *conn,
                 .event = {.type = BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT,
                           .data = {.input_event = {
                                        .reg = peripheral_input_slots[i].reg,
-                                       .sync = payload.sync,
                                        .code = payload.code,
                                        .type = payload.type,
                                        .value = payload.value,
@@ -774,7 +773,7 @@ static void split_central_process_connection(struct bt_conn *conn) {
 
     bt_conn_get_info(conn, &info);
 
-    LOG_DBG("New connection params: Interval: %d, Latency: %d, PHY: %d", info.le.interval,
+    LOG_DBG("New connection params: Interval: %u us, Latency: %d, PHY: %d", info.le.interval_us,
             info.le.latency, info.le.phy->rx_phy);
 
     // Restart scanning if necessary.

@@ -37,5 +37,4 @@ struct birdsong_split_input_event_payload {
     uint8_t type;
     uint16_t code;
     uint32_t value;
-    uint8_t sync;
 } __packed;
