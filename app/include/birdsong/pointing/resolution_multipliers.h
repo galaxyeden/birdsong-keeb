@@ -29,5 +29,5 @@ void birdsong_pointingresolution_multipliers_set_profile(
     struct birdsong_pointingresolution_multipliers multipliers, struct birdsong_endpoint_instance endpoint);
 
 void birdsong_pointingresolution_multipliers_process_report(
-    struct birdsong_hid_mouse_resolution_feature_report_body *report,
+    const struct birdsong_hid_mouse_resolution_feature_report_body *report,
     struct birdsong_endpoint_instance endpoint);

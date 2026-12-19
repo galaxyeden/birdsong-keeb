@@ -16,6 +16,10 @@
 #include <birdsong/input/keys.h>
 #include <birdsong/sys/hid.h>
 
+// Registers the HID Service. Must be called before bt_enable(), since GATT services can't be
+// registered between bt_enable() and settings_load().
+int birdsong_ble_hid_init(void);
+
 int birdsong_ble_hid_send_keyboard_report(struct birdsong_hid_keyboard_report_body *body);
 int birdsong_ble_hid_send_consumer_report(struct birdsong_hid_consumer_report_body *body);
 

@@ -1,7 +1,12 @@
 /*
- * Copyright (c) 2024 The ZMK Contributors
+ * birdsong project keymap parser
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #define DT_DRV_COMPAT skji_birdsong_input_listener
@@ -315,6 +320,23 @@ static void apply_resolution_scaling(struct input_listener_data *data, struct in
 
 static void input_handler(const struct input_listener_config *config,
                           struct input_listener_data *data, struct input_event *evt) {
+    // skip input processing if event is a sync event
+    if (evt->type == INPUT_EV_SYN) {
+        if (evt->code == INPUT_SYN_REPORT) {
+            int ret = k_msgq_put(&input_sync_msgq, &data->mouse, K_NO_WAIT);
+            if (ret) {
+                LOG_ERR("Failed to queue input data for sending to the endpoints %d", ret);
+            }
+
+            k_work_submit(&input_sync_work);
+            clear_xy_data(&data->mouse.data);
+            clear_xy_data(&data->mouse.wheel_data);
+
+            data->mouse.button_set = data->mouse.button_clear = 0;
+        }
+        return;
+    }
+
     // First, process to update the event data as needed.
     int ret = filter_with_input_config(config, data, evt);
 
@@ -339,19 +361,6 @@ static void input_handler(const struct input_listener_config *config,
     case INPUT_EV_KEY:
         handle_key_code(config, data, evt);
         break;
-    }
-
-    if (evt->sync) {
-        int ret = k_msgq_put(&input_sync_msgq, &data->mouse, K_NO_WAIT);
-        if (ret) {
-            LOG_ERR("Failed to queue input data for sending to the endpoints %d", ret);
-        }
-
-        k_work_submit(&input_sync_work);
-        clear_xy_data(&data->mouse.data);
-        clear_xy_data(&data->mouse.wheel_data);
-
-        data->mouse.button_set = data->mouse.button_clear = 0;
     }
 }
 

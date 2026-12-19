@@ -51,7 +51,6 @@ struct birdsong_split_transport_peripheral_event {
 
         struct {
             uint8_t reg;
-            uint8_t sync;
             uint8_t type;
             uint16_t code;
             int32_t value;

@@ -1,7 +1,12 @@
 /*
- * Copyright (c) 2023 The ZMK Contributors
+ * birdsong project keymap parser
+ * Copyright (c) 2026 eden ariel and the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #define DT_DRV_COMPAT skji_birdsong_input_sideband_behaviors
@@ -11,6 +16,7 @@
 #include <zephyr/input/input.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/pm/device.h>
+#include <zephyr/pm/device_runtime.h>
 
 #include <birdsong/events/event_manager.h>
 #include <birdsong/input/behavior.h>
@@ -32,6 +38,8 @@ struct ksbb_config {
 };
 
 struct ksbb_data {
+    // must be first, input_report() uses it to track pending sync events
+    struct input_common_data common;
     uint8_t row;
     uint8_t col;
     bool state;
@@ -82,12 +90,11 @@ static void ksbb_input_event_cb(struct input_event *evt, void *user_data) {
             return;
         }
         break;
-    default:
-        LOG_WRN("Unknown type");
-        return;
-    }
+    case INPUT_EV_SYN:
+        if (evt->code != INPUT_SYN_REPORT) {
+            break;
+        }
 
-    if (evt->sync) {
         struct ksbb_entry *entry = find_sideband_behavior(ksbb, data->row, data->col);
         if (entry) {
             struct birdsong_behavior_binding_event event = {.position = INT32_MAX,
@@ -99,10 +106,14 @@ static void ksbb_input_event_cb(struct input_event *evt, void *user_data) {
                 behavior_keymap_binding_released(&entry->binding, event);
             }
         }
+        break;
+    default:
+        LOG_WRN("Unknown type");
+        return;
     }
 
     if (data->enabled) {
-        input_report(ksbb, evt->type, evt->code, evt->value, evt->sync, K_NO_WAIT);
+        input_report(ksbb, evt->type, evt->code, evt->value, K_NO_WAIT);
     }
 }
 

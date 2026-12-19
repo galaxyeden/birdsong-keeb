@@ -17,6 +17,8 @@ configdefault LS0XX_VCOM_THREAD_PRIO
     default 13
 configdefault BT_DEVICE_NAME
     default BIRDSONG_KEYBOARD_NAME
+configdefault BT_RX_STACK_SIZE
+    default 2048 if BIRDSONG_BLE
 configdefault KERNEL_BIN_NAME
     default "birdsong_keeb"
 

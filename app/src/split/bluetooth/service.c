@@ -312,8 +312,8 @@ static int birdsong_split_bt_sensor_triggered(uint8_t sensor_index,
 
 #if IS_ENABLED(CONFIG_BIRDSONG_INPUT_SPLIT)
 
-static int birdsong_split_bt_report_input(uint8_t reg, uint8_t type, uint16_t code, int32_t value,
-                                     bool sync) {
+static int birdsong_split_bt_report_input(uint8_t reg, uint8_t type, uint16_t code,
+                                          int32_t value) {
 
     for (size_t i = 0; i < split_svc.attr_count; i++) {
         if (bt_uuid_cmp(split_svc.attrs[i].uuid,
@@ -323,7 +323,6 @@ static int birdsong_split_bt_report_input(uint8_t reg, uint8_t type, uint16_t co
                 .type = type,
                 .code = code,
                 .value = value,
-                .sync = sync ? 1 : 0,
             };
 
             return bt_gatt_notify(NULL, &split_svc.attrs[i], &payload, sizeof(payload));
@@ -366,8 +365,7 @@ int birdsong_split_transport_peripheral_bt_report_event(
 #if IS_ENABLED(CONFIG_BIRDSONG_INPUT_SPLIT)
     case BIRDSONG_SPLIT_TRANSPORT_PERIPHERAL_EVENT_TYPE_INPUT_EVENT:
         return birdsong_split_bt_report_input(ev->data.input_event.reg, ev->data.input_event.type,
-                                         ev->data.input_event.code, ev->data.input_event.value,
-                                         ev->data.input_event.sync);
+                                         ev->data.input_event.code, ev->data.input_event.value);
 #endif
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BAS_REPORTING)

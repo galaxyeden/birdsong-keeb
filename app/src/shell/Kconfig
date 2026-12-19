@@ -7,4 +7,8 @@ config BIRDSONG_SHELL_INIT_PRI
     int "init priority for the birdsong shell"
     default 96
 
+config BIRDSONG_SHELL_COLOR
+    bool "colorize the birdsong shell"
+    default y
+
 endif # BIRDSONG_SHELL

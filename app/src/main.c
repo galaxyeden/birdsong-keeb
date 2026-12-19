@@ -25,17 +25,12 @@ LOG_MODULE_REGISTER(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <lvgl.h>
 #endif // IS_ENABLED(CONFIG_BIRDSONG_DISPLAY)
 
-#if IS_ENABLED(CONFIG_SETTINGS)
-K_SEM_DEFINE(birdsong_settings_sem, 0, 1);
-#endif // IS_ENABLED(CONFIG_SETTINGS)
-
 int main(void) {
     LOG_INF("birdsong keeb starting\n");
 
 #if IS_ENABLED(CONFIG_SETTINGS)
     settings_subsys_init();
     settings_load();
-    k_sem_give(&birdsong_settings_sem);
 #endif // IS_ENABLED(CONFIG_SETTINGS)
 
 #if IS_ENABLED(CONFIG_BIRDSONG_DISPLAY)

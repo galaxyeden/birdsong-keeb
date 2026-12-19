@@ -7,6 +7,8 @@
 
 #include <birdsong.h>
 #include <birdsong/ble/ble.h>
+#include <birdsong/events/activity_state_changed.h>
+#include <birdsong/events/event_manager.h>
 #include <birdsong/pwrmgmt/pm.h>
 #include <birdsong/pwrmgmt/states.h>
 #include <birdsong/sys/workqueue.h>
@@ -21,35 +23,34 @@
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-extern struct k_sem birdsong_settings_sem;
 extern struct birdsong_pwr_stats* bird_pwr;
 
 void birdsong_state_fast_handler(struct k_work* work) {
   int err;
-#if IS_ENABLED(BIRDSONG_BLE)
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE)
   err = birdsong_update_ble_mode(BLE_MODE_ACTIVE);
-#endif  // IS_ENABLED(BIRDSONG_BLE)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE)
 };
 
 void birdsong_state_balanced_handler(struct k_work* work) {
   int err;
-#if IS_ENABLED(BIRDSONG_BLE)
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE)
   err = birdsong_update_ble_mode(BLE_MODE_ACTIVE);
-#endif  // IS_ENABLED(BIRDSONG_BLE)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE)
 };
 
 void birdsong_state_slow_handler(struct k_work* work) {
   int err;
-#if IS_ENABLED(BIRDSONG_BLE)
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE)
   err = birdsong_update_ble_mode(BLE_MODE_IDLE);
-#endif  // IS_ENABLED(BIRDSONG_BLE)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE)
 };
 
 void birdsong_state_sleep_handler(struct k_work* work) {
   int err;
-#if IS_ENABLED(BIRDSONG_BLE)
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE)
   err = birdsong_update_ble_mode(BLE_MODE_SLEEP);
-#endif  // IS_ENABLED(BIRDSONG_BLE)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE)
 };
 
 void birdsong_state_off_handler(struct k_work* work) {
@@ -60,14 +61,6 @@ void birdsong_state_off_handler(struct k_work* work) {
     LOG_INF("failed to clear boot mode, err %d", err);
   };
 #endif  // IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
-#if IS_ENABLED(CONFIG_SETTINGS)
-  if (k_sem_take(&birdsong_settings_sem, K_MSEC(SETTINGS_ACQ_LOCK_WAIT_MSEC)) ==
-      0) {
-    LOG_INF("settings semaphore acquired, shutting down now");
-  } else {
-    LOG_WRN("settings semaphore acq failed, shutting down anyway");
-  };
-#endif  // IS_ENABLED(CONFIG_SETTINGS)
 };
 
 void birdsong_state_reboop_handler(struct k_work* work) {
@@ -78,14 +71,6 @@ void birdsong_state_reboop_handler(struct k_work* work) {
     LOG_INF("failed to clear boot mode, err %d", err);
   };
 #endif  // IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
-#if IS_ENABLED(CONFIG_SETTINGS)
-  if (k_sem_take(&birdsong_settings_sem, K_MSEC(SETTINGS_ACQ_LOCK_WAIT_MSEC)) ==
-      0) {
-    LOG_INF("settings semaphore acquired, rebooting now");
-  } else {
-    LOG_WRN("settings semaphore acq failed, rebooting anyway");
-  };
-#endif  // IS_ENABLED(CONFIG_SETTINGS)
   sys_reboot(SYS_REBOOT_WARM);
 };
 
@@ -100,14 +85,6 @@ void birdsong_state_hw_reboop_handler(struct k_work* work) {
   LOG_WRN("charger doesn't support hardware power cycle, sending reboot cmd");
   sys_reboot(SYS_REBOOT_COLD);
   return;
-#if IS_ENABLED(CONFIG_SETTINGS)
-  if (k_sem_take(&birdsong_settings_sem, K_MSEC(SETTINGS_ACQ_LOCK_WAIT_MSEC)) ==
-      0) {
-    LOG_INF("settings semaphore acquired, hw rebooting now");
-  } else {
-    LOG_WRN("settings semaphore acq failed, hw rebooting anyway");
-  };
-#endif  // IS_ENABLED(CONFIG_SETTINGS)
 };
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
 
@@ -192,3 +169,28 @@ int set_birdsong_pwrmgmt_state(enum birdsong_pwr_state state) {
   };
   return 0;
 };
+
+// follow the activity state, so any keypress or input while idle restores full BLE performance
+static int birdsong_states_activity_listener(const birdsong_event_t* eh) {
+  const struct birdsong_activity_state_changed* ev = as_birdsong_activity_state_changed(eh);
+  if (ev == NULL) {
+    return BIRDSONG_EV_EVENT_BUBBLE;
+  };
+  switch (ev->state) {
+    case BIRDSONG_ACTIVITY_ACTIVE:
+      set_birdsong_pwrmgmt_state(PWR_STATE_HIGH);
+      break;
+    case BIRDSONG_ACTIVITY_IDLE:
+      set_birdsong_pwrmgmt_state(PWR_STATE_LOW);
+      break;
+    case BIRDSONG_ACTIVITY_SLEEP:
+      set_birdsong_pwrmgmt_state(PWR_STATE_SLEEP);
+      break;
+    default:
+      break;
+  };
+  return BIRDSONG_EV_EVENT_BUBBLE;
+};
+
+BIRDSONG_LISTENER(birdsong_states, birdsong_states_activity_listener);
+BIRDSONG_SUBSCRIPTION(birdsong_states, birdsong_activity_state_changed);

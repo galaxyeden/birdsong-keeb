@@ -10,18 +10,38 @@ config BIRDSONG_BLE_SHORT_NAME
 
 config BIRDSONG_BLE_PASSKEY_ENTRY
     bool "Require passkey entry on the keyboard to complete pairing"
+    depends on BIRDSONG_PRIMARY
     imply BT_SMP_ALLOW_UNAUTH_OVERWRITE
     default y
 
-config BIRDSONG_BLE_ADV_INT_MIN
-    hex "BLE advertising minimum interval, in 0.625 ms units"
-    range 0x30 0x3e80
-    default 0x168
+config BIRDSONG_BLE_EXT_ADV
+    bool "Advertise using extended advertising PDUs"
+    default y
+    help
+      use extended advertising, disable for legacy devices
 
-config BIRDSONG_BLE_ADV_INT_MAX
-    hex "advertising maximum interval, in 0.625 ms units"
-    range BIRDSONG_BLE_ADV_INT_MIN 0x3e80
-    default 0x265
+config BIRDSONG_BLE_IDLE_SUBRATE_MIN_MS
+    int "minimum subrated connection event spacing while idle (ms)"
+    range 1 16000
+    default 100
+    help
+      lower bound of the time between subrated connection events while idle
+
+config BIRDSONG_BLE_IDLE_SUBRATE_MAX_MS
+    int "maximum subrated connection event spacing while idle (ms)"
+    range BIRDSONG_BLE_IDLE_SUBRATE_MIN_MS 16000
+    default 300
+    help
+      upper bound of the time between subrated connection events while idle
+
+config BIRDSONG_BLE_IDLE_SUBRATE_CONTINUATION_MS
+    int "time to maintain full rate after data while idle (ms)"
+    range 0 16000
+    default 100
+    help
+      when data is sent, stay at the full connection rate for at least this
+      long so the request to leave idle subrating can complete without
+      further key presses waiting for subrated events
 
 config BIRDSONG_BLE_NRF53_NET_WATCHDOG
     bool "Reboot when the nRF5340 network core crashes"
@@ -56,6 +76,16 @@ config BIRDSONG_BLE_MOUSE_REPORT_QUEUE_SIZE
 configdefault BT_DEVICE_APPEARANCE
     default 961
 
+configdefault BT_HIDS_INPUT_REPORT_COUNT
+    default 3 if BIRDSONG_MOUSEY
+    default 2
+
+configdefault BT_HIDS_OUTPUT_REPORT_COUNT
+    default 1 if BIRDSONG_HID_INDICATORS
+
+configdefault BT_HIDS_FEATURE_REPORT_COUNT
+    default 1 if BIRDSONG_MOUSEY_SMOOTH_SCROLLING
+
 # HID GATT notifications sent this way are *not* picked up by Linux, and possibly others.
 configdefault BT_GATT_NOTIFY_MULTIPLE
     default n
@@ -63,18 +93,28 @@ configdefault BT_GATT_NOTIFY_MULTIPLE
 configdefault BT_GATT_AUTO_SEC_REQ
     default (BIRDSONG_SPLIT_BLE && !BIRDSONG_SPLIT_ROLE_CENTRAL)
 
-# the following defaults are based on Apple's design guidelines available at
-# https://developer.apple.com/accessories/Accessory-Design-Guidelines.pdf
-# the connection interval of 9 (11.25ms) is allowed for HID accessories specifically in
-# these guidelines.
 configdefault BT_PERIPHERAL_PREF_MIN_INT
-    default 9
+    default 6
 configdefault BT_PERIPHERAL_PREF_MAX_INT
-    default 24
+    default 6
 configdefault BT_PERIPHERAL_PREF_LATENCY
     default 0 # starting at 0, will subrate to achieve power efficiency
 configdefault BT_PERIPHERAL_PREF_TIMEOUT
     default 800
+
+config BIRDSONG_BLE_CONN_INTERVAL_FALLBACK
+    bool "retry with a fallback connection interval if the host sets peripheral latency"
+    depends on BT_GAP_PERIPHERAL_PREF_PARAMS
+    default y
+
+config BIRDSONG_BLE_FALLBACK_CONN_INTERVAL
+    int "Fallback connection interval in 1.25ms units"
+    depends on BIRDSONG_BLE_CONN_INTERVAL_FALLBACK
+    range BT_PERIPHERAL_PREF_MIN_INT 80
+    default 12
+    help
+      15ms (12) is based on a common OS refusing lower intervals, max based on usable
+      latency for a keyboard, but would still be difficult to use
 
 config BIRDSONG_BLE_INIT_PRIORITY
     int "BLE Init Priority"

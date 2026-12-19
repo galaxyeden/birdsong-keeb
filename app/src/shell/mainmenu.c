@@ -79,8 +79,8 @@ static int rickroll(const struct shell* shell, size_t argc, char** argv) {
 };
 
 static int vcom_callback(const struct shell* shell, size_t argc, char** argv) {
-  int vcom = strtol(argv[1], NULL, 10);
 #if IS_ENABLED(CONFIG_BIRDSONG_DISPLAY_VCOM_CTRL)
+  int vcom = strtol(argv[1], NULL, 10);
   int ret = birdsong_set_display_vcom(vcom);
   if (ret < 0) {
     shell_fprintf(shell, SHELL_NORMAL,

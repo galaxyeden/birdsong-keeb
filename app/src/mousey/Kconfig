@@ -1,15 +1,12 @@
-# Copyright (c) 2024 The ZMK Contributors
-# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
+#
+# Based on ZMK, which is MIT licensed and Copyright (c) The ZMK Contributors
 
 menu "Pointing Options"
 
-# Deprecated old config, kept for backwards compat
-config ZMK_MOUSE
-    bool "(Deprecated) Mouse Support"
-
 config BIRDSONG_MOUSEY
     bool "Pointing Device Support"
-    default y if ZMK_MOUSE
     select INPUT
 
 if BIRDSONG_MOUSEY

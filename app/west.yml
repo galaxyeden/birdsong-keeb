@@ -4,10 +4,12 @@ manifest:
       url-base: https://github.com/zephyrproject-rtos
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
+    - name: galaxyeden
+      url-base: https://github.com/galaxyeden
   projects:
     - name: zephyr
-      remote: zephyrproject-rtos
-      revision: main
+      remote: galaxyeden
+      revision: v4.6-birdsong
       clone-depth: 1
       import:
         name-blocklist:
