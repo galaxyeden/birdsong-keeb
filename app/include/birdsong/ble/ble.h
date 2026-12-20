@@ -21,6 +21,7 @@
 #define BLE_ADVERT_INTERVAL_MAX_ACTIVE_SEEKING 32
 #define BLE_ADVERT_INTERVAL_MIN_CONN_OR_INACT  1216  // 760ms
 #define BLE_ADVERT_INTERVAL_MAX_CONN_OR_INACT  1216
+#define BLE_ADVERT_CHANGE_LOCK_TIMEOUT         K_SECONDS(60) // max time to lock advert changes
 
 #define BIRDSONG_BLE_IS_CENTRAL             \
   (IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE) && \
@@ -99,3 +100,6 @@ int birdsong_ble_put_peripheral_addr(const bt_addr_le_t* addr);
 #endif /* IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL) */
 
 int birdsong_update_ble_mode(enum birdsong_ble_mode);
+
+void ble_advert_change_lock(struct bt_conn* conn);
+void ble_advert_change_unlock(struct bt_conn* conn);

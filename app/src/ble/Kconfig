@@ -152,7 +152,7 @@ configdefault BT_PERIPHERAL_PREF_LATENCY
 configdefault BT_PERIPHERAL_PREF_TIMEOUT
     default 1600
 configdefault BT_RPA_TIMEOUT
-    default 14400 # test to check disconnect cause
+    default 1800 # testing 30 minutes to reduce frequency of handling RPA events
 
 config BIRDSONG_BLE_CONN_INTERVAL_FALLBACK
     bool "retry with a fallback connection interval if the host sets peripheral latency"

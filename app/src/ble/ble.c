@@ -70,10 +70,10 @@ static int8_t                      adv_tx_power;
 
 static enum birdsong_ble_mode ble_mode = BLE_MODE_ACTIVE;
 
-static atomic_ptr_t pairing_lock_conn = ATOMIC_PTR_INIT(NULL);
+static atomic_ptr_t advert_change_lock_conn = ATOMIC_PTR_INIT(NULL);
 
-static inline bool pairing_locked(void) {
-  return atomic_ptr_get(&pairing_lock_conn) != NULL;
+static inline bool advert_change_locked(void) {
+  return atomic_ptr_get(&advert_change_lock_conn) != NULL;
 }
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_EXT_ADV)
@@ -345,7 +345,7 @@ int update_advertising(void) {
   enum advertising_type desired_adv  = BIRDSONG_ADV_NONE;
   enum advertising_rate desired_rate = desired_advertising_rate();
 
-  if (pairing_locked()) {
+  if (advert_change_locked()) {
     LOG_DBG("Pairing in progress, deferring advertising update");
     return 0;
   }
@@ -659,7 +659,7 @@ K_WORK_DELAYABLE_DEFINE(subrate_update_work, subrate_update_callback);
 static void subrate_update_callback(struct k_work* work) {
   int64_t next_retry = INT64_MAX;
 
-  if (pairing_locked()) {
+  if (advert_change_locked()) {
     LOG_DBG("Pairing in progress, deferring subrate update");
     return;
   }
@@ -775,27 +775,40 @@ int birdsong_update_ble_mode(enum birdsong_ble_mode mode) {
   return 0;
 }
 
-// this creates a lock on advertising changes during pairing to avoid canceling
-// the pairing process
-#if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
-static void pairing_lock(struct bt_conn* conn) {
-  struct bt_conn* prev = atomic_ptr_set(&pairing_lock_conn, bt_conn_ref(conn));
+// this creates a lock on advertising changes that can be used, for example
+// during pairing to avoid canceling the pairing process
+
+// releases the advertising lock if passkey entry gets stuck
+static void advert_change_lock_timeout_callback(struct k_work* work) {
+  struct bt_conn* conn = atomic_ptr_get(&advert_change_lock_conn);
+
+  if (conn) {
+    LOG_DBG("advertising and subrate lock timeout reached, releasing lock");
+    ble_advert_change_unlock(conn);
+  }
+}
+
+static K_WORK_DELAYABLE_DEFINE(advert_change_lock_timeout_work,
+                               advert_change_lock_timeout_callback);
+
+void ble_advert_change_lock(struct bt_conn* conn) {
+  struct bt_conn* prev = atomic_ptr_set(&advert_change_lock_conn, bt_conn_ref(conn));
   if (prev != NULL) {
     bt_conn_unref(prev);
   }
-  LOG_DBG("Pairing started, advertising and subrate updates locked");
+  LOG_DBG("advertising and subrate updates locked for 60s");
+  k_work_reschedule(&advert_change_lock_timeout_work, BLE_ADVERT_CHANGE_LOCK_TIMEOUT);
 }
-#endif
 
 // releases the lock if it's held for this connection, then applies deferred
 // updates
-static void pairing_unlock(struct bt_conn* conn) {
-  if (!atomic_ptr_cas(&pairing_lock_conn, conn, NULL)) {
+void ble_advert_change_unlock(struct bt_conn* conn) {
+  if (!atomic_ptr_cas(&advert_change_lock_conn, conn, NULL)) {
     return;
   }
   bt_conn_unref(conn);
 
-  LOG_DBG("Pairing ended, applying deferred advertising and subrate updates");
+  LOG_DBG("lock released, applying deferred advertising and subrate updates");
   k_work_submit(&update_advertising_work);
 #if IS_ENABLED(CONFIG_BT_SUBRATING)
   schedule_subrate_update();
@@ -1252,7 +1265,7 @@ static void disconnected(struct bt_conn* conn, uint8_t reason) {
 
   LOG_DBG("Disconnected from %s (reason 0x%02x)", addr, reason);
 
-  pairing_unlock(conn);
+  ble_advert_change_unlock(conn);
 
   bt_conn_get_info(conn, &info);
 
@@ -1344,7 +1357,7 @@ static void auth_passkey_entry(struct bt_conn* conn) {
     bt_conn_unref(auth_passkey_entry_conn);
   }
   auth_passkey_entry_conn = bt_conn_ref(conn);
-  pairing_lock(conn);
+  ble_advert_change_lock(conn);
 }
 
 #endif
@@ -1363,7 +1376,7 @@ static void auth_cancel(struct bt_conn* conn) {
   ring_buf_reset(&passkey_entries);
 #endif
 
-  pairing_unlock(conn);
+  ble_advert_change_unlock(conn);
 
   LOG_DBG("Pairing cancelled: %s", addr);
 }
@@ -1399,7 +1412,7 @@ static void auth_pairing_complete(struct bt_conn* conn, bool bonded) {
   bt_addr_le_to_str(dst, addr, sizeof(addr));
   bt_conn_get_info(conn, &info);
 
-  pairing_unlock(conn);
+  ble_advert_change_unlock(conn);
 
   if (info.role != BT_CONN_ROLE_PERIPHERAL) {
     LOG_DBG("SKIPPING FOR ROLE %d", info.role);
@@ -1423,7 +1436,7 @@ static void auth_pairing_failed(struct bt_conn*      conn,
   bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
   LOG_WRN("Pairing failed with %s (reason %d)", addr, reason);
 
-  pairing_unlock(conn);
+  ble_advert_change_unlock(conn);
 }
 
 static struct bt_conn_auth_cb birdsong_ble_auth_cb_display = {
