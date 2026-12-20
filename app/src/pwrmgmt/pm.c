@@ -48,6 +48,16 @@
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
+// we get the argb gpio power domain so we can ensure usage is at zero – this it
+// a temp workaround until we get proper tracking and power management in the
+// new fireflies RGB code
+#if DT_HAS_CHOSEN(skji_fireflies_argb_pwr)
+#if DT_NODE_HAS_STATUS_OKAY(DT_CHOSEN(skji_fireflies_argb_pwr))
+static const struct device* argb_pwr =
+    DEVICE_DT_GET(DT_CHOSEN(skji_fireflies_argb_pwr));
+#endif  // DT_NODE_HAS_STATUS_OKAY(DT_CHOSEN(skji_fireflies_argb_pwr))
+#endif  // DT_HAS_CHOSEN(skji_fireflies_argb_pwr)
+
 #if DT_HAS_CHOSEN(skji_charger)
 #if DT_NODE_HAS_STATUS_OKAY(DT_CHOSEN(skji_charger))
 static const struct device* const chgdev =
@@ -192,7 +202,8 @@ static int birdsong_pwrmgmt_init(void) {
   };
 #endif  // DT_HAS_CHOSEN(skji_fireflies_argb_pwr)
 #if CHARGER_IS_BIRDSONG_BQ25186
-  k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_morning_work);
+  k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(),
+                         &birdsong_morning_work);
 #endif  // CHARGER_IS_BIRDSONG_BQ25186
 
   return 0;
