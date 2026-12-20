@@ -16,7 +16,6 @@
 #include <birdsong/pwrmgmt/battery.h>
 #include <birdsong/pwrmgmt/pm.h>
 #include <birdsong/pwrmgmt/states.h>
-#include <birdsong/sys/workqueue.h>
 
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/conn.h>
@@ -47,6 +46,8 @@
 #endif  // IS_ENABLED(CONFIG_CHARGER_BQ25186_BIRDSONG)
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
+
+extern struct k_work_q *birdsong_workqueue_lowpri_work_q;
 
 // we get the argb gpio power domain so we can ensure usage is at zero – this it
 // a temp workaround until we get proper tracking and power management in the
@@ -202,7 +203,7 @@ static int birdsong_pwrmgmt_init(void) {
   };
 #endif  // DT_HAS_CHOSEN(skji_fireflies_argb_pwr)
 #if CHARGER_IS_BIRDSONG_BQ25186
-  k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(),
+  k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q,
                          &birdsong_morning_work);
 #endif  // CHARGER_IS_BIRDSONG_BQ25186
 

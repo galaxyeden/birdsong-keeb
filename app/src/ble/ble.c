@@ -46,7 +46,6 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/events/event_manager.h>
 #include <birdsong/input/keys.h>
 #include <birdsong/split/bluetooth/uuid.h>
-#include <birdsong/sys/workqueue.h>
 
 #if IS_ENABLED(CONFIG_BIRDSONG_PRIMARY)
 #include <birdsong/events/endpoint_changed.h>
@@ -57,6 +56,8 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/events/keycode_state_changed.h>
 
 #define PASSKEY_DIGITS 6
+
+extern struct k_work_q *birdsong_workqueue_lowpri_work_q;
 
 static struct bt_conn* auth_passkey_entry_conn;
 RING_BUF_DECLARE(passkey_entries, PASSKEY_DIGITS);
@@ -722,13 +723,13 @@ static void subrate_update_callback(struct k_work* work) {
   bt_conn_foreach(BT_CONN_TYPE_LE, apply_subrate, &next_retry);
 
   if (next_retry != INT64_MAX) {
-    k_work_schedule_for_queue(birdsong_workqueue_lowpri_work_q(),
+    k_work_schedule_for_queue(birdsong_workqueue_lowpri_work_q,
                               &subrate_update_work, K_MSEC(next_retry));
   }
 }
 
 static void schedule_subrate_update(void) {
-  k_work_reschedule_for_queue(birdsong_workqueue_lowpri_work_q(),
+  k_work_reschedule_for_queue(birdsong_workqueue_lowpri_work_q,
                               &subrate_update_work, K_NO_WAIT);
 }
 
@@ -750,7 +751,7 @@ static void schedule_subrate_retry(struct bt_conn* conn) {
     subrate_retries[index]++;
   }
 
-  k_work_schedule_for_queue(birdsong_workqueue_lowpri_work_q(),
+  k_work_schedule_for_queue(birdsong_workqueue_lowpri_work_q,
                             &subrate_update_work, delay);
 }
 
@@ -847,21 +848,46 @@ static int ble_stack_disable(void) {
 }
 
 static int ble_stack_enable(void) {
+  if (bt_is_ready()) {
+    return 0;
+  }
+
   int err = bt_enable(NULL);
-  if (err && err != -EALREADY) {
+  if (err != 0 && err != -EALREADY) {
     LOG_ERR("failed to enable bluetooth, err %d", err);
     return err;
   }
+  if (err == 0) {
+    ble_chip_config();
+  }
+  if (err == 0 && IS_ENABLED(CONFIG_BT_SETTINGS)) {
+    err = settings_load_subtree("bt");
+    if (err != 0) {
+      LOG_ERR("failed to restore bluetooth settings, err %d", err);
+      return err;
+    }
+  }
 
-  ble_chip_config();
+  if (!bt_is_ready()) {
+    LOG_WRN("bluetooth is not ready after enabling");
+    return -EAGAIN;
+  }
+
   return 0;
 }
 
 int birdsong_update_ble_mode(enum birdsong_ble_mode mode) {
-  int err;
+  int err = 0;
 
   if (mode >= BLE_MODE_COUNT) {
     return -EINVAL;
+  }
+
+  if (mode != BLE_MODE_SLEEP) {
+    err = ble_stack_enable();
+    if (err != 0) {
+      return err;
+    }
   }
 
   if (mode != ble_mode) {
@@ -873,8 +899,6 @@ int birdsong_update_ble_mode(enum birdsong_ble_mode mode) {
 
   if (mode == BLE_MODE_SLEEP) {
     err = ble_stack_disable();
-  } else {
-    err = ble_stack_enable();
   }
 
   k_work_submit(&update_advertising_work);
@@ -1299,13 +1323,13 @@ static void conn_param_fallback_callback(struct k_work* work) {
   bt_conn_foreach(BT_CONN_TYPE_LE, apply_conn_param_fallback, &next_retry);
 
   if (next_retry != INT64_MAX) {
-    k_work_schedule_for_queue(birdsong_workqueue_lowpri_work_q(),
+    k_work_schedule_for_queue(birdsong_workqueue_lowpri_work_q,
                               &conn_param_fallback_work, K_MSEC(next_retry));
   }
 }
 
 static void schedule_conn_param_fallback(void) {
-  k_work_reschedule_for_queue(birdsong_workqueue_lowpri_work_q(),
+  k_work_reschedule_for_queue(birdsong_workqueue_lowpri_work_q,
                               &conn_param_fallback_work, K_NO_WAIT);
 }
 

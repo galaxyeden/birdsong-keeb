@@ -11,7 +11,6 @@
 #include <birdsong/events/event_manager.h>
 #include <birdsong/pwrmgmt/pm.h>
 #include <birdsong/pwrmgmt/states.h>
-#include <birdsong/sys/workqueue.h>
 
 #include <zephyr/logging/log.h>
 #include <zephyr/pm/device.h>
@@ -24,6 +23,7 @@
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 extern struct birdsong_pwr_stats* bird_pwr;
+extern struct k_work_q *birdsong_workqueue_lowpri_work_q;
 
 void birdsong_state_fast_handler(struct k_work* work) {
   bird_pwr->pwr_state = PWR_STATE_HIGH;
@@ -133,36 +133,36 @@ K_WORK_DEFINE(birdsong_state_ship_work, birdsong_state_ship_handler);
 int set_birdsong_pwrmgmt_state(enum birdsong_pwr_state state) {
   switch (state) {
     case PWR_STATE_HIGH:
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_fast_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_fast_work);
       break;
     case PWR_STATE_BALANCED:
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_balanced_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_balanced_work);
       break;
     case PWR_STATE_LOW:
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_slow_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_slow_work);
       break;
     case PWR_STATE_SLEEP:
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_sleep_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_sleep_work);
       break;
     case PWR_STATE_OFF:
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_off_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_off_work);
       break;
     case PWR_STATE_REBOOP:
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_reboop_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_reboop_work);
       break;
     case PWR_STATE_HW_REBOOP:
 #if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_hw_reboop_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_hw_reboop_work);
       break;
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
       LOG_WRN(
           "charger doesn't support hardware power cycle, sending MCU reboot "
           "instead");
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_reboop_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_reboop_work);
       break;
     case PWR_STATE_BOOPLOADER:
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_booploader_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_booploader_work);
       break;
 #endif  // IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
       break;

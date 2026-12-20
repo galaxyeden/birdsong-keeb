@@ -10,5 +10,3 @@
  */
 
 // clang-format Language: C
-
-struct k_work_q *birdsong_workqueue_lowpri_work_q(void);

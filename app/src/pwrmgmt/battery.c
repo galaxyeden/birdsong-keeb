@@ -9,7 +9,6 @@
 #include <birdsong/pwrmgmt/activity.h>
 #include <birdsong/pwrmgmt/battery.h>
 #include <birdsong/pwrmgmt/pm.h>
-#include <birdsong/sys/workqueue.h>
 
 #include <zephyr/bluetooth/services/bas.h>
 #include <zephyr/logging/log.h>
@@ -17,6 +16,7 @@
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 extern struct birdsong_pwr_stats* bird_pwr;
+extern struct k_work_q *birdsong_workqueue_lowpri_work_q;
 
 #if DT_HAS_CHOSEN(skji_battery)
 static const struct device* const skji_battery =
@@ -158,11 +158,11 @@ void birdsong_update_battery_status_handler(struct k_work* work) {
 K_WORK_DEFINE(birdsong_update_battery_status, birdsong_update_battery_status_handler);
 
 void birdbat_checkin_handler(struct k_timer* dummy) {
-    k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_update_battery_status);
+    k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_update_battery_status);
 };
 
 void birdsong_battery_checkin(void) {
-    k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_update_battery_status);
+    k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_update_battery_status);
 };
 
 K_TIMER_DEFINE(birdbat_checkin, birdbat_checkin_handler, NULL);
