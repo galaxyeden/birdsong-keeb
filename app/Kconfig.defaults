@@ -10,23 +10,13 @@ configdefault BOOT_BANNER_STRING
     default "birdsong keeb running on Zephyr" if !MCUBOOT
 configdefault SHELL_PROMPT_UART
     default "faygele > " if !MCUBOOT && SHELL
+
 configdefault SYSTEM_WORKQUEUE_STACK_SIZE
     default 3072 if BIRDSONG_DISPLAY
     default 2048
 configdefault LS0XX_VCOM_THREAD_PRIO
     default 13
-configdefault BT_DEVICE_NAME
-    default BIRDSONG_KEYBOARD_NAME
-configdefault BT_RX_STACK_SIZE
-    default 2048 if BIRDSONG_BLE
-configdefault BT_TX_PROCESSOR_STACK_SIZE
-    default 3072 if BIRDSONG_BLE
-configdefault BT_LONG_WQ_STACK_SIZE
-    default 2048 if BIRDSONG_BLE
-configdefault STM32WBA_BLE_CTLR_THREAD_STACK_SIZE
-    default 1024 if BIRDSONG_BLE
-configdefault STM32WBA_LL_THREAD_STACK_SIZE
-    default 2048 if BIRDSONG_BLE
+
 configdefault KERNEL_BIN_NAME
     default "birdsong_keeb"
 
@@ -35,12 +25,6 @@ choice INPUT_MODE
     default INPUT_MODE_THREAD
 endchoice
 endif #INPUT
-
-if BT_STM32WBA
-choice BT_STM32WBA_LIB_CONFIG
-    default BT_STM32WBA_FULL_LIB
-endchoice # BT_STM32WBA_LIB_CONFIG
-endif # BT_STM32WBA
 
 endif # BIRDSONG_KEEB
 

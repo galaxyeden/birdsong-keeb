@@ -123,37 +123,6 @@ config BIRDSONG_BLE_MOUSE_REPORT_QUEUE_SIZE
     int "Max number of mouse HID reports to queue for sending over BLE"
     default 20
 
-configdefault BT_DEVICE_APPEARANCE
-    default 961
-
-configdefault BT_HIDS_INPUT_REPORT_COUNT
-    default 3 if BIRDSONG_MOUSEY
-    default 2
-
-configdefault BT_HIDS_OUTPUT_REPORT_COUNT
-    default 1 if BIRDSONG_HID_INDICATORS
-
-configdefault BT_HIDS_FEATURE_REPORT_COUNT
-    default 1 if BIRDSONG_MOUSEY_SMOOTH_SCROLLING
-
-# HID GATT notifications sent this way are *not* picked up by Linux, and possibly others.
-configdefault BT_GATT_NOTIFY_MULTIPLE
-    default n
-
-configdefault BT_GATT_AUTO_SEC_REQ
-    default (BIRDSONG_SPLIT_BLE && !BIRDSONG_SPLIT_ROLE_CENTRAL)
-
-configdefault BT_PERIPHERAL_PREF_MIN_INT
-    default 6
-configdefault BT_PERIPHERAL_PREF_MAX_INT
-    default 6
-configdefault BT_PERIPHERAL_PREF_LATENCY
-    default 0 # starting at 0, will subrate to achieve power efficiency
-configdefault BT_PERIPHERAL_PREF_TIMEOUT
-    default 1600
-configdefault BT_RPA_TIMEOUT
-    default 1800 # testing 30 minutes to reduce frequency of handling RPA events
-
 config BIRDSONG_BLE_CONN_INTERVAL_FALLBACK
     bool "retry with a fallback connection interval if the host sets peripheral latency"
     depends on BT_GAP_PERIPHERAL_PREF_PARAMS
@@ -182,3 +151,5 @@ config BIRDSONG_BLE_STM32WBA_TX_POWER_TABLE
       1: VDDRFPA fed from VDD11/DCDC
 
 endif # BIRDSONG_BLE
+
+rsource "Kconfig.defaults" # source defaults for Zephyr config values

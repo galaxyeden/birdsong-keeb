@@ -1,0 +1,54 @@
+# birdsong BLE defaults for Zephyr settings
+# Copyright (c) 2026 the birdsong project
+# SPDX-License-Identifier: EUPL-1.2
+
+configdefault BT_DEVICE_NAME
+    default BIRDSONG_KEYBOARD_NAME
+
+configdefault BT_DEVICE_APPEARANCE
+    default 961
+
+configdefault BT_RX_STACK_SIZE
+    default 2048 if BIRDSONG_BLE
+configdefault BT_TX_PROCESSOR_STACK_SIZE
+    default 3072 if BIRDSONG_BLE
+configdefault BT_LONG_WQ_STACK_SIZE
+    default 2048 if BIRDSONG_BLE
+configdefault STM32WBA_BLE_CTLR_THREAD_STACK_SIZE
+    default 1024 if BIRDSONG_BLE
+configdefault STM32WBA_LL_THREAD_STACK_SIZE
+    default 2048 if BIRDSONG_BLE
+
+configdefault BT_HIDS_INPUT_REPORT_COUNT
+    default 3 if BIRDSONG_MOUSEY # extra report needed if mouse report is to be sent
+    default 2 # keyboard and consumer reports
+
+configdefault BT_HIDS_OUTPUT_REPORT_COUNT
+    default 1 if BIRDSONG_HID_INDICATORS
+
+configdefault BT_HIDS_FEATURE_REPORT_COUNT
+    default 1 if BIRDSONG_MOUSEY_SMOOTH_SCROLLING
+
+# HID GATT notifications sent this way are *not* picked up by Linux, and possibly others.
+configdefault BT_GATT_NOTIFY_MULTIPLE
+    default n
+
+configdefault BT_GATT_AUTO_SEC_REQ
+    default (BIRDSONG_SPLIT_BLE && !BIRDSONG_SPLIT_ROLE_CENTRAL)
+
+configdefault BT_PERIPHERAL_PREF_MIN_INT
+    default 6
+configdefault BT_PERIPHERAL_PREF_MAX_INT
+    default 6
+configdefault BT_PERIPHERAL_PREF_LATENCY
+    default 0 # starting at 0, will subrate to achieve power efficiency
+configdefault BT_PERIPHERAL_PREF_TIMEOUT
+    default 1600
+configdefault BT_RPA_TIMEOUT
+    default 1800 # testing 30 minutes to reduce frequency of handling RPA events
+
+if BT_STM32WBA
+choice BT_STM32WBA_LIB_CONFIG
+    default BT_STM32WBA_FULL_LIB
+endchoice # BT_STM32WBA_LIB_CONFIG
+endif # BT_STM32WBA
