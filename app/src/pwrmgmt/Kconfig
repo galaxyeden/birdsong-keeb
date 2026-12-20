@@ -3,6 +3,10 @@
 
 if BIRDSONG_PWRMGMT
 
+config BIRDSONG_ACTIVITY_CHECKIN_MSEC
+    int "check in frequency to update activity in milliseconds"
+    default 2000
+
 config BIRDSONG_BATTERY
     bool "battery monitoring"
     select SENSOR

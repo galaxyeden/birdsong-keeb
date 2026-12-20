@@ -391,18 +391,20 @@ static int update_advertising_state(bool check_set_state) {
     }
   }
 
-  if (birdsong_ble_active_profile_is_open()) {
-    desired_adv = BIRDSONG_ADV_CONN;
-  } else if (!birdsong_ble_active_profile_is_connected()) {
-    desired_adv = BIRDSONG_ADV_CONN;
-    // Need to fix directed advertising for privacy centrals. See
-    // https://github.com/zephyrproject-rtos/zephyr/pull/14984 char
-    // addr_str[BT_ADDR_LE_STR_LEN];
-    // bt_addr_le_to_str(birdsong_ble_active_profile_addr(), addr_str,
-    // sizeof(addr_str));
+  if (ble_mode != BLE_MODE_SLEEP) {
+    if (birdsong_ble_active_profile_is_open()) {
+      desired_adv = BIRDSONG_ADV_CONN;
+    } else if (!birdsong_ble_active_profile_is_connected()) {
+      desired_adv = BIRDSONG_ADV_CONN;
+      // Need to fix directed advertising for privacy centrals. See
+      // https://github.com/zephyrproject-rtos/zephyr/pull/14984 char
+      // addr_str[BT_ADDR_LE_STR_LEN];
+      // bt_addr_le_to_str(birdsong_ble_active_profile_addr(), addr_str,
+      // sizeof(addr_str));
 
-    // LOG_DBG("Directed advertising to %s", addr_str);
-    // desired_adv = BIRDSONG_ADV_DIR;
+      // LOG_DBG("Directed advertising to %s", addr_str);
+      // desired_adv = BIRDSONG_ADV_DIR;
+    }
   }
   LOG_DBG("advertising from %d to %d, rate %d to %d", birds_ble->adv_type,
           desired_adv, birds_ble->adv_rate, desired_rate);
@@ -809,23 +811,75 @@ static void refresh_conn_power(void) {
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
 }
 
+// currently the only configuration is to set the Tx power table for STM32WBA
+// not exposed in the Devicetree, but other vendor-specific settings can be ran here
+static void ble_chip_config(void) {
+#if IS_ENABLED(CONFIG_BT_STM32WBA)
+  int err = ll_intf_cmn_select_tx_power_table(
+      CONFIG_BIRDSONG_BLE_STM32WBA_TX_POWER_TABLE);
+  if (err) {
+    LOG_ERR("Failed to select Tx power table, err: %d", err);
+  }
+#endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
+}
+
+static int ble_stack_disable(void) {
+  int err;
+
+  if (advert_change_locked()) {
+    LOG_WRN("deferring sleep due to advert change lock");
+    return -EBUSY;
+  }
+
+#if IS_ENABLED(CONFIG_BT_PRIVACY)
+  k_work_cancel_delayable(&rpa_advertising_work);
+#endif  // IS_ENABLED(CONFIG_BT_PRIVACY)
+
+  err = bt_disable();
+  if (err && err != -EALREADY) {
+    LOG_ERR("failed to disable bluetooth, err %d", err);
+    return err;
+  }
+
+  adv_set             = NULL;
+  birds_ble->adv_type = BIRDSONG_ADV_NONE;
+  return 0;
+}
+
+static int ble_stack_enable(void) {
+  int err = bt_enable(NULL);
+  if (err && err != -EALREADY) {
+    LOG_ERR("failed to enable bluetooth, err %d", err);
+    return err;
+  }
+
+  ble_chip_config();
+  return 0;
+}
+
 int birdsong_update_ble_mode(enum birdsong_ble_mode mode) {
+  int err;
+
   if (mode >= BLE_MODE_COUNT) {
     return -EINVAL;
   }
 
-  if (mode == ble_mode) {
-    return 0;
+  if (mode != ble_mode) {
+    LOG_DBG("BLE mode %d -> %d", ble_mode, mode);
+    ble_mode = mode;
+    birds_ble->mode = mode;
+    refresh_conn_power();
   }
 
-  LOG_DBG("BLE mode %d -> %d", ble_mode, mode);
-  ble_mode = mode;
-
-  refresh_conn_power();
+  if (mode == BLE_MODE_SLEEP) {
+    err = ble_stack_disable();
+  } else {
+    err = ble_stack_enable();
+  }
 
   k_work_submit(&update_advertising_work);
 
-  return 0;
+  return err;
 }
 
 // this creates a lock on advertising changes that can be used, for example
@@ -1539,13 +1593,7 @@ static int birdsong_ble_init(void) {
     LOG_ERR("BLUETOOTH FAILED (%d)", err);
     return err;
   }
-#if IS_ENABLED(CONFIG_BT_STM32WBA)
-  err = ll_intf_cmn_select_tx_power_table(
-      CONFIG_BIRDSONG_BLE_STM32WBA_TX_POWER_TABLE);
-  if (err) {
-    LOG_ERR("Failed to select Tx power table, err: %d", err);
-  }
-#endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
+  ble_chip_config(); // needed to run vendor-specific commands not covered by Zephyr APIs
 #if IS_ENABLED(CONFIG_SETTINGS)
   settings_register(&profiles_handler);
   k_work_init_delayable(&ble_save_work, ble_save_profile_work);
