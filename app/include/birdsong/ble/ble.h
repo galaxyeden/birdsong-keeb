@@ -19,9 +19,10 @@
 
 #define BLE_ADVERT_INTERVAL_MIN_ACTIVE_SEEKING 32  // 20ms
 #define BLE_ADVERT_INTERVAL_MAX_ACTIVE_SEEKING 32
-#define BLE_ADVERT_INTERVAL_MIN_CONN_OR_INACT  1216  // 760ms
-#define BLE_ADVERT_INTERVAL_MAX_CONN_OR_INACT  1216
-#define BLE_ADVERT_CHANGE_LOCK_TIMEOUT         K_SECONDS(60) // max time to lock advert changes
+#define BLE_ADVERT_INTERVAL_MIN_CONN_OR_INACT  668  // 417.5ms
+#define BLE_ADVERT_INTERVAL_MAX_CONN_OR_INACT  668
+#define BLE_ADVERT_CHANGE_LOCK_TIMEOUT         K_SECONDS(60)  // max time to lock advert changes
+#define BLE_CONN_PARAM_SUBRATE_WAIT_MSEC       1000
 
 #define BIRDSONG_BLE_IS_CENTRAL             \
   (IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE) && \
@@ -68,7 +69,6 @@ struct birdsong_ble_status {
   enum advertising_type  adv_type;
   enum advertising_rate  adv_rate;
 };
-
 
 void birdsong_ble_clear_bonds(void);
 int  birdsong_ble_prof_next(void);

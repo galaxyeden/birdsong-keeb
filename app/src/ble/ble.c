@@ -29,11 +29,11 @@
 
 #if IS_ENABLED(CONFIG_SETTINGS)
 #include <zephyr/settings/settings.h>
-#endif // IS_ENABLED(CONFIG_SETTINGS)
+#endif  // IS_ENABLED(CONFIG_SETTINGS)
 
 #if IS_ENABLED(CONFIG_BT_STM32WBA)
 #include <ll_intf_cmn.h>
-#endif // IS_ENABLED(CONFIG_BT_STM32WBA)
+#endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
 
 #include <zephyr/logging/log.h>
 
@@ -204,6 +204,25 @@ static enum advertising_rate desired_advertising_rate(void) {
   return BIRDSONG_ADV_RATE_FAST;
 }
 
+#if IS_ENABLED(CONFIG_BT_PRIVACY)
+static void check_rpa_advertising(struct k_work* work);
+
+static K_WORK_DELAYABLE_DEFINE(rpa_advertising_work, check_rpa_advertising);
+
+static bool advertising_rpa_expired(struct bt_le_ext_adv* adv) {
+  int err = k_work_reschedule(&rpa_advertising_work, K_SECONDS(3));
+  if (err < 0) {
+    LOG_ERR("Failed to schedule advertising check after RPA expiry, err: %d)",
+            err);
+  }
+  return true;
+}
+
+static const struct bt_le_ext_adv_cb advertising_callbacks = {
+    .rpa_expired = advertising_rpa_expired,
+};
+#endif  // IS_ENABLED(CONFIG_BT_PRIVACY)
+
 static int configure_adv_set(const bt_addr_le_t*   peer,
                              enum advertising_rate rate) {
   int      err;
@@ -224,7 +243,11 @@ static int configure_adv_set(const bt_addr_le_t*   peer,
       BT_LE_ADV_PARAM_INIT(options, int_min, int_max, peer);
 
   if (adv_set == NULL) {
+#if IS_ENABLED(CONFIG_BT_PRIVACY)
+    err = bt_le_ext_adv_create(&param, &advertising_callbacks, &adv_set);
+#else
     err = bt_le_ext_adv_create(&param, NULL, &adv_set);
+#endif  // IS_ENABLED(CONFIG_BT_PRIVACY)
   } else {
     err = bt_le_ext_adv_stop(adv_set);
     if (!err) {
@@ -340,14 +363,32 @@ static int checked_open_adv(enum advertising_rate rate) {
   return err;
 }
 
-int update_advertising(void) {
+static int update_advertising_state(bool check_set_state) {
   int                   err          = 0;
   enum advertising_type desired_adv  = BIRDSONG_ADV_NONE;
   enum advertising_rate desired_rate = desired_advertising_rate();
 
   if (advert_change_locked()) {
     LOG_DBG("Pairing in progress, deferring advertising update");
-    return 0;
+    return check_set_state ? -EAGAIN : 0;
+  }
+
+  if (check_set_state && birds_ble->adv_type != BIRDSONG_ADV_NONE) {
+    struct bt_le_ext_adv_info info;
+
+    err = bt_le_ext_adv_get_info(adv_set, &info);
+    if (err) {
+      LOG_ERR("Failed to check advertising state, err: %d)", err);
+      return err;
+    }
+
+    if (info.ext_adv_state == BT_LE_EXT_ADV_STATE_DISABLED) {
+      LOG_DBG("Advertising did not resume after RPA rotation, clearing state");
+      err = checked_adv_stop();
+      if (err) {
+        return err;
+      }
+    }
   }
 
   if (birdsong_ble_active_profile_is_open()) {
@@ -395,7 +436,20 @@ int update_advertising(void) {
   }
 
   return err;
-};
+}
+
+int update_advertising(void) { return update_advertising_state(false); }
+
+#if IS_ENABLED(CONFIG_BT_PRIVACY)
+static void check_rpa_advertising(struct k_work* work) {
+  if (update_advertising_state(true) != 0) {
+    int err = k_work_schedule(&rpa_advertising_work, K_SECONDS(10));
+    if (err < 0) {
+      LOG_ERR("Failed to schedule advertising recovery retry, err: %d", err);
+    }
+  }
+}
+#endif  //  IS_ENABLED(CONFIG_BT_PRIVACY)
 
 static void update_advertising_callback(struct k_work* work) {
   update_advertising();
@@ -441,7 +495,7 @@ static void schedule_subrate_retry(struct bt_conn* conn);
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
 static bool conn_param_update_pending(uint8_t index);
 static void schedule_conn_param_fallback(void);
-#endif // IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_IDLE_LATENCY_FALLBACK)
 
@@ -462,16 +516,16 @@ static void apply_idle_latency(struct bt_conn*            conn,
 
   switch (level) {
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_INACTIVE_PROFILE_POWER_SAVING)
-  case CONN_POWER_INACTIVE:
-    latency = CONFIG_BIRDSONG_BLE_INACTIVE_LATENCY;
-    break;
-#endif // IS_ENABLED(CONFIG_BIRDSONG_BLE_INACTIVE_PROFILE_POWER_SAVING)
-  case CONN_POWER_ACTIVE:
-    latency = CONFIG_BT_PERIPHERAL_PREF_LATENCY;
-    break;
-  default:
-    latency = CONFIG_BIRDSONG_BLE_IDLE_LATENCY;
-    break;
+    case CONN_POWER_INACTIVE:
+      latency = CONFIG_BIRDSONG_BLE_INACTIVE_LATENCY;
+      break;
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_INACTIVE_PROFILE_POWER_SAVING)
+    case CONN_POWER_ACTIVE:
+      latency = CONFIG_BT_PERIPHERAL_PREF_LATENCY;
+      break;
+    default:
+      latency = CONFIG_BIRDSONG_BLE_IDLE_LATENCY;
+      break;
   }
 
   if (active && !idle_latency_raised[index]) {
@@ -494,7 +548,7 @@ static void apply_idle_latency(struct bt_conn*            conn,
     *next_retry = MIN(*next_retry, CONFIG_BT_CONN_PARAM_RETRY_TIMEOUT);
     return;
   }
-#endif // IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
 
   int64_t elapsed = k_uptime_get() - idle_latency_sent_at[index];
   if (idle_latency_attempts[index] > 0 &&
@@ -512,7 +566,7 @@ static void apply_idle_latency(struct bt_conn*            conn,
       idle_latency_raised[index] = false;
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
       schedule_conn_param_fallback();
-#endif // IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
     }
     return;
   }
@@ -541,7 +595,7 @@ static void apply_idle_latency(struct bt_conn*            conn,
   }
 }
 
-#endif // IS_ENABLED(CONFIG_BIRDSONG_BLE_IDLE_LATENCY_FALLBACK)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_IDLE_LATENCY_FALLBACK)
 
 static void apply_subrate(struct bt_conn* conn, void* data) {
   struct bt_conn_info info;
@@ -563,7 +617,7 @@ static void apply_subrate(struct bt_conn* conn, void* data) {
   }
 #else
   ARG_UNUSED(data);
-#endif // IS_ENABLED(CONFIG_BIRDSONG_BLE_IDLE_LATENCY_FALLBACK)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_IDLE_LATENCY_FALLBACK)
 
   struct bt_conn_le_subrate_param param = {
       .subrate_min         = 1,
@@ -587,7 +641,7 @@ static void apply_subrate(struct bt_conn* conn, void* data) {
       max_ms  = CONFIG_BIRDSONG_BLE_INACTIVE_SUBRATE_MAX_MS;
       cont_ms = CONFIG_BIRDSONG_BLE_INACTIVE_SUBRATE_CONTINUATION_MS;
     }
-#endif // IS_ENABLED(CONFIG_BIRDSONG_BLE_INACTIVE_PROFILE_POWER_SAVING)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_INACTIVE_PROFILE_POWER_SAVING)
 
     if (subrate_unsupported[index]) {
       return;
@@ -633,18 +687,17 @@ static void apply_subrate(struct bt_conn* conn, void* data) {
   }
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
   if (conn_param_update_pending(index)) {
-    LOG_DBG("%s: connection parameter update pending, deferring subrate",
-            addr);
+    LOG_DBG("%s: connection parameter update pending, deferring subrate", addr);
     return;
   }
-#endif // IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
 
   LOG_DBG("%s: requesting subrate %d-%d, continuation %d, timeout %d", addr,
           param.subrate_min, param.subrate_max, param.continuation_number,
           param.supervision_timeout);
 
   subrate_pending[index] = true;
-  err = bt_conn_le_subrate_request(conn, &param);
+  err                    = bt_conn_le_subrate_request(conn, &param);
   if (err) {
     LOG_WRN("%s: subrate request failed (err %d)", addr, err);
     subrate_pending[index] = false;
@@ -687,7 +740,7 @@ static void schedule_subrate_retry(struct bt_conn* conn) {
       subrate_unsupported[index] = true;
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_IDLE_LATENCY_FALLBACK)
       schedule_subrate_update();
-#endif // IS_ENABLED(CONFIG_BIRDSONG_BLE_IDLE_LATENCY_FALLBACK)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_IDLE_LATENCY_FALLBACK)
       return;
     }
     delay = SUBRATE_RESTORE_RETRY_DELAY;
@@ -708,7 +761,7 @@ static void subrate_changed(struct bt_conn*                          conn,
   subrate_pending[bt_conn_index(conn)] = false;
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
   schedule_conn_param_fallback();
-#endif // IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
 
   if (params->status != BT_HCI_ERR_SUCCESS) {
     LOG_WRN("%s: subrate change failed (status 0x%02x)", addr, params->status);
@@ -718,7 +771,7 @@ static void subrate_changed(struct bt_conn*                          conn,
       subrate_unsupported[bt_conn_index(conn)] = true;
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_IDLE_LATENCY_FALLBACK)
       schedule_subrate_update();
-#endif // IS_ENABLED(CONFIG_BIRDSONG_BLE_IDLE_LATENCY_FALLBACK)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_IDLE_LATENCY_FALLBACK)
     } else {
       // retry to ensure links don't stay subrated on failure
       schedule_subrate_retry(conn);
@@ -735,25 +788,25 @@ static void subrate_changed(struct bt_conn*                          conn,
   schedule_subrate_update();
 }
 
-#endif // IS_ENABLED(CONFIG_BT_SUBRATING)
+#endif  // IS_ENABLED(CONFIG_BT_SUBRATING)
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
 static void conn_param_fallback_wake(void);
-#endif // IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
 
 static void refresh_conn_power(void) {
 #if IS_ENABLED(CONFIG_BT_SUBRATING)
   ARRAY_FOR_EACH(subrate_retries, i) { subrate_retries[i] = 0; }
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_IDLE_LATENCY_FALLBACK)
   ARRAY_FOR_EACH(idle_latency_attempts, i) { idle_latency_attempts[i] = 0; }
-#endif // IS_ENABLED(CONFIG_BIRDSONG_BLE_IDLE_LATENCY_FALLBACK)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_IDLE_LATENCY_FALLBACK)
   schedule_subrate_update();
-#endif // IS_ENABLED(CONFIG_BT_SUBRATING)
+#endif  // IS_ENABLED(CONFIG_BT_SUBRATING)
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
   if (ble_mode == BLE_MODE_ACTIVE) {
     conn_param_fallback_wake();
   }
-#endif // IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
 }
 
 int birdsong_update_ble_mode(enum birdsong_ble_mode mode) {
@@ -792,12 +845,14 @@ static K_WORK_DELAYABLE_DEFINE(advert_change_lock_timeout_work,
                                advert_change_lock_timeout_callback);
 
 void ble_advert_change_lock(struct bt_conn* conn) {
-  struct bt_conn* prev = atomic_ptr_set(&advert_change_lock_conn, bt_conn_ref(conn));
+  struct bt_conn* prev =
+      atomic_ptr_set(&advert_change_lock_conn, bt_conn_ref(conn));
   if (prev != NULL) {
     bt_conn_unref(prev);
   }
   LOG_DBG("advertising and subrate updates locked for 60s");
-  k_work_reschedule(&advert_change_lock_timeout_work, BLE_ADVERT_CHANGE_LOCK_TIMEOUT);
+  k_work_reschedule(&advert_change_lock_timeout_work,
+                    BLE_ADVERT_CHANGE_LOCK_TIMEOUT);
 }
 
 // releases the lock if it's held for this connection, then applies deferred
@@ -867,7 +922,7 @@ static void ble_save_profile_work(struct k_work* work) {
 }
 
 static struct k_work_delayable ble_save_work;
-#endif
+#endif  // IS_ENABLED(CONFIG_SETTINGS)
 
 static int ble_save_profile(void) {
 #if IS_ENABLED(CONFIG_SETTINGS)
@@ -875,7 +930,7 @@ static int ble_save_profile(void) {
                            K_MSEC(CONFIG_BIRDSONG_SETTINGS_SAVE_DEBOUNCE));
 #else
   return 0;
-#endif
+#endif  // IS_ENABLED(CONFIG_SETTINGS)
 }
 
 int birdsong_ble_prof_select(uint8_t index) {
@@ -1078,7 +1133,8 @@ static int ble_profiles_handle_set(const char* name, size_t len,
       }
     }
   }
-#endif
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE) &&
+        // IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL)
   return 0;
 };
 
@@ -1105,8 +1161,6 @@ static uint8_t conn_param_fallback_attempts[CONFIG_BT_MAX_CONN];
 static int64_t conn_param_fallback_sent_at[CONFIG_BT_MAX_CONN];
 static bool    conn_param_fallback_pending[CONFIG_BT_MAX_CONN];
 
-#define CONN_PARAM_SUBRATE_WAIT_MS 1000
-
 static bool conn_param_update_pending(uint8_t index) {
   if (conn_param_fallback_pending[index] &&
       k_uptime_get() - conn_param_fallback_sent_at[index] >=
@@ -1114,7 +1168,7 @@ static bool conn_param_update_pending(uint8_t index) {
     conn_param_fallback_pending[index] = false;
 #if IS_ENABLED(CONFIG_BT_SUBRATING)
     schedule_subrate_update();
-#endif
+#endif  // IS_ENABLED(CONFIG_BT_SUBRATING)
   }
   return conn_param_fallback_pending[index];
 }
@@ -1142,14 +1196,14 @@ static void apply_conn_param_fallback(struct bt_conn* conn, void* data) {
   if (idle_latency_raised[index]) {
     return;
   }
-#endif
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_IDLE_LATENCY_FALLBACK)
 
 #if IS_ENABLED(CONFIG_BT_SUBRATING)
   if (subrate_pending[index]) {
-    *next_retry = MIN(*next_retry, CONN_PARAM_SUBRATE_WAIT_MS);
+    *next_retry = MIN(*next_retry, BLE_CONN_PARAM_SUBRATE_WAIT_MSEC);
     return;
   }
-#endif
+#endif  // IS_ENABLED(CONFIG_BT_SUBRATING)
 
   int64_t elapsed = k_uptime_get() - conn_param_fallback_sent_at[index];
   if (conn_param_fallback_attempts[index] > 0 &&
@@ -1170,7 +1224,7 @@ static void apply_conn_param_fallback(struct bt_conn* conn, void* data) {
   *next_retry = MIN(*next_retry, CONFIG_BT_CONN_PARAM_RETRY_TIMEOUT);
 
   LOG_DBG(
-      "Host imposed peripheral latency %d, requesting fallback interval "
+      "Host set peripheral latency %d, requesting fallback interval "
       "%d (attempt %d)",
       info.le.latency, CONFIG_BIRDSONG_BLE_FALLBACK_CONN_INTERVAL,
       conn_param_fallback_attempts[index]);
@@ -1294,12 +1348,12 @@ static void security_changed(struct bt_conn* conn, bt_security_t level,
   if (!err) {
     LOG_DBG("Security changed: %s level %u", addr, level);
 #if IS_ENABLED(CONFIG_BT_SUBRATING)
-    // new connections start at the full rate and then apply the 
+    // new connections start at the full rate and then apply the
     // idle or inactive profile subrate once encrypted
     if (conn_power_level(conn) != CONN_POWER_ACTIVE) {
       schedule_subrate_update();
     }
-#endif
+#endif  // IS_ENABLED(CONFIG_BT_SUBRATING)
   } else {
     LOG_ERR("Security failed: %s level %u err %d", addr, level, err);
   }
@@ -1318,20 +1372,20 @@ static void le_param_updated(struct bt_conn* conn, uint16_t interval,
   if (idle_latency_raised[bt_conn_index(conn)]) {
     schedule_subrate_update();
   }
-#endif
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
   if (conn_param_fallback_pending[bt_conn_index(conn)]) {
     conn_param_fallback_pending[bt_conn_index(conn)] = false;
 #if IS_ENABLED(CONFIG_BT_SUBRATING)
     schedule_subrate_update();
-#endif
+#endif  // IS_ENABLED(CONFIG_BT_SUBRATING)
   }
   if (latency > CONFIG_BT_PERIPHERAL_PREF_LATENCY) {
     schedule_conn_param_fallback();
   } else {
     conn_param_fallback_attempts[bt_conn_index(conn)] = 0;
   }
-#endif
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_CONN_INTERVAL_FALLBACK)
 }
 
 static struct bt_conn_cb conn_callbacks = {
@@ -1341,7 +1395,7 @@ static struct bt_conn_cb conn_callbacks = {
     .le_param_updated = le_param_updated,
 #if IS_ENABLED(CONFIG_BT_SUBRATING)
     .subrate_changed = subrate_changed,
-#endif
+#endif  // IS_ENABLED(CONFIG_BT_SUBRATING)
 };
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
@@ -1374,7 +1428,7 @@ static void auth_cancel(struct bt_conn* conn) {
   }
 
   ring_buf_reset(&passkey_entries);
-#endif
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
 
   ble_advert_change_unlock(conn);
 
