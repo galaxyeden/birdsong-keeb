@@ -55,11 +55,19 @@ enum advertising_rate {
   BIRDSONG_ADV_RATE_COUNT,
 };
 
+enum conn_power_level {
+  CONN_POWER_ACTIVE,
+  CONN_POWER_IDLE,
+  CONN_POWER_INACTIVE,
+  CONN_POWER_COUNT,
+};
+
 struct birdsong_ble_status {
   enum birdsong_ble_mode mode;
   enum advertising_type  adv_type;
   enum advertising_rate  adv_rate;
 };
+
 
 void birdsong_ble_clear_bonds(void);
 int  birdsong_ble_prof_next(void);

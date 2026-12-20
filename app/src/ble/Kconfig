@@ -23,21 +23,21 @@ config BIRDSONG_BLE_EXT_ADV
 config BIRDSONG_BLE_IDLE_SUBRATE_MIN_MS
     int "minimum subrated connection event spacing while idle (ms)"
     range 1 16000
-    default 100
+    default 165
     help
       lower bound of the time between subrated connection events while idle
 
 config BIRDSONG_BLE_IDLE_SUBRATE_MAX_MS
     int "maximum subrated connection event spacing while idle (ms)"
     range BIRDSONG_BLE_IDLE_SUBRATE_MIN_MS 16000
-    default 300
+    default 420
     help
       upper bound of the time between subrated connection events while idle
 
 config BIRDSONG_BLE_IDLE_SUBRATE_CONTINUATION_MS
     int "time to maintain full rate after data while idle (ms)"
     range 0 16000
-    default 100
+    default 150
     help
       when data is sent, stay at the full connection rate for at least this
       long so the request to leave idle subrating can complete without
@@ -56,12 +56,42 @@ config BIRDSONG_BLE_IDLE_LATENCY
     int "peripheral latency while idle on hosts that don't support subrating"
     depends on BIRDSONG_BLE_IDLE_LATENCY_FALLBACK
     range 1 499
-    default 8 if BT_STM32WBA
+    default 11 if BT_STM32WBA
     default 30
     help
       set lower on STM32WBA to avoid repeated keys or noticeable delay on first
       keypress after returning from idle. nRF will instead Tx on slots skipped
       for Rx.    
+
+config BIRDSONG_BLE_INACTIVE_PROFILE_POWER_SAVING
+    bool "reduce the connection event rate of inactive profiles"
+    depends on BT_SUBRATING
+    default y
+
+config BIRDSONG_BLE_INACTIVE_SUBRATE_MIN_MS
+    int "minimum subrated connection event spacing for inactive profiles (ms)"
+    depends on BIRDSONG_BLE_INACTIVE_PROFILE_POWER_SAVING
+    range 1 16000
+    default 330
+
+config BIRDSONG_BLE_INACTIVE_SUBRATE_MAX_MS
+    int "maximum subrated connection event spacing for inactive profiles (ms)"
+    depends on BIRDSONG_BLE_INACTIVE_PROFILE_POWER_SAVING
+    range BIRDSONG_BLE_INACTIVE_SUBRATE_MIN_MS 16000
+    default 1800
+
+config BIRDSONG_BLE_INACTIVE_SUBRATE_CONTINUATION_MS
+    int "time to maintain full rate after data for inactive profiles (ms)"
+    depends on BIRDSONG_BLE_INACTIVE_PROFILE_POWER_SAVING
+    range 0 16000
+    default 60
+
+config BIRDSONG_BLE_INACTIVE_LATENCY
+    int "peripheral latency for inactive profiles on hosts without subrating"
+    depends on BIRDSONG_BLE_INACTIVE_PROFILE_POWER_SAVING
+    depends on BIRDSONG_BLE_IDLE_LATENCY_FALLBACK
+    range 1 499
+    default 30
 
 config BIRDSONG_BLE_NRF53_NET_WATCHDOG
     bool "Reboot when the nRF5340 network core crashes"
@@ -120,7 +150,9 @@ configdefault BT_PERIPHERAL_PREF_MAX_INT
 configdefault BT_PERIPHERAL_PREF_LATENCY
     default 0 # starting at 0, will subrate to achieve power efficiency
 configdefault BT_PERIPHERAL_PREF_TIMEOUT
-    default 800
+    default 1600
+configdefault BT_RPA_TIMEOUT
+    default 14400 # test to check disconnect cause
 
 config BIRDSONG_BLE_CONN_INTERVAL_FALLBACK
     bool "retry with a fallback connection interval if the host sets peripheral latency"
@@ -139,5 +171,14 @@ config BIRDSONG_BLE_FALLBACK_CONN_INTERVAL
 config BIRDSONG_BLE_INIT_PRIORITY
     int "BLE Init Priority"
     default 50
+
+config BIRDSONG_BLE_STM32WBA_TX_POWER_TABLE
+    int "STM32WBA Tx power table ID"
+    depends on BT_STM32WBA
+    range 0 1
+    default 1 # safer default option
+    help
+      0: VDDRFPA fed from VDD output up to +10 dBm.
+      1: VDDRFPA fed from VDD11/DCDC
 
 endif # BIRDSONG_BLE
