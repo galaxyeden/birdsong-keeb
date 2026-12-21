@@ -36,11 +36,11 @@ config BIRDSONG_BLE_NRF53_NET_WATCHDOG
 
 config BIRDSONG_BLE_THREAD_STACK_SIZE
     int "BLE notify thread stack size"
-    default 1024
+    default 2048
 
 config BIRDSONG_BLE_THREAD_PRIORITY
     int "BLE notify thread priority"
-    default 4
+    default 3
 
 config BIRDSONG_BLE_KEYBOARD_REPORT_QUEUE_SIZE
     int "Max number of keyboard HID reports to queue for sending over BLE"

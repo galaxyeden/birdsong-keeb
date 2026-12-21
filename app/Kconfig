@@ -166,6 +166,7 @@ menuconfig BIRDSONG_USB
     select USB
     select USB_DEVICE_STACK_NEXT
     select USBD_HID_SUPPORT
+    imply UDC_WORKQUEUE
     depends on BIRDSONG_PRIMARY
     default y
 
@@ -185,6 +186,7 @@ menuconfig BIRDSONG_BLE
     select BT_HIDS_BOOT_KEYBOARD if BIRDSONG_PRIMARY
     select BT_HIDS_BOOT_MOUSE if BIRDSONG_PRIMARY && BIRDSONG_MOUSEY
     imply BT_CTLR_CONN_INTERVAL_LOW_LATENCY
+    imply BT_CTLR_PHY_2M
     imply BT_DEVICE_NAME_DYNAMIC
     imply BT_SETTINGS
     imply SETTINGS

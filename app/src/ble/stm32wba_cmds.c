@@ -33,7 +33,7 @@ int wba_peripheral_latency_mode(bool en) {
     return -EALREADY;
   };
 
-  struct net_buf* buf = bt_hci_cmd_alloc(K_FOREVER);
+  struct net_buf* buf = bt_hci_cmd_alloc(K_MSEC(STM32WBA_CMD_BUFFER_TIMEOUT_MSEC));
 
   if (!buf) {
     return -ENOBUFS;
@@ -64,7 +64,7 @@ int wba_set_tx_power_config() {
 
   if (!buf) {
     LOG_ERR("Failed to create Tx power command buffer");
-    return ret;
+    return -ENOBUFS;
   };
 
   net_buf_add_u8(buf, 0);

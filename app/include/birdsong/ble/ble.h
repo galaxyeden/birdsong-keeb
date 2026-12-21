@@ -46,9 +46,10 @@
 #define BIRDSONG_ADV_OPTIONS (BT_LE_ADV_OPT_CONN)
 #endif
 
-// BT Core 5.4 Vol 4 Part E 7.8.18: supervision timeout is 10..3200 (N * 10 ms)
-#define BLE_SUPERVISION_TIMEOUT_MIN 10
-#define BLE_SUPERVISION_TIMEOUT_MAX 3200
+// minimum and maximum timeouts based on Apple's guidelines in
+// https://developer.apple.com/accessories/Accessory-Design-Guidelines.pdf
+#define BLE_SUPERVISION_TIMEOUT_MIN 200
+#define BLE_SUPERVISION_TIMEOUT_MAX 600
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
 #define PASSKEY_DIGITS 6

@@ -575,8 +575,8 @@ static void apply_idle_latency(struct bt_conn*            conn,
       (uint64_t)2U * interval_us * (latency + 1U) / 10000U + 1U;
   const struct bt_le_conn_param param = BT_LE_CONN_PARAM_INIT(
       interval, interval, latency,
-      CLAMP(MAX(info->le.timeout, needed_timeout),
-            BLE_SUPERVISION_TIMEOUT_MIN, BLE_SUPERVISION_TIMEOUT_MAX));
+      CLAMP(MAX(info->le.timeout, needed_timeout), BLE_SUPERVISION_TIMEOUT_MIN,
+            BLE_SUPERVISION_TIMEOUT_MAX));
 
   idle_latency_attempts[index]++;
   if (!active) {
@@ -605,6 +605,7 @@ static void refresh_conn_power(void) {
 // STM32WBA not exposed in the Devicetree, but other vendor-specific settings
 // can be ran here
 static void ble_chip_config(void) {
+  birds_ble->latency_enabled = true;
 #if IS_ENABLED(CONFIG_BT_STM32WBA)
   int err;
   err = wba_set_tx_power_config();
@@ -708,10 +709,11 @@ int birdsong_update_ble_mode(enum birdsong_ble_mode mode) {
   return err;
 }
 
-// this creates a lock on advertising changes that can be used, for example
-// during pairing to avoid canceling the pairing process
+// this section creates a lock on advertising changes that can be used, for
+// example during pairing to avoid canceling the pairing process
 
-// releases the advertising lock if passkey entry gets stuck
+// releases the advertising lock if passkey entry gets stuck, then clears the
+// stale connection
 static void advert_change_lock_timeout_callback(struct k_work* work) {
   struct bt_conn* conn = atomic_ptr_get(&advert_change_lock_conn);
 
@@ -719,6 +721,15 @@ static void advert_change_lock_timeout_callback(struct k_work* work) {
     LOG_DBG("advertising lock timeout reached, releasing lock");
     ble_advert_change_unlock(conn);
   }
+
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
+  if (auth_passkey_entry_conn) {
+    LOG_DBG("passkey entry timed out, clearing stale passkey state");
+    bt_conn_unref(auth_passkey_entry_conn);
+    auth_passkey_entry_conn = NULL;
+    ring_buf_reset(&passkey_entries);
+  }
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
 }
 
 static K_WORK_DELAYABLE_DEFINE(advert_change_lock_timeout_work,
@@ -1063,11 +1074,12 @@ static void apply_conn_param_fallback(struct bt_conn*            conn,
 
   const uint16_t interval = CONFIG_BIRDSONG_BLE_FALLBACK_CONN_INTERVAL;
   const uint16_t latency  = CONFIG_BT_PERIPHERAL_PREF_LATENCY;
-  // Keep the host's timeout unless the new interval and latency require more.
-  // Interval units are 1.25 ms; timeout units are 10 ms.
-  const uint16_t min_timeout          = interval * (latency + 1U) / 4U + 1U;
-  const struct bt_le_conn_param param = BT_LE_CONN_PARAM_INIT(
-      interval, interval, latency, MAX(info->le.timeout, min_timeout));
+  const uint16_t min_timeout =
+      MAX(BLE_SUPERVISION_TIMEOUT_MIN, ((interval * (latency + 1U) * 3U) / 8U));
+  const uint16_t super_timeout = MAX(info->le.timeout, min_timeout);
+  const struct bt_le_conn_param param =
+      BT_LE_CONN_PARAM_INIT(interval, interval, latency,
+                            MIN(super_timeout, BLE_SUPERVISION_TIMEOUT_MAX));
 
   conn_param_fallback_attempts[index]++;
 

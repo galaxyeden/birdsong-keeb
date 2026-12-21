@@ -142,8 +142,7 @@ static void birdsong_usbd_msg_cb(struct usbd_context *const ctx, const struct us
 
 #if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PG)
 int birdsong_report_vbus(bool vbus) {
-    enum birdsong_usb_status usbstat = birdsong_usb_get_status();
-    if (vbus && usbstat == BIRDSONG_USB_STATUS_DISCONNECTED) {
+    if (vbus && usb_status == BIRDSONG_USB_STATUS_DISCONNECTED) {
         int ret = usbd_enable(&birdsong_usbd);
         if (ret < 0 && ret != -EALREADY) {
             LOG_ERR("failed to enable USB device, error %d", ret);
