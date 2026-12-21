@@ -43,7 +43,7 @@ configdefault BT_PERIPHERAL_PREF_MAX_INT
 configdefault BT_PERIPHERAL_PREF_LATENCY
     default 7 # starting point, will raise when idle
 configdefault BT_PERIPHERAL_PREF_TIMEOUT
-    default 1600
+    default 400
 configdefault BT_RPA_TIMEOUT
     default 1800 # testing 30 minutes to reduce frequency of handling RPA events
 

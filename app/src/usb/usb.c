@@ -21,9 +21,9 @@
 #include <birdsong/usb/usb.h>
 #include <birdsong/usb/usb_hid.h>
 
-#if IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PG)
 #include <birdsong/pwrmgmt/pm.h>
-#endif // IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PG)
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
@@ -63,9 +63,9 @@ K_WORK_DEFINE(usb_status_notifier_work, raise_usb_status_changed_event);
 
 struct usbd_context *birdsong_usb_get_context(void) { return &birdsong_usbd; }
 
-#if IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PG)
 extern struct birdsong_pwr_stats* bird_pwr;
-#endif  // IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PG)
 
 enum birdsong_usb_status birdsong_usb_get_status(void) { return usb_status; }
 
@@ -140,7 +140,7 @@ static void birdsong_usbd_msg_cb(struct usbd_context *const ctx, const struct us
     }
 }
 
-#if IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PG)
 int birdsong_report_vbus(bool vbus) {
     enum birdsong_usb_status usbstat = birdsong_usb_get_status();
     if (vbus && usbstat == BIRDSONG_USB_STATUS_DISCONNECTED) {
@@ -162,7 +162,7 @@ int birdsong_report_vbus(bool vbus) {
     };
     return 0;
 }
-#endif // IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PG)
 
 static int add_configuration(const enum usbd_speed speed, struct usbd_config_node *config) {
     int ret = usbd_add_configuration(&birdsong_usbd, speed, config);
@@ -241,7 +241,7 @@ static int birdsong_usb_init(void) {
     }
 
     if (!usbd_can_detect_vbus(&birdsong_usbd)) {
-#if IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
+#if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PG)
         k_msleep(500);
         if (bird_pwr->pg) {
             ret = usbd_enable(&birdsong_usbd);
@@ -257,7 +257,7 @@ static int birdsong_usb_init(void) {
             LOG_ERR("failed to enable USB device, error %d", ret);
             return ret;
         }
-#endif // IS_ENABLED(CONFIG_BIRDSONG_VBUS_REPORTING)
+#endif // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PG)
     }
 
     return ret;
