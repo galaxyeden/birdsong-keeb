@@ -11,6 +11,8 @@
 
 #include <birdsong/ble/ble.h>
 
+#define LATENCY_QUIRK_MODE_MSEC 10000
+
 enum birdsong_activity_state {
     BIRDSONG_ACTIVITY_ACTIVE, // active use state for the highest performance
     BIRDSONG_ACTIVITY_IDLE, // this state slows down activity but will resume to active in short time

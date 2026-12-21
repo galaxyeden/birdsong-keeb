@@ -15,20 +15,21 @@
 #include <zephyr/bluetooth/hci.h>
 #include <zephyr/logging/log.h>
 
+#include <birdsong/ble/ble.h>
 #include <birdsong/ble/stm32wba_cmds.h>
 
 #include <ll_intf_cmn.h>
 
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
-static bool wba_latency_mode = false;
+extern struct birdsong_ble_status* birds_ble;
 
 // this is a quirk to disable latency without re-negotiating, since the peripheral following
 // latency is optional – this allows a fast change in parameters without waiting for a host
 // reply.
 int wba_peripheral_latency_mode(bool en) {
   int ret;
-  if (en == wba_latency_mode) {
+  if (en == birds_ble->latency_enabled) {
     return -EALREADY;
   };
 
@@ -44,7 +45,7 @@ int wba_peripheral_latency_mode(bool en) {
     LOG_ERR("latency mode command send failed, err: %d", ret);
     return ret;
   };
-  wba_latency_mode = en;
+  birds_ble->latency_enabled = en;
   return ret;
 };
 

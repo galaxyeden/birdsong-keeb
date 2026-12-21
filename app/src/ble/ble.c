@@ -60,11 +60,13 @@ static struct bt_conn* auth_passkey_entry_conn;
 RING_BUF_DECLARE(passkey_entries, PASSKEY_DIGITS);
 #endif /* IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY) */
 
-static struct birdsong_ble_status  birdsong_ble_status = {.mode =
-                                                              BLE_MODE_ACTIVE};
-static struct birdsong_ble_status* birds_ble           = &birdsong_ble_status;
-static struct bt_le_ext_adv*       adv_set;
-static int8_t                      adv_tx_power;
+struct birdsong_ble_status birdsong_ble_status = {
+    .mode            = BLE_MODE_ACTIVE,
+    .latency_enabled = true,
+};
+struct birdsong_ble_status*  birds_ble = &birdsong_ble_status;
+static struct bt_le_ext_adv* adv_set;
+static int8_t                adv_tx_power;
 
 static atomic_ptr_t advert_change_lock_conn = ATOMIC_PTR_INIT(NULL);
 
@@ -74,8 +76,6 @@ static inline bool advert_change_locked(void) {
 
 static struct birdsong_ble_profile profiles[BIRDSONG_BLE_PROFILE_COUNT];
 static uint8_t                     active_profile;
-
-static ATOMIC_DEFINE(subrate_blocked_profiles, BIRDSONG_BLE_PROFILE_COUNT);
 
 BUILD_ASSERT(DEVICE_NAME_LEN <= CONFIG_BT_DEVICE_NAME_MAX,
              "ERROR: BLE device name is too long. Max length: " STRINGIFY(
@@ -120,16 +120,13 @@ void set_profile_address(uint8_t index, const bt_addr_le_t* addr) {
 
   bt_addr_le_to_str(addr, addr_str, sizeof(addr_str));
 
-  if (bt_addr_le_cmp(&profiles[index].peer, addr)) {
-    atomic_clear_bit(subrate_blocked_profiles, index);
-  };
   memcpy(&profiles[index].peer, addr, sizeof(bt_addr_le_t));
   sprintf(setting_name, "ble/profiles/%d", index);
   LOG_DBG("Setting profile addr for %s to %s", setting_name, addr_str);
 #if IS_ENABLED(CONFIG_SETTINGS)
   settings_save_one(setting_name, &profiles[index],
                     sizeof(struct birdsong_ble_profile));
-#endif // IS_ENABLED(CONFIG_SETTINGS)
+#endif  // IS_ENABLED(CONFIG_SETTINGS)
   k_work_submit(&raise_profile_changed_event_work);
   refresh_conn_power();
 }
@@ -190,7 +187,7 @@ static enum advertising_rate desired_advertising_rate(void) {
   if (birdsong_ble_active_profile_is_connected()) {
     return BIRDSONG_ADV_RATE_SLOW;
   }
-#endif // IS_ENABLED(CONFIG_BIRDSONG_PRIMARY)
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_PRIMARY)
 
   return BIRDSONG_ADV_RATE_FAST;
 }
@@ -502,61 +499,6 @@ static int request_conn_params(struct bt_conn*                conn,
 
 static uint8_t conn_param_fallback_attempts[CONFIG_BT_MAX_CONN];
 
-// lock subrating attempts if rejected by host
-static atomic_t subrate_unsupported[CONFIG_BT_MAX_CONN];
-static atomic_t subrate_retries[CONFIG_BT_MAX_CONN];
-static atomic_t subrate_pending[CONFIG_BT_MAX_CONN];
-static atomic_t subrate_retry_at[CONFIG_BT_MAX_CONN];
-static int64_t  subrate_accepted_at[CONFIG_BT_MAX_CONN];
-
-static void schedule_subrate_retry(struct bt_conn* conn, bool idle);
-
-static bool idle_subrate_blocked(struct bt_conn* conn) {
-  int profile = birdsong_ble_profile_index(bt_conn_get_dst(conn));
-
-  return profile >= 0 && atomic_test_bit(subrate_blocked_profiles, profile);
-}
-
-static void block_idle_subrate(struct bt_conn* conn) {
-  int profile = birdsong_ble_profile_index(bt_conn_get_dst(conn));
-
-  if (profile >= 0 &&
-      !atomic_test_and_set_bit(subrate_blocked_profiles, profile)) {
-    LOG_WRN("Suspending idle subrating for profile %d", profile);
-  }
-}
-
-static bool subrate_link_failed(uint8_t reason) {
-  return reason == BT_HCI_ERR_REMOTE_USER_TERM_CONN ||
-         reason == BT_HCI_ERR_CONN_TIMEOUT ||
-         reason == BT_HCI_ERR_LL_RESP_TIMEOUT;
-}
-
-static void check_subrate_timeout(struct bt_conn* conn, int64_t* next_retry) {
-  uint8_t      index   = bt_conn_index(conn);
-  atomic_val_t pending = atomic_get(&subrate_pending[index]);
-
-  if (pending <= 0) {
-    return;
-  }
-
-  int64_t remaining = SUBRATE_COMPLETION_TIMEOUT_MSEC -
-                      (k_uptime_get() - subrate_accepted_at[index]);
-  if (remaining > 0) {
-    *next_retry = MIN(*next_retry, remaining);
-    return;
-  }
-  if (!atomic_cas(&subrate_pending[index], pending,
-                  SUBRATE_COMPLETION_UNKNOWN)) {
-    return;
-  }
-
-  LOG_WRN("subrating not completed on connection %u", index);
-  block_idle_subrate(conn);
-  atomic_set(&subrate_unsupported[index], 1);
-}
-
-// fallback for hosts without support for ble 5.3 subrating
 static bool    idle_latency_raised[CONFIG_BT_MAX_CONN];
 static uint8_t idle_latency_attempts[CONFIG_BT_MAX_CONN];
 
@@ -600,7 +542,7 @@ static void apply_idle_latency(struct bt_conn*            conn,
   }
 
   uint32_t max_latency =
-      (SUBRATE_SUPERVISION_TIMEOUT_MAX * 10000U - 1U) / (2U * interval_us) - 1U;
+      (BLE_SUPERVISION_TIMEOUT_MAX * 10000U - 1U) / (2U * interval_us) - 1U;
   latency = MIN(latency, max_latency);
   if (info->le.latency == latency) {
     idle_latency_attempts[index] = 0;
@@ -634,7 +576,7 @@ static void apply_idle_latency(struct bt_conn*            conn,
   const struct bt_le_conn_param param = BT_LE_CONN_PARAM_INIT(
       interval, interval, latency,
       CLAMP(MAX(info->le.timeout, needed_timeout),
-            SUBRATE_SUPERVISION_TIMEOUT_MIN, SUBRATE_SUPERVISION_TIMEOUT_MAX));
+            BLE_SUPERVISION_TIMEOUT_MIN, BLE_SUPERVISION_TIMEOUT_MAX));
 
   idle_latency_attempts[index]++;
   if (!active) {
@@ -649,208 +591,7 @@ static void apply_idle_latency(struct bt_conn*            conn,
   }
 }
 
-static void apply_subrate(struct bt_conn* conn, const struct bt_conn_info* info,
-                          int64_t* next_retry) {
-  char addr[BT_ADDR_LE_STR_LEN];
-  int  err;
-
-  if (bt_conn_get_security(conn) < BT_SECURITY_L2) {
-    return;
-  }
-
-  uint8_t               index   = bt_conn_index(conn);
-  enum conn_power_level level   = conn_power_level(conn);
-  atomic_val_t          pending = atomic_get(&subrate_pending[index]);
-  uint16_t factor = info->le.subrate ? info->le.subrate->factor : 1;
-
-  if (pending > 0) {
-    return;
-  }
-
-  bool fallback_to_latency = atomic_get(&subrate_unsupported[index]) ||
-                             idle_subrate_blocked(conn) ||
-                             pending == SUBRATE_COMPLETION_UNKNOWN;
-
-  if (fallback_to_latency && factor == 1) {
-    apply_idle_latency(conn, info, next_retry);
-    return;
-  }
-
-  if (pending == SUBRATE_COMPLETION_UNKNOWN) {
-    return;
-  }
-
-  int32_t retry_in =
-      (uint32_t)atomic_get(&subrate_retry_at[index]) - k_uptime_get_32();
-  if (atomic_get(&subrate_retries[index]) && retry_in > 0) {
-    *next_retry = MIN(*next_retry, retry_in);
-    return;
-  }
-
-  struct bt_conn_le_subrate_param param = {
-      .subrate_min         = 1,
-      .subrate_max         = 1,
-      .max_latency         = 0,
-      .continuation_number = 0,
-      .supervision_timeout =
-          CLAMP(info->le.timeout, SUBRATE_SUPERVISION_TIMEOUT_MIN,
-                SUBRATE_SUPERVISION_TIMEOUT_MAX),
-  };
-  bool idle = !fallback_to_latency && level != CONN_POWER_ACTIVE;
-  if (idle) {
-    uint32_t min_ms  = CONFIG_BIRDSONG_BLE_IDLE_SUBRATE_MIN_MSEC;
-    uint32_t max_ms  = CONFIG_BIRDSONG_BLE_IDLE_SUBRATE_MAX_MSEC;
-    uint32_t cont_ms = CONFIG_BIRDSONG_BLE_IDLE_SUBRATE_CONTINUATION_MSEC;
-
-    if (level == CONN_POWER_INACTIVE) {
-      min_ms  = CONFIG_BIRDSONG_BLE_INACTIVE_SUBRATE_MIN_MSEC;
-      max_ms  = CONFIG_BIRDSONG_BLE_INACTIVE_SUBRATE_MAX_MSEC;
-      cont_ms = CONFIG_BIRDSONG_BLE_INACTIVE_SUBRATE_CONTINUATION_MSEC;
-    };
-
-    // ensure timeout > 2x subrated interval
-    uint32_t interval_us = MAX(info->le.interval_us, 1);
-    uint32_t timeout_limited_max =
-        (SUBRATE_SUPERVISION_TIMEOUT_MAX * 10000U - 1U) / (2U * interval_us);
-    // calculating subrating factor to workaround differences in effect by
-    // negotiated connection interval
-    uint32_t max_factor   = (max_ms * 1000U) / interval_us;
-    uint32_t min_factor   = DIV_ROUND_UP(min_ms * 1000U, interval_us);
-    uint32_t continuation = DIV_ROUND_UP(cont_ms * 1000U, interval_us);
-    uint16_t subrate_max =
-        CLAMP(MIN(timeout_limited_max, max_factor), 1, SUBRATE_FACTOR_MAX);
-
-    if (subrate_max <= 1) {
-      if (factor == 1) {
-        apply_idle_latency(conn, info, next_retry);
-        return;
-      }
-      idle = false;
-    } else {
-      uint32_t needed_timeout =
-          (uint64_t)2U * interval_us * subrate_max / 10000U + 1U;
-
-      param.subrate_max         = subrate_max;
-      param.subrate_min         = CLAMP(min_factor, 2, subrate_max);
-      param.continuation_number = MIN(continuation, subrate_max - 1);
-      param.supervision_timeout = CLAMP(MAX(info->le.timeout, needed_timeout),
-                                        SUBRATE_SUPERVISION_TIMEOUT_MIN,
-                                        SUBRATE_SUPERVISION_TIMEOUT_MAX);
-    }
-  }
-
-  if (factor >= param.subrate_min && factor <= param.subrate_max) {
-    if (!idle) {
-      apply_idle_latency(conn, info, next_retry);
-    }
-    return;
-  }
-
-  bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
-
-  if (conn_param_update_pending(index, next_retry)) {
-    LOG_DBG("%s: connection parameter update pending, deferring subrate", addr);
-    return;
-  }
-
-  LOG_DBG("%s: requesting subrate %d-%d, continuation %d, timeout %d", addr,
-          param.subrate_min, param.subrate_max, param.continuation_number,
-          param.supervision_timeout);
-
-  atomic_set(&subrate_pending[index],
-             ((atomic_val_t)param.subrate_max << 16) | param.subrate_min);
-  err = bt_conn_le_subrate_request(conn, &param);
-  if (err) {
-    LOG_WRN("%s: subrate request failed (err %d)", addr, err);
-    if (atomic_clear(&subrate_pending[index])) {
-      schedule_subrate_retry(conn, idle);
-    }
-    return;
-  }
-
-  subrate_accepted_at[index] = k_uptime_get();
-  *next_retry = MIN(*next_retry, SUBRATE_COMPLETION_TIMEOUT_MSEC);
-}
-
-static void schedule_subrate_retry(struct bt_conn* conn, bool idle) {
-  uint8_t      index   = bt_conn_index(conn);
-  atomic_val_t retries = atomic_get(&subrate_retries[index]);
-  uint32_t     delay   = SUBRATE_RETRY_DELAY_MSEC;
-
-  if (idle && retries >= SUBRATE_MAX_RETRIES) {
-    LOG_WRN("Subrate retries exhausted, not subrating connection %d", index);
-    atomic_set(&subrate_unsupported[index], 1);
-    atomic_clear(&subrate_retries[index]);
-    schedule_conn_power_update();
-    return;
-  }
-
-  if (retries >= SUBRATE_MAX_RETRIES) {
-    delay = SUBRATE_RESTORE_RETRY_DELAY_MSEC;
-  }
-  atomic_set(&subrate_retry_at[index], k_uptime_get_32() + delay);
-  if (retries < SUBRATE_MAX_RETRIES) {
-    atomic_inc(&subrate_retries[index]);
-  }
-  schedule_conn_power_update();
-}
-
-static void subrate_changed(struct bt_conn*                          conn,
-                            const struct bt_conn_le_subrate_changed* params) {
-  char                addr[BT_ADDR_LE_STR_LEN];
-  struct bt_conn_info info;
-  uint8_t             index = bt_conn_index(conn);
-
-  if (bt_conn_get_info(conn, &info) || info.role != BT_CONN_ROLE_PERIPHERAL ||
-      info.state != BT_CONN_STATE_CONNECTED) {
-    return;
-  }
-
-  bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
-
-  atomic_val_t pending = atomic_clear(&subrate_pending[index]);
-  bool         idle    = pending > 0 && (pending >> 16) > 1;
-  if (params->status != BT_HCI_ERR_SUCCESS) {
-    LOG_WRN("%s: subrate change failed (status 0x%02x)", addr, params->status);
-    bool link_failed = subrate_link_failed(params->status) ||
-                       params->status == BT_HCI_ERR_LOCALHOST_TERM_CONN;
-    if (idle &&
-        (link_failed || params->status == BT_HCI_ERR_UNSUPP_REMOTE_FEATURE ||
-         params->status == BT_HCI_ERR_UNSUPP_FEATURE_PARAM_VAL)) {
-      if (link_failed) {
-        block_idle_subrate(conn);
-      }
-      atomic_set(&subrate_unsupported[index], 1);
-      atomic_clear(&subrate_retries[index]);
-      schedule_conn_power_update();
-    } else if (pending > 0) {
-      // retry to ensure links don't stay subrated on failure
-      schedule_subrate_retry(conn, idle);
-    } else if (pending == SUBRATE_COMPLETION_UNKNOWN) {
-      schedule_conn_power_update();
-    }
-    return;
-  }
-
-  LOG_DBG("%s: subrate factor %d, continuation %d, latency %d, timeout %d",
-          addr, params->factor, params->continuation_number,
-          params->peripheral_latency, params->supervision_timeout);
-
-  if (pending > 0) {
-    if (!IN_RANGE(params->factor, (uint16_t)pending, pending >> 16)) {
-      LOG_WRN("%s: subrate factor %u outside requested range", addr,
-              params->factor);
-      schedule_subrate_retry(conn, idle);
-      return;
-    }
-    atomic_clear(&subrate_retries[index]);
-  }
-
-  schedule_conn_power_update();
-};
-
 static void refresh_conn_power(void) {
-  ARRAY_FOR_EACH(subrate_retries, i) { atomic_clear(&subrate_retries[i]); }
   ARRAY_FOR_EACH(idle_latency_attempts, i) { idle_latency_attempts[i] = 0; }
   if (birds_ble->mode == BLE_MODE_ACTIVE) {
     ARRAY_FOR_EACH(conn_param_fallback_attempts, i) {
@@ -871,7 +612,12 @@ static void ble_chip_config(void) {
     LOG_ERR("Failed to set stm32wba power config, err: %d", err);
     return;
   };
-#endif // IS_ENABLED(CONFIG_BT_STM32WBA)
+  err = wba_peripheral_latency_mode(false);
+  if (err) {
+    LOG_ERR("Failed to disable stm32wba latency, err: %d", err);
+    return;
+  };
+#endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
 };
 
 static int ble_stack_disable(void) {
@@ -970,7 +716,7 @@ static void advert_change_lock_timeout_callback(struct k_work* work) {
   struct bt_conn* conn = atomic_ptr_get(&advert_change_lock_conn);
 
   if (conn) {
-    LOG_DBG("advertising and subrate lock timeout reached, releasing lock");
+    LOG_DBG("advertising lock timeout reached, releasing lock");
     ble_advert_change_unlock(conn);
   }
 }
@@ -984,7 +730,7 @@ void ble_advert_change_lock(struct bt_conn* conn) {
   if (prev != NULL) {
     bt_conn_unref(prev);
   }
-  LOG_DBG("advertising and subrate updates locked for 60s");
+  LOG_DBG("advertising updates locked for 60s");
   k_work_reschedule(&advert_change_lock_timeout_work,
                     BLE_ADVERT_CHANGE_LOCK_TIMEOUT);
 }
@@ -997,7 +743,7 @@ void ble_advert_change_unlock(struct bt_conn* conn) {
   }
   bt_conn_unref(conn);
 
-  LOG_DBG("lock released, applying deferred advertising and subrate updates");
+  LOG_DBG("lock released, applying deferred advertising updates");
   k_work_submit(&update_advertising_work);
   schedule_conn_power_update();
 }
@@ -1303,11 +1049,6 @@ static void apply_conn_param_fallback(struct bt_conn*            conn,
     return;
   }
 
-  if (atomic_get(&subrate_pending[index]) > 0 ||
-      (info->le.subrate && info->le.subrate->factor > 1)) {
-    return;
-  }
-
   if (conn_param_update_pending(index, next_retry)) {
     return;
   }
@@ -1350,14 +1091,14 @@ static void apply_conn_power(struct bt_conn* conn, void* data) {
     return;
   }
 
-  check_subrate_timeout(conn, next_retry);
-
   if (!bt_is_ready() || birds_ble->mode == BLE_MODE_SLEEP ||
       advert_change_locked()) {
     return;
   }
 
-  apply_subrate(conn, &info, next_retry);
+  if (bt_conn_get_security(conn) >= BT_SECURITY_L2) {
+    apply_idle_latency(conn, &info, next_retry);
+  }
   apply_conn_param_fallback(conn, &info, next_retry);
 }
 
@@ -1400,14 +1141,10 @@ static void connected(struct bt_conn* conn, uint8_t err) {
   bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
   birds_ble->adv_type = BIRDSONG_ADV_NONE;
 
-  atomic_clear(&subrate_unsupported[bt_conn_index(conn)]);
-  atomic_clear(&subrate_retries[bt_conn_index(conn)]);
-  atomic_clear(&subrate_pending[bt_conn_index(conn)]);
-
-  idle_latency_raised[bt_conn_index(conn)]   = false;
-  idle_latency_attempts[bt_conn_index(conn)] = 0;
+  idle_latency_raised[bt_conn_index(conn)]          = false;
+  idle_latency_attempts[bt_conn_index(conn)]        = 0;
   conn_param_fallback_attempts[bt_conn_index(conn)] = 0;
-  conn_param_sent_at[bt_conn_index(conn)] = 0;
+  conn_param_sent_at[bt_conn_index(conn)]           = 0;
   atomic_clear(&conn_param_pending[bt_conn_index(conn)]);
 
   if (err) {
@@ -1450,13 +1187,6 @@ static void disconnected(struct bt_conn* conn, uint8_t reason) {
     return;
   }
 
-  atomic_val_t pending = atomic_clear(&subrate_pending[bt_conn_index(conn)]);
-  if (birds_ble->mode != BLE_MODE_SLEEP && subrate_link_failed(reason) &&
-      ((pending > 0 && (pending >> 16) > 1) ||
-       (info.le.subrate && info.le.subrate->factor > 1))) {
-    block_idle_subrate(conn);
-  }
-
   // We need to do this in a work callback, otherwise the advertising update
   // will still see the connection for a profile as active, and not start
   // advertising yet.
@@ -1478,7 +1208,7 @@ static void security_changed(struct bt_conn* conn, bt_security_t level,
     LOG_DBG("Security changed: %s level %u", addr, level);
 
     // new connections start at the full rate and then apply the
-    // idle or inactive profile subrate once encrypted
+    // idle or inactive profile latency once encrypted
     if (level >= BT_SECURITY_L2) {
       schedule_conn_power_update();
     }
@@ -1511,7 +1241,6 @@ static struct bt_conn_cb conn_callbacks = {
     .disconnected     = disconnected,
     .security_changed = security_changed,
     .le_param_updated = le_param_updated,
-    .subrate_changed = subrate_changed,
 };
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
@@ -1662,7 +1391,7 @@ static int birdsong_ble_init(void) {
   k_work_init_delayable(&ble_save_work, ble_save_profile_work);
 #else
   birdsong_ble_complete_startup();
-#endif // IS_ENABLED(CONFIG_SETTINGS)
+#endif  // IS_ENABLED(CONFIG_SETTINGS)
 
   return 0;
 }

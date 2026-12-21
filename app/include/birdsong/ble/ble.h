@@ -46,17 +46,9 @@
 #define BIRDSONG_ADV_OPTIONS (BT_LE_ADV_OPT_CONN)
 #endif
 
-#if IS_ENABLED(CONFIG_BT_SUBRATING)
-// BT Core 5.4 Vol 4 Part E 7.8.123: supervision timeout is 10..3200 (N * 10 ms)
-#define SUBRATE_SUPERVISION_TIMEOUT_MIN  10
-#define SUBRATE_SUPERVISION_TIMEOUT_MAX  3200
-#define SUBRATE_FACTOR_MAX               500
-#define SUBRATE_MAX_RETRIES              8
-#define SUBRATE_RETRY_DELAY_MSEC         250
-#define SUBRATE_RESTORE_RETRY_DELAY_MSEC 1000
-#define SUBRATE_COMPLETION_TIMEOUT_MSEC  42000  // > kernel's 40 second timeout
-#define SUBRATE_COMPLETION_UNKNOWN       (-1)
-#endif  //  IS_ENABLED(CONFIG_BT_SUBRATING)
+// BT Core 5.4 Vol 4 Part E 7.8.18: supervision timeout is 10..3200 (N * 10 ms)
+#define BLE_SUPERVISION_TIMEOUT_MIN 10
+#define BLE_SUPERVISION_TIMEOUT_MAX 3200
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
 #define PASSKEY_DIGITS 6
@@ -93,6 +85,7 @@ struct birdsong_ble_status {
   enum birdsong_ble_mode mode;
   enum advertising_type  adv_type;
   enum advertising_rate  adv_rate;
+  bool                   latency_enabled;  // currently only setup for stm32wba
 };
 
 void birdsong_ble_clear_bonds(void);

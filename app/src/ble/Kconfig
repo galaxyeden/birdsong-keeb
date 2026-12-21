@@ -14,29 +14,6 @@ config BIRDSONG_BLE_PASSKEY_ENTRY
     imply BT_SMP_ALLOW_UNAUTH_OVERWRITE
     default y
 
-config BIRDSONG_BLE_IDLE_SUBRATE_MIN_MSEC
-    int "minimum subrated connection event spacing while idle (ms)"
-    range 1 16000
-    default 120
-    help
-      lower bound of the time between subrated connection events while idle
-
-config BIRDSONG_BLE_IDLE_SUBRATE_MAX_MSEC
-    int "maximum subrated connection event spacing while idle (ms)"
-    range BIRDSONG_BLE_IDLE_SUBRATE_MIN_MSEC 16000
-    default 270
-    help
-      upper bound of the time between subrated connection events while idle
-
-config BIRDSONG_BLE_IDLE_SUBRATE_CONTINUATION_MSEC
-    int "time to maintain full rate after data while idle (ms)"
-    range 0 16000
-    default 150
-    help
-      when data is sent, stay at the full connection rate for at least this
-      long so the request to leave idle subrating can complete without
-      further key presses waiting for subrated events
-
 config BIRDSONG_BLE_IDLE_LATENCY
     int "peripheral latency while idle on hosts that don't support subrating"
     range 1 499
@@ -46,21 +23,6 @@ config BIRDSONG_BLE_IDLE_LATENCY
       set lower on STM32WBA to avoid repeated keys or noticeable delay on first
       keypress after returning from idle. nRF will instead Tx on slots skipped
       for Rx.    
-
-config BIRDSONG_BLE_INACTIVE_SUBRATE_MIN_MSEC
-    int "minimum subrated connection event spacing for inactive profiles (ms)"
-    range 1 16000
-    default 270
-
-config BIRDSONG_BLE_INACTIVE_SUBRATE_MAX_MSEC
-    int "maximum subrated connection event spacing for inactive profiles (ms)"
-    range BIRDSONG_BLE_INACTIVE_SUBRATE_MIN_MSEC 16000
-    default 1800
-
-config BIRDSONG_BLE_INACTIVE_SUBRATE_CONTINUATION_MSEC
-    int "time to maintain full rate after data for inactive profiles (ms)"
-    range 0 16000
-    default 60
 
 config BIRDSONG_BLE_INACTIVE_LATENCY
     int "peripheral latency for inactive profiles on hosts without subrating"

@@ -41,7 +41,7 @@ configdefault BT_PERIPHERAL_PREF_MIN_INT
 configdefault BT_PERIPHERAL_PREF_MAX_INT
     default 6
 configdefault BT_PERIPHERAL_PREF_LATENCY
-    default 0 # starting at 0, will subrate to achieve power efficiency
+    default 4 # starting point, will raise when idle
 configdefault BT_PERIPHERAL_PREF_TIMEOUT
     default 1600
 configdefault BT_RPA_TIMEOUT
