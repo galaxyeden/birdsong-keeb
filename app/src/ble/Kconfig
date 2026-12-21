@@ -15,19 +15,14 @@ config BIRDSONG_BLE_PASSKEY_ENTRY
     default y
 
 config BIRDSONG_BLE_IDLE_LATENCY
-    int "peripheral latency while idle on hosts that don't support subrating"
+    int "peripheral latency while idle"
     range 1 499
-    default 11 if BT_STM32WBA
-    default 30
-    help
-      set lower on STM32WBA to avoid repeated keys or noticeable delay on first
-      keypress after returning from idle. nRF will instead Tx on slots skipped
-      for Rx.    
+    default 18
 
 config BIRDSONG_BLE_INACTIVE_LATENCY
-    int "peripheral latency for inactive profiles on hosts without subrating"
+    int "peripheral latency for inactive profiles"
     range 1 499
-    default 22
+    default 30
 
 config BIRDSONG_BLE_NRF53_NET_WATCHDOG
     bool "Reboot when the nRF5340 network core crashes"

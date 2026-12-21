@@ -88,9 +88,9 @@ void activity_work_handler(struct k_work* work) {
     set_state(BIRDSONG_ACTIVITY_IDLE);
   }
 #if IS_ENABLED(CONFIG_BT_STM32WBA)
-  if ((inactive_time > LATENCY_QUIRK_MODE_MSEC) != birds_ble->latency_enabled) {
+  if ((inactive_time > LATENCY_QUIRK_MODE_MSEC) && !birds_ble->latency_enabled) {
     int err;
-    err = wba_peripheral_latency_mode(inactive_time > LATENCY_QUIRK_MODE_MSEC);
+    err = wba_peripheral_latency_mode(true);
     if (err) {
       LOG_ERR("Failed to set stm32wba latency, err: %d", err);
     };
