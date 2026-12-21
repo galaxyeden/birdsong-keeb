@@ -173,6 +173,7 @@ menuconfig BIRDSONG_BLE
     bool "BLE (HID over GATT)"
     select BT
     select BT_DIS
+    select BT_GAP_PERIPHERAL_PREF_PARAMS
     select BT_PERIPHERAL
     select BT_SMP
     select BT_SMP_SC_PAIR_ONLY

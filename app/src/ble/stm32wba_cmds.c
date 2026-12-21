@@ -1,0 +1,79 @@
+/*
+ * birdsong project keyboard firmware
+ * stm32wba-specific commands
+ *
+ * Copyright (c) 2026 the birdsong team
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+#include <errno.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+#include <zephyr/bluetooth/hci.h>
+#include <zephyr/logging/log.h>
+
+#include <birdsong/ble/stm32wba_cmds.h>
+
+#include <ll_intf_cmn.h>
+
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
+
+static bool wba_latency_mode = false;
+
+// this is a quirk to disable latency without re-negotiating, since the peripheral following
+// latency is optional – this allows a fast change in parameters without waiting for a host
+// reply.
+int wba_peripheral_latency_mode(bool en) {
+  int ret;
+  if (en == wba_latency_mode) {
+    return -EALREADY;
+  };
+
+  struct net_buf* buf = bt_hci_cmd_alloc(K_FOREVER);
+
+  if (!buf) {
+    return -ENOBUFS;
+  };
+
+  net_buf_add_u8(buf, en ? 1 : 0);
+  ret = bt_hci_cmd_send_sync(0xFC20, buf, NULL);
+  if (ret < 0) {
+    LOG_ERR("latency mode command send failed, err: %d", ret);
+    return ret;
+  };
+  wba_latency_mode = en;
+  return ret;
+};
+
+int wba_set_tx_power_config() {
+  int ret;
+
+  ret = ll_intf_cmn_select_tx_power_table(
+      CONFIG_BIRDSONG_BLE_STM32WBA_TX_POWER_TABLE);
+
+  if (ret) {
+    LOG_ERR("Failed to select Tx power table, err: %d", ret);
+    return ret;
+  };
+
+  struct net_buf* buf = bt_hci_cmd_alloc(K_NO_WAIT);
+
+  if (!buf) {
+    LOG_ERR("Failed to create Tx power command buffer");
+    return ret;
+  };
+
+  net_buf_add_u8(buf, 0);
+  net_buf_add_u8(buf, CONFIG_BIRDSONG_BLE_STM32WBA_TX_POWER_LEVEL);
+
+  ret = bt_hci_cmd_send_sync(BT_HCI_OP_STM32WBA_SET_TX_POWER, buf, NULL);
+
+  if (ret) {
+    LOG_ERR("Failed to select Tx power level, err: %d", ret);
+  };
+
+  return ret;
+};

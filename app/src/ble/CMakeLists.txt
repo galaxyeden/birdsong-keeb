@@ -8,3 +8,4 @@ if(CONFIG_BIRDSONG_PRIMARY)
 endif() # CONFIG_BIRDSONG_PRIMARY
 
 target_sources_ifdef(CONFIG_BIRDSONG_BLE_NRF53_NET_WATCHDOG app PRIVATE ble_nrf53_watchdog.c)
+target_sources_ifdef(CONFIG_BT_STM32WBA app PRIVATE stm32wba_cmds.c)

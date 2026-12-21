@@ -14,27 +14,21 @@ config BIRDSONG_BLE_PASSKEY_ENTRY
     imply BT_SMP_ALLOW_UNAUTH_OVERWRITE
     default y
 
-config BIRDSONG_BLE_EXT_ADV
-    bool "Advertise using extended advertising PDUs"
-    default y
-    help
-      use extended advertising, disable for legacy devices
-
-config BIRDSONG_BLE_IDLE_SUBRATE_MIN_MS
+config BIRDSONG_BLE_IDLE_SUBRATE_MIN_MSEC
     int "minimum subrated connection event spacing while idle (ms)"
     range 1 16000
-    default 165
+    default 120
     help
       lower bound of the time between subrated connection events while idle
 
-config BIRDSONG_BLE_IDLE_SUBRATE_MAX_MS
+config BIRDSONG_BLE_IDLE_SUBRATE_MAX_MSEC
     int "maximum subrated connection event spacing while idle (ms)"
-    range BIRDSONG_BLE_IDLE_SUBRATE_MIN_MS 16000
-    default 420
+    range BIRDSONG_BLE_IDLE_SUBRATE_MIN_MSEC 16000
+    default 270
     help
       upper bound of the time between subrated connection events while idle
 
-config BIRDSONG_BLE_IDLE_SUBRATE_CONTINUATION_MS
+config BIRDSONG_BLE_IDLE_SUBRATE_CONTINUATION_MSEC
     int "time to maintain full rate after data while idle (ms)"
     range 0 16000
     default 150
@@ -43,18 +37,8 @@ config BIRDSONG_BLE_IDLE_SUBRATE_CONTINUATION_MS
       long so the request to leave idle subrating can complete without
       further key presses waiting for subrated events
 
-config BIRDSONG_BLE_IDLE_LATENCY_FALLBACK
-    bool "raise peripheral latency while idle if host doesn't support subrating"
-    depends on BT_SUBRATING
-    default y
-    help
-      once a host has returned an error for a subrating request, send a peripheral
-      latency request while idle instead, and restore it as soon as the keyboard is 
-      active so that STM32WBA's inability to Tx in skipped slots doesn't impact Ux
-
 config BIRDSONG_BLE_IDLE_LATENCY
     int "peripheral latency while idle on hosts that don't support subrating"
-    depends on BIRDSONG_BLE_IDLE_LATENCY_FALLBACK
     range 1 499
     default 11 if BT_STM32WBA
     default 30
@@ -63,35 +47,25 @@ config BIRDSONG_BLE_IDLE_LATENCY
       keypress after returning from idle. nRF will instead Tx on slots skipped
       for Rx.    
 
-config BIRDSONG_BLE_INACTIVE_PROFILE_POWER_SAVING
-    bool "reduce the connection event rate of inactive profiles"
-    depends on BT_SUBRATING
-    default y
-
-config BIRDSONG_BLE_INACTIVE_SUBRATE_MIN_MS
+config BIRDSONG_BLE_INACTIVE_SUBRATE_MIN_MSEC
     int "minimum subrated connection event spacing for inactive profiles (ms)"
-    depends on BIRDSONG_BLE_INACTIVE_PROFILE_POWER_SAVING
     range 1 16000
-    default 330
+    default 270
 
-config BIRDSONG_BLE_INACTIVE_SUBRATE_MAX_MS
+config BIRDSONG_BLE_INACTIVE_SUBRATE_MAX_MSEC
     int "maximum subrated connection event spacing for inactive profiles (ms)"
-    depends on BIRDSONG_BLE_INACTIVE_PROFILE_POWER_SAVING
-    range BIRDSONG_BLE_INACTIVE_SUBRATE_MIN_MS 16000
+    range BIRDSONG_BLE_INACTIVE_SUBRATE_MIN_MSEC 16000
     default 1800
 
-config BIRDSONG_BLE_INACTIVE_SUBRATE_CONTINUATION_MS
+config BIRDSONG_BLE_INACTIVE_SUBRATE_CONTINUATION_MSEC
     int "time to maintain full rate after data for inactive profiles (ms)"
-    depends on BIRDSONG_BLE_INACTIVE_PROFILE_POWER_SAVING
     range 0 16000
     default 60
 
 config BIRDSONG_BLE_INACTIVE_LATENCY
     int "peripheral latency for inactive profiles on hosts without subrating"
-    depends on BIRDSONG_BLE_INACTIVE_PROFILE_POWER_SAVING
-    depends on BIRDSONG_BLE_IDLE_LATENCY_FALLBACK
     range 1 499
-    default 30
+    default 22
 
 config BIRDSONG_BLE_NRF53_NET_WATCHDOG
     bool "Reboot when the nRF5340 network core crashes"
@@ -123,14 +97,8 @@ config BIRDSONG_BLE_MOUSE_REPORT_QUEUE_SIZE
     int "Max number of mouse HID reports to queue for sending over BLE"
     default 20
 
-config BIRDSONG_BLE_CONN_INTERVAL_FALLBACK
-    bool "retry with a fallback connection interval if the host sets peripheral latency"
-    depends on BT_GAP_PERIPHERAL_PREF_PARAMS
-    default y
-
 config BIRDSONG_BLE_FALLBACK_CONN_INTERVAL
     int "Fallback connection interval in 1.25ms units"
-    depends on BIRDSONG_BLE_CONN_INTERVAL_FALLBACK
     range BT_PERIPHERAL_PREF_MIN_INT 80
     default 12
     help
@@ -149,6 +117,15 @@ config BIRDSONG_BLE_STM32WBA_TX_POWER_TABLE
     help
       0: VDDRFPA fed from VDD output up to +10 dBm.
       1: VDDRFPA fed from VDD11/DCDC
+
+config BIRDSONG_BLE_STM32WBA_TX_POWER_LEVEL
+    hex "Tx power level for STM32WBA"
+    depends on BT_STM32WBA
+    range 0x00 0x23
+    default 0x18
+    help
+        The values are in an obscure HTML file but on STM32WBA65 the low power range
+        maxes out at 0x1C which is +2.6 dBm. 0x18 is -0.4 dBm, the closest to zero.
 
 endif # BIRDSONG_BLE
 
