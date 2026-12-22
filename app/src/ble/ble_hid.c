@@ -283,7 +283,7 @@ static struct k_work_q hog_work_q;
                                                                                \
   int birdsong_ble_hid_send_##name##_report(body_type* report) {               \
     int err =                                                                  \
-        k_msgq_put(&birdsong_ble_hid_##name##_msgq, report, K_MSEC(100));      \
+        k_msgq_put(&birdsong_ble_hid_##name##_msgq, report, K_NO_WAIT);      \
     while (err == -EAGAIN || err == -ENOMSG) {                                 \
       body_type discarded;                                                     \
                                                                                \
