@@ -45,6 +45,7 @@ static void apply_ble_mode(void) {
     return;
   };
   if (ble_mode_retry_count > 3) {
+    ble_mode_retry_count = 0;
     LOG_ERR("Bluetooth mode change failed too often, err: %d", err);
     return;
   };
@@ -57,7 +58,7 @@ static void apply_ble_mode(void) {
     LOG_ERR("failed to schedule Bluetooth mode retry, err: %d", err);
   };
   ble_mode_retry_count++;
-}
+};
 
 static void ble_mode_retry_handler(struct k_work* work) { apply_ble_mode(); }
 
