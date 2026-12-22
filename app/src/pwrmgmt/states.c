@@ -23,37 +23,77 @@
 LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 extern struct birdsong_pwr_stats* bird_pwr;
-extern struct k_work_q *birdsong_workqueue_lowpri_work_q;
+extern struct k_work_q*           birdsong_workqueue_lowpri_work_q;
+
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE)
+
+static void ble_mode_retry_handler(struct k_work* work);
+
+static K_WORK_DELAYABLE_DEFINE(ble_mode_retry_work, ble_mode_retry_handler);
+
+// when waking the radio, track targeted BLE mode – these variable are accessed
+// from the workqueue
+static enum birdsong_ble_mode ble_mode_target      = BLE_MODE_ACTIVE;
+static uint8_t                ble_mode_retry_count = 0;
+
+// activity events are only raised when the state changes, so if the transition
+// fails, we need to catch it and retry – a failure will leave BLE disabled
+// until the next state change
+static void apply_ble_mode(void) {
+  int err = birdsong_update_ble_mode(ble_mode_target);
+  if (err == 0) {
+    return;
+  };
+  if (ble_mode_retry_count > 3) {
+    LOG_ERR("Bluetooth mode change failed too often, err: %d", err);
+    return;
+  };
+  LOG_WRN("Bluetooth mode change to %d failed, err %d, retrying",
+          ble_mode_target, err);
+  err = k_work_reschedule_for_queue(birdsong_workqueue_lowpri_work_q,
+                                    &ble_mode_retry_work,
+                                    K_MSEC(BLE_MODE_RETRY_MSEC));
+  if (err < 0) {
+    LOG_ERR("failed to schedule Bluetooth mode retry, err: %d", err);
+  };
+  ble_mode_retry_count++;
+}
+
+static void ble_mode_retry_handler(struct k_work* work) { apply_ble_mode(); }
+
+static void request_ble_mode(enum birdsong_ble_mode mode) {
+  k_work_cancel_delayable(&ble_mode_retry_work);
+  ble_mode_target      = mode;
+  ble_mode_retry_count = 0;
+  apply_ble_mode();
+}
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE)
 
 void birdsong_state_fast_handler(struct k_work* work) {
   bird_pwr->pwr_state = PWR_STATE_HIGH;
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
-  int err;
-  err = birdsong_update_ble_mode(BLE_MODE_ACTIVE);
+  request_ble_mode(BLE_MODE_ACTIVE);
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE)
 };
 
 void birdsong_state_balanced_handler(struct k_work* work) {
   bird_pwr->pwr_state = PWR_STATE_BALANCED;
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
-  int err;
-  err = birdsong_update_ble_mode(BLE_MODE_ACTIVE);
+  request_ble_mode(BLE_MODE_ACTIVE);
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE)
 };
 
 void birdsong_state_slow_handler(struct k_work* work) {
   bird_pwr->pwr_state = PWR_STATE_LOW;
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
-  int err;
-  err = birdsong_update_ble_mode(BLE_MODE_IDLE);
+  request_ble_mode(BLE_MODE_IDLE);
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE)
 };
 
 void birdsong_state_sleep_handler(struct k_work* work) {
   bird_pwr->pwr_state = PWR_STATE_SLEEP;
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
-  int err;
-  err = birdsong_update_ble_mode(BLE_MODE_SLEEP);
+  request_ble_mode(BLE_MODE_SLEEP);
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE)
 };
 
@@ -98,7 +138,7 @@ void birdsong_state_hw_reboop_handler(struct k_work* work) {
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
 void birdsong_state_booploader_handler(struct k_work* work) {
   bird_pwr->pwr_state = PWR_STATE_BOOPLOADER;
-  int err = bootmode_set(BOOT_MODE_TYPE_BOOTLOADER);
+  int err             = bootmode_set(BOOT_MODE_TYPE_BOOTLOADER);
   if (err < 0) {
     LOG_ERR("failed to set bootloader retention mode, err %d", err);
   } else {
@@ -133,42 +173,52 @@ K_WORK_DEFINE(birdsong_state_ship_work, birdsong_state_ship_handler);
 int set_birdsong_pwrmgmt_state(enum birdsong_pwr_state state) {
   switch (state) {
     case PWR_STATE_HIGH:
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_fast_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q,
+                             &birdsong_state_fast_work);
       break;
     case PWR_STATE_BALANCED:
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_balanced_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q,
+                             &birdsong_state_balanced_work);
       break;
     case PWR_STATE_LOW:
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_slow_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q,
+                             &birdsong_state_slow_work);
       break;
     case PWR_STATE_SLEEP:
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_sleep_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q,
+                             &birdsong_state_sleep_work);
       break;
     case PWR_STATE_OFF:
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_off_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q,
+                             &birdsong_state_off_work);
       break;
     case PWR_STATE_REBOOP:
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_reboop_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q,
+                             &birdsong_state_reboop_work);
       break;
     case PWR_STATE_HW_REBOOP:
 #if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_hw_reboop_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q,
+                             &birdsong_state_hw_reboop_work);
       break;
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PWR_CYCLE)
       LOG_WRN(
           "charger doesn't support hardware power cycle, sending MCU reboot "
           "instead");
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_reboop_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q,
+                             &birdsong_state_reboop_work);
       break;
     case PWR_STATE_BOOPLOADER:
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q, &birdsong_state_booploader_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q,
+                             &birdsong_state_booploader_work);
       break;
 #endif  // IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
       break;
     case PWR_STATE_SHIP:
 #if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_SHIP)
-      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(), &birdsong_state_ship_work);
+      k_work_submit_to_queue(birdsong_workqueue_lowpri_work_q(),
+                             &birdsong_state_ship_work);
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_SHIP)
       LOG_WRN("birdsong ship mode command not supported by charger");
       break;
@@ -178,9 +228,9 @@ int set_birdsong_pwrmgmt_state(enum birdsong_pwr_state state) {
   return 0;
 };
 
-// follow the activity state, so any keypress or input while idle restores full BLE performance
 static int birdsong_states_activity_listener(const birdsong_event_t* eh) {
-  const struct birdsong_activity_state_changed* ev = as_birdsong_activity_state_changed(eh);
+  const struct birdsong_activity_state_changed* ev =
+      as_birdsong_activity_state_changed(eh);
   if (ev == NULL) {
     return BIRDSONG_EV_EVENT_BUBBLE;
   };

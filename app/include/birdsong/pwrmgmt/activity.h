@@ -11,6 +11,7 @@
 
 #include <birdsong/ble/ble.h>
 
+#define BLE_MODE_RETRY_MSEC 500
 #define LATENCY_QUIRK_MODE_MSEC 10000
 
 enum birdsong_activity_state {

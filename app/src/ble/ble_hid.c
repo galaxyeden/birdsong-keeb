@@ -36,7 +36,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/sys/hid_indicators.h>
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
 #if IS_ENABLED(CONFIG_BT_STM32WBA)
-#include <birdsong/ble/stm32wba_cmds.h>
+#include <birdsong/ble/stm32wba_quirks.h>
 #endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
 
 #define BIRDSONG_BLE_HID_BCD_HID 0x0111
@@ -282,8 +282,7 @@ static struct k_work_q hog_work_q;
   static K_WORK_DEFINE(hog_##name##_work, send_##name##_report_callback);      \
                                                                                \
   int birdsong_ble_hid_send_##name##_report(body_type* report) {               \
-    int err =                                                                  \
-        k_msgq_put(&birdsong_ble_hid_##name##_msgq, report, K_NO_WAIT);      \
+    int err = k_msgq_put(&birdsong_ble_hid_##name##_msgq, report, K_NO_WAIT);  \
     while (err == -EAGAIN || err == -ENOMSG) {                                 \
       body_type discarded;                                                     \
                                                                                \

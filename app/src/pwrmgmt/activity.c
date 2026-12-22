@@ -18,7 +18,7 @@
 
 #include <birdsong/ble/ble.h>
 #if IS_ENABLED(CONFIG_BT_STM32WBA)
-#include <birdsong/ble/stm32wba_cmds.h>
+#include <birdsong/ble/stm32wba_quirks.h>
 #endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
 #if IS_ENABLED(CONFIG_BIRDSONG_USB)
 #include <birdsong/usb/usb.h>
@@ -57,9 +57,24 @@ enum birdsong_activity_state birdsong_activity_get_state(void) {
   return bird_pwr->act_state;
 }
 
+static void activity_expiry_function(struct k_timer* _timer);
+
+K_TIMER_DEFINE(activity_timer, activity_expiry_function, NULL);
+
+static void start_activity_timer(void) {
+  k_timer_start(&activity_timer, K_MSEC(CONFIG_BIRDSONG_ACTIVITY_CHECKIN_MSEC),
+                K_MSEC(CONFIG_BIRDSONG_ACTIVITY_CHECKIN_MSEC));
+}
+
 static int note_activity(void) {
   bird_pwr->last_act_time = k_uptime_get();
-  return set_state(BIRDSONG_ACTIVITY_ACTIVE);
+  int ret                 = set_state(BIRDSONG_ACTIVITY_ACTIVE);
+
+  // restart timer for new activity if stopped
+  if (k_timer_remaining_get(&activity_timer) == 0) {
+    start_activity_timer();
+  }
+  return ret;
 }
 
 static int activity_event_listener(const birdsong_event_t* eh) {
@@ -69,19 +84,7 @@ static int activity_event_listener(const birdsong_event_t* eh) {
 void activity_work_handler(struct k_work* work) {
   int64_t current       = k_uptime_get();
   int64_t inactive_time = current - bird_pwr->last_act_time;
-  // to-do: implement sleep, here's the ZMK code that did this:
-  // if (inactive_time > MAX_SLEEP_MS && !is_usb_power_present()) {
-  //     // Put devices in suspend power mode before sleeping
-  //     set_state(BIRDSONG_ACTIVITY_SLEEP);
 
-  //     if (zmk_pm_suspend_devices() < 0) {
-  //         LOG_ERR("Failed to suspend all the devices");
-  //         zmk_pm_resume_devices();
-  //         return;
-  //     }
-
-  //     sys_poweroff();
-  // } else
   if (inactive_time > BIRDSONG_SLEEP_TIME_MSEC) {
     set_state(BIRDSONG_ACTIVITY_SLEEP);
   } else if (inactive_time > BIRDSONG_IDLE_TIME_MSEC) {
@@ -96,21 +99,24 @@ void activity_work_handler(struct k_work* work) {
     };
   };
 #endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
+
+  // nothing is left to check until the next activity, so set a timer
+  if (bird_pwr->act_state == BIRDSONG_ACTIVITY_SLEEP &&
+      birds_ble->latency_enabled) {
+    k_timer_stop(&activity_timer);
+  }
 }
 
 K_WORK_DEFINE(activity_work, activity_work_handler);
 
-void activity_expiry_function(struct k_timer* _timer) {
+static void activity_expiry_function(struct k_timer* _timer) {
   k_work_submit(&activity_work);
 }
-
-K_TIMER_DEFINE(activity_timer, activity_expiry_function, NULL);
 
 static int activity_init(void) {
   bird_pwr->last_act_time = k_uptime_get();
 
-  k_timer_start(&activity_timer, K_MSEC(CONFIG_BIRDSONG_ACTIVITY_CHECKIN_MSEC),
-                K_MSEC(CONFIG_BIRDSONG_ACTIVITY_CHECKIN_MSEC));
+  start_activity_timer();
   return 0;
 }
 

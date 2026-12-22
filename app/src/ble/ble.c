@@ -32,7 +32,7 @@
 #endif  // IS_ENABLED(CONFIG_SETTINGS)
 
 #if IS_ENABLED(CONFIG_BT_STM32WBA)
-#include <birdsong/ble/stm32wba_cmds.h>
+#include <birdsong/ble/stm32wba_quirks.h>
 #endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
 
 #include <zephyr/logging/log.h>
@@ -72,7 +72,7 @@ static atomic_ptr_t advert_change_lock_conn = ATOMIC_PTR_INIT(NULL);
 
 static inline bool advert_change_locked(void) {
   return atomic_ptr_get(&advert_change_lock_conn) != NULL;
-}
+};
 
 static struct birdsong_ble_profile profiles[BIRDSONG_BLE_PROFILE_COUNT];
 static uint8_t                     active_profile;
@@ -180,7 +180,7 @@ static enum advertising_rate desired_advertising_rate(void) {
   }
 
 #if IS_ENABLED(CONFIG_BIRDSONG_PRIMARY)
-  if (birdsong_endpoint_get_selected().transport == BIRDSONG_TRANSPORT_BLE) {
+  if (birdsong_endpoint_is_connected()) {
     return BIRDSONG_ADV_RATE_SLOW;
   }
 #else
@@ -601,9 +601,7 @@ static void refresh_conn_power(void) {
   schedule_conn_power_update();
 }
 
-// currently the only configuration is to set the Tx power table and power for
-// STM32WBA not exposed in the Devicetree, but other vendor-specific settings
-// can be ran here
+// this function runs vendor-specific startup configuration (quirks)
 static void ble_chip_config(void) {
   birds_ble->latency_enabled = true;
 #if IS_ENABLED(CONFIG_BT_STM32WBA)
@@ -621,19 +619,12 @@ static void ble_chip_config(void) {
 #endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
 };
 
-static int ble_stack_disable(void) {
-  int err;
-
-  if (advert_change_locked()) {
-    LOG_WRN("deferring sleep due to advert change lock");
-    return -EBUSY;
-  }
-
+static int ble_stack_close(void) {
 #if IS_ENABLED(CONFIG_BT_PRIVACY)
   k_work_cancel_delayable(&rpa_advertising_work);
 #endif  // IS_ENABLED(CONFIG_BT_PRIVACY)
 
-  err = bt_disable();
+  int err = bt_disable();
   if (err && err != -EALREADY) {
     LOG_ERR("failed to disable bluetooth, err %d", err);
     return err;
@@ -644,34 +635,39 @@ static int ble_stack_disable(void) {
   return 0;
 }
 
+static int ble_stack_disable(void) {
+  if (advert_change_locked()) {
+    LOG_WRN("deferring sleep due to advert change lock");
+    return -EBUSY;
+  }
+
+  return ble_stack_close();
+}
+
 static int ble_stack_enable(void) {
   if (bt_is_ready()) {
     return 0;
-  }
+  };
 
   int err = bt_enable(NULL);
-  if (err != 0 && err != -EALREADY) {
-    LOG_ERR("failed to enable bluetooth, err %d", err);
-    return err;
-  }
   if (err == 0) {
     ble_chip_config();
-  }
-  if (err == 0 && IS_ENABLED(CONFIG_BT_SETTINGS)) {
-    err = settings_load_subtree("bt");
+    if (IS_ENABLED(CONFIG_BT_SETTINGS)) {
+      err = settings_load_subtree("bt");
+    };
+  };
+
+  if (bt_is_ready()) {
     if (err != 0) {
-      LOG_ERR("failed to restore bluetooth settings, err %d", err);
-      return err;
-    }
-  }
+      LOG_WRN("Bluetooth enabled, but settings errored: %d", err);
+    };
+    return 0;
+  };
 
-  if (!bt_is_ready()) {
-    LOG_WRN("bluetooth is not ready after enabling");
-    return -EAGAIN;
-  }
-
-  return 0;
-}
+  LOG_ERR("Bluetooth is not ready after enabling, closing stack");
+  ble_stack_close();
+  return err != 0 ? err : -EAGAIN;
+};
 
 int birdsong_update_ble_mode(enum birdsong_ble_mode mode) {
   enum birdsong_ble_mode previous_mode = birds_ble->mode;
@@ -679,35 +675,35 @@ int birdsong_update_ble_mode(enum birdsong_ble_mode mode) {
 
   if (mode >= BLE_MODE_COUNT) {
     return -EINVAL;
-  }
+  };
 
   if (mode != BLE_MODE_SLEEP) {
     err = ble_stack_enable();
     if (err != 0) {
       return err;
-    }
-  }
+    };
+  };
 
   if (mode != birds_ble->mode) {
     LOG_DBG("BLE mode %d -> %d", birds_ble->mode, mode);
     birds_ble->mode = mode;
     if (mode != BLE_MODE_SLEEP) {
       refresh_conn_power();
-    }
-  }
+    };
+  };
 
   if (mode == BLE_MODE_SLEEP) {
     err = ble_stack_disable();
     if (err) {
       birds_ble->mode = previous_mode;
       refresh_conn_power();
-    }
-  }
+    };
+  };
 
   k_work_submit(&update_advertising_work);
 
   return err;
-}
+};
 
 // this section creates a lock on advertising changes that can be used, for
 // example during pairing to avoid canceling the pairing process
@@ -740,11 +736,11 @@ void ble_advert_change_lock(struct bt_conn* conn) {
       atomic_ptr_set(&advert_change_lock_conn, bt_conn_ref(conn));
   if (prev != NULL) {
     bt_conn_unref(prev);
-  }
+  };
   LOG_DBG("advertising updates locked for 60s");
   k_work_reschedule(&advert_change_lock_timeout_work,
                     BLE_ADVERT_CHANGE_LOCK_TIMEOUT);
-}
+};
 
 // releases the lock if it's held for this connection, then applies deferred
 // updates

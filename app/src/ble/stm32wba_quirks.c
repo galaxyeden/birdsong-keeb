@@ -1,6 +1,6 @@
 /*
  * birdsong project keyboard firmware
- * stm32wba-specific commands
+ * stm32wba-specific quirks handling
  *
  * Copyright (c) 2026 the birdsong team
  *
@@ -16,7 +16,7 @@
 #include <zephyr/logging/log.h>
 
 #include <birdsong/ble/ble.h>
-#include <birdsong/ble/stm32wba_cmds.h>
+#include <birdsong/ble/stm32wba_quirks.h>
 
 #include <ll_intf_cmn.h>
 

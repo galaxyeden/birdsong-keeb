@@ -25,11 +25,11 @@ config BIRDSONG_PWRMGMT_INIT_PRIO
 
 config BIRDSONG_SLEEP_TIMER
     int "Milliseconds of inactivity before entering sleep state"
-    default 300000
+    default 600000
 
 config BIRDSONG_SOFT_OFF_TIMER
     int "Milliseconds of inactivity before entering soft off state"
-    default 900000
+    default 7200000
 
 config BIRDSONG_AUTO_SHIP_TIMER
     int "Milliseconds of inactivity before entering ship mode automatically on battery"
