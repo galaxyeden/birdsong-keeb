@@ -11,6 +11,9 @@
 #include <birdsong/events/event_manager.h>
 #include <birdsong/pwrmgmt/pm.h>
 #include <birdsong/pwrmgmt/states.h>
+#if IS_ENABLED(CONFIG_BIRDSONG_USB)
+#include <birdsong/usb/usb.h>
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_USB)
 
 #include <zephyr/logging/log.h>
 #include <zephyr/pm/device.h>
@@ -72,6 +75,9 @@ static void request_ble_mode(enum birdsong_ble_mode mode) {
 
 void birdsong_state_fast_handler(struct k_work* work) {
   bird_pwr->pwr_state = PWR_STATE_HIGH;
+#if IS_ENABLED(CONFIG_BIRDSONG_USB)
+  birdsong_usb_wake();
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_USB)
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE)
   request_ble_mode(BLE_MODE_ACTIVE);
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE)

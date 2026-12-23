@@ -78,20 +78,49 @@ static enum birdsong_usb_status usb_target_status =
     BIRDSONG_USB_STATUS_DISCONNECTED;
 static bool    usb_pwr_target      = false;
 static uint8_t usb_pwr_retry_count = 0;
+static bool    usb_vbus_external   = false;
 
 static K_WORK_DELAYABLE_DEFINE(birdsong_usb_pwr_work, birdsong_usb_pwr_handler);
 
+static int birdsong_usbd_setup(void);
+
+static int birdsong_usb_pwr(bool vtgt) {
+  int err;
+  if (vtgt) {
+    if (!birdsong_usbd.status.initialized) {
+      LOG_DBG("USB device not initialized, configuring");
+      err = birdsong_usbd_setup();
+      if (err < 0) {
+        // running shutdown to clear partial setup run
+        usbd_shutdown(&birdsong_usbd);
+        return err;
+      };
+    };
+    return usbd_enable(&birdsong_usbd);
+  } else {
+    int err = usbd_disable(&birdsong_usbd);
+    if (err < 0 && err != -EALREADY) {
+      return err;
+    };
+    if (!usb_vbus_external || !birdsong_usbd.status.initialized) {
+      return 0;
+    };
+    return usbd_shutdown(&birdsong_usbd);
+  };
+};
+
 static void apply_usb_pwr(void) {
   int err;
-  if (usb_pwr_target) {
-    err = usbd_enable(&birdsong_usbd);
-  } else {
-    err = usbd_disable(&birdsong_usbd);
-  };
+  err = birdsong_usb_pwr(usb_pwr_target);
   if (err < 0 && err != -EALREADY) {
     if (usb_pwr_retry_count > 3) {
       LOG_ERR("USB power mode change failed too often, err: %d", err);
       usb_pwr_retry_count = 0;
+      // if !VBUS then USB isn't an available HID endpoint, even if
+      // the stack doesn't shut down
+      if (!usb_pwr_target) {
+        set_usb_status(BIRDSONG_USB_STATUS_DISCONNECTED);
+      };
       return;
     } else {
       LOG_DBG("failed to set USB device power, error %d, retrying", err);
@@ -105,9 +134,7 @@ static void apply_usb_pwr(void) {
   set_usb_status(usb_target_status);
 };
 
-static void birdsong_usb_pwr_handler(struct k_work* work) {
-  apply_usb_pwr();
-};
+static void birdsong_usb_pwr_handler(struct k_work* work) { apply_usb_pwr(); };
 
 struct usbd_context* birdsong_usb_get_context(void) { return &birdsong_usbd; }
 
@@ -150,12 +177,14 @@ static void birdsong_usbd_msg_cb(struct usbd_context* const ctx,
     case USBD_MSG_VBUS_READY:
       usb_pwr_target    = true;
       usb_target_status = BIRDSONG_USB_STATUS_POWERED;
-      k_work_schedule(&birdsong_usb_pwr_work, K_MSEC(USB_PWR_MODE_BUS_READY_MSEC));
+      k_work_schedule(&birdsong_usb_pwr_work,
+                      K_MSEC(USB_PWR_MODE_BUS_READY_MSEC));
       break;
     case USBD_MSG_VBUS_REMOVED:
       usb_pwr_target    = false;
       usb_target_status = BIRDSONG_USB_STATUS_DISCONNECTED;
-      k_work_schedule(&birdsong_usb_pwr_work, K_MSEC(USB_PWR_MODE_BUS_READY_MSEC));
+      k_work_schedule(&birdsong_usb_pwr_work,
+                      K_MSEC(USB_PWR_MODE_BUS_READY_MSEC));
       break;
     case USBD_MSG_RESET:
       set_usb_status(BIRDSONG_USB_STATUS_POWERED);
@@ -191,16 +220,26 @@ int birdsong_report_vbus(bool vbus) {
   if (vbus) {
     usb_pwr_target    = true;
     usb_target_status = BIRDSONG_USB_STATUS_POWERED;
-    k_work_schedule(&birdsong_usb_pwr_work, K_MSEC(USB_PWR_MODE_BUS_READY_MSEC));
+    k_work_schedule(&birdsong_usb_pwr_work,
+                    K_MSEC(USB_PWR_MODE_BUS_READY_MSEC));
     return 0;
   } else {
     usb_pwr_target    = false;
     usb_target_status = BIRDSONG_USB_STATUS_DISCONNECTED;
-    k_work_schedule(&birdsong_usb_pwr_work, K_MSEC(USB_PWR_MODE_BUS_READY_MSEC));
+    k_work_schedule(&birdsong_usb_pwr_work,
+                    K_MSEC(USB_PWR_MODE_BUS_READY_MSEC));
   };
   return 0;
 }
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PG)
+
+// on wake, retry bringing USB up if VBUS is present but USB isn't enabled
+void birdsong_usb_wake(void) {
+  if (usb_pwr_target && !birdsong_usbd.status.enabled) {
+    k_work_schedule(&birdsong_usb_pwr_work,
+                    K_MSEC(USB_PWR_MODE_BUS_READY_MSEC));
+  };
+}
 
 static int add_configuration(const enum usbd_speed    speed,
                              struct usbd_config_node* config) {
@@ -228,7 +267,7 @@ static int add_configuration(const enum usbd_speed    speed,
   return ret;
 }
 
-static int birdsong_usb_init(void) {
+static int birdsong_usbd_setup(void) {
   int ret;
 
   ret = usbd_add_descriptor(&birdsong_usbd, &birdsong_usbd_lang);
@@ -281,23 +320,29 @@ static int birdsong_usb_init(void) {
     return ret;
   }
 
-  if (!usbd_can_detect_vbus(&birdsong_usbd)) {
-#if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PG)
-    k_msleep(500);
-    if (bird_pwr->pg) {
-      usb_pwr_target    = true;
-      usb_target_status = BIRDSONG_USB_STATUS_POWERED;
-      k_work_schedule(&birdsong_usb_pwr_work, K_MSEC(USB_PWR_MODE_BUS_READY_MSEC));
-    }
-    return ret;
-#else
-    usb_pwr_target    = true;
-    usb_target_status = BIRDSONG_USB_STATUS_POWERED;
-    k_work_schedule(&birdsong_usb_pwr_work, K_MSEC(USB_PWR_MODE_BUS_READY_MSEC));
-#endif  // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PG)
+  return ret;
+}
+
+static int birdsong_usb_init(void) {
+  if (usbd_can_detect_vbus(&birdsong_usbd)) {
+    return birdsong_usbd_setup();
   }
 
-  return ret;
+#if IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PG)
+  usb_vbus_external = true;
+  k_msleep(CHARGER_VBUS_DELAY_MSEC);
+  if (bird_pwr->pg) {
+    usb_pwr_target    = true;
+    usb_target_status = BIRDSONG_USB_STATUS_POWERED;
+    k_work_schedule(&birdsong_usb_pwr_work,
+                    K_MSEC(USB_PWR_MODE_BUS_READY_MSEC));
+  }
+#else
+  usb_pwr_target    = true;
+  usb_target_status = BIRDSONG_USB_STATUS_POWERED;
+  k_work_schedule(&birdsong_usb_pwr_work, K_MSEC(USB_PWR_MODE_BUS_READY_MSEC));
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_CHARGER_PG)
+  return 0;
 }
 
 SYS_INIT(birdsong_usb_init, APPLICATION, CONFIG_BIRDSONG_USB_INIT_PRIORITY);
