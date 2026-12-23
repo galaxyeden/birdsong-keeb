@@ -54,6 +54,13 @@ configdefault BT_RPA_TIMEOUT
 configdefault BT_MAX_CONN
     default 7 # allow slightly over the max pairing so in-progress connections are allowed
 
+configdefault BT_DIS_PNP_VID
+    default BIRDSONG_USB_VID
+configdefault BT_DIS_PNP_PID
+    default BIRDSONG_USB_PID
+configdefault BT_DIS_PNP_VID_SRC
+    default 2 if BIRDSONG_USB
+
 if BT_STM32WBA
 choice BT_STM32WBA_LIB_CONFIG
     default BT_STM32WBA_FULL_LIB

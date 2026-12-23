@@ -60,6 +60,9 @@ static struct bt_conn* auth_passkey_entry_conn;
 RING_BUF_DECLARE(passkey_entries, PASSKEY_DIGITS);
 #endif /* IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY) */
 
+BUILD_ASSERT((CONFIG_BT_DIS_PNP_PID != 0x0 && CONFIG_BT_DIS_PNP_VID != 0x0),
+             "Bluetooth VID and/or PID not set");
+
 struct birdsong_ble_status birdsong_ble_status = {
     .mode            = BLE_MODE_ACTIVE,
     .latency_enabled = true,

@@ -1,7 +1,12 @@
 /*
- * Copyright (c) 2022 The ZMK Contributors
+ * birdsong project keyboard firmware
+ * Copyright (c) 2026 the birdsong team
  *
- * SPDX-License-Identifier: MIT
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 #include <zephyr/device.h>
@@ -274,7 +279,7 @@ static int birdsong_peripheral_ble_init(void) {
     int err = bt_enable(NULL);
 
     if (err) {
-        LOG_ERR("BLUETOOTH FAILED (%d)", err);
+        LOG_ERR("BLE init failed, err: %d", err);
         return err;
     }
 
@@ -287,8 +292,7 @@ static int birdsong_peripheral_ble_init(void) {
     return 0;
 }
 
-// ble.c isn't built on split peripherals, idle subrating of the link to the central isn't
-// implemented yet, so the link always stays at the full connection rate
+// BLE modes don't yet apply to peripherals – I need to finish this for a split to be usable
 int birdsong_update_ble_mode(enum birdsong_ble_mode mode) {
     return mode < BLE_MODE_COUNT ? 0 : -EINVAL;
 }
