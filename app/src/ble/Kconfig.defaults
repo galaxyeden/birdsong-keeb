@@ -6,7 +6,7 @@ configdefault BT_DEVICE_NAME
     default BIRDSONG_KEYBOARD_NAME
 
 configdefault BT_DEVICE_APPEARANCE
-    default 961
+    default 969
 
 configdefault BT_DIS_PNP_VID
     default BIRDSONG_USB_VID
@@ -71,13 +71,9 @@ configdefault BT_PERIPHERAL_PREF_LATENCY
 configdefault BT_PERIPHERAL_PREF_TIMEOUT
     default 400
 
-# connection parameter tiers are requested by birdsong instead, see
-# BIRDSONG_BLE_FALLBACK_CONN_INTERVAL
+# connection parameters are requested by birdsong instead
 configdefault BT_GAP_AUTO_UPDATE_CONN_PARAMS
     default n if BIRDSONG_BLE
-
-configdefault BT_USER_CONN_PARAM_REJECTED
-    default y if BIRDSONG_BLE
 
 configdefault BT_RPA_TIMEOUT
     default 1800 # testing 30 minutes to reduce frequency of handling RPA 
