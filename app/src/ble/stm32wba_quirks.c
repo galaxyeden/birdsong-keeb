@@ -24,12 +24,14 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 extern struct birdsong_ble_status* birds_ble;
 
+atomic_t birds_wba_quirks_flags = ATOMIC_INIT(BIRDS_WBA_QUIRKS_FLAGS_INIT_VALS); 
+
 // this is a quirk to disable latency without re-negotiating, since the peripheral following
 // latency is optional – this allows a fast change in parameters without waiting for a host
 // reply.
 int wba_peripheral_latency_mode(bool en) {
   int ret;
-  if (en == birds_ble->latency_enabled) {
+  if (en == atomic_test_bit(&birds_wba_quirks_flags, BIRDS_WBA_LATENCY_BIT)) {
     return -EALREADY;
   };
 
@@ -45,6 +47,7 @@ int wba_peripheral_latency_mode(bool en) {
     LOG_ERR("latency mode command send failed, err: %d", ret);
     return ret;
   };
+  atomic_set_bit_to(&birds_wba_quirks_flags, BIRDS_WBA_LATENCY_BIT, en);
   birds_ble->latency_enabled = en;
   return ret;
 };

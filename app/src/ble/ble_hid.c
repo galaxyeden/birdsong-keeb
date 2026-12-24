@@ -60,6 +60,7 @@ BUILD_ASSERT(sizeof(struct birdsong_hid_consumer_report_body) <=
              CONFIG_BT_HIDS_MAX_REPORT_LEN);
 
 extern struct birdsong_ble_status* birds_ble;
+extern atomic_t                    birds_wba_quirks_flags;
 
 #if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS) || \
     IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
@@ -185,8 +186,19 @@ static void disable_stm32wba_latency_callback(struct k_work* work) {
 K_WORK_DEFINE(disable_stm32wba_latency_work, disable_stm32wba_latency_callback);
 #endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
 
-static void send_input_report(uint8_t report_id, const void* report,
-                              uint16_t len) {
+static struct bt_conn* profile_conn(uint8_t profile) {
+  const bt_addr_le_t* addr = birdsong_ble_profile_address(profile);
+
+  if (!bt_addr_le_cmp(addr, BT_ADDR_LE_ANY) ||
+      !bt_addr_le_cmp(addr, BT_ADDR_LE_NONE)) {
+    return NULL;
+  }
+
+  return bt_conn_lookup_addr_le(BT_ID_DEFAULT, addr);
+}
+
+static void send_input_report(uint8_t profile, uint8_t report_id,
+                              const void* report, uint16_t len) {
   int err =
       bt_hids_report_set(BT_HIDS_REPORT_TYPE_INPUT, report_id, report, len);
   if (err) {
@@ -198,7 +210,7 @@ static void send_input_report(uint8_t report_id, const void* report,
   };
 #endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
 
-  struct bt_conn* conn = birdsong_ble_active_profile_conn();
+  struct bt_conn* conn = profile_conn(profile);
   if (conn == NULL) {
     return;
   }
@@ -211,8 +223,8 @@ static void send_input_report(uint8_t report_id, const void* report,
   bt_conn_unref(conn);
 }
 
-static void send_boot_report(enum bt_hids_boot_report boot, const void* report,
-                             uint16_t len) {
+static void send_boot_report(uint8_t profile, enum bt_hids_boot_report boot,
+                             const void* report, uint16_t len) {
   int err = bt_hids_boot_report_set(boot, report, len);
   if (err) {
     LOG_WRN("Failed to set boot report %d (%d)", boot, err);
@@ -222,7 +234,7 @@ static void send_boot_report(enum bt_hids_boot_report boot, const void* report,
     k_work_submit(&disable_stm32wba_latency_work);
   };
 #endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
-  struct bt_conn* conn = birdsong_ble_active_profile_conn();
+  struct bt_conn* conn = profile_conn(profile);
   if (conn == NULL) {
     return;
   }
@@ -266,49 +278,58 @@ K_THREAD_STACK_DEFINE(hog_q_stack, CONFIG_BIRDSONG_BLE_THREAD_STACK_SIZE);
 
 static struct k_work_q hog_work_q;
 
-#define HOG_REPORT_QUEUE(name, body_type, queue_size, send_fn, label)          \
-  K_MSGQ_DEFINE(birdsong_ble_hid_##name##_msgq, sizeof(body_type), queue_size, \
-                4);                                                            \
-                                                                               \
-  static void send_##name##_report_callback(struct k_work* work) {             \
-    body_type report;                                                          \
-                                                                               \
-    while (k_msgq_get(&birdsong_ble_hid_##name##_msgq, &report, K_NO_WAIT) ==  \
-           0) {                                                                \
-      send_fn(&report);                                                        \
-    }                                                                          \
-  }                                                                            \
-                                                                               \
-  static K_WORK_DEFINE(hog_##name##_work, send_##name##_report_callback);      \
-                                                                               \
-  int birdsong_ble_hid_send_##name##_report(body_type* report) {               \
-    int err = k_msgq_put(&birdsong_ble_hid_##name##_msgq, report, K_NO_WAIT);  \
-    while (err == -EAGAIN || err == -ENOMSG) {                                 \
-      body_type discarded;                                                     \
-                                                                               \
-      LOG_WRN(                                                                 \
-          label                                                                \
-          " message queue full, popping first message and queueing again");    \
-      k_msgq_get(&birdsong_ble_hid_##name##_msgq, &discarded, K_NO_WAIT);      \
-      err = k_msgq_put(&birdsong_ble_hid_##name##_msgq, report, K_NO_WAIT);    \
-    }                                                                          \
-    if (err) {                                                                 \
-      LOG_WRN("Failed to queue " label " report to send (%d)", err);           \
-      return err;                                                              \
-    }                                                                          \
-                                                                               \
-    k_work_submit_to_queue(&hog_work_q, &hog_##name##_work);                   \
-                                                                               \
-    return 0;                                                                  \
+#define HOG_REPORT_QUEUE(name, body_type, queue_size, send_fn, label)        \
+  struct hog_##name##_item {                                                 \
+    uint8_t   profile;                                                       \
+    body_type body;                                                          \
+  };                                                                         \
+                                                                             \
+  K_MSGQ_DEFINE(birdsong_ble_hid_##name##_msgq,                              \
+                sizeof(struct hog_##name##_item), queue_size, 4);            \
+                                                                             \
+  static void send_##name##_report_callback(struct k_work* work) {           \
+    struct hog_##name##_item item;                                           \
+                                                                             \
+    while (k_msgq_get(&birdsong_ble_hid_##name##_msgq, &item, K_NO_WAIT) ==  \
+           0) {                                                              \
+      send_fn(item.profile, &item.body);                                     \
+    }                                                                        \
+  }                                                                          \
+                                                                             \
+  static K_WORK_DEFINE(hog_##name##_work, send_##name##_report_callback);    \
+                                                                             \
+  int birdsong_ble_hid_send_##name##_report(uint8_t    profile,              \
+                                            body_type* report) {             \
+    struct hog_##name##_item item = {.profile = profile, .body = *report};   \
+    int err = k_msgq_put(&birdsong_ble_hid_##name##_msgq, &item, K_NO_WAIT); \
+    while (err == -EAGAIN || err == -ENOMSG) {                               \
+      struct hog_##name##_item discarded;                                    \
+                                                                             \
+      LOG_WRN(                                                               \
+          "message queue %s full, popping first message and queueing again", \
+          label);                                                            \
+      k_msgq_get(&birdsong_ble_hid_##name##_msgq, &discarded, K_NO_WAIT);    \
+      err = k_msgq_put(&birdsong_ble_hid_##name##_msgq, &item, K_NO_WAIT);   \
+    }                                                                        \
+    if (err) {                                                               \
+      LOG_WRN("Failed to queue %s report to send, err: %d", label, err);     \
+      return err;                                                            \
+    }                                                                        \
+                                                                             \
+    k_work_submit_to_queue(&hog_work_q, &hog_##name##_work);                 \
+                                                                             \
+    return 0;                                                                \
   }
 
 static void send_keyboard(
-    const struct birdsong_hid_keyboard_report_body* report) {
-  send_input_report(BIRDSONG_HID_REPORT_ID_KEYBOARD, report, sizeof(*report));
+    uint8_t profile, const struct birdsong_hid_keyboard_report_body* report) {
+  send_input_report(profile, BIRDSONG_HID_REPORT_ID_KEYBOARD, report,
+                    sizeof(*report));
 
   struct bt_hids_boot_kb_in_report boot;
   keyboard_boot_report(report, &boot);
-  send_boot_report(BT_HIDS_BOOT_REPORT_KEYBOARD_INPUT, &boot, sizeof(boot));
+  send_boot_report(profile, BT_HIDS_BOOT_REPORT_KEYBOARD_INPUT, &boot,
+                   sizeof(boot));
 }
 
 HOG_REPORT_QUEUE(keyboard, struct birdsong_hid_keyboard_report_body,
@@ -316,9 +337,10 @@ HOG_REPORT_QUEUE(keyboard, struct birdsong_hid_keyboard_report_body,
                  "Keyboard")
 
 static void send_consumer(
-    const struct birdsong_hid_consumer_report_body* report) {
+    uint8_t profile, const struct birdsong_hid_consumer_report_body* report) {
   // the boot protocol has no consumer report
-  send_input_report(BIRDSONG_HID_REPORT_ID_CONSUMER, report, sizeof(*report));
+  send_input_report(profile, BIRDSONG_HID_REPORT_ID_CONSUMER, report,
+                    sizeof(*report));
 }
 
 HOG_REPORT_QUEUE(consumer, struct birdsong_hid_consumer_report_body,
@@ -330,15 +352,18 @@ HOG_REPORT_QUEUE(consumer, struct birdsong_hid_consumer_report_body,
 BUILD_ASSERT(sizeof(struct birdsong_hid_mouse_report_body) <=
              CONFIG_BT_HIDS_MAX_REPORT_LEN);
 
-static void send_mouse(const struct birdsong_hid_mouse_report_body* report) {
-  send_input_report(BIRDSONG_HID_REPORT_ID_MOUSE, report, sizeof(*report));
+static void send_mouse(uint8_t                                      profile,
+                       const struct birdsong_hid_mouse_report_body* report) {
+  send_input_report(profile, BIRDSONG_HID_REPORT_ID_MOUSE, report,
+                    sizeof(*report));
 
   struct bt_hids_boot_mouse_in_report boot = {
       .buttons = report->buttons,
       .x       = CLAMP(report->d_x, INT8_MIN, INT8_MAX),
       .y       = CLAMP(report->d_y, INT8_MIN, INT8_MAX),
   };
-  send_boot_report(BT_HIDS_BOOT_REPORT_MOUSE_INPUT, &boot, sizeof(boot));
+  send_boot_report(profile, BT_HIDS_BOOT_REPORT_MOUSE_INPUT, &boot,
+                   sizeof(boot));
 }
 
 HOG_REPORT_QUEUE(mouse, struct birdsong_hid_mouse_report_body,

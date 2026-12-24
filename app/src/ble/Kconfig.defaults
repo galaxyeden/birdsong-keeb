@@ -8,21 +8,30 @@ configdefault BT_DEVICE_NAME
 configdefault BT_DEVICE_APPEARANCE
     default 961
 
+configdefault BT_DIS_PNP_VID
+    default BIRDSONG_USB_VID
+
+configdefault BT_DIS_PNP_PID
+    default BIRDSONG_USB_PID
+    
+configdefault BT_DIS_PNP_VID_SRC
+    default 2 if BIRDSONG_USB
+
 configdefault BT_RX_STACK_SIZE
-    default 2048 if BIRDSONG_BLE
+    default 2048
+    
 configdefault BT_TX_PROCESSOR_STACK_SIZE
-    default 3072 if BIRDSONG_BLE
+    default 3072
+
 configdefault BT_LONG_WQ_STACK_SIZE
-    default 2048 if BIRDSONG_BLE
-configdefault STM32WBA_BLE_CTLR_THREAD_STACK_SIZE
-    default 1536 if BIRDSONG_BLE
-configdefault STM32WBA_LL_THREAD_STACK_SIZE
-    default 2048 if BIRDSONG_BLE
+    default 2048
 
 # we have enough memory, increasing buffers to lower risk of overflow with multiple 
 # conns or other activity
 configdefault BT_BUF_ACL_TX_COUNT
-    default 7 if BIRDSONG_BLE
+    default 10
+configdefault BT_BUF_EVT_RX_COUNT
+    default 20
 
 configdefault BT_HIDS_INPUT_REPORT_COUNT
     default 3 if BIRDSONG_MOUSEY # extra report needed if mouse report is to be sent
@@ -41,25 +50,43 @@ configdefault BT_GATT_NOTIFY_MULTIPLE
 configdefault BT_GATT_AUTO_SEC_REQ
     default (BIRDSONG_SPLIT_BLE && !BIRDSONG_SPLIT_ROLE_CENTRAL)
 
-configdefault BT_PERIPHERAL_PREF_MIN_INT
-    default 6
-configdefault BT_PERIPHERAL_PREF_MAX_INT
-    default 6
-configdefault BT_PERIPHERAL_PREF_LATENCY
-    default 7 # starting point, will raise when idle
-configdefault BT_PERIPHERAL_PREF_TIMEOUT
-    default 400
-configdefault BT_RPA_TIMEOUT
-    default 1800 # testing 30 minutes to reduce frequency of handling RPA 
 configdefault BT_MAX_CONN
+    default 2 if (BIRDSONG_SPLIT_BLE && !BIRDSONG_SPLIT_ROLE_CENTRAL)
     default 7 # allow slightly over the max pairing so in-progress connections are allowed
 
-configdefault BT_DIS_PNP_VID
-    default BIRDSONG_USB_VID
-configdefault BT_DIS_PNP_PID
-    default BIRDSONG_USB_PID
-configdefault BT_DIS_PNP_VID_SRC
-    default 2 if BIRDSONG_USB
+configdefault BT_MAX_PAIRED
+    default 6 if BIRDSONG_SPLIT_ROLE_CENTRAL
+    default 1 if (BIRDSONG_SPLIT_BLE && !BIRDSONG_SPLIT_ROLE_CENTRAL)
+    default 5
+
+configdefault BT_PERIPHERAL_PREF_MIN_INT
+    default 6
+
+configdefault BT_PERIPHERAL_PREF_MAX_INT
+    default 6
+
+configdefault BT_PERIPHERAL_PREF_LATENCY
+    default 24 # starting point, will raise when idle
+
+configdefault BT_PERIPHERAL_PREF_TIMEOUT
+    default 400
+
+# connection parameter tiers are requested by birdsong instead, see
+# BIRDSONG_BLE_FALLBACK_CONN_INTERVAL
+configdefault BT_GAP_AUTO_UPDATE_CONN_PARAMS
+    default n if BIRDSONG_BLE
+
+configdefault BT_USER_CONN_PARAM_REJECTED
+    default y if BIRDSONG_BLE
+
+configdefault BT_RPA_TIMEOUT
+    default 1800 # testing 30 minutes to reduce frequency of handling RPA 
+
+configdefault STM32WBA_BLE_CTLR_THREAD_STACK_SIZE
+    default 1536
+
+configdefault STM32WBA_LL_THREAD_STACK_SIZE
+    default 2048
 
 if BT_STM32WBA
 choice BT_STM32WBA_LIB_CONFIG

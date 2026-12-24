@@ -25,10 +25,6 @@ config BIRDSONG_SPLIT_ROLE_CENTRAL
     select BT_GATT_AUTO_DISCOVER_CCC
     select BT_SCAN_WITH_IDENTITY if !BT_PRIVACY
 
-# Bump this value needed for concurrent GATT discovery of splits
-config BT_ATT_TX_COUNT
-    default 10 if BIRDSONG_SPLIT_ROLE_CENTRAL
-
 if BIRDSONG_SPLIT_ROLE_CENTRAL
 
 config BIRDSONG_SPLIT_BLE_CENTRAL_PERIPHERALS
@@ -85,25 +81,15 @@ if !BIRDSONG_SPLIT_ROLE_CENTRAL
 
 config BIRDSONG_SPLIT_BLE_PERIPHERAL_STACK_SIZE
     int "BLE split peripheral notify thread stack size"
-    default 756
+    default 1024
 
 config BIRDSONG_SPLIT_BLE_PERIPHERAL_PRIORITY
     int "BLE split peripheral notify thread priority"
-    default 5
+    default 3
 
 config BIRDSONG_SPLIT_BLE_PERIPHERAL_POSITION_QUEUE_SIZE
     int "Max number of key position state events to queue to send to the central"
     default 10
-
-config BT_MAX_PAIRED
-    default 1
-
-config BT_MAX_CONN
-    default 1
-
-# Allow central to specify connection parameters.
-config BT_GAP_AUTO_UPDATE_CONN_PARAMS
-    default n
 
 endif # !BIRDSONG_SPLIT_ROLE_CENTRAL
 

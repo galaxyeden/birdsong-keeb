@@ -28,5 +28,3 @@ endchoice
 endif #INPUT
 
 endif # BIRDSONG_KEEB
-
-rsource "src/split/Kconfig.defaults"

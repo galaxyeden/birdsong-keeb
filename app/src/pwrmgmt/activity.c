@@ -29,6 +29,10 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 extern struct birdsong_pwr_stats*  bird_pwr;
 extern struct birdsong_ble_status* birds_ble;
 
+#if IS_ENABLED(CONFIG_BT_STM32WBA)
+extern atomic_t birds_wba_quirks_flags;
+#endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
+
 bool birdsong_usb_powered(void) {
 #if IS_ENABLED(CONFIG_BIRDSONG_USB)
   return birdsong_usb_get_conn_state() != BIRDSONG_USB_CONN_NONE;
@@ -91,20 +95,24 @@ void activity_work_handler(struct k_work* work) {
     set_state(BIRDSONG_ACTIVITY_IDLE);
   }
 #if IS_ENABLED(CONFIG_BT_STM32WBA)
-  if ((inactive_time > LATENCY_QUIRK_MODE_MSEC) && !birds_ble->latency_enabled) {
+  if ((inactive_time > LATENCY_QUIRK_MODE_MSEC) &&
+      !atomic_test_bit(&birds_wba_quirks_flags, BIRDS_WBA_LATENCY_BIT)) {
     int err;
     err = wba_peripheral_latency_mode(true);
     if (err) {
       LOG_ERR("Failed to set stm32wba latency, err: %d", err);
     };
   };
-#endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
-
-  // nothing is left to check until the next activity, so set a timer
+  // nothing is left to check until the next activity, so stop the timer
   if (bird_pwr->act_state == BIRDSONG_ACTIVITY_SLEEP &&
-      birds_ble->latency_enabled) {
+      atomic_test_bit(&birds_wba_quirks_flags, BIRDS_WBA_LATENCY_BIT)) {
     k_timer_stop(&activity_timer);
-  }
+  };
+#else
+  if (bird_pwr->act_state == BIRDSONG_ACTIVITY_SLEEP) {
+    k_timer_stop(&activity_timer);
+  };
+#endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
 }
 
 K_WORK_DEFINE(activity_work, activity_work_handler);

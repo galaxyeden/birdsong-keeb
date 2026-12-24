@@ -20,9 +20,10 @@
 // registered between bt_enable() and settings_load().
 int birdsong_ble_hid_init(void);
 
-int birdsong_ble_hid_send_keyboard_report(struct birdsong_hid_keyboard_report_body *body);
-int birdsong_ble_hid_send_consumer_report(struct birdsong_hid_consumer_report_body *body);
+// reports are sent to the given BLE profile, even if the active profile changes before sending
+int birdsong_ble_hid_send_keyboard_report(uint8_t profile, struct birdsong_hid_keyboard_report_body *body);
+int birdsong_ble_hid_send_consumer_report(uint8_t profile, struct birdsong_hid_consumer_report_body *body);
 
 #if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
-int birdsong_ble_hid_send_mouse_report(struct birdsong_hid_mouse_report_body *body);
+int birdsong_ble_hid_send_mouse_report(uint8_t profile, struct birdsong_hid_mouse_report_body *body);
 #endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)

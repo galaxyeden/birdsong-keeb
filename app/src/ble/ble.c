@@ -453,8 +453,7 @@ static bool is_conn_inactive_profile(const struct bt_conn* conn) {
 }
 
 static enum conn_power_level conn_power_level(const struct bt_conn* conn) {
-  if (IS_ENABLED(CONFIG_BIRDSONG_BLE_INACTIVE_PROFILE_POWER_SAVING) &&
-      is_conn_inactive_profile(conn)) {
+  if (is_conn_inactive_profile(conn)) {
     return CONN_POWER_INACTIVE;
   }
   return birds_ble->mode == BLE_MODE_ACTIVE ? CONN_POWER_ACTIVE
@@ -500,7 +499,79 @@ static int request_conn_params(struct bt_conn*                conn,
   return err;
 }
 
-static uint8_t conn_param_fallback_attempts[CONFIG_BT_MAX_CONN];
+struct conn_param_lvl {
+  uint16_t interval_min;
+  uint16_t interval_max;
+  uint16_t latency;
+};
+
+// parameters requested from the host in turn while the active profile is in
+// use, if the max is refused the host's parameters are accepted for the
+// connection
+static const struct conn_param_lvl conn_param_lvls[] = {
+    {         CONFIG_BT_PERIPHERAL_PREF_MIN_INT,CONFIG_BT_PERIPHERAL_PREF_MAX_INT,
+     CONFIG_BT_PERIPHERAL_PREF_LATENCY                                                        },
+    {CONFIG_BIRDSONG_BLE_FALLBACK_CONN_INTERVAL,
+     CONFIG_BIRDSONG_BLE_FALLBACK_CONN_INTERVAL,          CONFIG_BIRDSONG_BLE_FALLBACK_LATENCY},
+    {     CONFIG_BIRDSONG_BLE_MAX_CONN_INTERVAL,
+     CONFIG_BIRDSONG_BLE_MAX_CONN_INTERVAL, CONFIG_BIRDSONG_BLE_MAX_CONN_INTERVAL_LATENCY     },
+};
+
+#define CONN_PARAM_TIER_COUNT ARRAY_SIZE(conn_param_lvls)
+
+static uint8_t  conn_param_lvl[CONFIG_BT_MAX_CONN];
+static atomic_t conn_param_lvl_request[CONFIG_BT_MAX_CONN];
+static int64_t  conn_connected_at[CONFIG_BT_MAX_CONN];
+
+static uint16_t active_latency(uint16_t interval) {
+  ARRAY_FOR_EACH(conn_param_lvls, i) {
+    if (interval <= conn_param_lvls[i].interval_max) {
+      return conn_param_lvls[i].latency;
+    }
+  }
+  return conn_param_lvls[CONN_PARAM_TIER_COUNT - 1].latency;
+}
+
+// if the host sets parameters that are at least as low latency as a level not
+// tried yet, we can accept what the host says
+static bool conn_params_settled(uint8_t index, uint16_t interval,
+                                uint16_t latency) {
+  if (conn_param_lvl[index] >= CONN_PARAM_TIER_COUNT) {
+    return true;
+  }
+
+  for (uint8_t i = 0; i <= conn_param_lvl[index]; i++) {
+    if (interval <= conn_param_lvls[i].interval_max &&
+        latency <= conn_param_lvls[i].latency) {
+      return true;
+    }
+  }
+  return false;
+}
+
+static void conn_param_lvl_answered(uint8_t index, bool refused) {
+  atomic_val_t requested = atomic_get(&conn_param_lvl_request[index]);
+
+  if (!requested || !atomic_cas(&conn_param_lvl_request[index], requested, 0)) {
+    return;
+  }
+
+  uint8_t tier = requested - 1;
+  if (!refused) {
+    LOG_DBG("host accepted connection parameter tier %u", tier);
+    return;
+  }
+
+  if (conn_param_lvl[index] == tier) {
+    conn_param_lvl[index] = tier + 1;
+  }
+
+  if (conn_param_lvl[index] >= CONN_PARAM_TIER_COUNT) {
+    LOG_INF("host refused all connection parameter tiers, using host's");
+  } else {
+    LOG_DBG("host refused connection parameter tier %u", tier);
+  }
+}
 
 static bool    idle_latency_raised[CONFIG_BT_MAX_CONN];
 static uint8_t idle_latency_attempts[CONFIG_BT_MAX_CONN];
@@ -520,7 +591,7 @@ static void apply_idle_latency(struct bt_conn*            conn,
       latency = CONFIG_BIRDSONG_BLE_INACTIVE_LATENCY;
       break;
     case CONN_POWER_ACTIVE:
-      latency = CONFIG_BT_PERIPHERAL_PREF_LATENCY;
+      latency = active_latency(info->le.interval_us / 1250U);
       break;
     default:
       latency = CONFIG_BIRDSONG_BLE_IDLE_LATENCY;
@@ -549,9 +620,8 @@ static void apply_idle_latency(struct bt_conn*            conn,
   latency = MIN(latency, max_latency);
   if (info->le.latency == latency) {
     idle_latency_attempts[index] = 0;
-    if (!active && latency != CONFIG_BT_PERIPHERAL_PREF_LATENCY) {
-      idle_latency_raised[index] = true;
-    }
+    idle_latency_raised[index] =
+        !active && latency != active_latency(interval_us / 1250U);
     return;
   }
 
@@ -596,11 +666,6 @@ static void apply_idle_latency(struct bt_conn*            conn,
 
 static void refresh_conn_power(void) {
   ARRAY_FOR_EACH(idle_latency_attempts, i) { idle_latency_attempts[i] = 0; }
-  if (birds_ble->mode == BLE_MODE_ACTIVE) {
-    ARRAY_FOR_EACH(conn_param_fallback_attempts, i) {
-      conn_param_fallback_attempts[i] = 0;
-    };
-  };
   schedule_conn_power_update();
 }
 
@@ -868,7 +933,7 @@ int birdsong_ble_prof_disconnect(uint8_t index) {
   result = bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
   LOG_DBG("Disconnected from profile %d: %d", index, result);
 
-  bt_conn_unref(conn);
+  bt_conn_drop(&conn);
   return result;
 }
 
@@ -1040,22 +1105,28 @@ static bool is_conn_active_profile(const struct bt_conn* conn) {
                         &profiles[active_profile].peer) == 0;
 }
 
-// fallback interval is to avoid peripheral latency being enforced by
-// some hosts, and to workaround stm32wba not sending Tx immediately but
-// instead waiting for next non-skipped event
-static void apply_conn_param_fallback(struct bt_conn*            conn,
-                                      const struct bt_conn_info* info,
-                                      int64_t*                   next_retry) {
-  uint8_t index = bt_conn_index(conn);
-  int     err;
+static void apply_conn_param_lvls(struct bt_conn*            conn,
+                                  const struct bt_conn_info* info,
+                                  int64_t*                   next_retry) {
+  uint8_t  index    = bt_conn_index(conn);
+  uint16_t interval = info->le.interval_us / 1250U;
+  int64_t  now      = k_uptime_get();
+  int      err;
 
-  if (conn_power_level(conn) != CONN_POWER_ACTIVE ||
-      info->le.latency <= CONFIG_BT_PERIPHERAL_PREF_LATENCY ||
-      conn_param_fallback_attempts[index] >= CONFIG_BT_CONN_PARAM_RETRY_COUNT) {
-    return;
+  if (atomic_get(&conn_param_lvl_request[index])) {
+    int64_t remaining =
+        CONFIG_BT_CONN_PARAM_RETRY_TIMEOUT - (now - conn_param_sent_at[index]);
+    if (remaining > 0) {
+      *next_retry = MIN(*next_retry, remaining);
+      return;
+    }
+    LOG_DBG("no answer from host to connection parameter request");
+    conn_param_lvl_answered(index, true);
   }
 
-  if (idle_latency_raised[index]) {
+  if (conn_power_level(conn) != CONN_POWER_ACTIVE ||
+      idle_latency_raised[index] ||
+      conn_params_settled(index, interval, info->le.latency)) {
     return;
   }
 
@@ -1063,33 +1134,36 @@ static void apply_conn_param_fallback(struct bt_conn*            conn,
     return;
   }
 
-  int64_t elapsed = k_uptime_get() - conn_param_sent_at[index];
-  if (conn_param_fallback_attempts[index] > 0 &&
-      elapsed < CONFIG_BT_CONN_PARAM_RETRY_TIMEOUT) {
-    *next_retry =
-        MIN(*next_retry, CONFIG_BT_CONN_PARAM_RETRY_TIMEOUT - elapsed);
+  int64_t remaining =
+      CONFIG_BT_CONN_PARAM_UPDATE_TIMEOUT - (now - conn_connected_at[index]);
+  if (remaining > 0) {
+    *next_retry = MIN(*next_retry, remaining);
     return;
   }
 
-  const uint16_t interval = CONFIG_BIRDSONG_BLE_FALLBACK_CONN_INTERVAL;
-  const uint16_t latency  = CONFIG_BT_PERIPHERAL_PREF_LATENCY;
-  const uint16_t min_timeout =
-      MAX(BLE_SUPERVISION_TIMEOUT_MIN, ((interval * (latency + 1U) * 3U) / 8U));
+  uint8_t                      tier = conn_param_lvl[index];
+  const struct conn_param_lvl* t    = &conn_param_lvls[tier];
+  const uint16_t               min_timeout =
+      MAX(BLE_SUPERVISION_TIMEOUT_MIN,
+          ((t->interval_max * (t->latency + 1U) * 3U) / 8U));
   const uint16_t super_timeout = MAX(info->le.timeout, min_timeout);
   const struct bt_le_conn_param param =
-      BT_LE_CONN_PARAM_INIT(interval, interval, latency,
+      BT_LE_CONN_PARAM_INIT(t->interval_min, t->interval_max, t->latency,
                             MIN(super_timeout, BLE_SUPERVISION_TIMEOUT_MAX));
 
-  conn_param_fallback_attempts[index]++;
-
   LOG_DBG(
-      "Host set peripheral latency %u, requesting interval %u latency %u "
-      "timeout %u (attempt %u)",
-      info->le.latency, param.interval_min, param.latency, param.timeout,
-      conn_param_fallback_attempts[index]);
+      "Host set interval %u latency %u, requesting tier %u: interval %u-%u "
+      "latency %u timeout %u",
+      interval, info->le.latency, tier, param.interval_min, param.interval_max,
+      param.latency, param.timeout);
+
+  atomic_set(&conn_param_lvl_request[index], tier + 1);
   err = request_conn_params(conn, &param, next_retry);
   if (err) {
-    LOG_WRN("Fallback connection parameter request failed (err %d)", err);
+    // move on even for local errors, so a request that can't be sent can't
+    // keep the negotiation from ending
+    LOG_WRN("Connection parameter tier %u request failed (err %d)", tier, err);
+    conn_param_lvl_answered(index, true);
   }
 }
 
@@ -1110,7 +1184,7 @@ static void apply_conn_power(struct bt_conn* conn, void* data) {
   if (bt_conn_get_security(conn) >= BT_SECURITY_L2) {
     apply_idle_latency(conn, &info, next_retry);
   }
-  apply_conn_param_fallback(conn, &info, next_retry);
+  apply_conn_param_lvls(conn, &info, next_retry);
 }
 
 static void conn_power_update_callback(struct k_work* work);
@@ -1152,10 +1226,12 @@ static void connected(struct bt_conn* conn, uint8_t err) {
   bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
   birds_ble->adv_type = BIRDSONG_ADV_NONE;
 
-  idle_latency_raised[bt_conn_index(conn)]          = false;
-  idle_latency_attempts[bt_conn_index(conn)]        = 0;
-  conn_param_fallback_attempts[bt_conn_index(conn)] = 0;
-  conn_param_sent_at[bt_conn_index(conn)]           = 0;
+  idle_latency_raised[bt_conn_index(conn)]   = false;
+  idle_latency_attempts[bt_conn_index(conn)] = 0;
+  conn_param_lvl[bt_conn_index(conn)]        = 0;
+  conn_param_sent_at[bt_conn_index(conn)]    = 0;
+  conn_connected_at[bt_conn_index(conn)]     = k_uptime_get();
+  atomic_clear(&conn_param_lvl_request[bt_conn_index(conn)]);
   atomic_clear(&conn_param_pending[bt_conn_index(conn)]);
 
   if (err) {
@@ -1166,9 +1242,7 @@ static void connected(struct bt_conn* conn, uint8_t err) {
 
   LOG_DBG("Connected %s", addr);
 
-  if (info.le.latency > CONFIG_BT_PERIPHERAL_PREF_LATENCY) {
-    schedule_conn_power_update();
-  };
+  schedule_conn_power_update();
 
   update_advertising();
 
@@ -1238,12 +1312,26 @@ static void le_param_updated(struct bt_conn* conn, uint16_t interval,
   LOG_DBG("%s: interval %d latency %d timeout %d", addr, interval, latency,
           timeout);
 
-  atomic_cas(&conn_param_pending[bt_conn_index(conn)], latency + 1, 0);
+  uint8_t index = bt_conn_index(conn);
 
-  if (latency <= CONFIG_BT_PERIPHERAL_PREF_LATENCY) {
-    conn_param_fallback_attempts[bt_conn_index(conn)] = 0;
+  atomic_cas(&conn_param_pending[index], latency + 1, 0);
+
+  if (atomic_get(&conn_param_lvl_request[index])) {
+    atomic_clear(&conn_param_pending[index]);
+    conn_param_lvl_answered(index,
+                            !conn_params_settled(index, interval, latency));
   }
 
+  schedule_conn_power_update();
+}
+
+static void le_param_update_rejected(struct bt_conn* conn, uint8_t hci_err) {
+  uint8_t index = bt_conn_index(conn);
+
+  LOG_DBG("connection parameter update rejected, err: 0x%02x)", hci_err);
+
+  atomic_clear(&conn_param_pending[index]);
+  conn_param_lvl_answered(index, true);
   schedule_conn_power_update();
 }
 
@@ -1252,6 +1340,7 @@ static struct bt_conn_cb conn_callbacks = {
     .disconnected     = disconnected,
     .security_changed = security_changed,
     .le_param_updated = le_param_updated,
+    .le_param_update_rejected = le_param_update_rejected,
 };
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)

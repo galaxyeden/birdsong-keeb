@@ -12,7 +12,7 @@
 #include <birdsong/ble/ble.h>
 
 #define BLE_MODE_RETRY_MSEC 500
-#define LATENCY_QUIRK_MODE_MSEC 10000
+#define LATENCY_QUIRK_MODE_MSEC 2000
 
 enum birdsong_activity_state {
     BIRDSONG_ACTIVITY_ACTIVE, // active use state for the highest performance
