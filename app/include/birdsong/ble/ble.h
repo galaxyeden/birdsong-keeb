@@ -39,12 +39,8 @@
 #define BIRDSONG_BLE_PROFILE_COUNT CONFIG_BT_MAX_PAIRED
 #endif
 
-#if IS_ENABLED(CONFIG_BIRDSONG_BLE_EXT_ADV)
 #define BIRDSONG_ADV_OPTIONS \
   (BT_LE_ADV_OPT_CONN | BT_LE_ADV_OPT_EXT_ADV | BT_LE_ADV_OPT_USE_TX_POWER)
-#else
-#define BIRDSONG_ADV_OPTIONS (BT_LE_ADV_OPT_CONN)
-#endif
 
 // minimum and maximum timeouts based on Apple's guidelines in
 // https://developer.apple.com/accessories/Accessory-Design-Guidelines.pdf

@@ -259,24 +259,34 @@ static int configure_adv_set(const bt_addr_le_t*   peer,
   return 0;
 }
 
-static int set_adv_data(void) {
+static int set_adv_data(bool directed) {
   const char* name = bt_get_name();
   if (!name) {
     name = CONFIG_BT_DEVICE_NAME;
   }
 
-  struct bt_data name_data = BT_DATA(BT_DATA_NAME_COMPLETE, name, strlen(name));
+  const uint8_t flags =
+      directed ? BT_LE_AD_NO_BREDR : (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR);
 
   struct bt_data ad[] = {
-      BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),
+      BT_DATA(BT_DATA_FLAGS, &flags, sizeof(flags)),
       BT_DATA_BYTES(BT_DATA_GAP_APPEARANCE,
                     BT_BYTES_LIST_LE16(CONFIG_BT_DEVICE_APPEARANCE)),
+#if IS_ENABLED(CONFIG_BT_BAS)
       BT_DATA_BYTES(BT_DATA_UUID16_SOME,
                     BT_UUID_16_ENCODE(BT_UUID_HIDS_VAL), /* HID Service */
                     BT_UUID_16_ENCODE(BT_UUID_BAS_VAL)   /* Battery Service */
                     ),
+#else
+      BT_DATA_BYTES(BT_DATA_UUID16_SOME,
+                    BT_UUID_16_ENCODE(BT_UUID_HIDS_VAL) /* HID Service */
+                    ),
+#endif  // IS_ENABLED(CONFIG_BT_BAS)
       BT_DATA(BT_DATA_TX_POWER, &adv_tx_power, sizeof(adv_tx_power)),
-      name_data,
+      BT_DATA_BYTES(BT_DATA_PERIPHERAL_INT_RANGE,
+                    BT_BYTES_LIST_LE16(CONFIG_BT_PERIPHERAL_PREF_MIN_INT),
+                    BT_BYTES_LIST_LE16(CONFIG_BT_PERIPHERAL_PREF_MAX_INT)),
+      BT_DATA(BT_DATA_NAME_COMPLETE, name, strlen(name)),
   };
 
   int err = bt_le_ext_adv_set_data(adv_set, ad, ARRAY_SIZE(ad), NULL, 0);
@@ -304,11 +314,9 @@ static int checked_dir_adv(enum advertising_rate rate) {
     return err;
   }
 
-  if (IS_ENABLED(CONFIG_BIRDSONG_BLE_EXT_ADV)) {
-    err = set_adv_data();
-    if (err) {
-      return err;
-    }
+  err = set_adv_data(true);
+  if (err) {
+    return err;
   }
 
   err = bt_le_ext_adv_start(adv_set, BT_LE_EXT_ADV_START_DEFAULT);
@@ -330,7 +338,7 @@ static int checked_open_adv(enum advertising_rate rate) {
     return err;
   }
 
-  err = set_adv_data();
+  err = set_adv_data(false);
   if (err) {
     return err;
   }
