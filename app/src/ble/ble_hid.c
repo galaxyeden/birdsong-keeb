@@ -176,15 +176,27 @@ static void handle_send_err(struct bt_conn* conn, int err) {
 
 #if IS_ENABLED(CONFIG_BT_STM32WBA)
 static void disable_stm32wba_latency_callback(struct k_work* work) {
+  if (!bt_is_ready()) {
+    return;
+  };
+
   int err;
   err = wba_peripheral_latency_mode(false);
-  if (err) {
+  if (err && err != -EALREADY) {
     LOG_ERR("Failed to disable stm32wba latency, err: %d", err);
   };
 };
 
 K_WORK_DEFINE(disable_stm32wba_latency_work, disable_stm32wba_latency_callback);
 #endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
+
+#if IS_ENABLED(CONFIG_BT_STM32WBA)
+void birdsong_wba_latency_check(void) {
+  if (birds_ble->latency_enabled) {
+    k_work_submit(&disable_stm32wba_latency_work);
+  };
+}
+#endif // IS_ENABLED(CONFIG_BT_STM32WBA)
 
 static struct bt_conn* profile_conn(uint8_t profile) {
   const bt_addr_le_t* addr = birdsong_ble_profile_address(profile);
@@ -205,10 +217,8 @@ static void send_input_report(uint8_t profile, uint8_t report_id,
     LOG_WRN("Failed to set input report %d (%d)", report_id, err);
   }
 #if IS_ENABLED(CONFIG_BT_STM32WBA)
-  if (birds_ble->latency_enabled) {
-    k_work_submit(&disable_stm32wba_latency_work);
-  };
-#endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
+  birdsong_wba_latency_check();
+#endif // IS_ENABLED(CONFIG_BT_STM32WBA)
 
   struct bt_conn* conn = profile_conn(profile);
   if (conn == NULL) {
@@ -230,10 +240,8 @@ static void send_boot_report(uint8_t profile, enum bt_hids_boot_report boot,
     LOG_WRN("Failed to set boot report %d (%d)", boot, err);
   }
 #if IS_ENABLED(CONFIG_BT_STM32WBA)
-  if (birds_ble->latency_enabled) {
-    k_work_submit(&disable_stm32wba_latency_work);
-  };
-#endif  // IS_ENABLED(CONFIG_BT_STM32WBA)
+  birdsong_wba_latency_check();
+#endif // IS_ENABLED(CONFIG_BT_STM32WBA)
   struct bt_conn* conn = profile_conn(profile);
   if (conn == NULL) {
     return;
@@ -271,7 +279,7 @@ static void keyboard_boot_report(
 #else
   BUILD_ASSERT(sizeof(body->keys) == sizeof(boot->keys));
   memcpy(boot->keys, body->keys, sizeof(boot->keys));
-#endif
+#endif // IS_ENABLED(CONFIG_BIRDSONG_HID_REPORT_TYPE_NKRO)
 }
 
 K_THREAD_STACK_DEFINE(hog_q_stack, CONFIG_BIRDSONG_BLE_THREAD_STACK_SIZE);

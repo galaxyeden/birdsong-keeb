@@ -19,6 +19,7 @@
 // Registers the HID Service. Must be called before bt_enable(), since GATT services can't be
 // registered between bt_enable() and settings_load().
 int birdsong_ble_hid_init(void);
+void birdsong_wba_latency_check(void);
 
 // reports are sent to the given BLE profile, even if the active profile changes before sending
 int birdsong_ble_hid_send_keyboard_report(uint8_t profile, struct birdsong_hid_keyboard_report_body *body);

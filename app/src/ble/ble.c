@@ -47,18 +47,48 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 #include <birdsong/input/keys.h>
 #include <birdsong/split/bluetooth/uuid.h>
 
-extern struct k_work_q* birdsong_workqueue_lowpri_work_q;
+extern struct k_work_q* birdsong_main_work_q;
 
 #if IS_ENABLED(CONFIG_BIRDSONG_PRIMARY)
 #include <birdsong/events/endpoint_changed.h>
 #include <birdsong/sys/endpoints.h>
-#endif /* IS_ENABLED(CONFIG_BIRDSONG_PRIMARY) */
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_PRIMARY)
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
 #include <birdsong/events/keycode_state_changed.h>
-static struct bt_conn* auth_passkey_entry_conn;
+static atomic_ptr_t auth_passkey_entry_conn;
+static K_MUTEX_DEFINE(passkey_lock);
 RING_BUF_DECLARE(passkey_entries, PASSKEY_DIGITS);
-#endif /* IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY) */
+
+static struct bt_conn* take_passkey_entry(struct bt_conn* conn) {
+  struct bt_conn* entry = NULL;
+  k_mutex_lock(&passkey_lock, K_FOREVER);
+  if (conn == NULL || atomic_ptr_get(&auth_passkey_entry_conn) == conn) {
+    entry = atomic_ptr_clear(&auth_passkey_entry_conn);
+    ring_buf_reset(&passkey_entries);
+  }
+  k_mutex_unlock(&passkey_lock);
+  return entry;
+}
+
+static void cancel_passkey_conn(struct bt_conn* conn) {
+  if (conn != NULL) {
+    int err = bt_conn_auth_cancel(conn);
+    if (err) {
+      LOG_DBG("passkey entry cancellation error: %d)", err);
+    }
+    ble_advert_change_unlock(conn);
+    bt_conn_unref(conn);
+  }
+}
+
+static void clear_passkey_entry(struct bt_conn* conn) {
+  struct bt_conn* entry = take_passkey_entry(conn);
+  if (entry != NULL) {
+    bt_conn_unref(entry);
+  }
+}
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
 
 BUILD_ASSERT((CONFIG_BT_DIS_PNP_PID != 0x0 && CONFIG_BT_DIS_PNP_VID != 0x0),
              "Bluetooth VID and/or PID not set");
@@ -70,6 +100,7 @@ struct birdsong_ble_status birdsong_ble_status = {
 struct birdsong_ble_status*  birds_ble = &birdsong_ble_status;
 static struct bt_le_ext_adv* adv_set;
 static int8_t                adv_tx_power;
+static atomic_t              adv_name_changed;
 
 static atomic_ptr_t advert_change_lock_conn = ATOMIC_PTR_INIT(NULL);
 
@@ -151,11 +182,10 @@ bool birdsong_ble_profile_is_connected(uint8_t index) {
     return false;
   }
 
-  bt_conn_get_info(conn, &info);
-
+  int err = bt_conn_get_info(conn, &info);
   bt_conn_unref(conn);
 
-  return info.state == BT_CONN_STATE_CONNECTED;
+  return err == 0 && info.state == BT_CONN_STATE_CONNECTED;
 }
 
 static int checked_adv_stop(void) {
@@ -195,8 +225,25 @@ static enum advertising_rate desired_advertising_rate(void) {
   return BIRDSONG_ADV_RATE_FAST;
 }
 
+static void update_advertising_callback(struct k_work* work);
+
+static K_WORK_DELAYABLE_DEFINE(update_advertising_work,
+                               update_advertising_callback);
+
+static void queue_advertising_update(void) {
+  k_work_reschedule_for_queue(birdsong_main_work_q, &update_advertising_work,
+                              K_NO_WAIT);
+}
+
+static void advertising_connected(struct bt_le_ext_adv*                adv,
+                                  struct bt_le_ext_adv_connected_info* info) {
+  queue_advertising_update();
+}
+
 #if IS_ENABLED(CONFIG_BT_PRIVACY)
-static void check_rpa_advertising(struct k_work* work);
+static void check_rpa_advertising(struct k_work* work) {
+  queue_advertising_update();
+}
 
 static K_WORK_DELAYABLE_DEFINE(rpa_advertising_work, check_rpa_advertising);
 
@@ -208,11 +255,14 @@ static bool advertising_rpa_expired(struct bt_le_ext_adv* adv) {
   }
   return true;
 }
+#endif  // IS_ENABLED(CONFIG_BT_PRIVACY)
 
 static const struct bt_le_ext_adv_cb advertising_callbacks = {
+    .connected = advertising_connected,
+#if IS_ENABLED(CONFIG_BT_PRIVACY)
     .rpa_expired = advertising_rpa_expired,
-};
 #endif  // IS_ENABLED(CONFIG_BT_PRIVACY)
+};
 
 static int configure_adv_set(const bt_addr_le_t*   peer,
                              enum advertising_rate rate) {
@@ -234,20 +284,13 @@ static int configure_adv_set(const bt_addr_le_t*   peer,
       BT_LE_ADV_PARAM_INIT(options, int_min, int_max, peer);
 
   if (adv_set == NULL) {
-#if IS_ENABLED(CONFIG_BT_PRIVACY)
     err = bt_le_ext_adv_create(&param, &advertising_callbacks, &adv_set);
-#else
-    err = bt_le_ext_adv_create(&param, NULL, &adv_set);
-#endif  // IS_ENABLED(CONFIG_BT_PRIVACY)
   } else {
-    err = bt_le_ext_adv_stop(adv_set);
-    if (!err) {
-      err = bt_le_ext_adv_update_param(adv_set, &param);
-    }
+    err = bt_le_ext_adv_update_param(adv_set, &param);
   }
 
   if (err) {
-    LOG_ERR("Failed to configure advertising set (err %d)", err);
+    LOG_ERR("Failed to configure advertising set,err: %d", err);
     return err;
   }
 
@@ -354,27 +397,26 @@ static int checked_open_adv(enum advertising_rate rate) {
   return err;
 }
 
-static int update_advertising_state(bool check_set_state) {
+static int update_advertising_state(bool name_changed) {
   int                   err          = 0;
   enum advertising_type desired_adv  = BIRDSONG_ADV_NONE;
   enum advertising_rate desired_rate = desired_advertising_rate();
 
-  if (advert_change_locked()) {
-    LOG_DBG("Pairing in progress, deferring advertising update");
-    return check_set_state ? -EAGAIN : 0;
-  }
-
-  if (check_set_state && birds_ble->adv_type != BIRDSONG_ADV_NONE) {
+  if (adv_set != NULL) {
     struct bt_le_ext_adv_info info;
 
     err = bt_le_ext_adv_get_info(adv_set, &info);
-    if (err) {
-      LOG_ERR("Failed to check advertising state, err: %d)", err);
+    if (err == -EINVAL) {
+      // this ensures that an invalid advertising set updates the current
+      // advertising status
+      adv_set             = NULL;
+      birds_ble->adv_type = BIRDSONG_ADV_NONE;
+    } else if (err) {
+      LOG_ERR("Failed to check advertising state, error: %d)", err);
       return err;
-    }
-
-    if (info.ext_adv_state == BT_LE_EXT_ADV_STATE_DISABLED) {
-      LOG_DBG("Advertising did not resume after RPA rotation, clearing state");
+    } else if ((birds_ble->adv_type == BIRDSONG_ADV_NONE) !=
+               (info.ext_adv_state == BT_LE_EXT_ADV_STATE_DISABLED)) {
+      // Stop also releases the slot reserved by an advertiser paused for RPA.
       err = checked_adv_stop();
       if (err) {
         return err;
@@ -382,20 +424,10 @@ static int update_advertising_state(bool check_set_state) {
     }
   }
 
-  if (birds_ble->mode != BLE_MODE_SLEEP) {
-    if (birdsong_ble_active_profile_is_open()) {
-      desired_adv = BIRDSONG_ADV_CONN;
-    } else if (!birdsong_ble_active_profile_is_connected()) {
-      desired_adv = BIRDSONG_ADV_CONN;
-      // Need to fix directed advertising for privacy centrals. See
-      // https://github.com/zephyrproject-rtos/zephyr/pull/14984 char
-      // addr_str[BT_ADDR_LE_STR_LEN];
-      // bt_addr_le_to_str(birdsong_ble_active_profile_addr(), addr_str,
-      // sizeof(addr_str));
-
-      // LOG_DBG("Directed advertising to %s", addr_str);
-      // desired_adv = BIRDSONG_ADV_DIR;
-    }
+  if (birdsong_ble_active_profile_is_open() ||
+      !birdsong_ble_active_profile_is_connected()) {
+    // don't use directed advertising for private addresses
+    desired_adv = BIRDSONG_ADV_CONN;
   }
   LOG_DBG("advertising from %d to %d, rate %d to %d", birds_ble->adv_type,
           desired_adv, birds_ble->adv_rate, desired_rate);
@@ -405,7 +437,9 @@ static int update_advertising_state(bool check_set_state) {
   if (desired_adv == birds_ble->adv_type && desired_adv != BIRDSONG_ADV_DIR &&
       (desired_adv == BIRDSONG_ADV_NONE ||
        desired_rate == birds_ble->adv_rate)) {
-    return 0;
+    return desired_adv == BIRDSONG_ADV_CONN && name_changed
+               ? set_adv_data(false)
+               : 0;
   }
 
   if (birds_ble->adv_type != BIRDSONG_ADV_NONE) {
@@ -431,24 +465,24 @@ static int update_advertising_state(bool check_set_state) {
   return err;
 }
 
-int update_advertising(void) { return update_advertising_state(false); }
+static void update_advertising_callback(struct k_work* work) {
+  if (birds_ble->mode == BLE_MODE_SLEEP || !bt_is_ready() ||
+      advert_change_locked()) {
+    return;
+  }
 
-#if IS_ENABLED(CONFIG_BT_PRIVACY)
-static void check_rpa_advertising(struct k_work* work) {
-  if (update_advertising_state(true) != 0) {
-    int err = k_work_schedule(&rpa_advertising_work, K_SECONDS(10));
+  bool name_changed = atomic_clear(&adv_name_changed) != 0;
+  if (update_advertising_state(name_changed) != 0) {
+    if (name_changed) {
+      atomic_set(&adv_name_changed, 1);
+    }
+    int err = k_work_schedule_for_queue(birdsong_main_work_q,
+                                        &update_advertising_work, K_SECONDS(5));
     if (err < 0) {
       LOG_ERR("Failed to schedule advertising recovery retry, err: %d", err);
     }
   }
 }
-#endif  //  IS_ENABLED(CONFIG_BT_PRIVACY)
-
-static void update_advertising_callback(struct k_work* work) {
-  update_advertising();
-}
-
-K_WORK_DEFINE(update_advertising_work, update_advertising_callback);
 
 static bool is_conn_inactive_profile(const struct bt_conn* conn) {
   ARRAY_FOR_EACH(profiles, i) {
@@ -699,6 +733,7 @@ static int ble_stack_close(void) {
 #if IS_ENABLED(CONFIG_BT_PRIVACY)
   k_work_cancel_delayable(&rpa_advertising_work);
 #endif  // IS_ENABLED(CONFIG_BT_PRIVACY)
+  k_work_cancel_delayable(&update_advertising_work);
 
   int err = bt_disable();
   if (err && err != -EALREADY) {
@@ -717,6 +752,9 @@ static int ble_stack_disable(void) {
     return -EBUSY;
   }
 
+  if (bt_is_ready() && adv_set != NULL) {
+    checked_adv_stop();
+  }
   return ble_stack_close();
 }
 
@@ -776,7 +814,7 @@ int birdsong_update_ble_mode(enum birdsong_ble_mode mode) {
     };
   };
 
-  k_work_submit(&update_advertising_work);
+  queue_advertising_update();
 
   return err;
 };
@@ -791,17 +829,15 @@ static void advert_change_lock_timeout_callback(struct k_work* work) {
 
   if (conn) {
     LOG_DBG("advertising lock timeout reached, releasing lock");
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
+    struct bt_conn* entry = take_passkey_entry(conn);
+    if (entry != NULL) {
+      cancel_passkey_conn(entry);
+      return;
+    }
+#endif
     ble_advert_change_unlock(conn);
   }
-
-#if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
-  if (auth_passkey_entry_conn) {
-    LOG_DBG("passkey entry timed out, clearing stale passkey state");
-    bt_conn_unref(auth_passkey_entry_conn);
-    auth_passkey_entry_conn = NULL;
-    ring_buf_reset(&passkey_entries);
-  }
-#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
 }
 
 static K_WORK_DELAYABLE_DEFINE(advert_change_lock_timeout_work,
@@ -827,7 +863,7 @@ void ble_advert_change_unlock(struct bt_conn* conn) {
   bt_conn_unref(conn);
 
   LOG_DBG("lock released, applying deferred advertising updates");
-  k_work_submit(&update_advertising_work);
+  queue_advertising_update();
   schedule_conn_power_update();
 }
 
@@ -842,7 +878,7 @@ void birdsong_ble_clear_bonds(void) {
   LOG_DBG("birdsong_ble_clear_bonds()");
 
   clear_profile_bond(active_profile);
-  update_advertising();
+  queue_advertising_update();
 };
 
 void birdsong_ble_clear_all_bonds(void) {
@@ -855,7 +891,6 @@ void birdsong_ble_clear_all_bonds(void) {
 
   // Automatically switch to profile 0
   birdsong_ble_prof_select(0);
-  update_advertising();
 };
 
 int birdsong_ble_active_profile_index(void) { return active_profile; }
@@ -897,18 +932,25 @@ static int ble_save_profile(void) {
 int birdsong_ble_prof_select(uint8_t index) {
   if (index >= BIRDSONG_BLE_PROFILE_COUNT) {
     return -ERANGE;
-  }
+  };
 
   LOG_DBG("profile %d", index);
   if (active_profile == index) {
+    queue_advertising_update();
     return 0;
-  }
+  };
 
   active_profile = index;
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
+  cancel_passkey_conn(take_passkey_entry(NULL));
+#endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
+  if (birdsong_ble_active_profile_is_connected()) {
+    birdsong_ble_hid_request_wake();
+  };
   ble_save_profile();
   refresh_conn_power();
-  update_advertising();
   raise_profile_changed_event();
+  queue_advertising_update();
   return 0;
 };
 
@@ -970,18 +1012,14 @@ char* birdsong_ble_active_profile_name(void) {
 
 int birdsong_ble_set_device_name(char* name) {
   int err = bt_set_name(name);
-  LOG_DBG("New device name: %s", name);
+  LOG_DBG("new device name is %s", name);
   if (err) {
-    LOG_ERR("Failed to set new device name (err %d)", err);
+    LOG_ERR("Failed to set new device name, error %d", err);
     return err;
-  }
-  if (birds_ble->adv_type == BIRDSONG_ADV_CONN) {
-    err = checked_adv_stop();
-    if (err) {
-      return err;
-    }
-  }
-  return update_advertising();
+  };
+  atomic_set(&adv_name_changed, 1);
+  queue_advertising_update();
+  return 0;
 }
 
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE) && \
@@ -992,7 +1030,7 @@ int birdsong_ble_put_peripheral_addr(const bt_addr_le_t* addr) {
     // If the address is recognized and already stored in settings, return
     // index and no additional action is necessary.
     if (bt_addr_le_cmp(&peripheral_addrs[i], addr) == 0) {
-      LOG_DBG("Found existing peripheral address in slot %d", i);
+      LOG_DBG("found existing peripheral address in slot %d", i);
       return i;
     } else {
       char addr_str[BT_ADDR_LE_STR_LEN];
@@ -1041,13 +1079,13 @@ static int ble_profiles_handle_set(const char* name, size_t len,
     }
 
     if (len != sizeof(struct birdsong_ble_profile)) {
-      LOG_ERR("Invalid profile size (got %d expected %d)", len,
+      LOG_ERR("invalid profile size %d, expected %d)", len,
               sizeof(struct birdsong_ble_profile));
       return -EINVAL;
     }
 
     if (idx >= BIRDSONG_BLE_PROFILE_COUNT) {
-      LOG_WRN("Profile address for index %d is larger than max of %d", idx,
+      LOG_WRN("profile address for index %d is larger than max %d", idx,
               BIRDSONG_BLE_PROFILE_COUNT);
       return -EINVAL;
     }
@@ -1055,14 +1093,14 @@ static int ble_profiles_handle_set(const char* name, size_t len,
     int err =
         read_cb(cb_arg, &profiles[idx], sizeof(struct birdsong_ble_profile));
     if (err <= 0) {
-      LOG_ERR("Failed to handle profile address from settings (err %d)", err);
+      LOG_ERR("error on profile address from settings: %d)", err);
       return err;
     }
 
     char addr_str[BT_ADDR_LE_STR_LEN];
     bt_addr_le_to_str(&profiles[idx].peer, addr_str, sizeof(addr_str));
 
-    LOG_DBG("Loaded %s address for profile %d", addr_str, idx);
+    LOG_DBG("loaded %s address for profile %d", addr_str, idx);
   } else if (settings_name_steq(name, "active_profile", &next) && !next) {
     if (len != sizeof(active_profile)) {
       return -EINVAL;
@@ -1070,7 +1108,7 @@ static int ble_profiles_handle_set(const char* name, size_t len,
 
     int err = read_cb(cb_arg, &active_profile, sizeof(active_profile));
     if (err <= 0) {
-      LOG_ERR("Failed to handle active profile from settings (err %d)", err);
+      LOG_ERR("failed to handle active profile from settings, error: %d", err);
       return err;
     }
   }
@@ -1083,12 +1121,12 @@ static int ble_profiles_handle_set(const char* name, size_t len,
 
     int i = atoi(next);
     if (i < 0 || i >= BIRDSONG_SPLIT_BLE_PERIPHERAL_COUNT) {
-      LOG_ERR("Failed to store peripheral address in memory");
+      LOG_ERR("failed to store peripheral address in memory");
       return -EINVAL;
     } else {
       int err = read_cb(cb_arg, &peripheral_addrs[i], sizeof(bt_addr_le_t));
       if (err <= 0) {
-        LOG_ERR("Failed to handle peripheral address from settings (err %d)",
+        LOG_ERR("failed to handle peripheral address from settings, error: %d)",
                 err);
         return err;
       }
@@ -1150,7 +1188,7 @@ static void apply_conn_param_lvls(struct bt_conn*            conn,
   }
 
   uint8_t                      lvl = conn_param_lvl[index];
-  const struct conn_param_lvl* t    = &conn_param_lvls[lvl];
+  const struct conn_param_lvl* t   = &conn_param_lvls[lvl];
   const uint16_t               min_timeout =
       MAX(BLE_SUPERVISION_TIMEOUT_MIN,
           ((t->interval_max * (t->latency + 1U) * 3U) / 8U));
@@ -1160,7 +1198,7 @@ static void apply_conn_param_lvls(struct bt_conn*            conn,
                             MIN(super_timeout, BLE_SUPERVISION_TIMEOUT_MAX));
 
   LOG_DBG(
-      "Host set interval %u latency %u, requesting level %u: interval %u-%u "
+      "host set interval %u latency %u, requesting level %u: interval %u-%u "
       "latency %u timeout %u",
       interval, info->le.latency, lvl, param.interval_min, param.interval_max,
       param.latency, param.timeout);
@@ -1170,7 +1208,7 @@ static void apply_conn_param_lvls(struct bt_conn*            conn,
   if (err) {
     // move on even for local errors, so a request that can't be sent can't
     // keep the negotiation from ending
-    LOG_WRN("Connection parameter level %u request failed (err %d)", lvl, err);
+    LOG_WRN("connection parameter level %u request failed, error: %d", lvl, err);
     conn_param_lvl_answered(index, true);
   }
 }
@@ -1206,14 +1244,14 @@ static void conn_power_update_callback(struct k_work* work) {
   bt_conn_foreach(BT_CONN_TYPE_LE, apply_conn_power, &next_retry);
 
   if (next_retry != INT64_MAX) {
-    k_work_schedule_for_queue(birdsong_workqueue_lowpri_work_q,
-                              &conn_power_update_work, K_MSEC(next_retry));
+    k_work_schedule_for_queue(birdsong_main_work_q, &conn_power_update_work,
+                              K_MSEC(next_retry));
   }
 }
 
 static void schedule_conn_power_update(void) {
-  k_work_reschedule_for_queue(birdsong_workqueue_lowpri_work_q,
-                              &conn_power_update_work, K_NO_WAIT);
+  k_work_reschedule_for_queue(birdsong_main_work_q, &conn_power_update_work,
+                              K_NO_WAIT);
 }
 
 static void connected(struct bt_conn* conn, uint8_t err) {
@@ -1227,13 +1265,11 @@ static void connected(struct bt_conn* conn, uint8_t err) {
   }
 
   if (info.role != BT_CONN_ROLE_PERIPHERAL) {
-    LOG_DBG("SKIPPING FOR ROLE %d", info.role);
+    LOG_DBG("skipping role %d", info.role);
     return;
   }
 
   bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
-  birds_ble->adv_type = BIRDSONG_ADV_NONE;
-
   idle_latency_raised[bt_conn_index(conn)]   = false;
   idle_latency_attempts[bt_conn_index(conn)] = 0;
   conn_param_lvl[bt_conn_index(conn)]        = 0;
@@ -1244,18 +1280,16 @@ static void connected(struct bt_conn* conn, uint8_t err) {
 
   if (err) {
     LOG_WRN("Failed to connect to %s (%u)", addr, err);
-    update_advertising();
+    queue_advertising_update();
     return;
   };
 
-  LOG_DBG("Connected %s", addr);
+  LOG_DBG("connected address %s", addr);
 
   schedule_conn_power_update();
 
-  update_advertising();
-
   if (is_conn_active_profile(conn)) {
-    LOG_DBG("Active profile connected");
+    LOG_DBG("active profile connected");
     k_work_submit(&raise_profile_changed_event_work);
   };
 };
@@ -1266,8 +1300,11 @@ static void disconnected(struct bt_conn* conn, uint8_t reason) {
 
   bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
 
-  LOG_DBG("Disconnected from %s (reason 0x%02x)", addr, reason);
+  LOG_DBG("disconnected from %s (reason 0x%02x)", addr, reason);
 
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
+  clear_passkey_entry(conn);
+#endif
   ble_advert_change_unlock(conn);
 
   if (bt_conn_get_info(conn, &info)) {
@@ -1276,14 +1313,14 @@ static void disconnected(struct bt_conn* conn, uint8_t reason) {
   }
 
   if (info.role != BT_CONN_ROLE_PERIPHERAL) {
-    LOG_DBG("SKIPPING FOR ROLE %d", info.role);
+    LOG_DBG("skipping role %d", info.role);
     return;
   }
 
   // We need to do this in a work callback, otherwise the advertising update
   // will still see the connection for a profile as active, and not start
   // advertising yet.
-  k_work_submit(&update_advertising_work);
+  queue_advertising_update();
 
   if (is_conn_active_profile(conn)) {
     LOG_DBG("Active profile disconnected");
@@ -1344,10 +1381,10 @@ static void le_param_update_rejected(struct bt_conn* conn, uint8_t hci_err) {
 }
 
 static struct bt_conn_cb conn_callbacks = {
-    .connected        = connected,
-    .disconnected     = disconnected,
-    .security_changed = security_changed,
-    .le_param_updated = le_param_updated,
+    .connected                = connected,
+    .disconnected             = disconnected,
+    .security_changed         = security_changed,
+    .le_param_updated         = le_param_updated,
     .le_param_update_rejected = le_param_update_rejected,
 };
 
@@ -1359,12 +1396,15 @@ static void auth_passkey_entry(struct bt_conn* conn) {
   bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
 
   LOG_DBG("Passkey entry requested for %s", addr);
-  ring_buf_reset(&passkey_entries);
-  if (auth_passkey_entry_conn) {
-    bt_conn_unref(auth_passkey_entry_conn);
-  }
-  auth_passkey_entry_conn = bt_conn_ref(conn);
   ble_advert_change_lock(conn);
+  k_mutex_lock(&passkey_lock, K_FOREVER);
+  ring_buf_reset(&passkey_entries);
+  struct bt_conn* previous =
+      atomic_ptr_set(&auth_passkey_entry_conn, bt_conn_ref(conn));
+  k_mutex_unlock(&passkey_lock);
+  if (previous != NULL) {
+    bt_conn_unref(previous);
+  }
 }
 
 #endif
@@ -1375,12 +1415,7 @@ static void auth_cancel(struct bt_conn* conn) {
   bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
 
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
-  if (auth_passkey_entry_conn) {
-    bt_conn_unref(auth_passkey_entry_conn);
-    auth_passkey_entry_conn = NULL;
-  }
-
-  ring_buf_reset(&passkey_entries);
+  clear_passkey_entry(conn);
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
 
   ble_advert_change_unlock(conn);
@@ -1419,6 +1454,9 @@ static void auth_pairing_complete(struct bt_conn* conn, bool bonded) {
   bt_addr_le_to_str(dst, addr, sizeof(addr));
   bt_conn_get_info(conn, &info);
 
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
+  clear_passkey_entry(conn);
+#endif
   ble_advert_change_unlock(conn);
 
   if (info.role != BT_CONN_ROLE_PERIPHERAL) {
@@ -1433,7 +1471,7 @@ static void auth_pairing_complete(struct bt_conn* conn, bool bonded) {
   }
 
   set_profile_address(active_profile, dst);
-  update_advertising();
+  queue_advertising_update();
 };
 
 static void auth_pairing_failed(struct bt_conn*      conn,
@@ -1443,6 +1481,9 @@ static void auth_pairing_failed(struct bt_conn*      conn,
   bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
   LOG_WRN("Pairing failed with %s (reason %d)", addr, reason);
 
+#if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
+  clear_passkey_entry(conn);
+#endif
   ble_advert_change_unlock(conn);
 }
 
@@ -1467,7 +1508,7 @@ static void birdsong_ble_ready(int err) {
     return;
   }
 
-  update_advertising();
+  queue_advertising_update();
 }
 
 static int birdsong_ble_complete_startup(void) {
@@ -1524,35 +1565,47 @@ static int birdsong_ble_handle_key_user(
 
   LOG_DBG("key %d", key);
 
-  if (!auth_passkey_entry_conn) {
+  if (!atomic_ptr_get(&auth_passkey_entry_conn)) {
+    return BIRDSONG_EV_EVENT_BUBBLE;
+  }
+
+  k_mutex_lock(&passkey_lock, K_FOREVER);
+  if (!atomic_ptr_get(&auth_passkey_entry_conn)) {
+    k_mutex_unlock(&passkey_lock);
     LOG_DBG("No connection for passkey entry");
     return BIRDSONG_EV_EVENT_BUBBLE;
   }
 
   if (event->state) {
+    k_mutex_unlock(&passkey_lock);
     LOG_DBG("Key press, ignoring");
     return BIRDSONG_EV_EVENT_HANDLED;
   }
 
-  if (key == HID_USAGE_KEY_KEYBOARD_ESCAPE) {
-    bt_conn_auth_cancel(auth_passkey_entry_conn);
-    return BIRDSONG_EV_EVENT_HANDLED;
-  }
-
-  if (key == HID_USAGE_KEY_KEYBOARD_RETURN ||
+  if (key == HID_USAGE_KEY_KEYBOARD_ESCAPE ||
+      key == HID_USAGE_KEY_KEYBOARD_RETURN ||
       key == HID_USAGE_KEY_KEYBOARD_RETURN_ENTER) {
-    uint8_t  digits[PASSKEY_DIGITS];
+    struct bt_conn* conn = atomic_ptr_clear(&auth_passkey_entry_conn);
+    uint8_t         digits[PASSKEY_DIGITS];
     uint32_t count = ring_buf_get(&passkey_entries, digits, PASSKEY_DIGITS);
+    k_mutex_unlock(&passkey_lock);
+
+    if (key == HID_USAGE_KEY_KEYBOARD_ESCAPE) {
+      cancel_passkey_conn(conn);
+      return BIRDSONG_EV_EVENT_HANDLED;
+    }
 
     uint32_t passkey = 0;
     for (int i = 0; i < count; i++) {
       passkey = (passkey * 10) + digits[i];
     }
 
-    LOG_DBG("Final passkey: %d", passkey);
-    bt_conn_auth_passkey_entry(auth_passkey_entry_conn, passkey);
-    bt_conn_unref(auth_passkey_entry_conn);
-    auth_passkey_entry_conn = NULL;
+    int err = bt_conn_auth_passkey_entry(conn, passkey);
+    if (err) {
+      LOG_WRN("Could not submit passkey (err %d)", err);
+      ble_advert_change_unlock(conn);
+    }
+    bt_conn_unref(conn);
     return BIRDSONG_EV_EVENT_HANDLED;
   }
 
@@ -1563,6 +1616,7 @@ static int birdsong_ble_handle_key_user(
         birdsong_ble_numeric_usage_to_value(key, HID_USAGE_KEY_KEYPAD_1_AND_END,
                                             HID_USAGE_KEY_KEYPAD_0_AND_INSERT,
                                             &val))) {
+    k_mutex_unlock(&passkey_lock);
     LOG_DBG("Key not a number, ignoring");
     return BIRDSONG_EV_EVENT_HANDLED;
   }
@@ -1572,8 +1626,7 @@ static int birdsong_ble_handle_key_user(
     ring_buf_get(&passkey_entries, &discard_val, 1);
   }
   ring_buf_put(&passkey_entries, &val, 1);
-  LOG_DBG("value entered: %d, digits collected so far: %d", val,
-          ring_buf_size_get(&passkey_entries));
+  k_mutex_unlock(&passkey_lock);
 
   return BIRDSONG_EV_EVENT_HANDLED;
 }
@@ -1598,7 +1651,7 @@ BIRDSONG_SUBSCRIPTION(birdsong_ble, birdsong_keycode_state_changed);
 
 static int birdsong_ble_adv_listener(const birdsong_event_t* eh) {
   if (as_birdsong_endpoint_changed(eh) != NULL) {
-    k_work_submit(&update_advertising_work);
+    queue_advertising_update();
   }
 
   return BIRDSONG_EV_EVENT_BUBBLE;
