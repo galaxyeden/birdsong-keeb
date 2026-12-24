@@ -485,11 +485,19 @@ config BIRDSONG_BAS_REPORT_INTERVAL
     depends on BIRDSONG_BAS_REPORTING
     default 180
 
+config BIRDSONG_MAIN_QUEUE_THREAD_STACK_SIZE
+    int "Main queue thread stack size"
+    default 3072
+
+config BIRDSONG_MAIN_QUEUE_THREAD_PRIO
+    int "Main queue priority - lower priority than system workqueue"
+    default 4
+
 config BIRDSONG_LOW_PRI_THREAD_STACK_SIZE
     int "Low priority thread stack size"
     default 3072
 
-config BIRDSONG_LOW_PRI_THREAD_PRIORITY
+config BIRDSONG_LOW_PRI_THREAD_PRIO
     int "Low priority thread priority"
     default 10
 

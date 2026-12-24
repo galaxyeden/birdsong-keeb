@@ -11,17 +11,27 @@
 
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
+#include <zephyr/logging/log.h>
+
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 K_THREAD_STACK_DEFINE(lowprio_q_stack, CONFIG_BIRDSONG_LOW_PRI_THREAD_STACK_SIZE);
+K_THREAD_STACK_DEFINE(birds_main_q_stack, CONFIG_BIRDSONG_MAIN_QUEUE_THREAD_STACK_SIZE);
 
 static struct k_work_q lowprio_work_q;
+static struct k_work_q birds_main_q;
 
 struct k_work_q *birdsong_workqueue_lowpri_work_q = &lowprio_work_q;
+struct k_work_q *birdsong_main_work_q = &birds_main_q;
 
 static int workqueue_init(void) {
-    static const struct k_work_queue_config queue_config = {.name = "Low Priority Work Queue"};
+    static const struct k_work_queue_config lowprio_q_config = {.name = "birdsong low pri q"};
+    static const struct k_work_queue_config main_q_config = {.name = "birdsong main q"};
     k_work_queue_start(&lowprio_work_q, lowprio_q_stack, K_THREAD_STACK_SIZEOF(lowprio_q_stack),
-                       CONFIG_BIRDSONG_LOW_PRI_THREAD_PRIORITY, &queue_config);
+                       CONFIG_BIRDSONG_LOW_PRI_THREAD_PRIO, &lowprio_q_config);
+    k_work_queue_start(&birds_main_q, birds_main_q_stack, K_THREAD_STACK_SIZEOF(birds_main_q_stack),
+                       CONFIG_BIRDSONG_MAIN_QUEUE_THREAD_PRIO, &main_q_config);
+    LOG_DBG("birdsong work queues started");
     return 0;
 }
 

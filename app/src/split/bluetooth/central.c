@@ -1250,7 +1250,7 @@ static struct birdsong_split_transport_status split_central_bt_get_status() {
     }
 
     return (struct birdsong_split_transport_status){
-        .available = !IS_ENABLED(CONFIG_BIRDSONG_BLE_CLEAR_BONDS_ON_START) && settings_loaded,
+        .available = settings_loaded,
         .enabled = is_enabled,
         .connections = conn_status,
     };

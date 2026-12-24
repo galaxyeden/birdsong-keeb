@@ -28,6 +28,7 @@ LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
 
 extern struct birdsong_pwr_stats*  bird_pwr;
 extern struct birdsong_ble_status* birds_ble;
+extern struct k_work_q *birdsong_main_work_q;
 
 #if IS_ENABLED(CONFIG_BT_STM32WBA)
 extern atomic_t birds_wba_quirks_flags;
@@ -118,7 +119,7 @@ void activity_work_handler(struct k_work* work) {
 K_WORK_DEFINE(activity_work, activity_work_handler);
 
 static void activity_expiry_function(struct k_timer* _timer) {
-  k_work_submit(&activity_work);
+  k_work_submit_to_queue(birdsong_main_work_q, &activity_work);
 }
 
 static int activity_init(void) {
@@ -135,7 +136,7 @@ static void note_activity_work_cb(struct k_work* _work) { note_activity(); }
 K_WORK_DEFINE(note_activity_work, note_activity_work_cb);
 
 static void activity_input_listener(struct input_event* ev, void* user_data) {
-  k_work_submit(&note_activity_work);
+  k_work_submit_to_queue(birdsong_main_work_q, &note_activity_work);
 }
 
 INPUT_CALLBACK_DEFINE(NULL, activity_input_listener, NULL);

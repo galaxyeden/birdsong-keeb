@@ -517,7 +517,7 @@ static const struct conn_param_lvl conn_param_lvls[] = {
      CONFIG_BIRDSONG_BLE_MAX_CONN_INTERVAL, CONFIG_BIRDSONG_BLE_MAX_CONN_INTERVAL_LATENCY     },
 };
 
-#define CONN_PARAM_TIER_COUNT ARRAY_SIZE(conn_param_lvls)
+#define CONN_PARAM_LVL_COUNT ARRAY_SIZE(conn_param_lvls)
 
 static uint8_t  conn_param_lvl[CONFIG_BT_MAX_CONN];
 static atomic_t conn_param_lvl_request[CONFIG_BT_MAX_CONN];
@@ -529,14 +529,14 @@ static uint16_t active_latency(uint16_t interval) {
       return conn_param_lvls[i].latency;
     }
   }
-  return conn_param_lvls[CONN_PARAM_TIER_COUNT - 1].latency;
+  return conn_param_lvls[CONN_PARAM_LVL_COUNT - 1].latency;
 }
 
 // if the host sets parameters that are at least as low latency as a level not
 // tried yet, we can accept what the host says
 static bool conn_params_settled(uint8_t index, uint16_t interval,
                                 uint16_t latency) {
-  if (conn_param_lvl[index] >= CONN_PARAM_TIER_COUNT) {
+  if (conn_param_lvl[index] >= CONN_PARAM_LVL_COUNT) {
     return true;
   }
 
@@ -556,20 +556,20 @@ static void conn_param_lvl_answered(uint8_t index, bool refused) {
     return;
   }
 
-  uint8_t tier = requested - 1;
+  uint8_t lvl = requested - 1;
   if (!refused) {
-    LOG_DBG("host accepted connection parameter tier %u", tier);
+    LOG_DBG("host accepted connection parameter level %u", lvl);
     return;
   }
 
-  if (conn_param_lvl[index] == tier) {
-    conn_param_lvl[index] = tier + 1;
+  if (conn_param_lvl[index] == lvl) {
+    conn_param_lvl[index] = lvl + 1;
   }
 
-  if (conn_param_lvl[index] >= CONN_PARAM_TIER_COUNT) {
-    LOG_INF("host refused all connection parameter tiers, using host's");
+  if (conn_param_lvl[index] >= CONN_PARAM_LVL_COUNT) {
+    LOG_INF("host refused all connection parameter levels, using host params");
   } else {
-    LOG_DBG("host refused connection parameter tier %u", tier);
+    LOG_DBG("host refused connection parameter levels %u", lvl);
   }
 }
 
@@ -1141,8 +1141,8 @@ static void apply_conn_param_lvls(struct bt_conn*            conn,
     return;
   }
 
-  uint8_t                      tier = conn_param_lvl[index];
-  const struct conn_param_lvl* t    = &conn_param_lvls[tier];
+  uint8_t                      lvl = conn_param_lvl[index];
+  const struct conn_param_lvl* t    = &conn_param_lvls[lvl];
   const uint16_t               min_timeout =
       MAX(BLE_SUPERVISION_TIMEOUT_MIN,
           ((t->interval_max * (t->latency + 1U) * 3U) / 8U));
@@ -1152,17 +1152,17 @@ static void apply_conn_param_lvls(struct bt_conn*            conn,
                             MIN(super_timeout, BLE_SUPERVISION_TIMEOUT_MAX));
 
   LOG_DBG(
-      "Host set interval %u latency %u, requesting tier %u: interval %u-%u "
+      "Host set interval %u latency %u, requesting level %u: interval %u-%u "
       "latency %u timeout %u",
-      interval, info->le.latency, tier, param.interval_min, param.interval_max,
+      interval, info->le.latency, lvl, param.interval_min, param.interval_max,
       param.latency, param.timeout);
 
-  atomic_set(&conn_param_lvl_request[index], tier + 1);
+  atomic_set(&conn_param_lvl_request[index], lvl + 1);
   err = request_conn_params(conn, &param, next_retry);
   if (err) {
     // move on even for local errors, so a request that can't be sent can't
     // keep the negotiation from ending
-    LOG_WRN("Connection parameter tier %u request failed (err %d)", tier, err);
+    LOG_WRN("Connection parameter level %u request failed (err %d)", lvl, err);
     conn_param_lvl_answered(index, true);
   }
 }
