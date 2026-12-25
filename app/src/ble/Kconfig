@@ -19,10 +19,35 @@ config BIRDSONG_BLE_IDLE_LATENCY
     range 1 499
     default 30
 
+config BIRDSONG_BLE_INACTIVE_CONN_INTERVAL
+    int "inactive profile connection interval in 1.25ms units"
+    range BT_PERIPHERAL_PREF_MAX_INT 80
+    default 24
+
 config BIRDSONG_BLE_INACTIVE_LATENCY
     int "peripheral latency for inactive profiles"
     range 1 499
     default 30
+
+config BIRDSONG_BLE_FALLBACK_CONN_INTERVAL
+    int "Fallback connection interval in 1.25ms units"
+    range BT_PERIPHERAL_PREF_MAX_INT 80
+    default 9
+
+config BIRDSONG_BLE_FALLBACK_LATENCY
+    int "Peripheral latency requested with the fallback connection interval"
+    range 0 499
+    default 20
+
+config BIRDSONG_BLE_MAX_CONN_INTERVAL
+    int "Second level fallback connection interval to request in 1.25ms units"
+    range BIRDSONG_BLE_FALLBACK_CONN_INTERVAL 80
+    default 12
+
+config BIRDSONG_BLE_MAX_CONN_INTERVAL_LATENCY
+    int "Peripheral latency requested with the second level fallback interval"
+    range 0 499
+    default 24
 
 config BIRDSONG_BLE_NRF53_NET_WATCHDOG
     bool "Reboot when the nRF5340 network core crashes"
@@ -53,26 +78,6 @@ config BIRDSONG_BLE_CONSUMER_REPORT_QUEUE_SIZE
 config BIRDSONG_BLE_MOUSE_REPORT_QUEUE_SIZE
     int "Max number of mouse HID reports to queue for sending over BLE"
     default 20
-
-config BIRDSONG_BLE_FALLBACK_CONN_INTERVAL
-    int "Fallback connection interval in 1.25ms units"
-    range BT_PERIPHERAL_PREF_MAX_INT 80
-    default 9
-
-config BIRDSONG_BLE_FALLBACK_LATENCY
-    int "Peripheral latency requested with the fallback connection interval"
-    range 0 499
-    default 22
-
-config BIRDSONG_BLE_MAX_CONN_INTERVAL
-    int "Second level fallback connection interval to request in 1.25ms units"
-    range BIRDSONG_BLE_FALLBACK_CONN_INTERVAL 80
-    default 12
-
-config BIRDSONG_BLE_MAX_CONN_INTERVAL_LATENCY
-    int "Peripheral latency requested with the second level fallback interval"
-    range 0 499
-    default 18
 
 config BIRDSONG_BLE_INIT_PRIORITY
     int "BLE Init Priority"

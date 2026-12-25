@@ -101,6 +101,7 @@ struct birdsong_ble_status*  birds_ble = &birdsong_ble_status;
 static struct bt_le_ext_adv* adv_set;
 static int8_t                adv_tx_power;
 static atomic_t              adv_name_changed;
+static bool                  adv_discoverable;
 
 static atomic_ptr_t advert_change_lock_conn = ATOMIC_PTR_INIT(NULL);
 
@@ -114,6 +115,16 @@ static uint8_t                     active_profile;
 BUILD_ASSERT(DEVICE_NAME_LEN <= CONFIG_BT_DEVICE_NAME_MAX,
              "ERROR: BLE device name is too long. Max length: " STRINGIFY(
                  CONFIG_BT_DEVICE_NAME_MAX));
+
+BUILD_ASSERT(DEVICE_NAME_LEN <= BIRDSONG_ADV_NAME_MAX,
+             "ERROR: BLE device name is too long for the scan response. Max "
+             "length: " STRINGIFY(BIRDSONG_ADV_NAME_MAX));
+
+#if IS_ENABLED(CONFIG_BT_DEVICE_NAME_DYNAMIC)
+BUILD_ASSERT(CONFIG_BT_DEVICE_NAME_MAX <= BIRDSONG_ADV_NAME_MAX,
+             "ERROR: CONFIG_BT_DEVICE_NAME_MAX allows names too long for the "
+             "scan response. Max length: " STRINGIFY(BIRDSONG_ADV_NAME_MAX));
+#endif  // IS_ENABLED(CONFIG_BT_DEVICE_NAME_DYNAMIC)
 
 #if IS_ENABLED(CONFIG_BIRDSONG_SPLIT_BLE) && \
     IS_ENABLED(CONFIG_BIRDSONG_SPLIT_ROLE_CENTRAL)
@@ -264,8 +275,7 @@ static const struct bt_le_ext_adv_cb advertising_callbacks = {
 #endif  // IS_ENABLED(CONFIG_BT_PRIVACY)
 };
 
-static int configure_adv_set(const bt_addr_le_t*   peer,
-                             enum advertising_rate rate) {
+static int configure_adv_set(enum advertising_rate rate) {
   int      err;
   uint32_t options = BIRDSONG_ADV_OPTIONS;
   uint16_t int_min = BLE_ADVERT_INTERVAL_MIN_ACTIVE_SEEKING;
@@ -276,12 +286,8 @@ static int configure_adv_set(const bt_addr_le_t*   peer,
     int_max = BLE_ADVERT_INTERVAL_MAX_CONN_OR_INACT;
   }
 
-  if (peer != NULL) {
-    options |= BT_LE_ADV_OPT_DIR_MODE_LOW_DUTY;
-  }
-
   struct bt_le_adv_param param =
-      BT_LE_ADV_PARAM_INIT(options, int_min, int_max, peer);
+      BT_LE_ADV_PARAM_INIT(options, int_min, int_max, NULL);
 
   if (adv_set == NULL) {
     err = bt_le_ext_adv_create(&param, &advertising_callbacks, &adv_set);
@@ -302,14 +308,21 @@ static int configure_adv_set(const bt_addr_le_t*   peer,
   return 0;
 }
 
-static int set_adv_data(bool directed) {
+static bool desired_adv_discoverable(void) {
+  return IS_ENABLED(CONFIG_BIRDSONG_BLE_ALWAYS_DISCOVERABLE) ||
+         birdsong_ble_active_profile_is_open();
+}
+
+static int set_adv_data(void) {
   const char* name = bt_get_name();
   if (!name) {
     name = CONFIG_BT_DEVICE_NAME;
   }
 
-  const uint8_t flags =
-      directed ? BT_LE_AD_NO_BREDR : (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR);
+  const bool    discoverable = desired_adv_discoverable();
+  const uint8_t flags        = discoverable
+                                   ? (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)
+                                   : BT_LE_AD_NO_BREDR;
 
   struct bt_data ad[] = {
       BT_DATA(BT_DATA_FLAGS, &flags, sizeof(flags)),
@@ -326,63 +339,36 @@ static int set_adv_data(bool directed) {
                     ),
 #endif  // IS_ENABLED(CONFIG_BT_BAS)
       BT_DATA(BT_DATA_TX_POWER, &adv_tx_power, sizeof(adv_tx_power)),
-      BT_DATA_BYTES(BT_DATA_PERIPHERAL_INT_RANGE,
-                    BT_BYTES_LIST_LE16(CONFIG_BT_PERIPHERAL_PREF_MIN_INT),
-                    BT_BYTES_LIST_LE16(CONFIG_BT_PERIPHERAL_PREF_MAX_INT)),
+  };
+
+  struct bt_data sd[] = {
       BT_DATA(BT_DATA_NAME_COMPLETE, name, strlen(name)),
   };
 
-  int err = bt_le_ext_adv_set_data(adv_set, ad, ARRAY_SIZE(ad), NULL, 0);
+  int err = bt_le_ext_adv_set_data(adv_set, ad, ARRAY_SIZE(ad), sd,
+                                   ARRAY_SIZE(sd));
 
   if (err) {
     LOG_ERR("Failed to set advertising data (err %d)", err);
-  }
-
-  return err;
-}
-
-static int checked_dir_adv(enum advertising_rate rate) {
-  int             err;
-  bt_addr_le_t*   addr = birdsong_ble_active_profile_addr();
-  struct bt_conn* conn = bt_conn_lookup_addr_le(BT_ID_DEFAULT, addr);
-
-  if (conn != NULL) { /* TODO: Check status of connection */
-    LOG_DBG("Skipping advertising, profile host is already connected");
-    bt_conn_unref(conn);
-    return 0;
-  }
-
-  err = configure_adv_set(addr, rate);
-  if (err) {
     return err;
   }
 
-  err = set_adv_data(true);
-  if (err) {
-    return err;
-  }
-
-  err = bt_le_ext_adv_start(adv_set, BT_LE_EXT_ADV_START_DEFAULT);
-  if (err) {
-    LOG_ERR("Advertising failed to start (err %d)", err);
-    return err;
-  }
-  birds_ble->adv_type = BIRDSONG_ADV_DIR;
-  birds_ble->adv_rate = rate;
-
-  return err;
+  adv_discoverable = discoverable;
+  return 0;
 }
 
 static int checked_open_adv(enum advertising_rate rate) {
   int err;
 
-  err = configure_adv_set(NULL, rate);
+  err = configure_adv_set(rate);
   if (err) {
+    LOG_ERR("advertising configuration error: %d", err)
     return err;
   }
 
-  err = set_adv_data(false);
+  err = set_adv_data();
   if (err) {
+    LOG_ERR("advertising data error: %d", err)
     return err;
   }
 
@@ -426,19 +412,18 @@ static int update_advertising_state(bool name_changed) {
 
   if (birdsong_ble_active_profile_is_open() ||
       !birdsong_ble_active_profile_is_connected()) {
-    // don't use directed advertising for private addresses
     desired_adv = BIRDSONG_ADV_CONN;
   }
   LOG_DBG("advertising from %d to %d, rate %d to %d", birds_ble->adv_type,
           desired_adv, birds_ble->adv_rate, desired_rate);
 
-  // directed advertising is always restarted, since the active profile may have
-  // changed
-  if (desired_adv == birds_ble->adv_type && desired_adv != BIRDSONG_ADV_DIR &&
+  if (desired_adv == birds_ble->adv_type &&
       (desired_adv == BIRDSONG_ADV_NONE ||
        desired_rate == birds_ble->adv_rate)) {
-    return desired_adv == BIRDSONG_ADV_CONN && name_changed
-               ? set_adv_data(false)
+    return desired_adv == BIRDSONG_ADV_CONN &&
+                   (name_changed ||
+                    desired_adv_discoverable() != adv_discoverable)
+               ? set_adv_data()
                : 0;
   }
 
@@ -450,9 +435,6 @@ static int update_advertising_state(bool name_changed) {
   }
 
   switch (desired_adv) {
-    case BIRDSONG_ADV_DIR:
-      err = checked_dir_adv(desired_rate);
-      break;
     case BIRDSONG_ADV_CONN:
       err = checked_open_adv(desired_rate);
       break;
@@ -944,9 +926,9 @@ int birdsong_ble_prof_select(uint8_t index) {
 #if IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
   cancel_passkey_conn(take_passkey_entry(NULL));
 #endif  // IS_ENABLED(CONFIG_BIRDSONG_BLE_PASSKEY_ENTRY)
-  if (birdsong_ble_active_profile_is_connected()) {
-    birdsong_ble_hid_request_wake();
-  };
+#if IS_ENABLED(CONFIG_BT_STM32WBA)
+  birdsong_wba_latency_check();
+#endif // IS_ENABLED(CONFIG_BT_STM32WBA)
   ble_save_profile();
   refresh_conn_power();
   raise_profile_changed_event();

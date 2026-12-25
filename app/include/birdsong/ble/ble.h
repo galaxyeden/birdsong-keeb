@@ -39,8 +39,10 @@
 #define BIRDSONG_BLE_PROFILE_COUNT CONFIG_BT_MAX_PAIRED
 #endif
 
-#define BIRDSONG_ADV_OPTIONS \
-  (BT_LE_ADV_OPT_CONN | BT_LE_ADV_OPT_EXT_ADV | BT_LE_ADV_OPT_USE_TX_POWER)
+#define BIRDSONG_ADV_OPTIONS (BT_LE_ADV_OPT_CONN)
+
+// the complete name is sent alone in the scan response, after its 2 byte AD header
+#define BIRDSONG_ADV_NAME_MAX (BT_GAP_ADV_MAX_ADV_DATA_LEN - 2)
 
 // minimum and maximum timeouts based on Apple's guidelines in
 // https://developer.apple.com/accessories/Accessory-Design-Guidelines.pdf
@@ -60,7 +62,6 @@ enum birdsong_ble_mode {
 
 enum advertising_type {
   BIRDSONG_ADV_NONE,
-  BIRDSONG_ADV_DIR,
   BIRDSONG_ADV_CONN,
   BIRDSONG_ADV_COUNT,
 };
