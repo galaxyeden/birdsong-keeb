@@ -52,7 +52,6 @@ static void input_report_done_cb(const struct device *dev, const uint8_t *const 
     k_sem_give(&hid_sem);
 }
 
-#if HID_MODE_KEYBOARD
 static uint8_t hid_protocol = HID_PROTOCOL_REPORT;
 
 static void set_proto_cb(const struct device *dev, const uint8_t protocol) {
@@ -61,7 +60,6 @@ static void set_proto_cb(const struct device *dev, const uint8_t protocol) {
 }
 
 void birdsong_usb_hid_set_protocol(uint8_t protocol) { hid_protocol = protocol; }
-#endif // HID_MODE_KEYBOARD
 
 static bool is_boot_protocol(void) {
     return hid_protocol == HID_PROTOCOL_BOOT;

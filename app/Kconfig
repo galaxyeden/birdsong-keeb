@@ -101,6 +101,7 @@ menu "HID reporting"
 
 choice BIRDSONG_HID_REPORT_TYPE
     prompt "HID Report Type"
+    default BIRDSONG_HID_REPORT_TYPE_NKRO
 
 config BIRDSONG_HID_REPORT_TYPE_HKRO
     bool "#-Key Roll Over (HKRO) HID Report"
@@ -126,7 +127,8 @@ config BIRDSONG_HID_KEEB_NKRO_EXTENDED_REPORT
       Enables higher usage range for NKRO (F13-F24 and INTL1-9).
 
 config BIRDSONG_HID_CONSUMER_REPORT_SIZE
-    int "# Consumer Keys Reportable"
+    int "maximum number of keys in consumer report"
+    range 1 31
     default 6
 
 choice BIRDSONG_HID_CONSUMER_REPORT_USAGES
@@ -178,6 +180,8 @@ menuconfig BIRDSONG_BLE
     select BT_DIS_PNP
     select BT_EXT_ADV
     select BT_GAP_PERIPHERAL_PREF_PARAMS
+    select BT_GATT_AUTO_UPDATE_MTU
+    select BT_GATT_CLIENT
     select BT_HIDS if BIRDSONG_PRIMARY
     select BT_HIDS_BOOT_KEYBOARD if BIRDSONG_PRIMARY
     select BT_HIDS_BOOT_MOUSE if BIRDSONG_PRIMARY && BIRDSONG_MOUSEY

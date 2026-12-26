@@ -362,13 +362,13 @@ static int checked_open_adv(enum advertising_rate rate) {
 
   err = configure_adv_set(rate);
   if (err) {
-    LOG_ERR("advertising configuration error: %d", err)
+    LOG_ERR("advertising configuration error: %d", err);
     return err;
   }
 
   err = set_adv_data();
   if (err) {
-    LOG_ERR("advertising data error: %d", err)
+    LOG_ERR("advertising data error: %d", err);
     return err;
   }
 

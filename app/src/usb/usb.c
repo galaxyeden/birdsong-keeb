@@ -157,8 +157,10 @@ enum birdsong_usb_conn_state birdsong_usb_get_conn_state(void) {
   }
 }
 
+// return ready for suspended so that the keyboard can wake the host on keypress
 bool birdsong_usb_is_hid_ready(void) {
-  return usb_status == BIRDSONG_USB_STATUS_CONFIGURED;
+  return usb_status == BIRDSONG_USB_STATUS_CONFIGURED ||
+         usb_status == BIRDSONG_USB_STATUS_SUSPENDED;
 }
 
 static void set_usb_status(enum birdsong_usb_status status) {

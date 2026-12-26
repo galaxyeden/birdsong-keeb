@@ -1,0 +1,8 @@
+/*
+ * Copyright (c) 2026 the birdsong team
+ * birdsong fireflies led subsystem
+ * ws2812b-style argb connector
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
