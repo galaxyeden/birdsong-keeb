@@ -1,0 +1,36 @@
+shields:
+  - name: coquette_gachlilit
+    full_name: coquette gachlilit
+    vendor: skji
+    supported_features:
+      - input
+
+  - name: coquette_birby
+    full_name: coquette birby
+    vendor: skji
+    supported_features:
+      - input
+
+  - name: coquette_tzippora
+    full_name: coquette tzippora
+    vendor: skji
+    supported_features:
+      - input
+
+  - name: coquette_gachlilit_zmk
+    full_name: coquette gachlilit zmk
+    vendor: skji
+    supported_features:
+      - input
+
+  - name: coquette_birby_zmk
+    full_name: coquette birby zmk
+    vendor: skji
+    supported_features:
+      - input
+
+  - name: coquette_tzippora_zmk
+    full_name: coquette tzippora zmk
+    vendor: skji
+    supported_features:
+      - input

@@ -1,0 +1,57 @@
+# skji faygele controller board for birdsong
+# (c) 2026 eden ariel
+# eden@rainbowtree.house
+# SPDX-License-Identifier: EUPL-1.2
+
+config BOARD_FAYGELE
+	select ARM_MPU
+	imply BIRDSONG_CONTROLLER if !MCUBOOT
+	select CHARGER if !MCUBOOT
+    select CLOCK_CONTROL
+    select GPIO
+ 	select RESET
+	select SOC_FLASH_STM32 if FLASH
+    select SOC_STM32WBA65XX
+	select HW_STACK_PROTECTION
+	select REGULATOR
+  	imply FLASH
+  	imply FLASH_MAP
+	imply I2C if !MCUBOOT
+  	imply MPU_ALLOW_FLASH_WRITE if ARM_MPU && FLASH
+	imply ADC if !MCUBOOT
+	imply ADC_SHELL if !MCUBOOT
+ 	imply BIRDSONG_HW_SHELL if !MCUBOOT
+ 	# imply BOOTLOADER_MCUBOOT if !MCUBOOT
+ 	imply BT if !MCUBOOT
+	imply BT_STM32WBA if BT && !MCUBOOT
+	imply BT_CTLR_PHY_2M if BT && !MCUBOOT
+	imply BT_SETTINGS if BT && !MCUBOOT && SETTINGS
+	imply CLOCK_CONTROL
+    imply CONSOLE if !MCUBOOT
+	imply INPUT if !MCUBOOT
+	imply LED if !MCUBOOT
+	imply MULTITHREADING
+	imply PM if !MCUBOOT
+ 	imply PM_DEVICE if !MCUBOOT
+ 	imply PM_DEVICE_RUNTIME if !MCUBOOT
+	imply REBOOT
+	imply RETAINED_MEM
+	imply RETENTION
+	imply RETENTION_BOOT_MODE
+ 	imply SENSOR if !MCUBOOT
+	imply SERIAL
+	imply SHELL if !MCUBOOT
+	imply SETTINGS_SHELL if SHELL
+	imply SPI if !MCUBOOT
+	imply SPI_SHELL if SHELL
+	imply UART_CONSOLE if CONSOLE
+    imply UART_INTERRUPT_DRIVEN if SERIAL
+    imply UART_LINE_CTRL if SERIAL
+	imply USB_DEVICE_STACK_NEXT
+ 	imply USBD_SHELL if USB_DEVICE_STACK_NEXT && !MCUBOOT
+ 	imply NVS if !MCUBOOT
+
+if BOARD_FAYGELE
+
+endif #BOARD_FAYGELE
+

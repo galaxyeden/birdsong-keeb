@@ -1,0 +1,19 @@
+# Copyright (c) 2026 eden ariel and ember ana
+# SPDX-License-Identifier: EUPL-1.2
+
+config CHARGER_BQ25186_BIRDSONG
+	bool "TI BQ25186 battery charger"
+	select BIRDSONG_CHARGER_PG if !MCUBOOT
+	select BIRDSONG_CHARGER_SHIP if !MCUBOOT
+	default y
+	depends on DT_HAS_TI_BQ25186_BIRDSONG_ENABLED && CHARGER && I2C && INPUT
+	help
+	  TI BQ25186 battery charger
+config BQ25186_BIRDSONG_WAKE_ON_INTERRUPT
+	bool "wake system on BQ25186 interrupt"
+	default y
+	depends on CHARGER_BQ25186_BIRDSONG
+config BQ25186_BIRDSONG_INIT_PRIO
+	int "init priority for birdsong TI BQ25186 driver"
+	default 95 # right before BIRDSONG_PWRMGMT
+	depends on CHARGER_BQ25186_BIRDSONG

@@ -1,0 +1,34 @@
+# birdsong keyboard Kconfig defaults
+# Copyright (c) 2026 the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
+#
+# Based on ZMK, which is MIT licensed and Copyright (c) The ZMK Contributors
+
+if BIRDSONG_KEEB
+
+configdefault BOOT_BANNER_STRING
+    default "birdsong keeb running on Zephyr" if !MCUBOOT
+configdefault SHELL_PROMPT_UART
+    default "faygele > " if !MCUBOOT && SHELL
+
+configdefault SYSTEM_WORKQUEUE_STACK_SIZE
+    default 4096
+configdefault LS0XX_VCOM_THREAD_PRIO
+    default 13
+configdefault UDC_WORKQUEUE_STACK_SIZE
+    default 2048
+
+configdefault KERNEL_BIN_NAME
+    default "birdsong_keeb"
+
+if INPUT
+choice INPUT_MODE
+    default INPUT_MODE_THREAD
+endchoice
+endif #INPUT
+
+choice CBPRINTF_IMPLEMENTATION
+    default CBPRINTF_COMPLETE
+endchoice
+
+endif # BIRDSONG_KEEB

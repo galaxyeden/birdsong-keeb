@@ -1,0 +1,138 @@
+/*
+* Copyright (c) 2026 eden ariel and ember ana
+* SPDX-License-Identifier: EUPL-1.2
+*/
+#include "coquette_common.dtsi"
+#include "coquette_nrf5340_cpuapp_common-pinctrl.dtsi"
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+#include <zephyr/dt-bindings/led/led.h>
+
+/ {
+
+	chosen {
+		skji,fireflies-argb = &led_strip;
+		skji,fireflies-argb-pwr = &argb_power;
+		zephyr,console = &cdc_acm_console_uart;
+		zephyr,shell-uart = &cdc_acm_console_uart;
+		zephyr,bt-hci = &bt_hci_ipc0;
+		zephyr,display = &coquette_display;
+		skji,usb-hid-device = &coquette_hid;
+	};
+
+	argb_power: argb_power {
+		status = "okay";
+		compatible = "power-domain-gpio";
+		enable-gpios = <&gpio0 23 (GPIO_ACTIVE_HIGH)>;
+		#power-domain-cells = <0>;
+		zephyr,pm-device-runtime-auto;
+	};
+
+	coquette_hid: coquette_hid {
+		status = "okay";
+		compatible = "zephyr,hid-device";
+		label = "HID0";
+		protocol-code = "keyboard";
+		in-report-size = <64>;
+		in-polling-period-us = <1000>;
+	};
+
+	aliases {
+		led-strip = &led_strip;
+		watchdog0 = &wdt0;
+	};
+	dfukeys {
+		status = "disabled";
+    compatible = "gpio-keys";
+    dfukey: dfukey {
+        gpios = <&coquette_ffc 23 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+        label = "mcuboot_enter";
+        zephyr,code = <INPUT_KEY_0>;
+    };
+  };
+  dfukeydrive: dfukeydrive {
+		status = "disabled";
+    compatible = "skji,mcuboot-matrix-drive";
+    gpios = <&coquette_ffc 17 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>;
+  };
+
+};
+
+&vregmain {
+	regulator-initial-mode = <NRF5X_REG_MODE_DCDC>;
+};
+
+&vregradio {
+	regulator-initial-mode = <NRF5X_REG_MODE_DCDC>;
+};
+
+&lfxo {
+	load-capacitors = "internal";
+	load-capacitance-picofarad = <9>;
+};
+
+&gpiote {
+	status = "okay";
+};
+
+&gpio0 {
+	status = "okay";
+};
+
+&gpio1 {
+	status = "okay";
+};
+
+&pwm0 {
+	status = "disabled";
+	pinctrl-0 = <&pwm0_default>;
+	pinctrl-1 = <&pwm0_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+coquette_spi: &spi4 {
+	compatible = "nordic,nrf-spim";
+	status = "okay";
+	pinctrl-0 = <&spi4_default>;
+	pinctrl-1 = <&spi4_sleep>;
+	pinctrl-names = "default", "sleep";
+	cs-gpios = <&gpio0 11 GPIO_ACTIVE_HIGH>;
+	coquette_display: ls0xx@0 {
+		compatible = "sharp,ls0xx-birdsong"; //ls0xx-birdsong
+		spi-max-frequency = <2000000>;
+		reg = <0>;
+		width = <144>;
+		height = <168>;
+		serial-vcom-inversion;
+		status = "okay";
+	};
+};
+
+i2s_led: &i2s0 {
+	status = "okay";
+	pinctrl-0 = <&i2s0_default_alt>;
+	pinctrl-names = "default";
+
+	led_strip: ws2812@0 {
+		compatible = "worldsemi,ws2812-i2s";
+
+		reg = <0>;
+		chain-length = <4>;
+		color-mapping = <LED_COLOR_ID_GREEN
+		LED_COLOR_ID_RED
+		LED_COLOR_ID_BLUE>;
+		reset-delay = <500>;
+		power-domains = <&argb_power>;
+		zephyr,pm-device-runtime-auto;
+	};
+};
+
+zephyr_udc0: &usbd {
+	compatible = "nordic,nrf-usbd";
+	status = "okay";
+		cdc_acm_console_uart: cdc_acm_console_uart {
+		compatible = "zephyr,cdc-acm-uart";
+	};
+};
+
+// include coquette partition table
+#include "coquette_nrf5340_cpuapp_partition.dtsi"

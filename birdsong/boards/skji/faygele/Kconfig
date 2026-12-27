@@ -1,0 +1,20 @@
+# skji faygele controller board for birdsong
+# (c) 2026 eden ariel
+# eden@rainbowtree.house
+# SPDX-License-Identifier: EUPL-1.2
+
+if BOARD_FAYGELE
+
+config SPI_STM32_INTERRUPT
+	default y
+	depends on SPI
+
+if I2C && LOG
+
+choice I2C_LOG_LEVEL_CHOICE
+	default I2C_LOG_LEVEL_ERR
+endchoice #I2C_LOG_LEVEL_CHOICE
+
+endif #I2C && LOG
+
+endif #BOARD_FAYGELE

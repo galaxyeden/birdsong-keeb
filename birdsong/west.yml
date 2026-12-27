@@ -1,0 +1,36 @@
+manifest:
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+    - name: zmkfirmware
+      url-base: https://github.com/zmkfirmware
+    - name: galaxyeden
+      url-base: https://github.com/galaxyeden
+  projects:
+    - name: zephyr
+      remote: galaxyeden
+      revision: v4.6-birdsong
+      clone-depth: 1
+      import:
+        name-blocklist:
+          - ci-tools
+          - hal_altera
+          - hal_cypress
+          - hal_infineon
+          - hal_microchip
+          - hal_nxp
+          - hal_openisa
+          - hal_xtensa
+          - hal_ti
+          - loramac-node
+          - net-tools
+          - openthread
+          - edtt
+          - trusted-firmware-m
+    - name: lvgl
+      revision: 1cf1b2438380fe157a310a345fb4387ddbc93090
+      path: modules/lib/gui/lvgl
+      remote: zmkfirmware
+  group-filter: [+optional]
+  self:
+    west-commands: scripts/west-commands.yml

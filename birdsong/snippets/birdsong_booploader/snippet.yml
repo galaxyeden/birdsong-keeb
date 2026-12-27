@@ -1,0 +1,3 @@
+name: birdsong-booploader
+append:
+  EXTRA_CONF_FILE: birdsong_booploader.conf

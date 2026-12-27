@@ -1,0 +1,93 @@
+/*
+ * Copyright (c) 2026 eden ariel and ember ana
+ * faygele גחלילית common devicetree config
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+#include <dt-bindings/friendly_fishy.h>
+
+/ {
+    chosen {
+        skji,birdsong-keeb-matrix = &keeb_matrix;
+    };
+
+    fireflies: fireflies {
+        compatible = "skji,fireflies";
+    };
+    keeb_matrix: keeb-matrix {
+        compatible = "gpio-kbd-matrix";
+        status = "okay";
+        col-gpios
+        = <&friendly_fishy FRIENDLY_FISHY_28 GPIO_ACTIVE_LOW>
+        , <&friendly_fishy FRIENDLY_FISHY_21 GPIO_ACTIVE_LOW>
+        , <&friendly_fishy FRIENDLY_FISHY_23 GPIO_ACTIVE_LOW>
+        , <&friendly_fishy FRIENDLY_FISHY_26 GPIO_ACTIVE_LOW>
+        , <&friendly_fishy FRIENDLY_FISHY_22 GPIO_ACTIVE_LOW>
+        , <&friendly_fishy FRIENDLY_FISHY_30 GPIO_ACTIVE_LOW>
+        , <&friendly_fishy FRIENDLY_FISHY_17 GPIO_ACTIVE_LOW>
+        ;
+        row-gpios
+        = <&friendly_fishy FRIENDLY_FISHY_25 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>
+        , <&friendly_fishy FRIENDLY_FISHY_27 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>
+        , <&friendly_fishy FRIENDLY_FISHY_15 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>
+        , <&friendly_fishy FRIENDLY_FISHY_13 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>
+        , <&friendly_fishy FRIENDLY_FISHY_14 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>
+        , <&friendly_fishy FRIENDLY_FISHY_16 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>
+        , <&friendly_fishy FRIENDLY_FISHY_18 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>
+        , <&friendly_fishy FRIENDLY_FISHY_20 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>
+        ;
+        col-drive-inactive;
+        idle-mode = "interrupt";
+        settle-time-us = <0>;
+        no-ghostkey-check;
+        debounce-down-ms = <0>;
+        debounce-up-ms = <4>;
+        wakeup-source;
+        poll-period-us = <1000>;
+        stable-poll-period-us=<1000>;
+    };
+
+// disabling due to interrupt conflict, will use only for mcuboot
+/*
+    keeb_buttons: keeb-buttons {
+        status = "okay";
+        compatible = "gpio-keys";
+        button0: button_0 {
+            gpios = <&friendly_fishy FRIENDLY_FISHY_19 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+            label = "sleep button";
+            zephyr,code = <INPUT_KEY_SLEEP>;
+        };
+        debounce-interval-ms = <18>;
+    };*/
+
+    // encoders disabled due to pin conflict
+    left_encoder: left_encoder {
+        compatible = "gpio-qdec";
+        gpios = <&gpiob 8 (GPIO_ACTIVE_HIGH)>, <&gpiob 4 (GPIO_ACTIVE_HIGH)>;
+        steps-per-period = <4>;
+        status = "disabled";
+        zephyr,axis = <INPUT_REL_X>;
+        sample-time-us = <500>;
+        idle-timeout-ms = <200>;
+        idle-poll-time-us = <2000>;
+    };
+
+    right_encoder: right_encoder {
+        compatible = "gpio-qdec";
+        gpios = <&gpiob 9 (GPIO_ACTIVE_HIGH)>,  <&gpiob 10 (GPIO_ACTIVE_HIGH)>;
+        steps-per-period = <4>;
+        status = "disabled";
+        zephyr,axis = <INPUT_REL_Y>;
+        sample-time-us = <500>;
+        idle-timeout-ms = <200>;
+        idle-poll-time-us = <2000>;
+    };
+
+    aliases {
+    };
+};
+
+&spi2 {
+    status = "okay";
+};

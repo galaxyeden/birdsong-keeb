@@ -1,0 +1,300 @@
+/*
+ * birdsong project keyboard USB HID support
+ * Copyright (c) 2026 eden ariel and the birdsong team
+ *
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * and is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+#include <string.h>
+
+#include <zephyr/device.h>
+#include <zephyr/drivers/usb/usb_buf.h>
+#include <zephyr/init.h>
+#include <zephyr/kernel.h>
+#include <zephyr/logging/log.h>
+#include <zephyr/usb/usbd.h>
+#include <zephyr/usb/class/hid.h>
+#include <zephyr/usb/class/usbd_hid.h>
+
+#include <birdsong/usb/usb.h>
+#include <birdsong/usb/usb_hid.h>
+#include <birdsong/sys/hid.h>
+#include <birdsong/input/keymap.h>
+
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
+#include <birdsong/pointing/resolution_multipliers.h>
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
+
+#if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
+#include <birdsong/sys/hid_indicators.h>
+#endif // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
+
+#include <birdsong/events/event_manager.h>
+
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
+
+BUILD_ASSERT(DT_HAS_CHOSEN(skji_usb_hid_device), "A skji,usb-hid-device chosen node must be declared");
+
+BUILD_ASSERT(CONFIG_BIRDSONG_USB_HID_INIT_PRIORITY < CONFIG_BIRDSONG_USB_INIT_PRIORITY,
+             "USB HID device init must run before USB init");
+
+static const struct device *const hid_dev = DEVICE_DT_GET(DT_HID_CHOSEN);
+
+static K_SEM_DEFINE(hid_sem, 1, 1);
+
+UDC_STATIC_BUF_DEFINE(report_buf, HID_IN_REPORT_SIZE);
+
+static void input_report_done_cb(const struct device *dev, const uint8_t *const report) {
+    k_sem_give(&hid_sem);
+}
+
+static uint8_t hid_protocol = HID_PROTOCOL_REPORT;
+
+static void set_proto_cb(const struct device *dev, const uint8_t protocol) {
+    LOG_DBG("HID protocol set to %s", protocol == HID_PROTOCOL_BOOT ? "boot" : "report");
+    hid_protocol = protocol;
+}
+
+void birdsong_usb_hid_set_protocol(uint8_t protocol) { hid_protocol = protocol; }
+
+static bool is_boot_protocol(void) {
+    return hid_protocol == HID_PROTOCOL_BOOT;
+}
+
+static void iface_ready_cb(const struct device *dev, const bool ready) {
+    if (ready) {
+        hid_protocol = HID_PROTOCOL_REPORT;
+    } else {
+        k_sem_give(&hid_sem);
+    }
+}
+
+static uint8_t *get_keyboard_report(size_t *len) {
+
+#if HID_MODE_KEYBOARD
+    if (hid_protocol != HID_PROTOCOL_REPORT) {
+        birdsong_hid_boot_report_t *boot_report = birdsong_hid_get_boot_report();
+        *len = sizeof(*boot_report);
+        return (uint8_t *)boot_report;
+    }
+#endif // HID_MODE_KEYBOARD
+
+    struct birdsong_hid_keyboard_report *report = birdsong_hid_get_keyboard_report();
+    *len = sizeof(*report);
+    return (uint8_t *)report;
+}
+
+static int copy_report(uint8_t *const buf, const uint16_t len, const void *report, size_t size) {
+    size = MIN(size, len);
+    memcpy(buf, report, size);
+    return size;
+}
+static int get_report_cb(const struct device *dev, const uint8_t type, const uint8_t id, const uint16_t len, uint8_t *const buf) {
+    switch (type) {
+    case HID_REPORT_TYPE_FEATURE:
+        switch (id) {
+
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING) // this section hasn't been tested at all
+        case BIRDSONG_HID_REPORT_ID_MOUSE: {
+            struct birdsong_hid_mouse_resolution_feature_report res_feature_report = {
+                .report_id = BIRDSONG_HID_REPORT_ID_MOUSE,
+            };
+            struct birdsong_endpoint_instance endpoint = {
+                .transport = BIRDSONG_TRANSPORT_USB,
+            };
+            struct birdsong_pointingresolution_multipliers mult =
+            birdsong_pointingresolution_multipliers_get_profile(endpoint);
+
+            res_feature_report.body.wheel_res = mult.wheel;
+            res_feature_report.body.hwheel_res = mult.hor_wheel;
+            return copy_report(buf, len, &res_feature_report, sizeof(res_feature_report));
+        }
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
+
+        default:
+            return -ENOTSUP;
+        }
+        break;
+    case HID_REPORT_TYPE_INPUT:
+        // boot protocol reports have no report ID, so hosts request ID 0
+        if (id == BIRDSONG_HID_REPORT_ID_KEYBOARD || (id == 0 && is_boot_protocol())) {
+            size_t size;
+            uint8_t *report = get_keyboard_report(&size);
+            return copy_report(buf, len, report, size);
+        }
+        if (id == BIRDSONG_HID_REPORT_ID_CONSUMER && !is_boot_protocol()) {
+            struct birdsong_hid_consumer_report *report = birdsong_hid_get_consumer_report();
+            return copy_report(buf, len, report, sizeof(*report));
+        }
+        LOG_ERR("Invalid report ID %d requested", id);
+        return -EINVAL;
+    default:
+        /*
+         * 7.2.1 of the HID v1.11 spec is unclear about handling requests for reports that do not
+         * exist For requested reports that aren't input reports, return -ENOTSUP like the Zephyr
+         * subsys does
+         */
+        LOG_ERR("Unsupported report type %d requested", type);
+
+        return -ENOTSUP;
+    }
+}
+
+#if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
+static void process_led_report(const struct birdsong_hid_led_report_body *report_body) {
+    struct birdsong_endpoint_instance endpoint = {
+        .transport = BIRDSONG_TRANSPORT_USB,
+    };
+    struct birdsong_hid_led_report_body body = *report_body;
+    birdsong_hid_indicators_process_report(&body, endpoint);
+}
+#endif // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
+
+static int set_report_cb(const struct device *dev, const uint8_t type, const uint8_t id,
+                         const uint16_t len, const uint8_t *const buf) {
+    switch (type) {
+    case HID_REPORT_TYPE_FEATURE:
+        switch (id) {
+
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING) // again, this part is totally untested
+        case BIRDSONG_HID_REPORT_ID_MOUSE:
+            if (len != sizeof(struct birdsong_hid_mouse_resolution_feature_report)) {
+                return -EINVAL;
+            }
+            const struct birdsong_hid_mouse_resolution_feature_report *report =
+            (const struct birdsong_hid_mouse_resolution_feature_report *)buf;
+            struct birdsong_endpoint_instance endpoint = {
+                .transport = BIRDSONG_TRANSPORT_USB,
+            };
+
+            birdsong_pointingresolution_multipliers_process_report(&report->body, endpoint);
+            break;
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY_SMOOTH_SCROLLING)
+
+        default:
+            return -ENOTSUP;
+        }
+        break;
+
+    case HID_REPORT_TYPE_OUTPUT:
+
+#if IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
+        if (id == 0 && is_boot_protocol()) {
+            if (len != sizeof(struct birdsong_hid_led_report_body)) {
+                LOG_ERR("Boot LED set report is malformed: length=%d", len);
+                return -EINVAL;
+            }
+            process_led_report((const struct birdsong_hid_led_report_body *)buf);
+            break;
+        }
+
+        if (id == BIRDSONG_HID_REPORT_ID_LEDS) {
+            if (len != sizeof(struct birdsong_hid_led_report)) {
+                LOG_ERR("LED set report is malformed: length=%d", len);
+                return -EINVAL;
+            }
+            process_led_report(&((const struct birdsong_hid_led_report *)buf)->body);
+            break;
+        }
+        #endif // IS_ENABLED(CONFIG_BIRDSONG_HID_INDICATORS)
+        LOG_ERR("Invalid report ID %d requested", id);
+        return -EINVAL;
+    default:
+        LOG_ERR("Unsupported report type %d requested", type);
+        return -EINVAL;
+    }
+
+    return 0;
+}
+
+static const struct hid_device_ops ops = {
+    .iface_ready = iface_ready_cb,
+#if HID_MODE_KEYBOARD
+    .set_protocol = set_proto_cb,
+#endif // HID_MODE_KEYBOARD
+    .input_report_done = input_report_done_cb,
+    .get_report = get_report_cb,
+    .set_report = set_report_cb,
+};
+
+static int birdsong_usb_hid_send_report(const uint8_t *report, size_t len) {
+    switch (birdsong_usb_get_status()) {
+        case BIRDSONG_USB_STATUS_SUSPENDED:
+            return usbd_wakeup_request(birdsong_usb_get_context());
+        case BIRDSONG_USB_STATUS_CONFIGURED:
+            break;
+        default:
+            return -ENODEV;
+    }
+
+    if (len > HID_IN_REPORT_SIZE) {
+        return -EMSGSIZE;
+    }
+
+    int ret = k_sem_take(&hid_sem, K_MSEC(10));
+    if (ret < 0) {
+        LOG_WRN("HID report semaphore unavailable %d", ret);
+        return ret;
+    }
+
+    memcpy(report_buf, report, len);
+
+    ret = hid_device_submit_report(hid_dev, len, report_buf);
+    if (ret < 0) {
+        k_sem_give(&hid_sem);
+    }
+
+    return ret;
+}
+
+int birdsong_usb_hid_send_keyboard_report(void) {
+    size_t len;
+    uint8_t *report = get_keyboard_report(&len);
+    return birdsong_usb_hid_send_report(report, len);
+}
+
+int birdsong_usb_hid_send_consumer_report(void) {
+#if HID_MODE_KEYBOARD
+    if (hid_protocol == HID_PROTOCOL_BOOT) {
+        return -ENOTSUP;
+    }
+#endif // HID_MODE_KEYBOARD
+
+    struct birdsong_hid_consumer_report *report = birdsong_hid_get_consumer_report();
+    return birdsong_usb_hid_send_report((uint8_t *)report, sizeof(*report));
+}
+
+#if IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
+int birdsong_usb_hid_send_mouse_report() {
+#if HID_MODE_KEYBOARD
+    if (hid_protocol == HID_PROTOCOL_BOOT) {
+        return -ENOTSUP;
+    }
+#endif // HID_MODE_KEYBOARD
+
+    struct birdsong_hid_mouse_report *report = birdsong_hid_get_mouse_report();
+    return birdsong_usb_hid_send_report((uint8_t *)report, sizeof(*report));
+}
+#endif // IS_ENABLED(CONFIG_BIRDSONG_MOUSEY)
+
+static int birdsong_usb_hid_init(void) {
+    if (!device_is_ready(hid_dev)) {
+        LOG_ERR("USB HID device is not ready");
+        return -ENODEV;
+    }
+
+    int ret = hid_device_register(hid_dev, birdsong_hid_report_desc, sizeof(birdsong_hid_report_desc), &ops);
+
+    if (ret < 0) {
+        LOG_ERR("unable to register USB HID device, error %d", ret);
+        return ret;
+    }
+
+    return 0;
+}
+
+SYS_INIT(birdsong_usb_hid_init, APPLICATION, CONFIG_BIRDSONG_USB_HID_INIT_PRIORITY);

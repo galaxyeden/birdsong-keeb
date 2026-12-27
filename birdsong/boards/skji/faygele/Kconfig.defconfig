@@ -1,0 +1,57 @@
+# skji faygele controller board for birdsong
+# (c) 2026 eden ariel
+# eden@rainbowtree.house
+# SPDX-License-Identifier: EUPL-1.2
+
+if BOARD_FAYGELE
+
+configdefault BT_DIS_MANUF_NAME_STR
+    default "skji"
+configdefault BT_DIS_MODEL_NUMBER_STR
+    default "faygele"
+configdefault BT_DEVICE_NAME
+    default "faygele"
+configdefault BOOT_BANNER
+    default y if !MCUBOOT
+configdefault BOOT_BANNER_STRING
+    default "faygele by eden ariel and ember ana, Zephyr" if !MCUBOOT
+configdefault SHELL_PROMPT_UART
+    default "faygele > " if !MCUBOOT && SHELL
+configdefault BT_DEVICE_APPEARANCE
+    default 969
+configdefault BT_DIS_PNP_VID
+    default 0x25F1
+configdefault BT_DIS_PNP_PID
+    default 0x137
+configdefault BT_DIS_PNP_VID_SRC
+    default 2
+configdefault CDC_ACM_SERIAL_VID
+    default 0x25F1
+configdefault CDC_ACM_SERIAL_PID
+    default 0x137
+configdefault CDC_ACM_SERIAL_PRODUCT_STRING
+    default "faygele serial console"
+configdefault CDC_ACM_SERIAL_MANUFACTURER_STRING
+    default "skji"
+configdefault CDC_ACM_SERIAL_MAX_POWER
+    default 250
+configdefault UART_INTERRUPT_DRIVEN
+    default y
+configdefault BT_DIS_FW_REV_STR
+    default "skji faygele test firmware"
+configdefault BT_DIS_HW_REV_STR
+    default "skji faygele controller 1.0"
+configdefault BT_DIS_SW_REV_STR
+    default "birdsong test application"
+
+if !MCUBOOT
+choice MCUBOOT_BOOTLOADER_MODE
+    default MCUBOOT_BOOTLOADER_MODE_SINGLE_APP
+endchoice # MCUBOOT_BOOTLOADER_MODE
+endif # !MCUBOOT
+
+endif #BOARD_FAYGELE
+
+if BOARD_FAYGELE_NS
+
+endif #BOARD_FAYGELE_NS

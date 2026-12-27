@@ -1,0 +1,23 @@
+# fireflies lighting configuration
+# Copyright (c) 2026 the birdsong project
+# SPDX-License-Identifier: EUPL-1.2
+
+if BIRDSONG_FIREFLIES
+
+config BIRDSONG_FIREFLIES_LOW_POWER
+    bool "minimal LED power consumption while on battery"
+    depends on BIRDSONG_PWRMGMT
+    default y
+    help
+      on battery, use only led functions that are helpful but minimize battery
+      drain, for example, low-power alerts for caps lock but no sparkles
+
+config BIRDSONG_FIREFLIES_THREAD_PRIO
+    int "fireflies lighting priority"
+    default 8
+
+config BIRDSONG_FIREFLIES_THREAD_STACK_SIZE
+    int "fireflies lighting thread stack size"
+    default 3072
+
+endif # BIRDSONG_FIREFLIES

@@ -1,0 +1,11 @@
+BasedOnStyle: Google
+IndentPPDirectives: None
+AlignArrayOfStructures: Right
+AlignConsecutiveAssignments: Consecutive
+AlignConsecutiveDeclarations: Consecutive
+AlignConsecutiveMacros: AcrossEmptyLinesAndComments
+SpaceBeforeCaseColon: false
+IncludeBlocks: Preserve
+SortIncludes: {
+  Enabled: true
+}

@@ -1,0 +1,25 @@
+/*
+ * booploader key on gachlilit 5787
+ * due to a conflicting interrupt this must only be in the mcuboot build
+ * Copyright (c) 2026 eden ariel and ember ana
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+/ {
+  aliases {
+    mcuboot-button0 = &button0;
+  };
+	buttons: buttons {
+		status = "okay";
+		compatible = "gpio-keys";
+		button0: button_0 {
+			gpios = <&gpiod 8 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "shield button";
+			zephyr,code = <INPUT_KEY_ENTER>;
+		};
+		debounce-interval-ms = <20>;
+		wakeup-source;
+	};
+};
+

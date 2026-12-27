@@ -1,0 +1,20 @@
+/*
+ * Copyright (c) 2020 The ZMK Contributors
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#include <dt-bindings/birdsong/behaviors.h>
+
+/ {
+    behaviors {
+#if BIRDSONG_BEHAVIOR_OMIT(MO)
+        /omit-if-no-ref/
+#endif
+        mo: momentary_layer {
+            compatible = "skji,birdsong-behavior-momentary-layer";
+            #binding-cells = <1>;
+            display-name = "Momentary Layer";
+        };
+    };
+};

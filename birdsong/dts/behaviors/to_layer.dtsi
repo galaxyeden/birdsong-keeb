@@ -1,0 +1,21 @@
+/*
+ * Copyright (c) 2020 The ZMK Contributors
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#include <dt-bindings/birdsong/behaviors.h>
+
+/ {
+    behaviors {
+#if BIRDSONG_BEHAVIOR_OMIT(TO)
+        /omit-if-no-ref/
+#endif
+        to: to_layer {
+            compatible = "skji,birdsong-behavior-to-layer";
+            #binding-cells = <1>;
+            display-name = "To Layer";
+            locking;
+        };
+    };
+};

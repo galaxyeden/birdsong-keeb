@@ -1,0 +1,4 @@
+name: booploader-matrixkey
+append:
+  EXTRA_DTC_OVERLAY_FILE: booploader_matrixkey.overlay
+  EXTRA_CONF_FILE: booploader_matrixkey.conf

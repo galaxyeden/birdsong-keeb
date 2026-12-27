@@ -1,0 +1,15 @@
+# skji faygele controller board for birdsong, non-secure firmware
+# (c) 2026 eden ariel
+# eden@rainbowtree.house
+# SPDX-License-Identifier: EUPL-1.2
+
+identifier: faygele/stm32wba65xx/ns
+name: birdsong faygele non-secure
+type: mcu
+arch: arm
+toolchain:
+  - zephyr
+  - gnuarmemb
+ram: 384
+flash: 512
+vendor: skji

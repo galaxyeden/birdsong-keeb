@@ -1,0 +1,293 @@
+/*
+ * Copyright (c) 2026 eden ariel
+ * faygele controller board common definitions
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+/dts-v1/;
+#include <st/wba/stm32wba65Xi.dtsi>
+#include <st/wba/stm32wba65rivx-pinctrl.dtsi>
+#include <dt-bindings/friendly_fishy.h>
+#include <zephyr/dt-bindings/led/led.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+/ {
+    model = "faygele";
+    compatible = "skji,faygele";
+
+    #address-cells = <1>;
+    #size-cells = <1>;
+
+    chosen {
+        zephyr,sram = &sram0;
+        zephyr,flash = &flash0;
+        zephyr,console = &cdc_acm_console_uart;
+        zephyr,shell-uart = &cdc_acm_console_uart;
+        zephyr,boot-mode = &retention0;
+        zephyr,settings-partition = &storage_partition;
+        zephyr,system-timer = &lptim1;
+        skji,battery = &vbatt;
+        skji,birdsong-powerpath = &bq25186;
+        skji,charger = &bq25186;
+        skji,usb-hid-device = &faygele_hid;
+    };
+
+    // pin use comments are recommended for shields to have non-overlapping EXTI channels
+    friendly_fishy: friendy_fishy {
+        compatible = "skji,friendly-fishy";
+        #gpio-cells = <2>;
+        gpio-map-mask = <0xffffffff 0xffffffc0>;
+        gpio-map-pass-thru = <0 0x3f>;
+        gpio-map
+        = <FRIENDLY_FISHY_3 0 &gpiob 8 0>   /* col a */
+        , <FRIENDLY_FISHY_5 0 &gpiob 4 0>  /* col b */
+        , <FRIENDLY_FISHY_7 0 &gpiob 9 0>  /* col c */
+        , <FRIENDLY_FISHY_9 0 &gpiob 10 0>  /* enc 0a */
+        , <FRIENDLY_FISHY_10 0 &gpiob 2 0>  /* scl */
+        , <FRIENDLY_FISHY_11 0 &gpiod 14 0>  /* gpio0 */
+        , <FRIENDLY_FISHY_12 0 &gpiob 1 0>  /* sda */
+        , <FRIENDLY_FISHY_13 0 &gpioa 3 0>  /* row_0 */
+        , <FRIENDLY_FISHY_14 0 &gpioa 2 0>  /* row_4 */
+        , <FRIENDLY_FISHY_15 0 &gpioa 4 0>  /* row_1 */
+        , <FRIENDLY_FISHY_16 0 &gpioa 15 0>  /* row_5 */
+        , <FRIENDLY_FISHY_17 0 &gpioa 5 0>  /* enc 0b */
+        , <FRIENDLY_FISHY_18 0 &gpioa 12 0>  /* row_6 */
+        , <FRIENDLY_FISHY_19 0 &gpiod 8 0>  /* gpio5 */
+        , <FRIENDLY_FISHY_20 0 &gpioa 11 0>  /* row_7 */
+        , <FRIENDLY_FISHY_21 0 &gpiob 0 0>  /* gpio3 */
+        , <FRIENDLY_FISHY_22 0 &gpiob 15 0>  /* col_d */
+        , <FRIENDLY_FISHY_23 0 &gpioa 6 0>  /* enc 1b */
+        , <FRIENDLY_FISHY_24 0 &gpioc 13 0>  /* user_led */
+        , <FRIENDLY_FISHY_25 0 &gpioa 8 0>  /* row_2 */
+        , <FRIENDLY_FISHY_26 0 &gpioc 5 0>  /* col_e */
+        , <FRIENDLY_FISHY_27 0 &gpioa 9 0>  /* row_3 */
+        , <FRIENDLY_FISHY_28 0 &gpioa 7 0>  /* enc 1a or sai_sck */
+        , <FRIENDLY_FISHY_29 0 &gpiob 13 0>  /* spi2_sck */
+        , <FRIENDLY_FISHY_30 0 &gpiob 12 0>  /* col_f or sai_sd */
+        , <FRIENDLY_FISHY_31 0 &gpiob 14 0>  /* spi2_miso */
+        , <FRIENDLY_FISHY_32 0 &gpioe 3 0>  /* gpio1 */
+        , <FRIENDLY_FISHY_33 0 &gpioa 10 0>  /* spi2_cs */
+        , <FRIENDLY_FISHY_34 0 &gpioe 2 0>  /* rgb_en or sai_mclk */
+        , <FRIENDLY_FISHY_35 0 &gpioc 3 0>  /* spi2_mosi */
+        , <FRIENDLY_FISHY_36 0 &gpioe 1 0>  /* gpio2 */
+        , <FRIENDLY_FISHY_37 0 &gpioc 4 0>  /* gpio3 or sai_fs */
+        , <FRIENDLY_FISHY_38 0 &gpioe 0 0>  /* gpio4 */
+        , <FRIENDLY_FISHY_39 0 &gpiob 11 0>  /* spi2_rdy or vsync */
+        ;
+    };
+
+    leds {
+        compatible = "gpio-leds";
+        led0: led_0 {
+            gpios = <&gpioc 13 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>;
+            label = "status led";
+        };
+    };
+
+    faygele_hid: faygele_hid {
+        status = "okay";
+        compatible = "zephyr,hid-device";
+        label = "HID0";
+        protocol-code = "keyboard";
+        in-report-size = <64>;
+        in-polling-period-us = <500>;
+    };
+
+    vbatt: vbatt {
+        status = "okay";
+        compatible = "voltage-divider";
+        io-channels = <&adc4 8>;
+        output-ohms = <4750000>;
+        full-ohms = <(10000000 + 4750000)>;
+    };
+
+    aliases {
+        led0 = &led0;
+        mcuboot-led0 = &led0;
+        die-temp0 = &die_temp;
+    };
+};
+
+&clk_lse {
+    status = "okay";
+    driving-capability = <2>;
+};
+
+&clk_hse {
+    status = "okay";
+    hse-trimming = <0x22>;
+};
+
+&clk_hsi {
+    status = "okay";
+};
+
+&rcc {
+    clocks = <&clk_hse>;
+    clock-frequency = <DT_FREQ_M(32)>; /* Lowest value to manage radio events */
+    ahb-prescaler = <1>;
+    ahb5-prescaler = <1>;
+    apb1-prescaler = <1>;
+    apb2-prescaler = <2>;
+    apb7-prescaler = <1>;
+};
+
+&pwr {
+    power-supply = "smps";
+};
+
+&iwdg {
+    status = "okay";
+};
+
+&rtc {
+    status = "okay";
+    clocks = <&rcc STM32_CLOCK(APB7, 21)>,
+    <&rcc STM32_SRC_LSE RTC_SEL(1)>;
+    prescaler = <32768>;
+};
+
+&spi2 {
+    pinctrl-0 = <&spi2_nss_pa10 &spi2_sck_pb13 &spi2_miso_pb14 &spi2_mosi_pc3>;
+    pinctrl-names = "default";
+    status = "okay";
+    cs-gpios = <&gpioa 10 GPIO_ACTIVE_LOW>;
+};
+
+&i2c1 {
+    pinctrl-0 = <&i2c1_scl_pb2 &i2c1_sda_pb1>;
+    pinctrl-names = "default";
+    scl-gpios = <&gpiob 2 GPIO_ACTIVE_HIGH>;
+    sda-gpios = <&gpiob 1 GPIO_ACTIVE_HIGH>;
+    status = "okay";
+    clock-frequency = <I2C_BITRATE_FAST>;
+    bq25186: bq25186@6a {
+        compatible = "ti,bq25186-birdsong";
+        reg = <0x6a>;
+        status = "okay";
+        stat-interrupt-gpios = <&gpioa 0 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+        constant-charge-current-max-microamp = <120000>;
+        device-chemistry = "lithium-ion-polymer";
+        constant-charge-voltage-max-microvolt = <4200000>;
+        re-charge-voltage-microvolt = <4000000>;
+        regulator-vsys = <0x7>;
+        input-current-limit = <0x5>;
+        button-long-press-time = <0x0>;
+        battery-discharge-limit = <0x0>;
+        wakeup-source;
+    };
+    lp5012:lp5012@14 {
+        compatible = "ti,lp5012";
+        reg = <0x14>;
+        status = "okay";
+        enable-gpios = <&gpiod 5 (GPIO_ACTIVE_HIGH)>;
+        zephyr,pm-device-runtime-auto;
+        led_0 {
+            label = "LED LP5012 0";
+            index = <0>;
+            color-mapping = <LED_COLOR_ID_RED>,
+            <LED_COLOR_ID_GREEN>,
+            <LED_COLOR_ID_BLUE>;
+        };
+
+        led_1 {
+            label = "LED LP5012 1";
+            index = <1>;
+            color-mapping = <LED_COLOR_ID_RED>,
+            <LED_COLOR_ID_GREEN>,
+            <LED_COLOR_ID_BLUE>;
+        };
+
+        led_2 {
+            label = "LED LP5012 2";
+            index = <2>;
+            color-mapping = <LED_COLOR_ID_RED>,
+            <LED_COLOR_ID_GREEN>,
+            <LED_COLOR_ID_BLUE>;
+        };
+
+        led_3 {
+            label = "LED LP5012 3";
+            index = <3>;
+            color-mapping = <LED_COLOR_ID_RED>,
+            <LED_COLOR_ID_GREEN>,
+            <LED_COLOR_ID_BLUE>;
+        };
+    };
+};
+
+// the following lines can be uncommented to disable the internal 40k(+/-20%)
+// pull-ups combined with the 10k pull-ups this produces 8k total pull-up resistance
+// which is barely within spec for fast mode
+
+// &i2c1_scl_pb2 {
+//     /delete-property/ bias-pull-up; bias-disable;
+// };
+// &i2c1_sda_pb1 {
+//     /delete-property/ bias-pull-up; bias-disable;
+// };
+
+&adc4_common {
+    st,adc-prescaler = <4>;
+    status = "okay";
+    vref-mv = <1824>;
+};
+
+&adc4 {
+    pinctrl-0 = <&adc4_in8_pa1>;
+    #address-cells = <1>;
+    #size-cells = <0>;
+    pinctrl-names = "default";
+    status = "okay";
+    channel@8 {
+        reg = <8>;
+        zephyr,gain = "ADC_GAIN_1";
+        zephyr,reference = "ADC_REF_INTERNAL";
+        zephyr,acquisition-time = <ADC_ACQ_TIME(ADC_ACQ_TIME_TICKS, 2)>;
+        zephyr,resolution = <12>;
+    };
+};
+
+&die_temp {
+    status = "okay";
+};
+
+&lptim1 {
+    clocks = <&rcc STM32_CLOCK(APB7, 11)>,
+    <&rcc STM32_SRC_LSE LPTIM1_SEL(3)>;
+    status = "okay";
+};
+
+&radio {
+    interrupts = <66 0>, <61 14>;
+    interrupt-names = "radio", "radio-sw-low";
+    bt_hci_wba: bluetooth {
+        status = "okay";
+    };
+    ieee802154: ieee802154 {
+        status = "okay";
+    };
+};
+
+&pka {
+    interrupts = <62 7>;
+    status = "okay";
+};
+
+&aes {
+    status = "okay";
+};
+
+zephyr_udc0: &usbotg_hs {
+    status = "okay";
+    cdc_acm_console_uart: cdc_acm_console_uart {
+        compatible = "zephyr,cdc-acm-uart";
+    };
+};
+
+&otghs_phy {
+    clocks = <&rcc STM32_CLOCK(AHB2, 15)>,
+    <&rcc STM32_SRC_HSE OTGHS_SEL(0)>;
+    status = "okay";
+};

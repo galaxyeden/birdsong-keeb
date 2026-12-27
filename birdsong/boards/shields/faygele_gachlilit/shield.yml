@@ -1,0 +1,11 @@
+shields:
+  - name: faygele_gachlilit
+    full_name: coquette gachlilit v2 for faygele
+    vendor: skji
+    supported_features:
+      - input
+  - name: faygele_gachlilit_zmk
+    full_name: coquette gachlilit zmk v2 for faygele
+    vendor: skji
+    supported_features:
+      - input

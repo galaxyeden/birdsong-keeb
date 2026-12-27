@@ -1,0 +1,38 @@
+# Copyright (c) 2026 eden ariel and ember ana
+# SPDX-License-Identifier: EUPL-1.2
+
+if BOARD_COQUETTE
+if BT
+choice BT_STACK_SELECTION
+    default BT_HCI
+endchoice # BT_STACK_SELECTION
+endif #BT
+endif # BOARD_COQUETTE
+
+if SHIELD_COQUETTE_GACHLILIT
+
+configdefault BT_DIS_MANUF_NAME_STR
+  default "skji"
+configdefault BT_DIS_MODEL_NUMBER_STR
+  default "gachlilit"
+configdefault BIRDSONG_NAME
+  default "גחלילית"
+
+endif
+
+if SHIELD_COQUETTE_BIRBY
+
+configdefault BT_DIS_MANUF_NAME_STR
+  default "skji"
+configdefault BT_DIS_MODEL_NUMBER_STR
+  default "birby"
+configdefault BIRDSONG_NAME
+  default "birby"
+
+endif
+
+if LVGL && SHIELD_COQUETTE_WINGS
+configdefault LV_Z_MEM_POOL_SIZE
+  default 65536
+endif # LVGL && SHIELD_COQUETTE_WINGS
+

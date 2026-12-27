@@ -1,0 +1,8 @@
+board:
+  name: faygele
+  full_name: birdsong faygele
+  vendor: skji
+  socs:
+    - name: stm32wba65xx
+      variants:
+        - name: ns

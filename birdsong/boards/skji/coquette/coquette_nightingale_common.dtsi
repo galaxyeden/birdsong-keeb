@@ -1,0 +1,78 @@
+/*
+* Copyright (c) 2025 eden ariel and ember ana
+* SPDX-License-Identifier: EUPL-1.2
+*/
+
+/ {
+	coquette_ffc: coquette_ffc {
+		compatible = "skji,coquette-ffc";
+		#gpio-cells = <2>;
+		gpio-map-mask = <0xffffffff 0xffffffc0>;
+		gpio-map-pass-thru = <0 0x3f>;
+		gpio-map
+		= <1 0 &gpio1 10 0>   /* ch1 */
+		, <2 0 &gpio0 28 0>  /* ch2 */
+		, <3 0 &gpio0 26 0>  /* ch3 */
+		, <4 0 &gpio0 25 0>  /* ch4 */
+		, <5 0 &gpio1 11 0>   /* ch5 */
+		, <6 0 &gpio1 12 0>  /* ch6 */
+		, <7 0 &gpio1 13 0>  /* ch7 */
+		, <8 0 &gpio1 14 0>   /* ch8 */
+		, <9 0 &gpio0 5 0> /* ch9 */
+		, <10 0 &gpio1 0 0> /* ch10 */
+		, <11 0 &gpio1 1 0> /* ch11 */
+		, <12 0 &gpio0 4 0> /* ch12 */
+		, <13 0 &gpio0 6 0> /* ch13 */
+		, <14 0 &gpio0 21 0>  /* ch14 */
+		, <15 0 &gpio0 20 0>  /* ch15 */
+		, <16 0 &gpio0 19 0>  /* ch16 */
+		, <17 0 &gpio0 18 0>  /* ch17 */
+		, <18 0 &gpio0 16 0>  /* ch18 */
+		, <19 0 &gpio0 14 0>  /* ch19 */
+		, <20 0 &gpio0 17 0>  /* ch20 */
+		, <21 0 &gpio0 15 0>  /* ch21 */
+		, <22 0 &gpio0 22 0>  /* ch22 */
+		, <23 0 &gpio0 13 0>  /* ch23 */
+		, <24 0 &gpio0 7 0>  /* ch24 */
+		;
+	};
+	stemma_connector: stemma_connector {
+		compatible = "stemma-qt-connector";
+		#gpio-cells = <2>;
+		gpio-map-mask = <0xffffffff 0xffffffc0>;
+		gpio-map-pass-thru = <0 0x3f>;
+		gpio-map = <0 0 &gpio1 2 0>,
+		<1 0 &gpio1 3 0>;
+	};
+	buttons: buttons {
+		status = "okay";
+		compatible = "gpio-keys";
+		button0: button_0 {
+			gpios = <&gpio1 4 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "left pointy finger";
+			zephyr,code = <INPUT_KEY_ENTER>;
+		};
+		debounce-interval-ms = <20>;
+		wakeup-source;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+		led0: led_0 {
+			gpios = <&gpio0 24 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>;
+			label = "status led";
+		};
+		clktest: clktest {
+			gpios = <&gpio1 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "clock test";
+		};
+	};
+};
+&gpio0 {
+status = "okay";
+sense-edge-mask = < 0xE37FFFFF >;
+};
+&gpio1 {
+status = "okay";
+sense-edge-mask = < 0xFFFFFC6F >;
+};

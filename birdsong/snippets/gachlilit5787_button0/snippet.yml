@@ -1,0 +1,3 @@
+name: gachlilit5787-button0
+append:
+  EXTRA_DTC_OVERLAY_FILE: gachlilit5787-button0.overlay

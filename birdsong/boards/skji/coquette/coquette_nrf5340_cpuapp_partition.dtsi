@@ -1,0 +1,68 @@
+/*
+ * skji coquette flash partition table
+ * for nRF5340 application core
+ *
+ * no partition is allocated to non-secure, and the
+ * non-secure board versions are untested
+ *
+ * 0x0-0x10000 				mcuboot - 64 KiB
+ * 0x10000-0xF0000 		app - 896 KiB
+ * 0xF0000-0x100000 	settings - 64 KiB
+ *
+ * Copyright (c) 2026 eden ariel and ember ana
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+&flash0 {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		boot_partition: partition@0 {
+			label = "mcuboot";
+			reg = <0x0 0x14000>;
+		};
+
+		slot0_partition: partition@14000 {
+			label = "image-0";
+			reg = <0x14000 0xE0000>;
+		};
+
+		storage_partition: partition@f0000 {
+			label = "storage";
+			reg = <0xf0000 0x10000>;
+		};
+	};
+};
+
+/ {
+	// default SRAM planning, but an older version
+	reserved-memory {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		// app sram
+		sram0_image: image@20000000 {
+			reg = <0x20000000 DT_SIZE_K(448)>;
+		};
+
+		// not used for coquette, but reserved for builds
+		sram0_s: image_s@20000000 {
+			reg = <0x20000000 0x40000>;
+		};
+		
+		// not used for coquette
+		sram0_ns: image_ns@20040000 {
+			reg = <0x20040000 0x40000>;
+		};
+
+		// additional ns space, not used
+		sram0_ns_app: image_ns_app@20040000 {
+			reg = <0x20040000 0x30000>;
+		};
+	};
+};
+
+#include "nrf5340_shared_sram_partition.dtsi"

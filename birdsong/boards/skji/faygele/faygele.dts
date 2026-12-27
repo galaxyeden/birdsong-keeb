@@ -1,0 +1,85 @@
+/*
+ * Copyright (c) 2026 eden ariel
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+/dts-v1/;
+#include "faygele-common.dtsi"
+#include <mem.h>
+
+/ {
+
+    chosen {
+        zephyr,code-partition = &slot0_partition;
+    };
+
+    /* Exclude the final 0x21 bytes for the PM_S2RAM marker and boot mode,
+     */
+    sram0: memory@20000000 {
+        reg = <0x20000000 (DT_SIZE_K(448) - 0x21)>;
+    };
+
+    /* Reserve a fixed retained RAM window for the S2RAM CPU context so both
+     * the application and MCUboot place `_cpu_context` at the same physical
+     * address.
+     */
+    pm_s2ram: memory@2006ffe0 {
+        compatible = "zephyr,memory-region", "mmio-sram";
+        reg = <0x2006ffe0 0x20>;
+        zephyr,memory-region = "PM_S2RAM";
+    };
+
+    /* one-byte region for boot mode
+     */
+
+    sram@2006ffdf {
+        compatible = "zephyr,memory-region", "mmio-sram";
+        reg = <0x2006ffdf 0x1>;
+        zephyr,memory-region = "RetainedMem";
+        status = "okay";
+
+        retainedmem {
+            compatible = "zephyr,retained-ram";
+            status = "okay";
+            #address-cells = <1>;
+            #size-cells = <1>;
+
+            retention0: retention@0 {
+                compatible = "zephyr,retention";
+                status = "okay";
+                reg = <0x0 0x1>;
+            };
+        };
+    };
+};
+
+&rng {
+    status = "okay";
+};
+
+&flash0 {
+    partitions {
+        #address-cells = <1>;
+        #size-cells = <1>;
+        ranges;
+
+        boot_partition: partition@0 {
+            compatible = "zephyr,mapped-partition";
+            label = "mcuboot";
+            reg = <0x00000000 DT_SIZE_K(96)>;
+        };
+
+        slot0_partition: partition@18000 {
+            compatible = "zephyr,mapped-partition";
+            label = "image-0";
+            reg = <0x00018000 DT_SIZE_K(1888)>;
+        };
+
+        storage_partition: partition@1f0000 {
+            compatible = "zephyr,mapped-partition";
+            reg = <0x001f0000 DT_SIZE_K(64)>;
+            label = "storage";
+        };
+    };
+};

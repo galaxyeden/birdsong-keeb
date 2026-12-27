@@ -1,0 +1,81 @@
+# Copyright (c) 2026 the birdsong project
+# SPDX-License-Identifier: EUPL-1.2
+
+if BIRDSONG_PWRMGMT
+
+config BIRDSONG_ACTIVITY_CHECKIN_MSEC
+    int "check in frequency to update activity in milliseconds"
+    default 2000
+
+# not yet implemented
+config BIRDSONG_AUTO_SHIP_TIMER
+    int "Milliseconds of inactivity before entering ship mode automatically on battery"
+    depends on BIRDSONG_CHARGER_SHIP
+    default 86400000
+
+config BIRDSONG_BATTERY
+    bool "battery monitoring"
+    select SENSOR
+    select BIRDSONG_LOW_PRI_WORK_Q
+    default y
+
+config BIRDSONG_BAS_REPORTING
+    bool "Battery level reporting"
+    select BT_BAS
+    depends on BIRDSONG_BLE && BIRDSONG_BATTERY
+    default y
+
+# not yet implemented
+config BIRDSONG_DISABLE_POLL_ON_BATTERY
+    bool "disable polling devices while on battery"
+    default y
+    help
+      allow input devices that can't be interrupt driven while on battery
+      define polling devices with an array of "skji,birdsong-poll-devices"
+
+config BIRDSONG_PWRMGMT_INIT_PRIO
+    int "priority to initialize power management"
+    default 96
+
+config BIRDSONG_SLEEP_TIMER
+    int "Milliseconds of inactivity before entering sleep state"
+    default 600000
+
+config BIRDSONG_SOFT_OFF_TIMER
+    int "Milliseconds of inactivity before entering soft off state"
+    default 7200000
+
+config BIRDSONG_VBUS_REPORTING
+    bool "enable VBUS reporting for compatible apps"
+    depends on BIRDSONG_CHARGER_PG && BIRDSONG_PWRMGMT && BIRDSONG_USB
+    default y if BIRDSONG || BIRDSONG_KEEB
+    default n
+
+config BIRDSONG_CHARGER_PG
+    bool
+    help
+      hidden symbol to notify if charger supports birdsong power good reporting
+
+config BIRDSONG_CHARGER_PWR_CYCLE
+    bool
+    help
+      hidden symbol to notify if charger driver supports birdsong power cycle command 
+
+config BIRDSONG_CHARGER_SHIP
+    bool
+    help
+      hidden symbol to notify if charger driver supports birdsong charger ship mode command
+
+DT_CHOSEN_SKJI_BATTERY := skji,battery
+
+config BIRDSONG_BATTERY
+    def_bool $(dt_chosen_enabled,$(DT_CHOSEN_SKJI_BATTERY))
+
+DT_CHOSEN_SKJI_HW_WAKEUP := skji,hw-wakeup
+
+config BIRDSONG_HW_WAKEUP
+    def_bool $(dt_chosen_enabled,$(DT_CHOSEN_SKJI_HW_WAKEUP))
+
+endif # BIRDSONG_PWRMGMT
+
+

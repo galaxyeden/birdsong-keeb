@@ -1,0 +1,16 @@
+# birdsong keyboard power controls
+# Copyright (c) 2026 the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
+
+description: birdsong device power controls
+
+compatible: "skji,birdsong-behavior-pwr-ctrl"
+
+include: zero_param.yaml
+
+properties:
+  type:
+    type: int
+    default: 0
+  bootloader:
+    type: boolean

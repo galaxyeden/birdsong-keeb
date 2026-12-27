@@ -1,0 +1,4 @@
+# Copyright (c) 2026 eden ariel and ember ana
+# SPDX-License-Identifier: EUPL-1.2
+
+source "$(ZEPHYR_BIRDSONG_DEVICES_MODULE_DIR)/drivers/led/Kconfig.lp5814birdsong"

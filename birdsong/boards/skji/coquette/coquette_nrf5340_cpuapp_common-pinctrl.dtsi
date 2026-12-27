@@ -1,0 +1,103 @@
+/*
+* Copyright (c) 2026 eden ariel and ember ana
+* SPDX-License-Identifier: EUPL-1.2
+*/
+
+&pinctrl {
+	i2c0_default: i2c0_default {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 1, 2)>,
+			<NRF_PSEL(TWIM_SCL, 1, 3)>;
+		};
+	};
+
+	i2c0_sleep: i2c0_sleep {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 1, 2)>,
+			<NRF_PSEL(TWIM_SCL, 1, 3)>;
+			low-power-enable;
+		};
+	};
+
+	i2c1_default: i2c1_default {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 0, 20)>,
+			<NRF_PSEL(TWIM_SCL, 0, 21)>;
+			bias-pull-up;
+		};
+
+	};
+
+	i2c1_sleep: i2c1_sleep {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 0, 20)>,
+			<NRF_PSEL(TWIM_SCL, 0, 21)>;
+			low-power-enable;
+			bias-pull-up;
+		};
+	};
+
+	// spi3_default: spi3_default {
+	// 	group1 {
+	// 		psels = 
+	// 		<NRF_PSEL(SPIM_MOSI, 0, 29)>;
+	// 	};
+	// };
+
+	// spi3_sleep: spi3_sleep {
+	// 	group1 {
+	// 		psels = 
+	// 		<NRF_PSEL(SPIM_MOSI, 0, 29)>;
+	// 		low-power-enable;
+	// 	};
+	// };
+
+	spi4_default: spi4_default {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 0, 8)>,
+			<NRF_PSEL(SPIM_MISO, 0, 10)>,
+			<NRF_PSEL(SPIM_MOSI, 0, 9)>;
+		};
+	};
+
+	spi4_sleep: spi4_sleep {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 0, 8)>,
+			<NRF_PSEL(SPIM_MISO, 0, 10)>,
+			<NRF_PSEL(SPIM_MOSI, 0, 9)>;
+			low-power-enable;
+		};
+	};
+
+	qdec0_default: qdec0_default {
+		group1 {
+			psels = <NRF_PSEL(QDEC_A, 0, 28)>,
+			<NRF_PSEL(QDEC_B, 1, 10)>;
+			bias-pull-up;
+		};
+	};
+
+	qdec0_sleep: qdec0_sleep {
+		group1 {
+			psels = <NRF_PSEL(QDEC_A, 0, 28)>,
+			<NRF_PSEL(QDEC_B, 1, 10)>;
+			low-power-enable;
+		};
+	};
+
+	qdec1_default: qdec1_default {
+		group1 {
+			psels = <NRF_PSEL(QDEC_A, 0, 26)>,
+			<NRF_PSEL(QDEC_B, 0, 25)>;
+			bias-pull-up;
+		};
+	};
+
+	qdec1_sleep: qdec1_sleep {
+		group1 {
+			psels = <NRF_PSEL(QDEC_A, 0, 26)>,
+			<NRF_PSEL(QDEC_B, 0, 25)>;
+			low-power-enable;
+		};
+	};
+};

@@ -1,0 +1,36 @@
+# birdsong USB settings
+# Copyright (c) 2026 the birdsong project
+# SPDX-License-Identifier: EUPL-1.2
+
+if BIRDSONG_USB
+
+config BIRDSONG_USB_VID
+    hex "USB device Vendor ID"
+    default 0x0
+
+config BIRDSONG_USB_PID
+    hex "USB device Product ID"
+    default 0x0
+
+config BIRDSONG_USB_MANUFACTURER_STRING
+    string "USB manufacturer"
+    default "birdsong test device"
+
+config BIRDSONG_USB_PRODUCT_STRING
+    string "USB product"
+    default BIRDSONG_KEYBOARD_NAME
+
+config BIRDSONG_USB_MAX_POWER
+    int "USB advertised max power in 2mA units"
+    range 0 250
+    default 250
+
+config BIRDSONG_USB_SELF_POWERED
+    bool "set the self-powered flag"
+    default n
+
+config BIRDSONG_USB_REMOTE_WAKEUP
+    bool "set the remote wakeup flag"
+    default y
+
+endif # BIRDSONG_USB

@@ -1,0 +1,100 @@
+/*
+ * Copyright (c) 2026 The ZMK Contributors
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#include <zephyr/kernel.h>
+
+#include <zephyr/logging/log.h>
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
+
+#include <birdsong/pwrmgmt/battery.h>
+#include <birdsong/display/display.h>
+#include <birdsong/display/widgets/battery_status.h>
+#include <birdsong/usb/usb.h>
+#include <birdsong/events/usb_conn_state_changed.h>
+#include <birdsong/events/event_manager.h>
+#include <birdsong/events/battery_state_changed.h>
+
+static sys_slist_t widgets = SYS_SLIST_STATIC_INIT(&widgets);
+
+struct battery_status_state {
+    uint8_t level;
+#if IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT)
+    bool usb_present;
+#endif // IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT)
+};
+
+static void set_battery_symbol(lv_obj_t *label, struct battery_status_state state) {
+    char text[9] = {};
+
+    uint8_t level = state.level;
+
+#if IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT)
+    if (state.usb_present && level < 95) {
+        strcpy(text, LV_SYMBOL_CHARGE " ");
+    } else if (state.usb_present && level >= 95) {
+        strcpy(text, LV_SYMBOL_OK " ");
+    }
+#endif /* IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT) */
+
+#if IS_ENABLED(CONFIG_BIRDSONG_WIDGET_BATTERY_STATUS_SHOW_PERCENTAGE)
+    char perc[5] = {};
+    snprintf(perc, sizeof(perc), "%3u%%", level);
+    strcat(text, perc);
+#else
+    if (level > 90) {
+        strcat(text, LV_SYMBOL_BATTERY_FULL);
+    } else if (level > 70) {
+        strcat(text, LV_SYMBOL_BATTERY_3);
+    } else if (level > 50) {
+        strcat(text, LV_SYMBOL_BATTERY_2);
+    } else if (level > 20) {
+        strcat(text, LV_SYMBOL_BATTERY_1);
+    } else if (!state.usb_present) {
+        strcat(text, LV_SYMBOL_WARNING);
+        strcat(text, LV_SYMBOL_BATTERY_EMPTY);
+    } else {
+        strcat(text, LV_SYMBOL_BATTERY_EMPTY);
+    }
+#endif
+    lv_label_set_text(label, text);
+}
+
+void battery_status_update_cb(struct battery_status_state state) {
+    struct birdsong_widget_battery_status *widget;
+    SYS_SLIST_FOR_EACH_CONTAINER(&widgets, widget, node) { set_battery_symbol(widget->obj, state); }
+}
+
+static struct battery_status_state battery_status_get_state(const birdsong_event_t *eh) {
+    const struct birdsong_battery_state_changed *ev = as_birdsong_battery_state_changed(eh);
+
+    return (struct battery_status_state){
+        .level = (ev != NULL) ? ev->state_of_charge : birdsong_battery_state_of_charge(),
+#if IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT)
+        .usb_present = birdsong_usb_is_powered(),
+#endif /* IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT) */
+    };
+}
+
+BIRDSONG_DISPLAY_WIDGET_LISTENER(widget_battery_status, struct battery_status_state,
+                            battery_status_update_cb, battery_status_get_state)
+
+BIRDSONG_SUBSCRIPTION(widget_battery_status, birdsong_battery_state_changed);
+#if IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT)
+BIRDSONG_SUBSCRIPTION(widget_battery_status, birdsong_usb_conn_state_changed);
+#endif /* IS_ENABLED(CONFIG_USB_DEVICE_STACK_NEXT) */
+
+int birdsong_widget_battery_status_init(struct birdsong_widget_battery_status *widget, lv_obj_t *parent) {
+    widget->obj = lv_label_create(parent);
+
+    sys_slist_append(&widgets, &widget->node);
+
+    widget_battery_status_init();
+    return 0;
+}
+
+lv_obj_t *birdsong_widget_battery_status_obj(struct birdsong_widget_battery_status *widget) {
+    return widget->obj;
+}

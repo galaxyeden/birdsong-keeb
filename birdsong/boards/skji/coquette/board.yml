@@ -1,0 +1,16 @@
+board:
+  name: coquette
+  full_name: coquette-controller
+  vendor: skji
+  socs:
+  - name: 'nrf5340'
+    variants:
+    - name: 'ns'
+      cpucluster: 'cpuapp'
+  revision:
+    format: custom
+    default: 'nightingale'
+    exact: true
+    revisions:
+    - name: 'nightingale'
+    - name: 'mariposa'

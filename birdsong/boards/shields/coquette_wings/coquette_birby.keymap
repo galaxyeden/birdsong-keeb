@@ -1,0 +1,61 @@
+#include <behaviors.dtsi>
+#include <dt-bindings/birdsong/bt.h>
+#include <dt-bindings/birdsong/keys.h>
+#include <dt-bindings/birdsong/outputs.h>
+#include <dt-bindings/birdsong/mousey.h>
+#include <dt-bindings/birdsong/pwr_ctrl.h>
+#include <dt-bindings/birdsong/rgb.h>
+#include <behaviors/cq-glow-zmk.dtsi>
+#include <dt-bindings/cq_glow_zmk_cmds.h>
+
+/ {
+  macros {
+  };
+
+  keymap {
+    compatible = "skji,birdsong-keymap";
+
+    letters {
+      bindings = <
+        &reboop       &kp J      &kp P     &kp L  &kp C  &kp M       &kp K                              &kp Q        &kp F     &kp O  &kp U     &kp Y      &kp SEMI  &argb_on
+        &out OUT_TOG  &kp GRAVE  &kp N     &kp R  &kp S  &kp T       &kp W      &trans      &kp C_MUTE  &kp B        &kp H     &kp A  &kp E     &kp I      &kp DOT   &argb_off
+                                 &kp APOS  &kp Z  &kp V  &kp G       &kp LCTRL  &kp ESC     &kp RALT    &key_repeat  &kp D     &kp X  &kp FSLH  &kp COMMA
+                                                         &kp LSHFT   &mo 1      &kp SPACE   &kp LGUI    &mo 2        &kp BSPC
+                                                         &kp C_PREV  &kp C_PP   &kp C_NEXT  &kp BSPC    &soft_off    &kp DEL
+      >;
+
+      sensor-bindings =
+        <&inc_dec_kp C_BRI_UP C_BRI_DN>,
+        <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+    };
+
+    numbers {
+      bindings = <
+        &trans  &kp N1  &kp N2  &kp N3  &kp N4    &kp N5  &kp N6                   &kp N7   &kp N8       &kp N9     &kp N0    &kp MINUS  &kp EQUAL  &trans
+        &trans  &trans  &trans  &trans  &kp LEFT  &kp UP  &trans  &trans   &trans  &kp TAB  &kp DOWN     &kp RIGHT  &trans    &trans     &kp RBKT   &trans
+                        &trans  &trans  &trans    &trans  &trans  &trans   &trans  &trans   &kp LC(RET)  &trans     &kp BSLH  &kp LBKT
+                                                  &trans  &trans  &kp RET  &trans  &trans   &trans
+                                                  &trans  &trans  &trans   &trans  &trans   &trans
+      >;
+
+      sensor-bindings =
+        <&inc_dec_kp C_BRI_UP C_BRI_DN>,
+        <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+    };
+
+    fkeys {
+      bindings = <
+        &trans  &kp F1  &kp F2      &kp F3      &kp F4      &kp F5      &kp F6                       &kp F7      &kp F8      &kp F9      &kp F10     &kp F11     &kp F12  &trans
+        &trans  &trans  &kp LC(N1)  &kp LC(N2)  &kp LC(N3)  &kp LC(N4)  &kp LC(N5)  &trans   &trans  &kp LC(N6)  &kp LC(N7)  &kp LC(N8)  &kp LC(N9)  &kp LC(N0)  &trans   &trans
+                        &trans      &trans      &trans      &trans      &trans      &trans   &trans  &trans      &trans      &trans      &trans      &trans
+                                                            &trans      &trans      &kp RET  &trans  &trans      &trans
+                                                            &trans      &trans      &trans   &trans  &trans      &trans
+      >;
+
+      sensor-bindings =
+        <&inc_dec_kp C_BRI_UP C_BRI_DN>,
+        <&inc_dec_kp C_VOL_UP C_VOL_DN>;
+    };
+  };
+};
+

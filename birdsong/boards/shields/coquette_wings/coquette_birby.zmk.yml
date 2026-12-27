@@ -1,0 +1,11 @@
+file_format: "1"
+id: coquette_birby_zmk
+name: coquette-wings-zmk
+type: shield
+url: https://ravy.dev/coquette
+requires: [ coquette_ffc ]
+features:
+- keys
+- studio
+- underglow
+- display

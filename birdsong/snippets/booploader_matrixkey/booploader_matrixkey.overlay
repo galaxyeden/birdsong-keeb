@@ -1,0 +1,20 @@
+/*
+ * booploader key in matrix
+ * Copyright (c) 2025 eden ariel and ember ana
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+/ {
+  aliases {
+    mcuboot-button0 = &dfukey;
+    drive13 = &dfukeydrive;
+  };
+};
+
+&dfukey {
+  status = "okay";
+};
+&dfukeydrive {
+  status = "okay";
+};

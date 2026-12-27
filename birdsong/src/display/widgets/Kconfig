@@ -1,0 +1,39 @@
+# Copyright (c) 2020 The ZMK Contributors
+# SPDX-License-Identifier: MIT
+
+menu "ZMK Display Widgets"
+
+config BIRDSONG_WIDGET_LAYER_STATUS
+    bool "Widget for highest, active layer using small icons"
+    depends on !BIRDSONG_SPLIT || BIRDSONG_SPLIT_ROLE_CENTRAL
+    select LV_USE_LABEL
+
+config BIRDSONG_WIDGET_BATTERY_STATUS
+    bool "Widget for battery charge information, using small icons"
+    depends on BIRDSONG_BAS_REPORTING
+    select LV_USE_LABEL
+
+if BIRDSONG_WIDGET_BATTERY_STATUS
+
+config BIRDSONG_WIDGET_BATTERY_STATUS_SHOW_PERCENTAGE
+    bool "Show battery level percentage in text"
+
+endif
+
+config BIRDSONG_WIDGET_OUTPUT_STATUS
+    bool "Widget for keyboard output status icons"
+    depends on BT && (!BIRDSONG_SPLIT_BLE || BIRDSONG_SPLIT_ROLE_CENTRAL)
+    select LV_USE_LABEL
+
+config BIRDSONG_WIDGET_PERIPHERAL_STATUS
+    bool "Widget for split peripheral status icons"
+    depends on BT && BIRDSONG_SPLIT_BLE && !BIRDSONG_SPLIT_ROLE_CENTRAL
+    select LV_USE_LABEL
+
+config BIRDSONG_WIDGET_WPM_STATUS
+    bool "Widget for displaying typed words per minute"
+    depends on !BIRDSONG_SPLIT || BIRDSONG_SPLIT_ROLE_CENTRAL
+    select LV_USE_LABEL
+    select BIRDSONG_WPM
+
+endmenu

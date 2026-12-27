@@ -1,0 +1,82 @@
+/*
+ * Copyright (c) 2025 eden ariel and ember ana
+ * coquette birby common devicetree config
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+/{
+  chosen {
+    skji,birdsong-keeb-matrix = &keeb_matrix;
+    skji,fireflies-glow = &lp5814;
+  };
+  fireflies_uv: fireflies_uv {
+    compatible = "skji,fireflies-led-controller";
+    status = "okay";
+    zephyr-device = &lp5814;
+    zephyr-api = "led";
+    fireflies-start-address = <0x0100>;
+  };
+  fireflies: fireflies {
+    compatible = "skji,fireflies";
+  };
+  keeb_matrix: keeb-matrix {
+    compatible = "gpio-kbd-matrix";
+    status = "okay";
+    col-gpios
+    = <&coquette_ffc 19 GPIO_ACTIVE_LOW>
+    , <&coquette_ffc 18 GPIO_ACTIVE_LOW>
+    , <&coquette_ffc 17 GPIO_ACTIVE_LOW>
+    , <&coquette_ffc 16 GPIO_ACTIVE_LOW>
+    , <&coquette_ffc 12 GPIO_ACTIVE_LOW>
+    , <&coquette_ffc 13 GPIO_ACTIVE_LOW>
+    ;
+    row-gpios
+    = <&coquette_ffc 20 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>
+    , <&coquette_ffc 21 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>
+    , <&coquette_ffc 22 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>
+    , <&coquette_ffc 23 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>
+    , <&coquette_ffc 8 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>
+    , <&coquette_ffc 7 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>
+    , <&coquette_ffc 6 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>
+    , <&coquette_ffc 5 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>
+    , <&coquette_ffc 9 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>
+    ;
+    col-drive-inactive;
+    settle-time-us = <36>;
+    no-ghostkey-check;
+    debounce-down-ms = <1>;
+    debounce-up-ms = <4>;
+    wakeup-source;
+    poll-period-us = <1000>;
+    stable-poll-period-us=<4000>;
+  };
+
+  left_encoder: left_encoder {
+    compatible = "gpio-qdec";
+    gpios = <&gpio0 28 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>, <&gpio1 10 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+    steps-per-period = <4>;
+    status = "okay";
+    zephyr,axis = <INPUT_REL_X>;
+    sample-time-us = <500>;
+    idle-timeout-ms = <200>;
+  };
+
+  right_encoder: right_encoder {
+    compatible = "gpio-qdec";
+    gpios = <&gpio0 26 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>, <&gpio0 25 (GPIO_ACTIVE_HIGH | GPIO_PULL_UP)>;
+    steps-per-period = <4>;
+    status = "okay";
+    zephyr,axis = <INPUT_REL_Y>;
+    sample-time-us = <500>;
+    idle-timeout-ms = <200>;
+  };
+
+};
+
+&coquette_spi {
+  status = "disabled";
+};
+&coquette_display {
+  status = "disabled";
+};

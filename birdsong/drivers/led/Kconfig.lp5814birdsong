@@ -1,0 +1,9 @@
+# Copyright (c) 2026 eden ariel and ember ana
+# SPDX-License-Identifier: EUPL-1.2
+
+config LED_LP5814_BIRDSONG
+	bool "TI LP5814 led driver for birdsong"
+	default y
+	depends on DT_HAS_TI_LP5814_BIRDSONG_ENABLED && !MCUBOOT
+	help
+	  Enable led driver for LP5814 on skji coquette

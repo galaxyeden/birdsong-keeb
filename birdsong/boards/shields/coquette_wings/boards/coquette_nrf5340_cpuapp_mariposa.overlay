@@ -1,0 +1,13 @@
+/*
+ * Copyright (c) 2025 ember ana and eden ariel
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+#include "coquette_nrf5340_cpuapp.dtsi"
+
+// sets the LED strip length to גחלילית and then adds 10 for SAO compliance
+&led_strip {
+	chain-length = <58>;
+};
+

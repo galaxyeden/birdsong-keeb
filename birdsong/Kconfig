@@ -1,0 +1,472 @@
+# birdsong keyboard configuration menu
+# Copyright (c) 2026 the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
+#
+# Based on ZMK, which is MIT licensed and Copyright (c) The ZMK Contributors
+
+mainmenu "birdsong keeb firmware"
+
+menu "internal config"
+
+config BIRDSONG_KEEB
+    bool
+    select FPU if CPU_HAS_FPU
+    select FPU_SHARING if CPU_HAS_FPU
+    select GPIO
+    select INPUT
+    select INPUT_SYNC
+    select MULTITHREADING
+    imply BIRDSONG_PWRMGMT
+    imply SETTINGS
+    imply NVS_INIT_BAD_MEMORY_REGION if NVS
+    depends on !MCUBOOT
+    default y
+
+config BIRDSONG_BOOPLOADER
+    def_bool MCUBOOT
+    select BOOT_VALIDATE_SLOT0
+    imply BOOT_SERIAL_BOOT_MODE
+    imply BOOT_SERIAL_ENTRANCE_GPIO
+    imply BOOT_SERIAL_NO_APPLICATION
+    imply CONSOLE
+    imply MCUBOOT_BOOT_BANNER
+    imply MCUBOOT_INDICATION_LED
+    imply MCUBOOT_SERIAL
+    imply MCUBOOT_STORAGE_MINIMAL_SCRAMBLE
+    imply USB_DEVICE_STACK_NEXT
+
+config BIRDSONG_CONTROLLER
+    bool
+    help
+      Hidden symbol used to hint indicate that a board is compatible with birdsong
+
+config BIRDSONG_PRIMARY
+    def_bool !BIRDSONG_SPLIT || (BIRDSONG_SPLIT && BIRDSONG_SPLIT_ROLE_CENTRAL)
+    help
+      Enables features required for the primary/central controller
+
+menu "birdsong core settings"
+
+config BIRDSONG_KEYBOARD_NAME
+    string "name of your keeb"
+    default "birdsong keeb"
+
+config BIRDSONG_SHELL
+    bool "enable birdsong serial shell"
+    select BINDESC
+    select BINDESC_APP_BUILD_VERSION
+    select BINDESC_BUILD_DATE_TIME_STRING
+    select BINDESC_DEFINE
+    select BINDESC_DEFINE_BUILD_TIME
+    select BINDESC_DEFINE_VERSION
+    select CBPRINTF_FP_SUPPORT
+    select CONSOLE
+    select SHELL
+    select SHELL_CMDS
+    select SHELL_CMDS_SELECT
+    imply CONSOLE if SERIAL
+    imply SERIAL if USB_DEVICE_STACK_NEXT
+    imply SHELL_BACKEND_SERIAL_CHECK_DTR
+    imply SHELL_TAB
+    imply SHELL_TAB_AUTOCOMPLETION
+    imply STDOUT_CONSOLE if CONSOLE
+    default y
+    help
+      enable birdsong basic shell functions
+
+config BIRDSONG_DEV_SHELL
+    bool "enable birdsong development shell"
+    imply ADC_SHELL if ADC
+    imply BT_SHELL if BT
+    imply CHARGER_SHELL if CHARGER
+    imply DEVICE_SHELL
+    imply DEVICE_SHELL_INIT_CMD
+    imply DEVMEM_SHELL
+    imply FLASH_SHELL
+    imply I2C_SHELL if I2C
+    imply INPUT_SHELL if INPUT
+    imply INPUT_SHELL_KBD_MATRIX_STATE if INPUT && DT_HAS_GPIO_KBD_MATRIX_ENABLED
+    imply GPIO_SHELL if GPIO
+    imply HWINFO_SHELL if HWINFO
+    imply KERNEL_SHELL
+    imply LED_SHELL if LED
+    imply PM_DEVICE_SHELL if PM_DEVICE
+    imply SENSOR_SHELL if SENSOR
+    imply SETTINGS_SHELL if SETTINGS
+    imply SPI_SHELL if SPI
+    imply UART_SHELL if SERIAL
+    imply USBD_SHELL if USB_DEVICE_STACK_NEXT
+    depends on BIRDSONG_SHELL
+    default n
+	help
+	  enable dev shell
+
+menu "HID reporting"
+
+choice BIRDSONG_HID_REPORT_TYPE
+    prompt "HID Report Type"
+    default BIRDSONG_HID_REPORT_TYPE_NKRO
+
+config BIRDSONG_HID_REPORT_TYPE_HKRO
+    bool "#-Key Roll Over (HKRO) HID Report"
+    help
+      Enable # key roll over for HID report. This selection is "boot keyboard" compatible
+      but limits the total number of possible keys to report as held to #.
+
+config BIRDSONG_HID_REPORT_TYPE_NKRO
+    bool "Full N-Key Roll Over (NKRO) HID Report"
+    help
+      Enable full N-Key Roll Over for HID output. This selection will prevent the keyboard
+      from working with some BIOS/UEFI versions that only support "boot keyboard" support.
+      This option also prevents using some infrequently used higher range HID usages (notably F13-F24 and INTL1-9)
+      These usages can be re enabled with BIRDSONG_HID_KEEB_NKRO_EXTENDED_REPORT.
+
+endchoice
+
+config BIRDSONG_HID_KEEB_NKRO_EXTENDED_REPORT
+    bool "Enable extended NKRO reporting"
+    depends on BIRDSONG_HID_REPORT_TYPE_NKRO
+    default y
+    help
+      Enables higher usage range for NKRO (F13-F24 and INTL1-9).
+
+config BIRDSONG_HID_CONSUMER_REPORT_SIZE
+    int "maximum number of keys in consumer report"
+    range 1 31
+    default 6
+
+choice BIRDSONG_HID_CONSUMER_REPORT_USAGES
+    prompt "HID Report Type"
+
+config BIRDSONG_HID_CONSUMER_REPORT_USAGES_FULL
+    bool "Full Consumer HID Usage Support"
+    help
+      Enable full Consumer usage ID values to be sent to hosts. Allows for less
+      frequently used usages, but has compatibability issues with some host OSes.
+
+config BIRDSONG_HID_CONSUMER_REPORT_USAGES_BASIC
+    bool "Basic Consumer HID Usage Support"
+    help
+      Enable Consumer usage ID values up to "Playback Speed - Slow" to be sent to
+      hosts. Allows for broader compatibability with more host OSes.
+
+endchoice
+
+config BIRDSONG_HID_INDICATORS
+    bool "HID Indicators"
+    help
+      Enable HID indicators, used for detecting state of Caps/Scroll/Num Lock,
+      Kata, and Compose.
+
+rsource "src/indicators/Kconfig"
+
+config BIRDSONG_HID_SEPARATE_MOD_RELEASE_REPORT
+    bool "Release Modifiers Separately"
+    help
+      Send a separate release event for the modifiers, to make sure the release
+      of the modifier doesn't get recognized before the actual key's release event.
+
+menu "Output Types"
+
+menuconfig BIRDSONG_USB
+    bool "USB"
+    select USB
+    select USB_DEVICE_STACK_NEXT
+    select USBD_HID_SUPPORT
+    imply UDC_WORKQUEUE
+    depends on BIRDSONG_PRIMARY
+    default y
+
+menuconfig BIRDSONG_BLE
+    bool "BLE (HID over GATT)"
+    select BT
+    select BT_DIS
+    select BT_DIS_PNP
+    select BT_EXT_ADV
+    select BT_GAP_PERIPHERAL_PREF_PARAMS
+    select BT_GATT_AUTO_UPDATE_MTU
+    select BT_GATT_CLIENT
+    select BT_HIDS if BIRDSONG_PRIMARY
+    select BT_HIDS_BOOT_KEYBOARD if BIRDSONG_PRIMARY
+    select BT_HIDS_BOOT_MOUSE if BIRDSONG_PRIMARY && BIRDSONG_MOUSEY
+    select BT_PERIPHERAL
+    select BT_PRIVACY
+    select BT_SMP
+    select BT_SMP_SC_PAIR_ONLY
+    select BT_SMP_APP_PAIRING_ACCEPT
+    select BT_USER_CONN_PARAM_REJECTED
+    select BT_GATT_DYNAMIC_DB if BIRDSONG_PRIMARY
+    imply BT_CTLR_CONN_INTERVAL_LOW_LATENCY
+    imply BT_CTLR_PHY_2M
+    imply BT_DEVICE_NAME_DYNAMIC
+    imply BT_SETTINGS
+    imply SETTINGS
+    imply BIRDSONG_BATTERY
+    imply BIRDSONG_BAS_REPORTING
+    default y
+
+endmenu # Output Types
+
+endmenu # HID
+
+rsource "src/split/Kconfig"
+
+endmenu # Basic Keyboard Setup
+
+menu "Keymaps"
+
+config BIRDSONG_KEYMAP_LAYER_REORDERING
+    bool "Layer Reordering Support"
+
+config BIRDSONG_KEYMAP_SETTINGS_STORAGE
+    bool "Settings Save/Load"
+    depends on SETTINGS
+    depends on BIRDSONG_BEHAVIOR_LOCAL_IDS
+
+if BIRDSONG_KEYMAP_SETTINGS_STORAGE
+
+config BIRDSONG_KEYMAP_LAYER_NAME_MAX_LEN
+    int "Max Layer Name Length"
+    default 20
+
+endif # BIRDSONG_KEYMAP_SETTINGS_STORAGE
+
+endmenu # Keymaps
+
+menuconfig BIRDSONG_FIREFLIES
+    bool "enable birdsong fireflies led subsystem"
+    depends on DT_HAS_SKJI_FIREFLIES_COMPOSITE_DEV_ENABLED
+    default y
+
+menuconfig BIRDSONG_PWRMGMT
+    bool "birdsong power management"
+    select PM_DEVICE
+    select PM_DEVICE_RUNTIME
+    imply CLOCK_CONTROL
+    imply PM
+    imply POWEROFF
+    imply REBOOT
+    depends on BIRDSONG_KEEB
+    default y
+
+menu "Combo options"
+
+config BIRDSONG_COMBO_MAX_PRESSED
+    int "Maximum number of currently pressed combos"
+    default 4
+
+# Combo options
+endmenu
+
+menu "Behavior Options"
+
+config BIRDSONG_BEHAVIOR_QUEUE_SIZE
+    int "Maximum number of behaviors to allow queueing from a macro or other complex behavior"
+    default 64
+
+rsource "Kconfig.behaviors"
+
+config BIRDSONG_MACRO_DEFAULT_WAIT_MS
+    int "Default time to wait (in milliseconds) before triggering the next behavior in macros"
+    default 5
+
+config BIRDSONG_MACRO_DEFAULT_TAP_MS
+    int "Default time to wait (in milliseconds) between the press and release events of a tapped behavior in macros"
+    default 20
+
+endmenu
+
+menu "Advanced"
+
+rsource "src/Kconfig"
+
+menu "Initialization Priorities"
+
+if USB_DEVICE_STACK_NEXT
+
+config BIRDSONG_USB_INIT_PRIORITY
+    int "USB Init Priority"
+    default 96
+
+config BIRDSONG_USB_HID_INIT_PRIORITY
+    int "USB HID Init Priority"
+    default 95
+
+endif # USB_DEVICE_STACK_NEXT
+
+endmenu # Initialization Priorities
+
+config BIRDSONG_PHYS_LAYOUT_KEY_ROTATION
+    bool "Support rotation of keys in physical layouts"
+    default y
+
+config BIRDSONG_KEEB_MATRIX_INPUT
+    bool "keyboard matrix input"
+    default y
+    select INPUT
+    imply PM_DEVICE
+    imply PM_DEVICE_RUNTIME
+
+if BIRDSONG_KEEB_MATRIX_INPUT
+
+config BIRDSONG_KEEB_MATRIX_INPUT_EVENT_QUEUE_SIZE
+    int "Size of the event queue for matrix input events to buffer events"
+    default 4
+
+endif # BIRDSONG_KEEB_MATRIX_INPUT
+
+config BIRDSONG_INPUT_SIDEBAND_BEHAVIORS
+    bool
+    default y
+    depends on DT_HAS_SKJI_BIRDSONG_INPUT_SIDEBAND_BEHAVIORS_ENABLED
+    select INPUT
+
+if BIRDSONG_INPUT_SIDEBAND_BEHAVIORS
+
+config BIRDSONG_INPUT_SIDEBAND_BEHAVIORS_INIT_PRIORITY
+    int "Input sideband behaviors driver init priority"
+    # The default kscan init priority is 90, so be sure we are initialized later.
+    default 95
+
+endif # BIRDSONG_INPUT_SIDEBAND_BEHAVIORS
+
+menu "Logging"
+
+config BIRDSONG_LOGGING_MINIMAL
+    bool "Suppress all debug log messages"
+    default false
+
+if !BIRDSONG_LOGGING_MINIMAL
+
+config BIRDSONG_LOG_LEVEL
+    int "birdsong logging level"
+    default 3
+
+endif
+
+config BIRDSONG_USB_LOGGING
+    bool "Enable USB CDC ACM logging to help debug"
+    select LOG
+    select USB
+    select USB_DEVICE_STACK_NEXT
+    select USBD_CDC_ACM_CLASS
+    select SERIAL
+    select CONSOLE
+    select UART_INTERRUPT_DRIVEN
+    select UART_LINE_CTRL
+    select UART_CONSOLE
+
+config BIRDSONG_RTT_LOGGING
+    bool "Enable RTT logging to help debug"
+    select LOG
+    select DEBUG
+    select ASSERT
+    select USE_SEGGER_RTT
+    select CONSOLE
+    select RTT_CONSOLE
+
+if BIRDSONG_RTT_LOGGING
+
+config SEGGER_RTT_BUFFER_SIZE_UP
+    default 8192
+
+endif # BIRDSONG_RTT_LOGGING
+
+if BIRDSONG_USB_LOGGING || BIRDSONG_RTT_LOGGING
+
+config LOG_BUFFER_SIZE
+    default 8192
+
+config LOG_PROCESS_THREAD_SLEEP_MS
+    default 100
+
+endif # BIRDSONG_USB_LOGGING || BIRDSONG_RTT_LOGGING
+
+endmenu # Logging
+
+if SETTINGS
+
+config BIRDSONG_SETTINGS_RESET_ON_START
+    bool "Delete all persistent settings when the keyboard boots"
+
+if BIRDSONG_SETTINGS_RESET_ON_START
+
+config BIRDSONG_SETTINGS_RESET_ON_START_INIT_PRIORITY
+    int "Settings Reset ON Start Initialization Priority"
+    default 60
+    help
+      Initialization priority for the settings reset on start. Must be lower priority/
+      higher value than FLASH_INIT_PRIORITY if using the NVS/Flash settings backend.
+
+endif # BIRDSONG_SETTINGS_RESET_ON_START
+
+config BIRDSONG_SETTINGS_SAVE_DEBOUNCE
+    int "Milliseconds to debounce settings saves"
+    default 60000
+
+endif # SETTINGS
+
+config BIRDSONG_BAS_REPORT_INTERVAL
+    int "Battery level report interval in seconds"
+    depends on BIRDSONG_BAS_REPORTING
+    default 180
+
+config BIRDSONG_MAIN_QUEUE_THREAD_STACK_SIZE
+    int "Main queue thread stack size"
+    default 3072
+
+config BIRDSONG_MAIN_QUEUE_THREAD_PRIO
+    int "Main queue priority - lower priority than system workqueue"
+    default 4
+
+config BIRDSONG_LOW_PRI_THREAD_STACK_SIZE
+    int "Low priority thread stack size"
+    default 3072
+
+config BIRDSONG_LOW_PRI_THREAD_PRIO
+    int "Low priority thread priority"
+    default 10
+
+endmenu # Advanced
+
+endmenu # birdsong keeb
+
+config BIRDSONG_KEYMAP_SENSORS
+    bool "Enable Keymap Sensors support"
+    default y
+    depends on DT_HAS_SKJI_BIRDSONG_KEYMAP_SENSORS_ENABLED
+    select SENSOR
+
+if BIRDSONG_KEYMAP_SENSORS
+
+config BIRDSONG_KEYMAP_SENSORS_DEFAULT_TRIGGERS_PER_ROTATION
+    int "Default triggers per rotation"
+    help
+      Unless overridden for a sensor in the board/shield/devicetree, this value
+      determines how many times to trigger the bound behavior per full rotation.
+      For tactile encoders with detents, this usually should match the number of
+      detents per rotation of the encoder.
+    default 20
+
+endif # BIRDSONG_KEYMAP_SENSORS
+
+config RUNNING_APP_NAME
+    string "name of the app"
+    default "birdsong" if BIRDSONG
+    default "birdsong-keeb" if BIRDSONG_KEEB
+    default "mcuboot" if MCUBOOT
+    default "birdsong-net" if BIRDSONG_NET
+    default "birdsong-hw-test" if BIRDSONG_HW_TEST
+    default "unknown :("
+
+module = BIRDSONG_KEEB
+module-str = birdsong_keeb
+source "subsys/logging/Kconfig.template.log_config"
+
+# This loads custom shields defconfigs (from BOARD_ROOT)
+# Duplicated from Kconfig.zephyr
+osource "$(KCONFIG_BINARY_DIR)/Kconfig.shield.defconfig"
+
+rsource "Kconfig.defaults"
+
+source "Kconfig.zephyr"

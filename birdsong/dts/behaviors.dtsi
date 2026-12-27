@@ -1,0 +1,31 @@
+/*
+ * birdsong project keyboard firmware behavior devicetree bindings
+ * Copyright (c) 2026 eden ariel and the birdsong team
+ *
+ * Based on ZMK, which was released under the MIT license
+ * and can be found at https://github.com/zmkfirmware/zmk
+ * ZMK is Copyright (c) The ZMK Contributors
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+#include <behaviors/bluetooth.dtsi>
+#include <behaviors/caps_word.dtsi>
+#include <behaviors/gresc.dtsi>
+#include <behaviors/key_press.dtsi>
+#include <behaviors/key_repeat.dtsi>
+#include <behaviors/key_toggle.dtsi>
+#include <behaviors/layer_tap.dtsi>
+#include <behaviors/macros.dtsi>
+#include <behaviors/mod_tap.dtsi>
+#include <behaviors/momentary_layer.dtsi>
+#include <behaviors/mouse_keys.dtsi>
+#include <behaviors/none.dtsi>
+#include <behaviors/outputs.dtsi>
+#include <behaviors/pwr_ctrl.dtsi>
+#include <behaviors/rgb_underglow.dtsi>
+#include <behaviors/sensor_rotate_key_press.dtsi>
+#include <behaviors/sticky_key.dtsi>
+#include <behaviors/to_layer.dtsi>
+#include <behaviors/toggle_layer.dtsi>
+#include <behaviors/transparent.dtsi>

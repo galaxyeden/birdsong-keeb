@@ -1,0 +1,13 @@
+identifier: coquette/nrf5340/cpunet
+name: NRF5340-skji-coquette-network-MCU
+type: mcu
+arch: arm
+toolchain:
+  - gnuarmemb
+  - zephyr
+ram: 64
+flash: 256
+supported:
+  - watchdog
+  - gpio
+vendor: skji

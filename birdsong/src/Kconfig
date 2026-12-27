@@ -1,0 +1,11 @@
+# Copyright (c) 2026 the birdsong project
+# SPDX-License-Identifier: EUPL-1.2
+
+rsource "ble/Kconfig"
+rsource "display/Kconfig"
+rsource "fireflies/Kconfig"
+rsource "mousey/Kconfig"
+rsource "pwrmgmt/Kconfig"
+rsource "shell/Kconfig"
+rsource "sys/Kconfig"
+rsource "usb/Kconfig"

@@ -1,0 +1,61 @@
+# skji coquette
+# (c) 2025 eden ariel and ember ana
+# SPDX-License-Identifier: EUPL-1.2
+
+if BOARD_COQUETTE
+
+config DOMAIN_CPUNET_BOARD
+	string
+	default "coquette/nrf5340/cpunet"
+    depends on BOARD_COQUETTE_NRF5340_CPUAPP || BOARD_COQUETTE_NRF5340_CPUAPP_NS
+	help
+	  select board for network image in multi-image build
+
+config DOMAIN_CPUAPP_BOARD
+	string
+	default "coquette/nrf5340/cpuapp"
+	depends on BOARD_COQUETTE_NRF5340_CPUNET
+	help
+	  select board for app image in multi-image build
+
+config COQUETTE_APP_SUPPORT
+	def_bool BOARD_COQUETTE_NRF5340_CPUAPP
+	select ARM_MPU
+	select ARM_TRUSTZONE_M
+	select BT if !MCUBOOT
+	select CHARGER if !MCUBOOT
+	select HW_STACK_PROTECTION
+	select BIRDSONG_CONTROLLER if !MCUBOOT
+	select BIRDSONG_HW_PWRMGMT if !MCUBOOT
+	imply BIRDSONG_HW_SHELL if !MCUBOOT
+	imply BIRDSONG_SHELL_EXTRAS if !MCUBOOT
+	imply BOOTLOADER_MCUBOOT if !MCUBOOT
+	imply BT_TRANSMIT_POWER_CONTROL if !MCUBOOT
+	imply CONSOLE
+	imply INPUT_KBD_MATRIX_16_BIT_ROW if INPUT && DT_HAS_GPIO_KBD_MATRIX_ENABLED
+	imply LED if !MCUBOOT
+	imply LED_STRIP if !MCUBOOT
+	imply POWER_DOMAIN if !MCUBOOT
+	imply PM if !MCUBOOT
+	imply PM_DEVICE if !MCUBOOT
+	imply PM_DEVICE_POWER_DOMAIN if !MCUBOOT
+	imply RETENTION
+	imply RETAINED_MEM
+	imply RETENTION_BOOT_MODE
+	imply SENSOR if !MCUBOOT
+
+config COQUETTE_MARIPOSA
+    bool "mariposa board hw"
+    default n
+config COQUETTE_NIGHTINGALE
+    bool "nightingale board hw"
+    default n
+config LED_STRIP_SPLIT_OFFSET
+    int
+    default 4 if COQUETTE_NIGHTINGALE
+    default 6 if COQUETTE_MARIPOSA
+    default 0
+
+endif # BOARD_COQUETTE
+
+rsource "Kconfig.coquette"

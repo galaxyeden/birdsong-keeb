@@ -1,0 +1,22 @@
+# Copyright (c) 2026 eden ariel and ember ana
+# SPDX-License-Identifier: EUPL-1.2
+
+config SHIELD_COQUETTE_GACHLILIT
+   imply DISPLAY
+   imply SPI
+   bool "coquette gachlilit"
+   default n
+
+config SHIELD_COQUETTE_BIRBY
+   bool "coquette birby"
+   default n
+
+config SHIELD_COQUETTE_TZIPPORA
+   bool "coquette tzippora"
+   default n
+
+config SHIELD_COQUETTE_WINGS
+   def_bool SHIELD_COQUETTE_TZIPPORA || SHIELD_COQUETTE_GACHLILIT || SHIELD_COQUETTE_BIRBY
+
+rsource "Kconfig"
+rsource "Kconfig.defconfig"

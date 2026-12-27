@@ -1,0 +1,56 @@
+# Copyright (c) 2026 eden ariel and ember ana
+# SPDX-License-Identifier: EUPL-1.2
+
+if SHIELD_COQUETTE_WINGS
+config COQUETTE_ZMK
+  bool "enable base features for coquette"
+  imply BIRDSONG_BLE
+  imply BIRDSONG_USB
+  select BIRDSONG_BLE_PASSKEY_ENTRY if BIRDSONG_BLE
+  select BIRDSONG_BLE_EXPERIMENTAL_SEC if BIRDSONG_BLE
+  imply ZMK_DISPLAY_BLANK_ON_IDLE if ZMK_DISPLAY
+  imply ZMK_HID_INDICATORS
+  imply USB_DEVICE_STACK_NEXT
+  imply BIRDSONG_HW_SETTINGS
+  depends on BIRDSONG_ZMK && !MCUBOOT
+  default y
+
+config COQUETTE_HW_SUPPORT
+  bool "enable hardware support features for coquette"
+  imply BT_BAS
+  select INPUT
+  select INPUT_SHELL if COQUETTE_DEV_SHELL
+  select LED_STRIP if ZMK_RGB_UNDERGLOW
+  select PM_DEVICE
+  select SETTINGS
+  imply BT_CTLR_PHY_2M
+  imply FIREFLIES
+  imply INPUT_KBD_MATRIX_16_BIT_ROW
+  imply INPUT_SHELL_KBD_MATRIX_STATE if COQUETTE_DEV_SHELL
+  imply STDOUT_CONSOLE
+  imply UART_INTERRUPT_DRIVEN
+  imply UART_LINE_CTRL
+  depends on !MCUBOOT
+  default y
+
+if ZMK_RGB_UNDERGLOW
+
+config ZMK_RGB_UNDERGLOW_BRT_MAX
+  int
+  default 48
+config ZMK_RGB_UNDERGLOW_HUE_START
+  int
+  default 286
+config ZMK_RGB_UNDERGLOW_HUE_STEP
+  int
+  default 4
+config ZMK_RGB_UNDERGLOW_BRT_STEP
+  int
+  default 3
+config ZMK_RGB_UNDERGLOW_BRT_START
+  int
+  default 18
+
+endif # ZMK_UNDERGLOW
+endif # SHIELD_COQUETTE_WINGS
+
