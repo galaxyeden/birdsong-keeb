@@ -1,7 +1,7 @@
-# Copyright (c) 2020 The ZMK Contributors
-# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
 
-menu "ZMK Display Widgets"
+if BIRDSONG_DISPLAY
 
 config BIRDSONG_WIDGET_LAYER_STATUS
     bool "Widget for highest, active layer using small icons"
@@ -13,12 +13,18 @@ config BIRDSONG_WIDGET_BATTERY_STATUS
     depends on BIRDSONG_BAS_REPORTING
     select LV_USE_LABEL
 
+config BIRDSONG_WIDGET_BIRDBAT
+    bool "birdbat widget"
+    depends on BIRDSONG_BATTERY
+    select LV_USE_LABEL
+
 if BIRDSONG_WIDGET_BATTERY_STATUS
 
 config BIRDSONG_WIDGET_BATTERY_STATUS_SHOW_PERCENTAGE
     bool "Show battery level percentage in text"
+    default n
 
-endif
+endif # BIRDSONG_WIDGET_BATTERY_STATUS
 
 config BIRDSONG_WIDGET_OUTPUT_STATUS
     bool "Widget for keyboard output status icons"
@@ -36,4 +42,4 @@ config BIRDSONG_WIDGET_WPM_STATUS
     select LV_USE_LABEL
     select BIRDSONG_WPM
 
-endmenu
+endif # BIRDSONG_DISPLAY

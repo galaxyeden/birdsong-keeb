@@ -14,11 +14,10 @@ set(CONFIG_APPLICATION_DEFINED_SYSCALL true)
 set(ZEPHYR_BOARD_ALIASES "boards/aliases.cmake")
 set(SNIPPET_ROOT "${CMAKE_CURRENT_SOURCE_DIR}")
 
-# append to BOARD_ROOT boards/post_boards_shields.cmake is included below
-# and keymap can be found
-list(APPEND BOARD_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
-
-list(APPEND EXTRA_ZEPHYR_MODULES "${CMAKE_CURRENT_SOURCE_DIR}/../birdsong-drivers")
+if(!BIRDSONG_SYSBUILD)
+  list(APPEND BOARD_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
+  list(APPEND EXTRA_ZEPHYR_MODULES "${CMAKE_CURRENT_SOURCE_DIR}/../birdsong-drivers")
+endif # (!BIRDSONG_SYSBUILD)
 
 # Find Zephyr in phases so custom keymap devicetree files can be added
 find_package(Zephyr REQUIRED COMPONENTS zephyr_default:shields HINTS ../zephyr)
@@ -49,7 +48,7 @@ endforeach()
 
 include(kernel)
 
-project(birdsong)
+project(birdsong LANGUAGES)
 
 # This check prevents Nordic nRF headers from conflicting with keymap names
 if(CONFIG_SOC_FAMILY_NORDIC_NRF)
