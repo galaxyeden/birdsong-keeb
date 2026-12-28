@@ -25,10 +25,19 @@ if INPUT
 choice INPUT_MODE
     default INPUT_MODE_THREAD
 endchoice
-endif #INPUT
+endif # INPUT
+
+if INPUT_THREAD_PRIORITY_OVERRIDE
+configdefault INPUT_THREAD_PRIORITY
+	default 1
+endif # INPUT_THREAD_PRIORITY_OVERRIDE
 
 choice CBPRINTF_IMPLEMENTATION
     default CBPRINTF_COMPLETE
 endchoice
+
+choice SCHED_ALGORITHM
+    default SCHED_SCALABLE
+endchoice # SCHED_ALGORITHM
 
 endif # BIRDSONG_KEEB
