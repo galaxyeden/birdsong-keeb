@@ -1,0 +1,3 @@
+config BIRDSONG_KEYBOARD_NAME
+    string "name of your keeb"
+    default "birdsong keeb"

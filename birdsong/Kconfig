@@ -26,18 +26,9 @@ config BIRDSONG_KEEB
     depends on !MCUBOOT
     default y
 
-config BIRDSONG_BOOPLOADER
-    def_bool MCUBOOT
-    select BOOT_VALIDATE_SLOT0
-    imply BOOT_SERIAL_BOOT_MODE
-    imply BOOT_SERIAL_ENTRANCE_GPIO
-    imply BOOT_SERIAL_NO_APPLICATION
-    imply CONSOLE
-    imply MCUBOOT_BOOT_BANNER
-    imply MCUBOOT_INDICATION_LED
-    imply MCUBOOT_SERIAL
-    imply MCUBOOT_STORAGE_MINIMAL_SCRAMBLE
-    imply USB_DEVICE_STACK_NEXT
+config BIRDSONG_KEYBOARD_NAME
+    string "name of your keeb"
+    default "birdsong keeb"
 
 config BIRDSONG_CONTROLLER
     bool
@@ -50,10 +41,6 @@ config BIRDSONG_PRIMARY
       Enables features required for the primary/central controller
 
 menu "birdsong core settings"
-
-config BIRDSONG_KEYBOARD_NAME
-    string "name of your keeb"
-    default "birdsong keeb"
 
 config BIRDSONG_SHELL
     bool "enable birdsong serial shell"

@@ -1,10 +1,6 @@
 # Copyright (c) 2026 eden ariel and ember ana
 # SPDX-License-Identifier: EUPL-1.2
 
-config SHIELD_COQUETTE_GACHLILIT_5787_PROTO
-   imply SPI
-   bool "coquette gachlilit 5787 prototype board"
-   default n
-
-rsource "Kconfig"
-rsource "Kconfig.defconfig"
+config SHIELD_FAYGELE_GACHLILIT
+	def_bool $(shields_list_contains,faygele_gachlilit)
+	imply SPI

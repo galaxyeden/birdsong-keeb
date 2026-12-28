@@ -14,10 +14,8 @@ set(CONFIG_APPLICATION_DEFINED_SYSCALL true)
 set(ZEPHYR_BOARD_ALIASES "boards/aliases.cmake")
 set(SNIPPET_ROOT "${CMAKE_CURRENT_SOURCE_DIR}")
 
-if(!BIRDSONG_SYSBUILD)
-  list(APPEND BOARD_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
-  list(APPEND EXTRA_ZEPHYR_MODULES "${CMAKE_CURRENT_SOURCE_DIR}/../birdsong-drivers")
-endif # (!BIRDSONG_SYSBUILD)
+list(APPEND BOARD_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
+list(APPEND EXTRA_ZEPHYR_MODULES "${CMAKE_CURRENT_SOURCE_DIR}/../birdsong-drivers")
 
 # Find Zephyr in phases so custom keymap devicetree files can be added
 find_package(Zephyr REQUIRED COMPONENTS zephyr_default:shields HINTS ../zephyr)

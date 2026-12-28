@@ -15,8 +15,6 @@ configdefault BT_DIS_MANUF_NAME_STR
   default "skji"
 configdefault BT_DIS_MODEL_NUMBER_STR
   default "gachlilit"
-configdefault BIRDSONG_KEYBOARD_NAME
-  default "גחלילית"
 
 endif
 
@@ -25,8 +23,6 @@ if SHIELD_COQUETTE_BIRBY
 configdefault BT_DIS_MANUF_NAME_STR
   default "skji"
 configdefault BT_DIS_MODEL_NUMBER_STR
-  default "birby"
-configdefault BIRDSONG_KEYBOARD_NAME
   default "birby"
 
 endif

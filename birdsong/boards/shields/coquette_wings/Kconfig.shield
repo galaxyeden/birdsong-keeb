@@ -2,21 +2,12 @@
 # SPDX-License-Identifier: EUPL-1.2
 
 config SHIELD_COQUETTE_GACHLILIT
+	def_bool $(shields_list_contains,coquette_gachlilit)
    imply DISPLAY
-   imply SPI
-   bool "coquette gachlilit"
-   default n
+	imply SPI
 
 config SHIELD_COQUETTE_BIRBY
-   bool "coquette birby"
-   default n
-
-config SHIELD_COQUETTE_TZIPPORA
-   bool "coquette tzippora"
-   default n
+	def_bool $(shields_list_contains,coquette_birby)
 
 config SHIELD_COQUETTE_WINGS
-   def_bool SHIELD_COQUETTE_TZIPPORA || SHIELD_COQUETTE_GACHLILIT || SHIELD_COQUETTE_BIRBY
-
-rsource "Kconfig"
-rsource "Kconfig.defconfig"
+   def_bool SHIELD_COQUETTE_TZIPPORA || SHIELD_COQUETTE_GACHLILIT
