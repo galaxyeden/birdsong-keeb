@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: EUPL-1.2
 
 add_subdirectory("behaviors")
-add_subdirectory("drivers")
 add_subdirectory("events")
 add_subdirectory("input")
 add_subdirectory("sys")

@@ -1,0 +1,76 @@
+# Copyright (C) 2025 eden ariel and ember ana
+# based on BQ25180 driver Copyright 2024 Google LLC
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  BQ25186 I2C Controlled battery charger
+
+  The device has a single child node for the charger. For example:
+
+  bq25186@6a {
+    compatible = "ti,bq25186-birdsong";
+    reg = <0x6a>;
+
+    constant-charge-current-max-microamp = <500000>;
+  };
+
+  Note that not all functionality is enabled
+
+compatible: "ti,bq25186-birdsong"
+
+include: [battery.yaml, i2c-device.yaml]
+
+properties:
+  power-good-gpios:
+    type: phandle-array
+    description: |
+      GPIO pin to determine power good state
+  stat-interrupt-gpios:
+    type: phandle-array
+    description: |
+      GPIO pin for status interrupt
+  constant-charge-current-max-microamp:
+    type: int
+    default: 0
+    description: |
+      Charge current set at init time in uA, available range is 5 mA to 800 mA.
+      The value specified will be rounded down to the closest implemented
+      value. If set to 0 (default) skip setting the charge current value at
+      driver initialization.
+  constant-charge-voltage-max-microvolt:
+    type: int
+    default: 4200000
+    description: |
+      The maximum voltage that the battery will be charged at, defaults to
+      4.2V, matching the device default reset configuration.
+  precharge-voltage-threshold-microvolt:
+    type: int
+    default: 3000000
+    description: |
+      Threshold at which voltage to switch to constant current charge.
+      Must be either 3.0V or 2.8V
+  regulator-vsys:
+    type: int
+    default: 0x2
+    description: |
+      VSYS output voltage (upper three bits of 0xA), 0x2 is 4.5V
+  input-current-limit:
+    type: int
+    default: 0x5
+    description: |
+      input current limit (lower three bits of 0x8), 0x5 is 500mA
+  button-long-press-time:
+    type: int
+    default: 0x1
+    description: |
+      time counted as a long press, 0x0 = 5s, 0x1 = 10s, 0x2 = 15s, 0x3 = 20s
+  battery-discharge-limit:
+    type: int
+    default: 0x3
+    description: |
+      discharge limit from battery, 0x0 = 500mA, 0x1 = 1000mA, 0x2 = 1500mA, 0x3 = 3000mA
+  battery-undervoltage-lockout:
+    type: int
+    default: 0x2
+    description: |
+      battery undervoltage lockout, see datasheet for options, default is 3V

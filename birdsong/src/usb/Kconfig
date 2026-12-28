@@ -33,4 +33,9 @@ config BIRDSONG_USB_REMOTE_WAKEUP
     bool "set the remote wakeup flag"
     default y
 
+config BIRDSONG_VBUS_REPORTING
+    bool "enable VBUS reporting for compatible apps"
+    depends on BIRDSONG_CHARGER_PG && BIRDSONG_PWRMGMT
+    default y
+
 endif # BIRDSONG_USB

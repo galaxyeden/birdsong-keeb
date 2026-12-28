@@ -32,5 +32,5 @@ manifest:
       path: modules/lib/gui/lvgl
       remote: zmkfirmware
   group-filter: [+optional]
-  self:
-    west-commands: scripts/west-commands.yml
+  # self:
+  #   west-commands: scripts/west-commands.yml

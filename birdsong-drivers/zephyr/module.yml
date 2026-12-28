@@ -1,0 +1,8 @@
+name: birdsong-devices
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    # snippet_root: .
+    # board_root: .
+    dts_root: .

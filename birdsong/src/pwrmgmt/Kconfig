@@ -19,9 +19,16 @@ config BIRDSONG_BATTERY
     select BIRDSONG_LOW_PRI_WORK_Q
     default y
 
+config BIRDSONG_BATTERY_REPORT_INT
+    int "interval to send BAS report and update screen icon"
+    default 240
+
 config BIRDSONG_BAS_REPORTING
     bool "Battery level reporting"
     select BT_BAS
+    select BT_BAS_BLS
+    select BT_DIS
+    imply ADC
     depends on BIRDSONG_BLE && BIRDSONG_BATTERY
     default y
 

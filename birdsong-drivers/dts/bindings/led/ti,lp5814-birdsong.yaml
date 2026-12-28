@@ -1,0 +1,63 @@
+# Copyright (C) 2025 eden ariel and ember ana
+# SPDX-License-Identifier: EUPL-1.2
+
+description: |
+  TI LP5814 device driver for coquette keyboard (limited functionality)
+
+compatible: "ti,lp5814-birdsong"
+
+include: [led-controller.yaml, i2c-device.yaml]
+
+properties:
+  enable-gpios:
+    type: phandle-array
+    description: |
+      GPIO pin to enable chip
+  drive-current-high:
+    type: boolean
+    description: |
+      Set the per-channel drive current to 51mA instead of 25.5mA
+  outputs-enabled:
+    type: int
+    default: 0xF
+    description:
+      bits 0-3 enable corresponding outputs
+  log-scale-en:
+    type: boolean
+    description: |
+      use log scale dimming
+  led0-dot-current:
+    type: int
+    default: 0xFF
+    description: |
+      sets the maximum drive current for LED0
+  led1-dot-current:
+    type: int
+    default: 0xFF
+    description: |
+      sets the maximum drive current for LED0
+  led2-dot-current:
+    type: int
+    default: 0xFF
+    description: |
+      sets the maximum drive current for LED0
+  led3-dot-current:
+    type: int
+    default: 0xFF
+    description: |
+      sets the maximum drive current for LED0
+  led-fade-time:
+    type: int
+    default: 0x0
+    description: |
+      sets the fade time
+  outputs-fade-en:
+    type: int
+    default: 0x0
+    description: |
+      pick LEDs to enable fade, bit = same output channel enabled
+  startup-brightness:
+    type: int
+    default: 0x0
+    description: |
+      set a startup value when enabling the device

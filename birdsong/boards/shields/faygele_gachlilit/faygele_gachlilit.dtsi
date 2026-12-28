@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
-#include <dt-bindings/friendly_fishy.h>
+#include <dt-bindings/skji/friendly_fishy.h>
 
 / {
     chosen {

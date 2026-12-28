@@ -18,6 +18,8 @@ set(SNIPPET_ROOT "${CMAKE_CURRENT_SOURCE_DIR}")
 # and keymap can be found
 list(APPEND BOARD_ROOT ${CMAKE_CURRENT_SOURCE_DIR})
 
+list(APPEND EXTRA_ZEPHYR_MODULES "${CMAKE_CURRENT_SOURCE_DIR}/../birdsong-drivers")
+
 # Find Zephyr in phases so custom keymap devicetree files can be added
 find_package(Zephyr REQUIRED COMPONENTS zephyr_default:shields HINTS ../zephyr)
 
@@ -28,10 +30,11 @@ foreach(root ${BOARD_ROOT})
   endif()
 endforeach()
 
-# Resuming contents of zephyr/cmake/modules/zephyr_default.cmake
+# resuming contents of zephyr/cmake/modules/zephyr_default.cmake
 list(FIND zephyr_cmake_modules shields birdsong_shields_module_index)
 math(EXPR birdsong_shields_module_index "${birdsong_shields_module_index} + 1")
 list(SUBLIST zephyr_cmake_modules ${birdsong_shields_module_index} -1 birdsong_remainingzephyr_modules)
+
 foreach(module IN LISTS birdsong_remainingzephyr_modules)
   string(CONFIGURE "${module}" module)
   string(CONFIGURE "${module}" module)
@@ -43,9 +46,10 @@ foreach(module IN LISTS birdsong_remainingzephyr_modules)
     endif()
   endif()
 endforeach()
+
 include(kernel)
 
-project(zmk)
+project(birdsong)
 
 # This check prevents Nordic nRF headers from conflicting with keymap names
 if(CONFIG_SOC_FAMILY_NORDIC_NRF)
@@ -77,6 +81,7 @@ zephyr_syscall_header(${APPLICATION_SOURCE_DIR}/include/drivers/input_processor.
 
 # Exported to all Zephyr libraries so out-of-tree module drivers can include birdsong headers
 zephyr_include_directories(include)
+
 add_subdirectory("src")
 
 zephyr_cc_option(-Wfatal-errors)

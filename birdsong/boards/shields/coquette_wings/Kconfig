@@ -33,24 +33,5 @@ config COQUETTE_HW_SUPPORT
   depends on !MCUBOOT
   default y
 
-if ZMK_RGB_UNDERGLOW
-
-config ZMK_RGB_UNDERGLOW_BRT_MAX
-  int
-  default 48
-config ZMK_RGB_UNDERGLOW_HUE_START
-  int
-  default 286
-config ZMK_RGB_UNDERGLOW_HUE_STEP
-  int
-  default 4
-config ZMK_RGB_UNDERGLOW_BRT_STEP
-  int
-  default 3
-config ZMK_RGB_UNDERGLOW_BRT_START
-  int
-  default 18
-
-endif # ZMK_UNDERGLOW
 endif # SHIELD_COQUETTE_WINGS
 

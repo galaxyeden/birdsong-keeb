@@ -17,6 +17,8 @@ config BIRDSONG_KEEB
     select INPUT_SYNC
     select MULTITHREADING
     imply BIRDSONG_PWRMGMT
+    imply BOOTLOADER_MCUBOOT
+    imply INPUT_THREAD_PRIORITY_OVERRIDE if INPUT
     imply SETTINGS
     imply NVS_INIT_BAD_MEMORY_REGION if NVS
     depends on !MCUBOOT
@@ -64,12 +66,16 @@ config BIRDSONG_SHELL
     select SHELL
     select SHELL_CMDS
     select SHELL_CMDS_SELECT
-    imply CONSOLE if SERIAL
     imply SERIAL if USB_DEVICE_STACK_NEXT
     imply SHELL_BACKEND_SERIAL_CHECK_DTR
     imply SHELL_TAB
     imply SHELL_TAB_AUTOCOMPLETION
     imply STDOUT_CONSOLE if CONSOLE
+    imply UART_CONSOLE if CONSOLE
+    imply UART_INTERRUPT_DRIVEN if SERIAL
+    imply UART_LINE_CTRL if SERIAL
+    imply USB_DEVICE_STACK_NEXT
+    imply USBD_CDC_ACM_WORKQUEUE if USB_DEVICE_STACK_NEXT
     default y
     help
       enable birdsong basic shell functions
@@ -97,7 +103,7 @@ config BIRDSONG_DEV_SHELL
     imply UART_SHELL if SERIAL
     imply USBD_SHELL if USB_DEVICE_STACK_NEXT
     depends on BIRDSONG_SHELL
-    default n
+    default y
 	help
 	  enable dev shell
 
@@ -196,13 +202,14 @@ menuconfig BIRDSONG_BLE
     select BT_SMP_APP_PAIRING_ACCEPT
     select BT_USER_CONN_PARAM_REJECTED
     select BT_GATT_DYNAMIC_DB if BIRDSONG_PRIMARY
+    imply BT_CONN
     imply BT_CTLR_CONN_INTERVAL_LOW_LATENCY
     imply BT_CTLR_PHY_2M
     imply BT_DEVICE_NAME_DYNAMIC
     imply BT_SETTINGS
-    imply SETTINGS
     imply BIRDSONG_BATTERY
     imply BIRDSONG_BAS_REPORTING
+    imply SETTINGS
     default y
 
 endmenu # Output Types
@@ -244,6 +251,7 @@ menuconfig BIRDSONG_PWRMGMT
     select PM_DEVICE_RUNTIME
     imply CLOCK_CONTROL
     imply PM
+    imply PM_DEVICE_SYSTEM_MANAGED if PM_DEVICE
     imply POWEROFF
     imply REBOOT
     depends on BIRDSONG_KEEB
@@ -384,27 +392,15 @@ endif # BIRDSONG_USB_LOGGING || BIRDSONG_RTT_LOGGING
 
 endmenu # Logging
 
-if SETTINGS
-
-config BIRDSONG_SETTINGS_RESET_ON_START
-    bool "Delete all persistent settings when the keyboard boots"
-
-if BIRDSONG_SETTINGS_RESET_ON_START
-
-config BIRDSONG_SETTINGS_RESET_ON_START_INIT_PRIORITY
-    int "Settings Reset ON Start Initialization Priority"
-    default 60
-    help
-      Initialization priority for the settings reset on start. Must be lower priority/
-      higher value than FLASH_INIT_PRIORITY if using the NVS/Flash settings backend.
-
-endif # BIRDSONG_SETTINGS_RESET_ON_START
-
-config BIRDSONG_SETTINGS_SAVE_DEBOUNCE
-    int "Milliseconds to debounce settings saves"
-    default 60000
-
-endif # SETTINGS
+config BIRDSONG_SETTINGS
+    bool "enable birdsong settings storage"
+    select FLASH
+    select FLASH_MAP
+    select SETTINGS
+    imply NVS
+    imply MPU_ALLOW_FLASH_WRITE if ARM_MPU && FLASH
+    depends on !MCUBOOT
+    default y
 
 config BIRDSONG_BAS_REPORT_INTERVAL
     int "Battery level report interval in seconds"

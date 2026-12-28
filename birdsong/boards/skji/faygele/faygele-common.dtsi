@@ -8,7 +8,7 @@
 /dts-v1/;
 #include <st/wba/stm32wba65Xi.dtsi>
 #include <st/wba/stm32wba65rivx-pinctrl.dtsi>
-#include <dt-bindings/friendly_fishy.h>
+#include <dt-bindings/skji/friendly_fishy.h>
 #include <zephyr/dt-bindings/led/led.h>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 

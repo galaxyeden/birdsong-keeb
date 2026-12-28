@@ -216,7 +216,7 @@ int birdsong_status_callback(const struct shell* shell, size_t argc,
                 TERM_BOLD, TERM_COLOR(201), TERM_CLR_STYLE);
   k_usleep(86);
   shell_fprintf(shell, SHELL_NORMAL, "%sname:         %s%s%s\n",
-                TERM_COLOR(165), TERM_COLOR(212), CONFIG_BIRDSONG_NAME,
+                TERM_COLOR(165), TERM_COLOR(212), CONFIG_BIRDSONG_KEYBOARD_NAME,
                 TERM_CLR_STYLE);
   shell_fprintf(shell, SHELL_NORMAL, "%sboard:        %s%s%s\n",
                 TERM_COLOR(165), TERM_COLOR(122), CONFIG_BOARD_TARGET,
