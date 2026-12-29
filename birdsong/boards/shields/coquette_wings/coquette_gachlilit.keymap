@@ -5,8 +5,6 @@
 #include <dt-bindings/birdsong/mousey.h>
 #include <dt-bindings/birdsong/pwr_ctrl.h>
 #include <dt-bindings/birdsong/rgb.h>
-#include <behaviors/cq-glow-zmk.dtsi>
-#include <dt-bindings/cq_glow_zmk_cmds.h>
 / {
 
     behaviors {
@@ -101,27 +99,27 @@
         };
     };
 
-    macros {
-        lights_on: lights_on {
-            compatible = "skji,birdsong-behavior-macro";
-            #binding-cells = <0>;
-            bindings =
-                <&macro_tap_time 2>,
-                <&macro_wait_time 4>,
-                <&glow ON>,
-                <&macro_wait_time 0>,
-                <&rgb_ug RGB_ON>;
-        };
+    // macros {
+    //     lights_on: lights_on {
+    //         compatible = "skji,birdsong-behavior-macro";
+    //         #binding-cells = <0>;
+    //         bindings =
+    //             <&macro_tap_time 2>,
+    //             <&macro_wait_time 4>,
+    //             <&glow ON>,
+    //             <&macro_wait_time 0>,
+    //             <&rgb_ug RGB_ON>;
+    //     };
 
-        lights_off: lights_off {
-            compatible = "skji,birdsong-behavior-macro";
-            #binding-cells = <0>;
-            bindings =
-                <&macro_tap_time 2>,
-                <&macro_wait_time 0>,
-                <&rgb_ug RGB_OFF &glow OFF>;
-        };
-    };
+    //     lights_off: lights_off {
+    //         compatible = "skji,birdsong-behavior-macro";
+    //         #binding-cells = <0>;
+    //         bindings =
+    //             <&macro_tap_time 2>,
+    //             <&macro_wait_time 0>,
+    //             <&rgb_ug RGB_OFF &glow OFF>;
+    //     };
+    // };
 
     keymap {
         compatible = "skji,birdsong-keymap";
@@ -240,11 +238,11 @@
 // 8
         keeb_ctrl {
             bindings = <
-&trans  &reboop      &bt BT_SEL 0      &bt BT_SEL 1        &bt BT_SEL 2  &bt BT_SEL 3       &bt BT_SEL 4                                                          &trans             &rgb_ug RGB_EFF   &rgb_ug RGB_SAI       &rgb_ug RGB_SPI     &lights_on            &trans  &trans
-&trans  &booploader  &out OUT_BLE      &tog 4              &tog 2        &tog 1             &tog 9                              &trans           &trans           &trans             &rgb_ug RGB_EFR   &rgb_ug RGB_SAD       &rgb_ug RGB_SPD     &lights_off           &trans  &trans
-                     &kp C_RED_BUTTON  &kp C_GREEN_BUTTON  &kp C_YELLOW  &kp C_BLUE_BUTTON  &trans                              &bt BT_CLR       &bt BT_CLR_ALL   &ship              &glow TOG         &glow BRI_REL (-4)    &glow BRI_REL (4)   &rgb_ug RGB_TOG
+&trans  &reboop      &bt BT_SEL 0      &bt BT_SEL 1        &bt BT_SEL 2  &bt BT_SEL 3       &bt BT_SEL 4                                                          &trans             &trans            &trans                &trans              &trans                &trans  &trans
+&trans  &booploader  &out OUT_BLE      &tog 4              &tog 2        &tog 1             &tog 9                              &trans           &trans           &trans             &trans            &trans                &trans              &trans                &trans  &trans
+                     &kp C_RED_BUTTON  &kp C_GREEN_BUTTON  &kp C_YELLOW  &kp C_BLUE_BUTTON  &trans                              &bt BT_CLR       &bt BT_CLR_ALL   &ship              &trans            &trans                &trans              &trans
                                                                          &trans             &trans                              &trans           &trans           &trans             &trans
-                                                                         &rgb_ug RGB_HUD    &rgb_ug RGB_COLOR_HSB(336,100,42)   &rgb_ug RGB_HUI  &rgb_ug RGB_BRD  &rgb_ug RGB_TOG    &rgb_ug RGB_BRI
+                                                                         &trans             &trans                              &trans           &trans           &trans             &trans
             >;
 
             sensor-bindings =

@@ -1,58 +1,8 @@
 # skji coquette configuration
-# Copyright (c) 2025 eden ariel and ember ana
+# Copyright (c) 2026 eden ariel and ember ana
 # SPDX-License-Identifier: EUPL-1.2
 
 config BOARD_COQUETTE
 	select SOC_NRF5340_CPUAPP_QKAA if BOARD_COQUETTE_NRF5340_CPUAPP
 	select SOC_NRF5340_CPUAPP_QKAA if BOARD_COQUETTE_NRF5340_CPUAPP_NS
 	select SOC_NRF5340_CPUNET_QKAA if BOARD_COQUETTE_NRF5340_CPUNET
-	imply BIRDSONG_CONTROLLER if BOARD_COQUETTE_NRF5340_CPUAPP
-
-if BOARD_COQUETTE_NRF5340_CPUAPP || BOARD_COQUETTE_NRF5340_CPUAPP_NS
-
-DT_CHOSEN_Z_CODE_PARTITION := zephyr,code-partition
-DT_CHOSEN_Z_SRAM_PARTITION := zephyr,sram-secure-partition
-
-# board-specific settings
-
-if BOARD_COQUETTE_NRF5340_CPUAPP && TRUSTED_EXECUTION_SECURE
-
-config FLASH_LOAD_SIZE
-	default $(dt_chosen_reg_size_hex,$(DT_CHOSEN_Z_CODE_PARTITION))
-
-config SRAM_SIZE
-	default $(dt_chosen_reg_size_int,$(DT_CHOSEN_Z_SRAM_PARTITION),0,K)
-
-endif # BOARD_COQUETTE_NRF5340_CPUAPP && TRUSTED_EXECUTION_SECURE
-
-if BOARD_COQUETTE_NRF5340_CPUAPP_NS
-
-config FLASH_LOAD_OFFSET
-	default $(dt_chosen_reg_addr_hex,$(DT_CHOSEN_Z_CODE_PARTITION))
-
-config FLASH_LOAD_SIZE
-	default $(dt_chosen_reg_size_hex,$(DT_CHOSEN_Z_CODE_PARTITION))
-
-config TRUSTED_EXECUTION_NONSECURE
-	default y
-
-config ARM_TRUSTZONE_M
-	default y
-
-endif # BOARD_COQUETTE_NRF5340_CPUAPP_NS
-
-config BT_HCI_IPC
-	default y if BT
-
-config HEAP_MEM_POOL_ADD_SIZE_BOARD
-	int
-	default 4096 if BT_HCI_IPC
-
-endif #  BOARD_COQUETTE_NRF5340_CPUAPP || BOARD_COQUETTE_NRF5340_CPUAPP_NS
-
-if BOARD_COQUETTE_NRF5340_CPUNET
-
-config SOC_COMPATIBLE_NRF5340_CPUNET
-	default y
-
-endif # BOARD_COQUETTE_NRF5340_CPUNET

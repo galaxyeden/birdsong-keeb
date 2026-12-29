@@ -1,0 +1,37 @@
+# birdsong nrf53 cpunet default configuration
+# Copyright (c) 2026 eden ariel and the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
+
+if BIRDSONG_NRF5340_CPUNET
+
+choice COMPILER_OPTIMIZATIONS
+  default SPEED_OPTIMIZATIONS
+endchoice # COMPILER_OPTIMIZATIONS
+
+configdefault BT_CTLR_ASSERT_OVERHEAD_START
+    default n
+
+configdefault MAIN_STACK_SIZE
+  default 512
+configdefault SYSTEM_WORKQUEUE_STACK_SIZE
+  default 512
+configdefault BT_MAX_CONN
+  default 16
+configdefault HEAP_MEM_POOL_SIZE
+  default 4096
+configdefault BT_BUF_EVT_RX_COUNT
+  default 16
+configdefault BT_BUF_EVT_RX_SIZE
+  default 255
+configdefault BT_BUF_ACL_RX_SIZE
+  default 255
+configdefault BT_BUF_ACL_TX_SIZE
+  default 251
+configdefault BT_BUF_CMD_TX_SIZE
+  default 255
+configdefault BT_LL_SW_SPLIT
+  default y
+configdefault BT_LLL_VENDOR_NORDIC
+  default y
+
+endif # BIRDSONG_NRF5340_CPUNET

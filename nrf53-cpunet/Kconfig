@@ -1,0 +1,20 @@
+# birdsong nrf53 cpunet configuration
+# Copyright (c) 2026 eden ariel and the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
+
+config BIRDSONG_NRF5340_CPUNET
+  def_bool SOC_NRF5340_CPUNET
+  depends on SOC_NRF5340_CPUNET
+  select BT
+  select BT_CONN
+  select BT_CTLR_ADVANCED_FEATURES
+  select BT_CTLR_ASSERT_HANDLER
+  select BT_HCI_ACL_FLOW_CONTROL
+  select BT_HCI_RAW
+  select BT_HCI_VS_FATAL_ERROR
+  select BT_CTLR_PHY_2M
+  select IPC_SERVICE
+  select MBOX
+  imply BT_TRANSMIT_POWER_CONTROL
+
+rsource "Kconfig.defaults"
