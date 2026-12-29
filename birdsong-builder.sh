@@ -30,6 +30,12 @@ then
     read -r BIRDSONG_BUILDER_SHIELD
 fi # [ -z "${BIRDSONG_BUILDER_SHIELD}" ]
 
+# if no shield is used, none can be set as an env var to skip the question
+if [ "$BIRDSONG_BUILDER_SHIELD" = "none" ]
+then
+    BIRDSONG_BUILDER_SHIELD=
+fi # ["$BIRDSONG_BUILDER_SHIELD" = "faygele_gachlilit"]
+
 if [ -z "${BIRDSONG_BUILDER_KEYMAP}" ]
 then
     printf "do you have a custom keymap? if so, enter the path: "
