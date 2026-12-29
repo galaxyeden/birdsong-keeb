@@ -42,18 +42,18 @@
 	};
 	dfukeys {
 		status = "disabled";
-    compatible = "gpio-keys";
-    dfukey: dfukey {
-        gpios = <&coquette_ffc 23 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
-        label = "mcuboot_enter";
-        zephyr,code = <INPUT_KEY_0>;
-    };
-  };
-  dfukeydrive: dfukeydrive {
+		compatible = "gpio-keys";
+		dfukey: dfukey {
+			gpios = <&coquette_ffc 23 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+			label = "mcuboot_enter";
+			zephyr,code = <INPUT_KEY_0>;
+		};
+	};
+	dfukeydrive: dfukeydrive {
 		status = "disabled";
-    compatible = "skji,mcuboot-matrix-drive";
-    gpios = <&coquette_ffc 17 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>;
-  };
+		compatible = "skji,mcuboot-matrix-drive";
+		gpios = <&coquette_ffc 17 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>;
+	};
 
 };
 
@@ -103,7 +103,7 @@ coquette_spi: &spi4 {
 		width = <144>;
 		height = <168>;
 		serial-vcom-inversion;
-		status = "okay";
+		status = "disabled";
 	};
 };
 
@@ -129,7 +129,7 @@ i2s_led: &i2s0 {
 zephyr_udc0: &usbd {
 	compatible = "nordic,nrf-usbd";
 	status = "okay";
-		cdc_acm_console_uart: cdc_acm_console_uart {
+	cdc_acm_console_uart: cdc_acm_console_uart {
 		compatible = "zephyr,cdc-acm-uart";
 	};
 };

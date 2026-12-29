@@ -13,7 +13,7 @@
 #include <stdlib.h>
 
 #if CONFIG_BOARD_COQUETTE
-#include <coquette/coquette_glow_cmds.h>
+// #include <coquette/coquette_glow_cmds.h>
 #include <nrfx_clock_hfclk.h>
 #endif  // CONFIG_BOARD_COQUETTE
 
@@ -36,10 +36,6 @@
 #include <zephyr/shell/shell.h>
 #include <zephyr/storage/flash_map.h>
 #include <zephyr/sys/printk.h>
-
-#if CONFIG_BOARD_COQUETTE
-#include <coquette/coquette_glow_cmds.h>
-#endif  // CONFIG_BOARD_COQUETTE
 
 LOG_MODULE_DECLARE(skji, CONFIG_LOG_DEFAULT_LEVEL);
 
@@ -355,98 +351,12 @@ static int birdsong_app_shell_callback(const struct shell* shell, size_t argc,
 };
 
 static int glow_callback(const struct shell* shell, size_t argc, char** argv) {
-#if IS_ENABLED(CONFIG_COQUETTE_GLOW_CMDS)
-  int ret;
-  ret = cq_glow_set(strtol(argv[1], NULL, 16));
-  if (ret < 0) {
-    shell_fprintf(shell, SHELL_NORMAL, "glow set command failed, err %d", ret);
-  };
-#else
   shell_fprintf(shell, SHELL_NORMAL, "\nwhere are the fireflies?\n");
-#endif  // IS_ENABLED(CONFIG_COQUETTE_GLOW_CMDS)
   return 0;
 };
 static int glow_fireflies_callback(const struct shell* shell, size_t argc,
                                    char** argv) {
-#if IS_ENABLED(CONFIG_COQUETTE_GLOW_CMDS)
-  int ret;
-  // note menu doesn't work, only for testing
-  shell_fprintf(shell, SHELL_NORMAL,
-                "%s 𜹶    %s🬦🬂🬢 🬖🬂🬓   %s𜹴   𜹶 %sfireflies ~ "
-                "glowy "
-                "rgb "
-                "for "
-                "birdsong! %s𜹩%s\n",
-                TERM_COLOR(118), TERM_COLOR(93), TERM_COLOR(118),
-                TERM_COLOR(207), TERM_COLOR(118), TERM_CLR_STYLE);
-  shell_fprintf(shell, SHELL_NORMAL, "%s       🬀🬉🬦🬀🬁%s\n", TERM_COLOR(93),
-                TERM_CLR_STYLE);
-  shell_fprintf(shell, SHELL_NORMAL,
-                "%s  🬦🬂🬋🬏  %s🬞🬋🬏%s  🬞🬋🬂🬓        %scontrol menu:%s\n",
-                TERM_COLOR(165), TERM_COLOR(48), TERM_COLOR(165),
-                TERM_COLOR(51), TERM_CLR_STYLE);
-  shell_fprintf(shell, SHELL_NORMAL, "%s  ▌  🬁🬢 %s▌𜹓▐%s 🬖🬀  ▐%s\n",
-                TERM_COLOR(165), TERM_COLOR(48), TERM_COLOR(165),
-                TERM_CLR_STYLE);
-  shell_fprintf(
-      shell, SHELL_NORMAL,
-      "%s  🬉🬏   🬈%s🬉🬭🬄%s🬅   🬞🬄        %sdance      %s~ light up the night "
-      "sky!%s\n",
-      TERM_COLOR(165), TERM_COLOR(48), TERM_COLOR(165), TERM_COLOR(207),
-      TERM_COLOR(221), TERM_CLR_STYLE);
-  shell_fprintf(shell, SHELL_NORMAL,
-                "%s   🬈🬭   %s🬘 🬣%s   🬭🬅 %s𜹙       %snext       %s~ "
-                "next "
-                "dance%s\n",
-                TERM_COLOR(165), TERM_COLOR(48), TERM_COLOR(165),
-                TERM_COLOR(118), TERM_COLOR(207), TERM_COLOR(221),
-                TERM_CLR_STYLE);
-  shell_fprintf(shell, SHELL_NORMAL,
-                "%s 𜹩%s   🬂🬢🬏%s▌ ▐%s🬞🬖🬂           %sback       "
-                "%s~ "
-                "previous "
-                "dance%s\n",
-                TERM_COLOR(118), TERM_COLOR(165), TERM_COLOR(48),
-                TERM_COLOR(165), TERM_COLOR(207), TERM_COLOR(221),
-                TERM_CLR_STYLE);
-  shell_fprintf(shell, SHELL_NORMAL,
-                "%s    🬖🬅🬀🬁%s🬣 🬘%s🬀🬁🬈🬢     %s𜹩    %sbri "
-                "[val] "
-                " "
-                "%s~ "
-                "set "
-                "brightness%s\n",
-                TERM_COLOR(165), TERM_COLOR(48), TERM_COLOR(165),
-                TERM_COLOR(118), TERM_COLOR(207), TERM_COLOR(221),
-                TERM_CLR_STYLE);
-  shell_fprintf(shell, SHELL_NORMAL,
-                "%s𜹶  %s🬔    %s🬁🬹🬀%s    🬧         %sdosado     %s~ "
-                "swap "
-                "control "
-                "to/from app%s\n",
-                TERM_COLOR(118), TERM_COLOR(165), TERM_COLOR(48),
-                TERM_COLOR(165), TERM_COLOR(207), TERM_COLOR(221),
-                TERM_CLR_STYLE);
-  shell_fprintf(
-      shell, SHELL_NORMAL,
-      "%s  🬉🬏  🬭🬅 %s🬞%s 🬈🬭  🬞🬄        %sstats      %s~ fireflies status%s\n",
-      TERM_COLOR(165), TERM_COLOR(118), TERM_COLOR(165), TERM_COLOR(207),
-      TERM_COLOR(221), TERM_CLR_STYLE);
-  shell_fprintf(shell, SHELL_NORMAL, "%s   🬁🬂🬂    %s🬇 🬞%s🬂🬂🬀%s𜹠 𜹔%s\n\n",
-                TERM_COLOR(165), TERM_COLOR(118), TERM_COLOR(165),
-                TERM_COLOR(118), TERM_CLR_STYLE);
-  shell_fprintf(shell, SHELL_NORMAL,
-                "%sbirdsong.club %s~~~ trans rights %sare %shuman rights! "
-                "~~~%s\n",
-                TERM_COLOR(49), TERM_COLOR(81), TERM_COLOR(255),
-                TERM_COLOR(213), TERM_CLR_STYLE);
-  ret = fireflies_test_sync();
-  if (ret < 0) {
-    shell_fprintf(shell, SHELL_NORMAL, "fireflies command failed, err %d", ret);
-  };
-#else
   shell_fprintf(shell, SHELL_NORMAL, "\nwhere are the fireflies?\n");
-#endif  // IS_ENABLED(CONFIG_COQUETTE_GLOW_CMDS)
   return 0;
 };
 

@@ -6,8 +6,8 @@ config SHIELD_COQUETTE_GACHLILIT
    imply DISPLAY
 	imply SPI
 
-config SHIELD_COQUETTE_BIRBY
-	def_bool $(shields_list_contains,coquette_birby)
+config SHIELD_COQUETTE_FIRECROWN
+	def_bool $(shields_list_contains,coquette_firecrown)
 
 config SHIELD_COQUETTE_WINGS
-   def_bool SHIELD_COQUETTE_BIRBY || SHIELD_COQUETTE_GACHLILIT
+   def_bool SHIELD_COQUETTE_FIRECROWN || SHIELD_COQUETTE_GACHLILIT
