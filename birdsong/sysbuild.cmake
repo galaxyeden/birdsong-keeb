@@ -32,9 +32,9 @@ set(BIRDSONG_PUBLIC_KEYS ${resolved_pubkeys})
 if(SB_CONFIG_BOOTLOADER_MCUBOOT)
   set(signing_key "${SB_CONFIG_BOOT_SIGNATURE_KEY_FILE}")
   
-  if(signing_key MATCHES ",")
+  if(signing_key STREQUAL "" OR signing_key MATCHES ",")
     message(FATAL_ERROR "invalid/missing private key set in SB_CONFIG_BOOT_SIGNATURE_KEY_FILE")
-  endif() # (SB_CONFIG_BOOTLOADER_MCUBOOT)
+  endif() # (signing_key STREQUAL "" OR signing_key MATCHES ",")
 
   # check if the signed app will be trusted by mcuboot
 
@@ -48,7 +48,7 @@ if(SB_CONFIG_BOOTLOADER_MCUBOOT)
 
   if(ret)
     message(FATAL_ERROR "failed to read signing key: ${signing_key}")
-  endif()
+  endif() # (ret)
   
   set(key_trusted FALSE)
 
@@ -60,7 +60,7 @@ if(SB_CONFIG_BOOTLOADER_MCUBOOT)
     )
     if(ret)
       message(FATAL_ERROR "hash of ${pubkey} failed")
-    endif()
+    endif() # (ret)
     if(pubkey_hash STREQUAL signing_hash)
       set(key_trusted TRUE)
     endif() # (pubkey_hash STREQUAL signing_hash)
@@ -72,4 +72,4 @@ if(SB_CONFIG_BOOTLOADER_MCUBOOT)
 
   list(JOIN BIRDSONG_PUBLIC_KEYS "," trusted_csv)
   set_config_string(mcuboot CONFIG_BOOT_SIGNATURE_KEY_FILE "${trusted_csv}")
-endif()
+endif() # (SB_CONFIG_BOOTLOADER_MCUBOOT)
