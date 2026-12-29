@@ -1,0 +1,14 @@
+board:
+  name: nice-nano
+  full_name: nice-nano
+  vendor: nicekeyboards
+  socs:
+  - name: 'nrf52840'
+  revision:
+    format: custom
+    default: 'v2'
+    exact: true
+    revisions:
+    - name: 'v2'
+    - name: 'v1'
+    - name: 'fake'

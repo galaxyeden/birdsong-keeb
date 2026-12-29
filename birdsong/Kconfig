@@ -123,7 +123,8 @@ config BIRDSONG_HID_KEEB_NKRO_EXTENDED_REPORT
     depends on BIRDSONG_HID_REPORT_TYPE_NKRO
     default y
     help
-      Enables higher usage range for NKRO (F13-F24 and INTL1-9).
+      Enables higher usage range for NKRO (F13-F24 and INTL1-9). Note that this can cause compatibability
+      issues with some systems. If you're seeing compatibility issues, disable this first!
 
 config BIRDSONG_HID_CONSUMER_REPORT_SIZE
     int "maximum number of keys in consumer report"

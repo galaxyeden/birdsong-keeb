@@ -24,23 +24,25 @@ then
     read -r BIRDSONG_BUILDER_BOARD
 fi # [ -z "${BIRDSONG_BUILDER_BOARD}" ]
 
-if [ -z "${BIRDSONG_BUILDER_SHIELD}" ]
-then
-    printf "which shield do you want to build, if any? "
-    read -r BIRDSONG_BUILDER_SHIELD
-fi # [ -z "${BIRDSONG_BUILDER_SHIELD}" ]
-
 # if no shield is used, none can be set as an env var to skip the question
 if [ "$BIRDSONG_BUILDER_SHIELD" = "none" ]
 then
     BIRDSONG_BUILDER_SHIELD=
-fi # ["$BIRDSONG_BUILDER_SHIELD" = "faygele_gachlilit"]
+elif [ -z "${BIRDSONG_BUILDER_SHIELD}" ]
+then
+    printf "which shield do you want to build, if any? "
+    read -r BIRDSONG_BUILDER_SHIELD
+fi # ["$BIRDSONG_BUILDER_SHIELD" = "none"]
 
-if [ -z "${BIRDSONG_BUILDER_KEYMAP}" ]
+# if no keymap is used, none can be set as an env var to skip the question
+if [ "$BIRDSONG_BUILDER_KEYMAP" = "none" ]
+then
+    BIRDSONG_BUILDER_KEYMAP=
+elif [ -z "${BIRDSONG_BUILDER_KEYMAP}" ]
 then
     printf "do you have a custom keymap? if so, enter the path: "
     read -r BIRDSONG_BUILDER_KEYMAP
-fi # [ -z "${BIRDSONG_BUILDER_KEYMAP}" ]
+fi # ["$BIRDSONG_BUILDER_KEYMAP" = "none"]
 
 if [ -z "${BIRDSONG_BUILDER_SIGNING_KEY}" ]
 then

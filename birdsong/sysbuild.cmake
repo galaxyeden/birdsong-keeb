@@ -52,6 +52,11 @@ if(SB_CONFIG_BOOTLOADER_MCUBOOT)
   
   set(key_trusted FALSE)
 
+  # checks to see if the private key matches one of the birdsong public keys the birdsong
+  # core team has – if it doesn't, then mcuboot will store the corresponding public key
+  # _instead_ of the birdsong public keys – this means an mcuboot build with your private
+  # key will _only_ boot builds with your private key! the key needs to be an RSA-3072
+  # key in PEM format
   foreach(pubkey ${BIRDSONG_PUBLIC_KEYS})
       execute_process(
       COMMAND ${imgtool} getpubhash -k ${pubkey}
@@ -67,7 +72,8 @@ if(SB_CONFIG_BOOTLOADER_MCUBOOT)
   endforeach() # (pubkey ${BIRDSONG_PUBLIC_KEYS})
 
   if(NOT key_trusted)
-    message(FATAL_ERROR "${signing_key} doesn't match a trusted public key")
+    message("${signing_key} doesn't match a birdsong public key, building mcuboot with ${signing_key} instead")
+    set(BIRDSONG_PUBLIC_KEYS "${SB_CONFIG_BOOT_SIGNATURE_KEY_FILE}")
   endif() # (NOT key_trusted)
 
   list(JOIN BIRDSONG_PUBLIC_KEYS "," trusted_csv)
