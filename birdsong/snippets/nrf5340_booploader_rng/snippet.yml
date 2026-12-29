@@ -1,0 +1,5 @@
+name: nrf5340-booploader-rng
+boards:
+  /.*\/nrf5340\/cpuapp(\/ns)?/:
+    append:
+      EXTRA_DTC_OVERLAY_FILE: nrf5340-booploader-rng.overlay

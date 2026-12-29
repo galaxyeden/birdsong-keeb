@@ -1,0 +1,10 @@
+# Copyright (c) 2026 eden ariel and ember ana
+# SPDX-License-Identifier: EUPL-1.2
+
+config LED_LP5868_BIRDSONG
+	bool "TI LP5868 led driver for birdsong"
+	default y
+	depends on DT_HAS_TI_LP5868_BIRDSONG_ENABLED && !MCUBOOT
+    select SPI
+	help
+	  Enable led driver for LP5868 on skji coquette

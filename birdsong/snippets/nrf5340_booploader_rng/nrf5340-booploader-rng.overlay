@@ -1,0 +1,16 @@
+/*
+ * remove hci rng source for mcuboot since it has no bluetooth
+ * Copyright (c) 2026 the birdsong team
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+
+/ {
+    chosen {
+        /delete-property/ zephyr,entropy;
+    };
+};
+&rng_hci {
+    status = "disabled";
+};

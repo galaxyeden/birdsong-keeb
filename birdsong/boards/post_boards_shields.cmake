@@ -1,9 +1,5 @@
-# TODO: Check for env or command line "BIRDSONG_CONFIG" setting.
-#  * That directory should load
-#    * defconfigs,
-#    * .conf file,
-#    * single overlay,
-#    * or per board/shield.
+# this file is used to import the keymap from the shield, it's largely similar to ZMK
+# and still needs much rework especially for sysbuild
 
 list(APPEND KEYMAP_DIRS "${BOARD_DIRECTORIES}")
 get_filename_component(BOARD_DIR_NAME ${BOARD_DIR} NAME)
@@ -29,12 +25,17 @@ if(DEFINED SHIELD)
     endforeach()
 endif()
 
+zephyr_get(KEYMAP_FILE)
+if(KEYMAP_FILE)
+  get_filename_component(KEYMAP_FILE "${KEYMAP_FILE}" ABSOLUTE BASE_DIR "${APPLICATION_SOURCE_DIR}")
+endif()
+
 if(NOT KEYMAP_FILE)
     message("${NORMALIZED_BOARD_TARGET} for ${NORMALIZED_BOARD_QUALIFIERS} for ${BOARD} with version ${BOARD_REVISION}")
     foreach(keymap_dir ${KEYMAP_DIRS})
         foreach(keymap_prefix ${shield_candidate_names} ${SHIELD_AS_LIST} ${SHIELD_DIR} "${NORMALIZED_BOARD_TARGET}" "${BOARD}_${BOARD_REVISION_STRING}" ${BOARD} ${BOARD_DIR_NAME})
             if (EXISTS ${keymap_dir}/${keymap_prefix}.keymap)
-                set(KEYMAP_FILE "${keymap_dir}/${keymap_prefix}.keymap" CACHE STRING "Selected keymap file")
+                set(KEYMAP_FILE "${keymap_dir}/${keymap_prefix}.keymap")
                 message(STATUS "Using keymap file: ${KEYMAP_FILE}")
                 set(EXTRA_DTC_OVERLAY_FILE ${KEYMAP_FILE})
                 break()
