@@ -18,6 +18,8 @@
     chosen {
         skji,usb-hid-device = &nicenano_hid;
         zephyr,code-partition = &code_partition;
+        zephyr,console = &cdc_acm_console_uart;
+        zephyr,shell-uart = &cdc_acm_console_uart;
         zephyr,sram = &sram0;
         zephyr,flash = &flash0;
     };
@@ -45,12 +47,16 @@
     };
 };
 
-&reg1 {
-    regulator-initial-mode = <NRF5X_REG_MODE_DCDC>;
-};
-
 &adc {
     status = "okay";
+};
+
+&reg0 {
+	status = "okay";
+};
+
+&reg1 {
+    regulator-initial-mode = <NRF5X_REG_MODE_DCDC>;
 };
 
 &gpiote {

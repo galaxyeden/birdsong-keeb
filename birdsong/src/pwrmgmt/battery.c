@@ -140,6 +140,7 @@ void birdsong_update_battery_status_handler(struct k_work* work) {
   } else if (!bird_pwr->pg) {
     bird_pwr->indicator = BATTERY_EMPTY;
   };
+#elif IS_ENABLED(CONFIG_SOC_NRF52840_QIAA)
 #endif  // DT_HAS_CHOSEN(skji_battery)
 
 #if IS_ENABLED(CONFIG_BIRDSONG_DISPLAY_BATTERY)
