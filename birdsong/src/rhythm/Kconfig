@@ -1,0 +1,31 @@
+# birdsong rhythm (beat clock) Kconfig
+# Copyright (c) 2026 the birdsong project
+# SPDX-License-Identifier: EUPL-1.2
+
+config BIRDSONG_RHYTHM
+    bool
+    help
+      hidden configuration used to enable beat clock for lighting and midi
+
+if BIRDSONG_RHYTHM
+
+config BIRDSONG_INTERNAL_PPQN
+    int "set ppqn for internal beat clock"
+    default 24
+    help
+      track this number of pulses per quarter note internally. if using midi
+      integration this should match the midi reference clock
+
+config BIRDSONG_STARTING_BPM
+    int "starting (unsynced) beat clock bpm"
+    default 120
+
+config BIRDSONG_RHYTHM_PRIO
+    int "priority for beat clock thread"
+    default 5
+
+config BIRDSONG_RHYTHM_THREAD_STACK_SIZE
+    int "thread stack size for beat clock"
+    default 1536
+
+endif # BIRDSONG_RHYTHM

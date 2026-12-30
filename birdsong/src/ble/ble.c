@@ -789,11 +789,15 @@ int birdsong_update_ble_mode(enum birdsong_ble_mode mode) {
   };
 
   if (mode == BLE_MODE_SLEEP) {
+#if !IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
     err = ble_stack_disable();
     if (err) {
       birds_ble->mode = previous_mode;
       refresh_conn_power();
     };
+#else
+// birdsong split BLE sleep mode that is better should go here
+#endif // !IS_ENABLED(CONFIG_BIRDSONG_SPLIT)
   };
 
   queue_advertising_update();

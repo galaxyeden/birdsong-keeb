@@ -25,4 +25,5 @@ endif # BIRDSONG_SETTINGS
 
 config BIRDSONG_BOOTLOADER_ADAFRUIT
     bool
-    help hidden symbol to notify if adafruit bootloader is used
+    help 
+      hidden symbol to notify if adafruit bootloader is used

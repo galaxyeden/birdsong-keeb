@@ -1,8 +1,10 @@
 /*
  * Copyright (c) 2026 the birdsong team
  * birdsong fireflies led subsystem
- * fireflies custom driver connector
+ * fireflies paint tool
  * 
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+#include <fireflies/fireflies.h>
+#include <fireflies/paint.h>
