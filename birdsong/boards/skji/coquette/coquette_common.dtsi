@@ -1,33 +1,33 @@
 /*
- * coquette common devicetree nodes
- *
- * Copyright (c) 2026 eden ariel and ember ana
- * SPDX-License-Identifier: EUPL-1.2
- */
+* coquette common devicetree nodes
+*
+* Copyright (c) 2026 eden ariel and ember ana
+* SPDX-License-Identifier: EUPL-1.2
+*/
 
 / {
     stemma_connector: stemma_connector {
-		compatible = "stemma-qt-connector";
-		#gpio-cells = <2>;
-		gpio-map-mask = <0xffffffff 0xffffffc0>;
-		gpio-map-pass-thru = <0 0x3f>;
-		gpio-map = <0 0 &gpio1 2 0>,
-			   <1 0 &gpio1 3 0>;
-	};
+        compatible = "stemma-qt-connector";
+        #gpio-cells = <2>;
+        gpio-map-mask = <0xffffffff 0xffffffc0>;
+        gpio-map-pass-thru = <0 0x3f>;
+        gpio-map = <0 0 &gpio1 2 0>,
+                   <1 0 &gpio1 3 0>;
+    };
 
-  leds {
-		compatible = "gpio-leds";
-		led0: led_0 {
-			gpios = <&gpio0 24 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>;
-			label = "status led";
-		};
-	};
+    leds {
+        compatible = "gpio-leds";
+        led0: led_0 {
+            gpios = <&gpio0 24 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>;
+            label = "status led";
+        };
+    };
 
-  aliases {
-		led0 = &led0;
-		bootloader-led0 = &led0;
-		mcuboot-led0 = &led0;
-		sw0 = &button0;
-		mcuboot-button0 = &button0;
-	};
+    aliases {
+        led0 = &led0;
+        bootloader-led0 = &led0;
+        mcuboot-led0 = &led0;
+        sw0 = &button0;
+        mcuboot-button0 = &button0;
+    };
 };

@@ -4,3 +4,17 @@
 */
 
 #include "nice_nano_uf2.dtsi"
+
+/ {
+    chosen {
+        skji,fireflies-argb-pwr = &argb_power;
+    };
+
+    argb_power: argb_power {
+		status = "okay";
+		compatible = "power-domain-gpio";
+		enable-gpios = <&gpio0 13 GPIO_ACTIVE_HIGH>;
+		#power-domain-cells = <0>;
+		zephyr,pm-device-runtime-auto;
+	};
+};

@@ -1,9 +1,9 @@
 /*
- * Nice!Nano devicetree
- *
- * Copyright (c) 2026 the birdsong team
- * SPDX-License-Identifier: EUPL-1.2
- */
+* Nice!Nano devicetree
+*
+* Copyright (c) 2026 the birdsong team
+* SPDX-License-Identifier: EUPL-1.2
+*/
 
 /dts-v1/;
 #include <nordic/nrf52840_qiaa.dtsi>
@@ -16,7 +16,6 @@
     compatible = "nice,nano";
 
     chosen {
-	skji,battery = &vbatt;
         skji,usb-hid-device = &nicenano_hid;
         zephyr,code-partition = &code_partition;
         zephyr,sram = &sram0;
@@ -37,6 +36,12 @@
         protocol-code = "keyboard";
         in-report-size = <64>;
         in-polling-period-us = <500>;
+    };
+
+    aliases {
+        led0 = &blue_led;
+        bootloader-led0 = &blue_led;
+        mcuboot-led0 = &blue_led;
     };
 };
 
@@ -83,5 +88,9 @@
 };
 
 zephyr_udc0: &usbd {
+    compatible = "nordic,nrf-usbd";
     status = "okay";
+    cdc_acm_console_uart: cdc_acm_console_uart {
+        compatible = "zephyr,cdc-acm-uart";
+    };
 };

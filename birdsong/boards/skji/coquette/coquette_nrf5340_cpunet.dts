@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 eden ariel and ember ana
+ * Copyright (c) 2026 eden ariel and ember ana
  * SPDX-License-Identifier: EUPL-1.2
  */
 
@@ -11,69 +11,69 @@
 #include <zephyr/dt-bindings/led/led.h>
 
 / {
-	model = "skji coquette NRF5340 network core";
-	compatible = "skji,coquette-nrf5340-cpunet";
+    model = "skji coquette NRF5340 network core";
+    compatible = "skji,coquette-nrf5340-cpunet";
 
-	chosen {
-		zephyr,bt-hci-ipc = &ipc0;
-		zephyr,sram = &sram1;
-		zephyr,flash = &flash1;
-		zephyr,code-partition = &slot0_partition;
-	};
+    chosen {
+        zephyr,bt-hci-ipc = &ipc0;
+        zephyr,sram = &sram1;
+        zephyr,flash = &flash1;
+        zephyr,code-partition = &slot0_partition;
+    };
 
-	aliases {
-		watchdog0 = &wdt0;
-	};
+    aliases {
+        watchdog0 = &wdt0;
+    };
 };
 
 &clock {
-	status = "okay";
+    status = "okay";
 };
 
 &temp {
-	status = "disabled";
+    status = "disabled";
 };
 
 &nvic {
-	status = "disabled";
+    status = "disabled";
 };
 
 &gpiote {
-	status = "okay";
+    status = "okay";
 };
 
 &gpio0 {
-	status = "okay";
+    status = "okay";
 };
 
 &gpio1 {
-	status = "okay";
+    status = "okay";
 };
 
 &flash1 {
 
-	partitions {
-		compatible = "fixed-partitions";
-		#address-cells = <1>;
-		#size-cells = <1>;
+    partitions {
+        compatible = "fixed-partitions";
+        #address-cells = <1>;
+        #size-cells = <1>;
 
-		boot_partition: partition@0 {
-			label = "mcuboot";
-			reg = <0x00000000 0xc000>;
-		};
-		slot0_partition: partition@c000 {
-			label = "image-0";
-			reg = <0x0000C000 0x17000>;
-		};
-		slot1_partition: partition@23000 {
-			label = "image-1";
-			reg = <0x00023000 0x17000>;
-		};
-		storage_partition: partition@3a000 {
-			label = "storage";
-			reg = <0x0003a000 0x6000>;
-		};
-	};
+        boot_partition: partition@0 {
+            label = "mcuboot";
+            reg = <0x00000000 0xc000>;
+        };
+        slot0_partition: partition@c000 {
+            label = "image-0";
+            reg = <0x0000C000 0x17000>;
+        };
+        slot1_partition: partition@23000 {
+            label = "image-1";
+            reg = <0x00023000 0x17000>;
+        };
+        storage_partition: partition@3a000 {
+            label = "storage";
+            reg = <0x0003a000 0x6000>;
+        };
+    };
 };
 
 #include "nrf5340_shared_sram_partition.dtsi"

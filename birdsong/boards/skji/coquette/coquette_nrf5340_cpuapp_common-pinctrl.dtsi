@@ -39,14 +39,14 @@
 
 	// spi3_default: spi3_default {
 	// 	group1 {
-	// 		psels = 
+	// 		psels =
 	// 		<NRF_PSEL(SPIM_MOSI, 0, 29)>;
 	// 	};
 	// };
 
 	// spi3_sleep: spi3_sleep {
 	// 	group1 {
-	// 		psels = 
+	// 		psels =
 	// 		<NRF_PSEL(SPIM_MOSI, 0, 29)>;
 	// 		low-power-enable;
 	// 	};

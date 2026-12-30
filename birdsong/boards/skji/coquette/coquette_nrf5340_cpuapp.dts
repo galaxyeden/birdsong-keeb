@@ -8,24 +8,24 @@
 #include "coquette_nrf5340_cpuapp_common.dtsi"
 
 / {
-	model = "skji coquette nRF5340 CPUAPP";
-	compatible = "skji,coquette-nrf5340-cpuapp";
-	chosen {
-		zephyr,sram = &sram0_image;
-		zephyr,flash = &flash0;
-		zephyr,code-partition = &slot0_partition;
-		zephyr,sram-secure-partition = &sram0_s;
-		zephyr,sram-non-secure-partition = &sram0_ns;
-		zephyr,boot-mode = &boot_mode0;
-	};
+    model = "skji coquette nRF5340 CPUAPP";
+    compatible = "skji,coquette-nrf5340-cpuapp";
+    chosen {
+        zephyr,sram = &sram0_image;
+        zephyr,flash = &flash0;
+        zephyr,code-partition = &slot0_partition;
+        zephyr,sram-secure-partition = &sram0_s;
+        zephyr,sram-non-secure-partition = &sram0_ns;
+        zephyr,boot-mode = &boot_mode0;
+    };
 };
 
 &gpregret1 {
-	status = "okay";
+    status = "okay";
 
-	boot_mode0: boot_mode@0 {
-		compatible = "zephyr,retention";
-		status = "okay";
-		reg = <0x0 0x1>;
-	};
+    boot_mode0: boot_mode@0 {
+        compatible = "zephyr,retention";
+        status = "okay";
+        reg = <0x0 0x1>;
+    };
 };
