@@ -6,3 +6,7 @@
  */
 
 #include <fireflies/fireflies.h>
+
+#include <zephyr/logging/log.h>
+
+LOG_MODULE_DECLARE(skji, CONFIG_BIRDSONG_LOG_LEVEL);
