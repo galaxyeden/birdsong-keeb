@@ -17,6 +17,7 @@
 
     chosen {
         skji,usb-hid-device = &nicenano_hid;
+        zephyr,boot-mode = &boot_mode0;
         zephyr,code-partition = &code_partition;
         zephyr,console = &cdc_acm_console_uart;
         zephyr,shell-uart = &cdc_acm_console_uart;
@@ -70,6 +71,17 @@
 &gpio1 {
     status = "okay";
 };
+
+&gpregret1 {
+    status = "okay";
+
+    boot_mode0: boot_mode@0 {
+        compatible = "zephyr,retention";
+        status = "okay";
+        reg = <0x0 0x1>;
+    };
+};
+
 
 &i2c0 {
     compatible = "nordic,nrf-twi";

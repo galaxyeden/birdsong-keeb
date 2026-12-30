@@ -22,3 +22,7 @@ config BIRDSONG_SETTINGS_SAVE_DEBOUNCE
     default 60000
 
 endif # BIRDSONG_SETTINGS
+
+config BIRDSONG_BOOTLOADER_ADAFRUIT
+    bool
+    help hidden symbol to notify if adafruit bootloader is used

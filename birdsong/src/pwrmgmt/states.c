@@ -145,7 +145,11 @@ void birdsong_state_hw_reboop_handler(struct k_work* work) {
 #if IS_ENABLED(CONFIG_RETENTION_BOOT_MODE)
 void birdsong_state_booploader_handler(struct k_work* work) {
   bird_pwr->pwr_state = PWR_STATE_BOOPLOADER;
+#if IS_ENABLED(CONFIG_BIRDSONG_BOOTLOADER_ADAFRUIT)
+  int err             = bootmode_set(BOOT_MODE_ADAFRUIT_BOOTLOADER);
+#else
   int err             = bootmode_set(BOOT_MODE_TYPE_BOOTLOADER);
+#endif // IS_ENABLED(CONFIG_BIRDSONG_BOOTLOADER_ADAFRUIT)
   if (err < 0) {
     LOG_ERR("failed to set bootloader retention mode, err %d", err);
   } else {

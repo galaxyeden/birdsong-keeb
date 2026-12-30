@@ -84,5 +84,3 @@ config BIRDSONG_HW_WAKEUP
     def_bool $(dt_chosen_enabled,$(DT_CHOSEN_SKJI_HW_WAKEUP))
 
 endif # BIRDSONG_PWRMGMT
-
-

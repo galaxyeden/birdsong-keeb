@@ -1,3 +1,4 @@
+# Nice!Nano Kconfig definitions for birdsong keeb
 # Copyright (c) 2026 the birdsong team
 # SPDX-License-Identifier: EUPL-1.2
 
@@ -34,12 +35,12 @@ config BOARD_NICE_NANO
 if BOARD_NICE_NANO
 
 config NICE_NANO_FACTORY_BOOTLOADER
-    bool "use nice nano factory bootloader"
-    default n
-    help
-      allows builds for Nice!Nano factory bootloader instead of mcuboot
-      this was added for one friend and not general use, it means you will not benefit
-      from secure boot or the integration with Zephyr's sysbuild system for bootloader
-      updates!
+    select BIRDSONG_BOOTLOADER_ADAFRUIT
+    def_bool y if BOARD_REVISION_V2_UF2 || BOARD_REVISION_V1_UF2 || BOARD_REVISION_FAKE_UF2
+# allows builds for Nice!Nano factory bootloader instead of mcuboot
+# this was added for one friend and not general use, it means you will not benefit
+# from secure boot or the integration with Zephyr's sysbuild system for bootloader
+# updates! please build and flash with mcuboot if you can! it is fairly simple with
+# access to a debug probe.
 
 endif # BOARD_NICE_NANO

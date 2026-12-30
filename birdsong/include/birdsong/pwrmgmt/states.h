@@ -15,9 +15,10 @@
  * and are available at
  * https://developer.apple.com/accessories/Accessory-Design-Guidelines.pdf
  */
-#define BIRDSONG_IDLE_TIME_MSEC     30000
-#define BIRDSONG_SLEEP_TIME_MSEC    CONFIG_BIRDSONG_SLEEP_TIMER
-#define BIRDSONG_SOFT_OFF_TIME_MSEC CONFIG_BIRDSONG_SOFT_OFF_TIMER
+#define BIRDSONG_IDLE_TIME_MSEC       30000
+#define BIRDSONG_SLEEP_TIME_MSEC      CONFIG_BIRDSONG_SLEEP_TIMER
+#define BIRDSONG_SOFT_OFF_TIME_MSEC   CONFIG_BIRDSONG_SOFT_OFF_TIMER
+#define BOOT_MODE_ADAFRUIT_BOOTLOADER 0x57
 
 enum birdsong_pwr_state {
   PWR_STATE_HIGH,        // highest performance/low latency state
