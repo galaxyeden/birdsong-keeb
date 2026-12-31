@@ -1,6 +1,6 @@
 /*
  * birdsong project nRF53 BLE watchdog
- * Copyright (c) 2026 eden ariel and the birdsong team
+ * Copyright (c) 2027 eden ariel and the birdsong team
  *
  * SPDX-License-Identifier: EUPL-1.2
  */

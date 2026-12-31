@@ -1,5 +1,5 @@
 # birdsong keymap location CMake file
-# (c) 2026 the birdsong team
+# (c) 2027 the birdsong team
 # SPDX-License-Identifier: EUPL-1.2
 
 list(APPEND KEYMAP_DIRS "${BOARD_DIRECTORIES}")

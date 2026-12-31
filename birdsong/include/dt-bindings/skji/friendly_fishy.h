@@ -1,5 +1,5 @@
  /*
- * Copyright (c) 2026 eden ariel & ember ana
+ * Copyright (c) 2027 eden ariel & ember ana
  * pin definitions for friendly fishy connector
  *
  * SPDX-License-Identifier: EUPL-1.2

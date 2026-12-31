@@ -9,7 +9,7 @@
  * 0x10000-0xF0000 		app - 896 KiB
  * 0xF0000-0x100000 	settings - 64 KiB
  *
- * Copyright (c) 2026 eden ariel and ember ana
+ * Copyright (c) 2027 eden ariel and ember ana
  * SPDX-License-Identifier: EUPL-1.2
  */
 

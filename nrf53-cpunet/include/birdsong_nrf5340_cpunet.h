@@ -3,7 +3,7 @@
  * nRF5340 CPUNET core firmware
  * required for ble support in birdsong on the nRF5340
  *
- * Copyright (c) 2026 the birdsong team
+ * Copyright (c) 2027 the birdsong team
  * SPDX-License-Identifier: EUPL-1.2
  */
 

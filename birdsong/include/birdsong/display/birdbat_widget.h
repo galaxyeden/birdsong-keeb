@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 eden ariel and ember ana
+ * Copyright (c) 2027 eden ariel and ember ana
  * birdsong battery widget for lvgl
  */
 // clang-format Language: C

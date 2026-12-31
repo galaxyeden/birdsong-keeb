@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 the birdsong team
+ * Copyright (c) 2027 the birdsong team
  * birdsong battery monitoring
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -111,7 +111,6 @@ void birdsong_update_battery_status_handler(struct k_work* work) {
 #endif  // DT_HAS_CHOSEN(skji_charger)
 
 #if DT_HAS_CHOSEN(skji_battery)
-
   k_msleep(30);
   if (!device_is_ready(skji_battery)) {
     LOG_ERR("battery voltage divider is not ready");
@@ -140,7 +139,6 @@ void birdsong_update_battery_status_handler(struct k_work* work) {
   } else if (!bird_pwr->pg) {
     bird_pwr->indicator = BATTERY_EMPTY;
   };
-#elif IS_ENABLED(CONFIG_SOC_NRF52840_QIAA)
 #endif  // DT_HAS_CHOSEN(skji_battery)
 
 #if IS_ENABLED(CONFIG_BIRDSONG_DISPLAY_BATTERY)

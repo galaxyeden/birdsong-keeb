@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 eden ariel and ember ana
+ * Copyright (c) 2027 eden ariel and ember ana
  *
  * TI LP5814 driver for the skji coquette keyboard, LP5814 only partially
  * implemented based in part on inspiration and understanding from studying

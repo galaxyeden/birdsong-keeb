@@ -2,7 +2,7 @@
  * birdsong project keyboard firmware
  * stm32wba-specific quirks handling
  *
- * Copyright (c) 2026 the birdsong team
+ * Copyright (c) 2027 the birdsong team
  *
  * SPDX-License-Identifier: EUPL-1.2
  */

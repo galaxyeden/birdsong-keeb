@@ -1,4 +1,4 @@
-# Copyright (c) 2026 the birdsong project
+# Copyright (c) 2027 the birdsong project
 # SPDX-License-Identifier: EUPL-1.2
 
 # only include BLE logic for primary, split/accessory BLE handled in split code

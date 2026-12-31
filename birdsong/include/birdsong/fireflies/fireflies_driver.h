@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 the birdsong team
+ * Copyright (c) 2027 the birdsong team
  * birdsong fireflies led subsystem
  * fireflies custom driver connector
  * 

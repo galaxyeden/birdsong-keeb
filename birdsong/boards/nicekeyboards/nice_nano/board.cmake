@@ -1,5 +1,5 @@
 # Nice!Nano board CMake file
-# (c) 2026 the birdsong team
+# (c) 2027 the birdsong team
 # SPDX-License-Identifier: EUPL-1.2
 
 if(CONFIG_NICE_NANO_FACTORY_BOOTLOADER)

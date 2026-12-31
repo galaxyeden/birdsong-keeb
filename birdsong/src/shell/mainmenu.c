@@ -1,6 +1,6 @@
 /*
  * birdsong shell main menu
- * Copyright (c) 2026 eden ariel and ember ana
+ * Copyright (c) 2027 eden ariel and ember ana
  * exception - Rick Astley lyrics included as artistic quotation
  * SPDX-License-Identifier: EUPL-1.2
  */

@@ -1,7 +1,7 @@
 # birdsong keeb firmware
 # cmake configuration for sysbuild
 #
-# Copyright (c) 2026 the birdsong team
+# Copyright (c) 2027 the birdsong team
 # SPDX-License-Identifier: EUPL-1.2
 
 if(DEFINED BIRDSONG_PUBLIC_KEYS)

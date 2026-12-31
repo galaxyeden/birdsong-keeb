@@ -3,7 +3,7 @@
  * based on the Zephyr HCI IPC sample application, so the licensing of this file is
  * Apache 2.0, not EUPL 1.2
  *
- * Copyright (c) 2026 eden ariel and the birdsong team
+ * Copyright (c) 2027 eden ariel and the birdsong team
  * Copyright (c) 2019-2021 Nordic Semiconductor ASA
  *
  * SPDX-License-Identifier: Apache-2.0

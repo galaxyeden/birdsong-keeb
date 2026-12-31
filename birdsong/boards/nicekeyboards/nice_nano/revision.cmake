@@ -1,5 +1,5 @@
 # nice nano board revisions cmake
-# (c) 2026 the birdsong team
+# (c) 2027 the birdsong team
 # SPDX-License-Identifier: EUPL-1.2
 
 set(BOARD_REVISIONS "v2_uf2" "v2" "v1_uf2" "v1" "fake_uf2" "fake")

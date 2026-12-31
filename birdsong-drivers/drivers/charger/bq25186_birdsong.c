@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 eden ariel and ember ana (BQ25186)
+ * Copyright (c) 2027 eden ariel and ember ana (BQ25186)
  * Based on BQ25180 driver Copyright 2024 Google LLC
  *
  * SPDX-License-Identifier: Apache-2.0

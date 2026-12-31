@@ -4,7 +4,7 @@
 # and can be found at https://github.com/zmkfirmware/zmk
 # ZMK is Copyright (c) The ZMK Contributors
 #
-# Copyright (c) 2026 the birdsong team
+# Copyright (c) 2027 the birdsong team
 # SPDX-License-Identifier: EUPL-1.2
 
 cmake_minimum_required(VERSION 3.28.0)

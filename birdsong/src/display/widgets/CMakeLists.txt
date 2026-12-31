@@ -1,4 +1,4 @@
-# Copyright (c) 2026 the birdsong team
+# Copyright (c) 2027 the birdsong team
 # SPDX-License-Identifier: EUPL-1.2
 
 target_sources_ifdef(CONFIG_BIRDSONG_WIDGET_BATTERY_STATUS app PRIVATE battery_status.c)

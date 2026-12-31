@@ -1,5 +1,5 @@
 # birdsong nRF5340 CPUNET firmware
-# (c) 2026 the birdsong team
+# (c) 2027 the birdsong team
 # SPDX-License-Identifier: EUPL-1.2
 
 cmake_minimum_required(VERSION 4.1)

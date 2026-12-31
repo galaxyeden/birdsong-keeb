@@ -1,7 +1,7 @@
 /*
  * booploader key on gachlilit 5787
  * due to a conflicting interrupt this must only be in the mcuboot build
- * Copyright (c) 2026 the birdsong team
+ * Copyright (c) 2027 the birdsong team
  *
  * SPDX-License-Identifier: EUPL-1.2
  */

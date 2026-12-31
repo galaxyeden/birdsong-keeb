@@ -1,5 +1,5 @@
 # coquette board revisions cmake
-# (c) 2026 the birdsong team
+# (c) 2027 the birdsong team
 # SPDX-License-Identifier: EUPL-1.2
 
 set(BOARD_REVISIONS "nightingale" "mariposa")
