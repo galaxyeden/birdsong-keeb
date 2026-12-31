@@ -3,3 +3,4 @@
 
 rsource "charger/Kconfig"
 rsource "led/Kconfig"
+rsource "sensor/Kconfig"

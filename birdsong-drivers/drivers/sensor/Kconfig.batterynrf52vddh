@@ -1,0 +1,11 @@
+# Copyright (c) 2026 the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
+
+config SENSOR_NRF52_BATTERY_VDDH
+	bool "nrf"
+	select ADC
+	select SENSOR
+	default y if !MCUBOOT
+	depends on DT_HAS_SKJI_BATTERY_NRF52_VDDH
+	help
+	  use nRF52 VDDH voltage as virtual battery reading

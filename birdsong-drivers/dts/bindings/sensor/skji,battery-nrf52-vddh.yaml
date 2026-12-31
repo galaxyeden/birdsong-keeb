@@ -1,0 +1,10 @@
+# Copyright (c) 2026 the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
+
+description: |
+  driver to use the VDDH input of an nRF52 as a rough approximation of battery voltage
+  note that this will result in an incorrect battery reading when running on an external
+  power supply – this is provided for compatibility with boards that have no other battery
+  sensor available
+
+compatible: "skji,battery-nrf52-vddh"

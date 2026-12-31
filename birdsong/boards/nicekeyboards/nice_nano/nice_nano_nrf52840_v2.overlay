@@ -7,6 +7,7 @@
 
 / {
     chosen {
+        skji,battery = &vbatt;
         skji,fireflies-argb-pwr = &argb_power;
     };
 
@@ -17,4 +18,8 @@
 		#power-domain-cells = <0>;
 		zephyr,pm-device-runtime-auto;
 	};
+
+    vbatt: vbatt {
+        compatible = "zmk,battery-nrf-vddh";
+    };
 };

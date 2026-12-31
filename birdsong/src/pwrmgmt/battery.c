@@ -28,7 +28,7 @@ static const struct device* const skji_battery =
 ;
 #endif  // DT_HAS_CHOSEN(skji_battery)
 
-int mv_to_lion_percent(int mv) {
+uint8_t mv_to_lion_percent(int mv) {
   // Simple approximation of a battery fully charged at 4.14V and empty at 3V
   int purr;
   if (mv >= 4136) {

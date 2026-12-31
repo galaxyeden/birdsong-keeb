@@ -133,9 +133,6 @@
                                                                                            &kp C_BRIGHTNESS_DEC      &kp C_PLAY_PAUSE    &kp C_BRIGHTNESS_INC  &kp C_VOL_DN    &kp C_PLAY_PAUSE              &kp C_VOL_UP
             >;
 
-            sensor-bindings =
-                <&inc_dec_kp C_BRIGHTNESS_INC C_BRIGHTNESS_DEC>,
-                <&inc_dec_kp C_VOLUME_UP C_VOL_DN>;
         };
 // 1
         firefly_hw {
@@ -147,9 +144,6 @@
                                                                    &trans  &trans              &trans  &trans         &trans                     &trans
             >;
 
-            sensor-bindings =
-                <&inc_dec_kp C_BRIGHTNESS_INC C_BRIGHTNESS_DEC>,
-                <&inc_dec_kp C_VOLUME_UP C_VOL_DN>;
         };
 // 2
         firefly_de {
@@ -161,9 +155,6 @@
                                                          &trans  &trans  &trans  &trans  &trans  &trans
             >;
 
-            sensor-bindings =
-                <&inc_dec_kp C_BRIGHTNESS_INC C_BRIGHTNESS_DEC>,
-                <&inc_dec_kp C_VOLUME_UP C_VOL_DN>;
         };
  // 3
         firefly_hw_de {
@@ -175,9 +166,6 @@
                                                                    &trans  &trans  &trans  &trans  &trans  &trans
           >;
 
-          sensor-bindings =
-          <&inc_dec_kp C_BRIGHTNESS_INC C_BRIGHTNESS_DEC>,
-          <&inc_dec_kp C_VOLUME_UP C_VOL_DN>;
         };
   // 4
         firefly_hw_he {
@@ -189,9 +177,6 @@
                                                                                                  &trans  &trans                &trans  &trans         &trans                     &trans
             >;
 
-            sensor-bindings =
-                <&inc_dec_kp C_BRIGHTNESS_INC C_BRIGHTNESS_DEC>,
-                <&inc_dec_kp C_VOLUME_UP C_VOL_DN>;
         };
  // 5
         nav {
@@ -203,9 +188,6 @@
                                                                                            &trans            &trans                &trans             &trans               &trans                 &trans
             >;
 
-            sensor-bindings =
-                <&inc_dec_kp C_NEXT C_PREV>,
-                <&inc_dec_kp C_NEXT C_PREV>;
         };
 // 6
         nav_hw {
@@ -217,9 +199,6 @@
                                                   &trans  &trans  &trans  &trans  &trans  &trans
             >;
 
-            sensor-bindings =
-                <&inc_dec_kp C_NEXT C_PREV>,
-                <&inc_dec_kp C_NEXT C_PREV>;
         };
 // 7
         functions {
@@ -231,9 +210,6 @@
                                                                                     &trans                  &trans           &trans  &trans  &trans           &trans
             >;
 
-            sensor-bindings =
-                <&inc_dec_kp C_BRIGHTNESS_INC C_BRIGHTNESS_DEC>,
-                <&inc_dec_kp C_VOLUME_UP C_VOL_DN>;
         };
 // 8
         keeb_ctrl {
@@ -245,9 +221,6 @@
                                                                          &trans             &trans                              &trans           &trans           &trans             &trans
             >;
 
-            sensor-bindings =
-                <&inc_dec_kp C_BRIGHTNESS_INC C_BRIGHTNESS_DEC>,
-                <&inc_dec_kp C_VOLUME_UP C_VOL_DN>;
         };
 // 9
         numpad {
@@ -259,9 +232,6 @@
                                                                                                 &trans           &trans                &trans           &trans        &trans                 &trans
             >;
 
-            sensor-bindings =
-                <&inc_dec_kp DOWN UP_ARROW>,
-                <&inc_dec_kp RIGHT LEFT>;
         };
 
     };
