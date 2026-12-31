@@ -1,0 +1,38 @@
+# birdsong fireflies composite lighting device
+# Copyright (c) 2026 the birdsong team
+# SPDX-License-Identifier: EUPL-1.2
+
+description: |
+    composite device for birdsong fireflies lighting system – currently supports colors
+    red, green, blue, white, and glow
+compatible: "skji,fireflies-composite-device"
+
+properties:
+  columns:
+    type: int
+    required: true
+    description: |
+      columns used for lighting fx – include cols from synced accessories as these are used 
+      for calculations
+  rows:
+    type: int
+    required: true
+    description: |
+      rows used for lighting fx – include cols from synced accessories as these are used 
+      for calculations
+
+child-binding:
+  description: fireflies led device
+  properties:
+    device:
+      type: phandle
+      required: true
+    label:
+      type: string
+      required: true
+      description: name of the led device
+    map:
+      type: array
+      description: |
+        map of led positions and colors from this device's LEDs reated with macro – this
+        isn't needed for birdsong led drivers
