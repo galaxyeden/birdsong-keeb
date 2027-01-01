@@ -380,7 +380,7 @@ def main():
                 set_trim(target, trim)
                 time.sleep(4)
             with lse_counter(target, args.lsetrim, args.lsedrv):
-                print(f"current HSETRIM: 0x{trim:02x}\n\nstm32wba core halted for test\nMeasuring for {args.duration:g} s")
+                print(f"current HSETRIM: 0x{trim:02x}\n\nstm32wba core halted for test\nMeasuring for {args.duration:g}s")
                 lse, hse = measure(target, args.duration, args.interval)
         finally:
             if args.hsetrim is not None:

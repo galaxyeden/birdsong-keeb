@@ -116,7 +116,7 @@
 
 &clk_hse {
     status = "okay";
-    hse-trimming = <0x15>;
+    hse-trimming = <0x16>;
 };
 
 &clk_hsi {
