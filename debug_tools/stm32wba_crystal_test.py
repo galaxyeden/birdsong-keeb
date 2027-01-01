@@ -62,14 +62,13 @@ DBG_LPTIM1 = 1 << 17
 LSETRIM_MASK = 3 << 13
 LSEDRV_MASK = 3 << 3
 
-print("✨💎🔮stm32wba65 crystal test script🔮💎✨\n")
+print("\n✨💎🔮stm32wba65 crystal test script🔮💎✨\nby eden ariel\n")
 print("ensure your system clock is as accurate as possible\nchrony works well for this!\n")
-print("to change running values use:")
+print("to change running values for testing:")
 print("--duration – sets duration in seconds")
 print("--hsetrim  – sets HSETRIM value from 0x0 to 0x63")
 print("--lsetrim  – sets LSETRIM value from 0 to 3")
 print("--lsedrv   – sets LSEDRV value from 1 to 3\n")
-
 
 def start_counter(target):
     for register in (RCC_APB1ENR1, RCC_APB1SMENR1):
@@ -92,14 +91,14 @@ def run_until_hse(target):
     raise RuntimeError("firmware did not get its clocks ready within 10 seconds")
 
 @contextlib.contextmanager
-def preserve_failure(description):
+def error_logger(description):
     original = sys.exc_info()[1]
     try:
         yield
     except Exception as error:
         if original is None:
             raise
-        print(f"{description}: {error}; preserving original error: {original}", file=sys.stderr)
+        print(f"{description}: {error}, original error: {original}", file=sys.stderr)
 
 @contextlib.contextmanager
 def halted_target(frequency):
@@ -130,7 +129,7 @@ def halted_target(frequency):
             start_counter(target)
             yield target
         finally:
-            with preserve_failure("failed to restore target state"):
+            with error_logger("failed to restore target state"):
                 target.halt()
                 if timer_state is not None:
                     target.write32(TIM2_CR1, timer_state[TIM2_CR1])
@@ -237,7 +236,7 @@ def lse_counter(target, lsetrim=None, lsedrv=None):
             time.sleep(4)
         yield
     finally:
-        with preserve_failure("Could not restore LSE counter state"):
+        with error_logger("failed to restore LSE counter state"):
             if timer is not None:
                 target.write32(LPTIM1_CR, 0)
                 target.write32(LPTIM1_CFGR, timer[LPTIM1_CFGR])
@@ -316,12 +315,11 @@ def measure(target, duration, interval):
             if time.monotonic() >= next_report and len(hse.samples) >= 10:
                 next_report += 30
                 print(
-                    f"{time.monotonic() - begin:6.0f}s  LSE {lse.ppm()[0]:+8.2f} ppm  "
-                    f"HSE {hse.ppm()[0]:+8.2f} ppm"
+                    f"{time.monotonic() - begin:6.0f}s // LSE: {lse.ppm()[0]:+8.2f} ppm // HSE: {hse.ppm()[0]:+8.2f} ppm"
                 )
             time.sleep(interval)
     except KeyboardInterrupt:
-        print("stopping early")
+        print("interrupt received, stopping test")
     return lse, hse
 
 def main():
@@ -380,18 +378,19 @@ def main():
                 set_trim(target, trim)
                 time.sleep(4)
             with lse_counter(target, args.lsetrim, args.lsedrv):
-                print(f"current HSETRIM: 0x{trim:02x}\n\nstm32wba core halted for test\nMeasuring for {args.duration:g}s")
+                print(f"current HSETRIM: 0x{trim:02x}\n\ncrystal test starting, measuring for {args.duration:g}s:")
                 lse, hse = measure(target, args.duration, args.interval)
         finally:
             if args.hsetrim is not None:
-                with preserve_failure("failed to restore HSETRIM, restart board"):
+                with error_logger("failed to restore HSETRIM, restart board"):
                     set_trim(target, original)
 
     if len(hse.samples) < 10:
-        sys.exit("not enough samples; increase duration")
+        sys.exit("not enough samples, increase duration")
     (lse_ppm, lse_error), (hse_ppm, hse_error) = lse.ppm(), hse.ppm()
     elapsed = hse.samples[-1][0] - hse.samples[0][0]
-    print(f"\n{len(hse.samples)} samples over {elapsed:.0f}s, positive = fast")
+    print("✨💎🔮crystal test run completed🔮💎✨")
+    print(f"\n{len(hse.samples)} samples over {elapsed:.0f}s")
     print(f"LSE vs host: {lse_ppm:+.2f} ppm (fit error {lse_error:.2f})")
     print(f"HSE vs host: {hse_ppm:+.2f} ppm (fit error {hse_error:.2f})")
     print(f"LSE vs HSE:  {lse_ppm - hse_ppm:+.2f} ppm")
