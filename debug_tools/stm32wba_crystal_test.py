@@ -63,6 +63,13 @@ LSETRIM_MASK = 3 << 13
 LSEDRV_MASK = 3 << 3
 
 print("✨💎🔮stm32wba65 crystal test script🔮💎✨\n")
+print("ensure your system clock is as accurate as possible\nchrony works well for this!\n")
+print("to change running values use:")
+print("--duration – sets duration in seconds")
+print("--hsetrim  – sets HSETRIM value from 0x0 to 0x63")
+print("--lsetrim  – sets LSETRIM value from 0 to 3")
+print("--lsedrv   – sets LSEDRV value from 1 to 3\n")
+
 
 def start_counter(target):
     for register in (RCC_APB1ENR1, RCC_APB1SMENR1):
@@ -225,7 +232,7 @@ def lse_counter(target, lsetrim=None, lsedrv=None):
             target.write32(LPTIM1_ICR, 1 << 4)
             target.write32(LPTIM1_CR, 5)
         bdcr = target.read32(RCC_BDCR1)
-        print(f"Current LSEDRV:  {(bdcr >> 3) & 3}\nCurrent LSETRIM: {(bdcr >> 13) & 3}")
+        print(f"current LSEDRV:  {(bdcr >> 3) & 3}\ncurrent LSETRIM: {(bdcr >> 13) & 3}")
         if lsetrim is not None or lsedrv is not None:
             time.sleep(4)
         yield
@@ -373,7 +380,7 @@ def main():
                 set_trim(target, trim)
                 time.sleep(4)
             with lse_counter(target, args.lsetrim, args.lsedrv):
-                print(f"Current HSETRIM: 0x{trim:02x}\n\nstm32wba core halted for test\nMeasuring for {args.duration:g} s")
+                print(f"current HSETRIM: 0x{trim:02x}\n\nstm32wba core halted for test\nMeasuring for {args.duration:g} s")
                 lse, hse = measure(target, args.duration, args.interval)
         finally:
             if args.hsetrim is not None:
