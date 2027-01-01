@@ -4,10 +4,10 @@
 # synced with chrony and running for some time to allow offset to be calculated
 # as accurately as possible. for 32.768 KHz LSE and 32 MHz HSE crystals.
 #
-# you'll need to have pyocd installed then run xtal_test.py
+# you'll need to have pyocd and colored installed, then run xtal_test.py
 #
 # flags:
-# --duration – duration in seconds
+# --time – duration in seconds
 # --hsetrim 0x(0-63) sets HSE trim value for measurement
 # --lsetrim (int 0-3) sets LSE trim value for measurement
 # --lsedrv (int 1-3) sets drive capability for measurement
@@ -22,6 +22,9 @@ import contextlib
 import math
 import sys
 import time
+
+from termcolor import attrs, bg, fg, italic, reset
+from pyocd.core.helpers import ConnectHelper
 
 LSE_HZ = 32768
 HSE_HZ = 32_000_000
@@ -62,13 +65,18 @@ DBG_LPTIM1 = 1 << 17
 LSETRIM_MASK = 3 << 13
 LSEDRV_MASK = 3 << 3
 
-print("\n✨💎🔮stm32wba65 crystal test script🔮💎✨\nby eden ariel\n")
-print("ensure your system clock is as accurate as possible\nchrony works well for this!\n")
-print("to change running values for testing:")
-print("--duration – sets duration in seconds")
-print("--hsetrim  – sets HSETRIM value from 0x0 to 0x63")
-print("--lsetrim  – sets LSETRIM value from 0 to 3")
-print("--lsedrv   – sets LSEDRV value from 1 to 3\n")
+print(f"\n               ✨💎🔮{fg.rgb(154, 255, 208)}stm32wba65 crystal test script{reset}🔮💎✨")
+print(f"                      {fg.rgb(255, 142, 220)}©2027 eden@rainbowtree.house{reset}\n")
+print(f"{fg.rgb(255, 186, 70)}this script provides a rough verification of the stm32wba65\'s crystal trimming")
+print(f"{fg.rgb(255, 186, 70)}by comparing the crystals to each other and to your host's clock{reset}\n")
+print(f"  {fg.rgb(255, 96, 36)}before starting, please ensure your system clock frequency is as accurate as possible")
+print(f"  chrony works well for this, but consider tuning it!\n")
+print(f"  for example, I have {fg.rgb(220, 170, 242)}corrtimeratio 10{fg.rgb(255, 96, 36)} set in chrony.conf{reset}\n")
+print(f"{fg.rgb(255, 96, 236)}you can override some programmed values for testing:")
+print(f"    {fg.rgb(220, 170, 242)}--time{reset}     – sets duration in seconds")
+print(f"    {fg.rgb(220, 170, 242)}--hsetrim{reset}  – sets {fg.rgb(70, 255, 70)}HSETRIM{reset} value from 0x0 to 0x63")
+print(f"    {fg.rgb(220, 170, 242)}--lsetrim{reset}  – sets {fg.rgb(70, 255, 70)}LSETRIM{reset} value from 0 to 3")
+print(f"    {fg.rgb(220, 170, 242)}--lsedrv{reset}   – sets {fg.rgb(70, 255, 70)}LSEDRV{reset} value from 1 to 3\n")
 
 def start_counter(target):
     for register in (RCC_APB1ENR1, RCC_APB1SMENR1):
@@ -102,8 +110,6 @@ def error_logger(description):
 
 @contextlib.contextmanager
 def halted_target(frequency):
-    from pyocd.core.helpers import ConnectHelper
-
     session = ConnectHelper.session_with_chosen_probe(
         target_override="cortex_m", connect_mode="under-reset", frequency=frequency
     )
@@ -231,7 +237,8 @@ def lse_counter(target, lsetrim=None, lsedrv=None):
             target.write32(LPTIM1_ICR, 1 << 4)
             target.write32(LPTIM1_CR, 5)
         bdcr = target.read32(RCC_BDCR1)
-        print(f"current LSEDRV:  {(bdcr >> 3) & 3}\ncurrent LSETRIM: {(bdcr >> 13) & 3}")
+        print(f"current {fg.rgb(70, 255, 70)}LSEDRV{reset}:  {(bdcr >> 3) & 3}")
+        print(f"current {fg.rgb(70, 255, 70)}LSETRIM{reset}: {(bdcr >> 13) & 3}")
         if lsetrim is not None or lsedrv is not None:
             time.sleep(4)
         yield
@@ -325,10 +332,10 @@ def measure(target, duration, interval):
 def main():
     parser = argparse.ArgumentParser(description="measure stm32wba65 crystal accuracy and test parameters")
     parser.add_argument(
-        "--duration",
+        "--time",
         type=float,
         default=30,
-        help="run time in seconds",
+        help="runtime in seconds",
     )
     parser.add_argument(
         "--interval",
@@ -356,8 +363,8 @@ def main():
         help="LSEDRV override from 1 to 3",
     )
     args = parser.parse_args()
-    if not args.duration > 0:
-        parser.error("--duration must be a positive number of seconds")
+    if not args.time > 0:
+        parser.error("--time must be a positive number of seconds")
     if not 0 < args.interval <= 0.5:
         parser.error("--interval must less than or equal to 0.5 seconds")
     if args.frequency <= 0:
@@ -378,18 +385,19 @@ def main():
                 set_trim(target, trim)
                 time.sleep(4)
             with lse_counter(target, args.lsetrim, args.lsedrv):
-                print(f"current HSETRIM: 0x{trim:02x}\n\ncrystal test starting, measuring for {args.duration:g}s:")
-                lse, hse = measure(target, args.duration, args.interval)
+                print(f"current {fg.rgb(70, 255, 70)}HSETRIM{reset}: 0x{trim:02x}\n")
+                print(f"\n{fg.rgb(255, 255, 70)}crystal test starting, measuring for {args.time:g}s:{reset}")
+                lse, hse = measure(target, args.time, args.interval)
         finally:
             if args.hsetrim is not None:
                 with error_logger("failed to restore HSETRIM, restart board"):
                     set_trim(target, original)
 
     if len(hse.samples) < 10:
-        sys.exit("not enough samples, increase duration")
+        sys.exit("not enough samples, increase run time")
     (lse_ppm, lse_error), (hse_ppm, hse_error) = lse.ppm(), hse.ppm()
     elapsed = hse.samples[-1][0] - hse.samples[0][0]
-    print("✨💎🔮crystal test run completed🔮💎✨")
+    print(f"✨💎🔮{fg.rgb(255, 108, 186)}crystal test run completed{reset}🔮💎✨")
     print(f"\n{len(hse.samples)} samples over {elapsed:.0f}s")
     print(f"LSE vs host: {lse_ppm:+.2f} ppm (fit error {lse_error:.2f})")
     print(f"HSE vs host: {hse_ppm:+.2f} ppm (fit error {hse_error:.2f})")
