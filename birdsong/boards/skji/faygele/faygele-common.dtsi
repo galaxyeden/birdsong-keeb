@@ -111,12 +111,12 @@
 
 &clk_lse {
     status = "okay";
-    driving-capability = <2>;
+    driving-capability = <1>;
 };
 
 &clk_hse {
     status = "okay";
-    hse-trimming = <0x22>;
+    hse-trimming = <0x15>;
 };
 
 &clk_hsi {

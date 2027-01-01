@@ -225,9 +225,9 @@
             bindings = <
 &trans  &out OUT_BLE &bt BT_SEL 0      &bt BT_SEL 1        &bt BT_SEL 2  &bt BT_SEL 3       &bt BT_SEL 4                                                          &trans             &trans            &trans                &trans              &trans           &trans  &trans
 &trans  &booploader  &out OUT_USB      &tog 4              &tog 2        &tog 1             &tog 9                              &trans           &trans           &trans             &trans            &trans                &trans              &trans           &trans  &trans
-                     &kp C_RED_BUTTON  &kp C_GREEN_BUTTON  &kp C_YELLOW  &kp C_BLUE_BUTTON  &trans                              &bt BT_CLR       &bt BT_CLR_ALL   &ship              &poweroff         &reboop            &reboop             &trans
+                     &kp C_RED_BUTTON  &kp C_GREEN_BUTTON  &kp C_YELLOW  &kp C_BLUE_BUTTON  &trans                              &bt BT_CLR       &bt BT_CLR_ALL   &ship              &poweroff         &reboop               &hw_reboop          &trans
                                                                          &trans             &trans                              &trans           &trans           &trans             &trans
-                                                                         &trans             &trans             &trans           &trans           &trans             &trans
+                                                                         &trans             &trans             &trans           &trans           &trans           &trans
             >;
 
             // sensor-bindings =
