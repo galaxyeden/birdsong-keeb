@@ -65,8 +65,10 @@ DBG_LPTIM1 = 1 << 17
 LSETRIM_MASK = 3 << 13
 LSEDRV_MASK = 3 << 3
 
-print(f"\n               ✨💎🔮{fg.rgb(154, 255, 208)}stm32wba65 crystal test script{reset}🔮💎✨")
-print(f"                      {fg.rgb(255, 142, 220)}©2027 eden@rainbowtree.house{reset}\n")
+print(f"\n	               {fg.rgb(108, 0, 255)}──────────────────────────")
+print(f"\n               ✨💎🔮{fg.rgb(186, 96, 255)}stm32wba65 crystal test script{reset}🔮💎✨")
+print(f"                             {fg.rgb(255, 124, 220)}by eden ariel{reset}")
+print(f"\n	               {fg.rgb(108, 0, 255)}──────────────────────────\n")
 print(f"{fg.rgb(255, 186, 70)}this script provides a rough verification of the stm32wba65\'s crystal trimming")
 print(f"{fg.rgb(255, 186, 70)}by comparing the crystals to each other and to your host's clock{reset}\n")
 print(f"  {fg.rgb(255, 96, 36)}before starting, please ensure your system clock frequency is as accurate as possible")
@@ -386,7 +388,7 @@ def main():
                 time.sleep(4)
             with lse_counter(target, args.lsetrim, args.lsedrv):
                 print(f"current {fg.rgb(70, 255, 70)}HSETRIM{reset}: 0x{trim:02x}\n")
-                print(f"\n{fg.rgb(255, 255, 70)}crystal test starting, measuring for {args.time:g}s:{reset}")
+                print(f"{fg.rgb(255, 255, 70)}crystal test starting, measuring for {args.time:g}s:{reset}")
                 lse, hse = measure(target, args.time, args.interval)
         finally:
             if args.hsetrim is not None:
@@ -397,11 +399,11 @@ def main():
         sys.exit("not enough samples, increase run time")
     (lse_ppm, lse_error), (hse_ppm, hse_error) = lse.ppm(), hse.ppm()
     elapsed = hse.samples[-1][0] - hse.samples[0][0]
-    print(f"✨💎🔮{fg.rgb(255, 108, 186)}crystal test run completed{reset}🔮💎✨")
-    print(f"\n{len(hse.samples)} samples over {elapsed:.0f}s")
+    print(f"\n                ✨💎🔮{fg.rgb(255, 108, 186)}crystal test run completed{reset}🔮💎✨")
+    print(f"\n{fg.rgb(255, 154, 208)}after comparing {len(hse.samples)} samples over {elapsed:.0f}s, the estimated error is:{reset}")
     print(f"LSE vs host: {lse_ppm:+.2f} ppm (fit error {lse_error:.2f})")
     print(f"HSE vs host: {hse_ppm:+.2f} ppm (fit error {hse_error:.2f})")
-    print(f"LSE vs HSE:  {lse_ppm - hse_ppm:+.2f} ppm")
+    print(f"LSE vs HSE:  {lse_ppm - hse_ppm:+.2f} ppm\n")
 
 if __name__ == "__main__":
     main()
