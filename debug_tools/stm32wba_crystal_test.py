@@ -25,6 +25,7 @@ import subprocess
 import sys
 import time
 
+from matplotlib import colors
 from termcolor import attrs, bg, fg, italic, reset
 from pyocd.core.helpers import ConnectHelper
 
@@ -67,8 +68,12 @@ DBG_LPTIM1 = 1 << 17
 LSETRIM_MASK = 3 << 13
 LSEDRV_MASK = 3 << 3
 
+def hexcolor(hexstr):
+  rgb = tuple(int(hexstr[i:i + 6 // 3], 16) for i in range(0, 6, 6 // 3))
+  return fg.rgb(rgb[0], rgb[1], rgb[2])
+
 def print_chrony_data():
-    print(f"{fg.rgb(255, 110, 170)}  system clock data from chrony:{reset}")
+    print(f"{hexcolor("FF70BA")}  system clock data from chrony:{reset}")
     result = subprocess.run(
         ["chronyc", "-n", "-c", "tracking"],
         check=True, capture_output=True, text=True, timeout=5,
@@ -76,26 +81,27 @@ def print_chrony_data():
     fields = next(csv.reader([result.stdout.strip()]))
     if len(fields) != 14 or fields[13] == "Not synchronised":
         raise RuntimeError("chrony failed")
-    print(f"{fg.rgb(150, 150, 255)}    stratum:       {reset}{float(fields[2])}")
-    print(f"{fg.rgb(150, 150, 255)}    timestamp:     {reset}{float(fields[3])}")
-    print(f"{fg.rgb(150, 150, 255)}    frequency:     {reset}{float(fields[7])} ppm")
-    print(f"{fg.rgb(150, 150, 255)}    residual freq: {reset}{float(fields[8])} ppm")
-    print(f"{fg.rgb(150, 150, 255)}    skew:          {reset}{float(fields[9])} ppm\n")
+    print(f"{hexcolor("7070FF")}    stratum:       {reset}{float(fields[2])}")
+    print(f"{hexcolor("7070FF")}    timestamp:     {reset}{float(fields[3])}")
+    print(f"{hexcolor("7070FF")}    frequency:     {reset}{float(fields[7])} ppm")
+    print(f"{hexcolor("7070FF")}    residual freq: {reset}{float(fields[8])} ppm")
+    print(f"{hexcolor("7070FF")}    skew:          {reset}{float(fields[9])} ppm\n")
     return
 
-print(f"\n	               {fg.rgb(108, 0, 255)}──────────────────────────")
-print(f"\n               ✨💎🔮{fg.rgb(186, 122, 255)}stm32wba65 crystal test script{reset}🔮💎✨")
-print(f"                             {fg.rgb(255, 124, 220)}by eden ariel{reset}")
-print(f"\n	               {fg.rgb(108, 0, 255)}──────────────────────────\n")
-print(f"{fg.rgb(255, 186, 70)}this script provides a rough verification of the stm32wba65\'s crystal trimming")
-print(f"{fg.rgb(255, 186, 70)}by comparing the crystals to each other and to your host's clock{reset}\n")
-print(f"  {fg.rgb(255, 96, 36)}!!!before starting, please ensure your system clock frequency is as accurate as possible!!!{reset}\n")
+print(f"\n       	                      {hexcolor("4200FF")}──────────────────────────")
+print(f"\n                      ✨💎🔮{hexcolor("CE86FF")}stm32wba65 crystal test script{reset}🔮💎✨")
+print(f"                                    {hexcolor("FF86DE")}by eden ariel{reset}")
+print(f"\n	                      {hexcolor("4200FF")}──────────────────────────\n")
+print(f"{hexcolor("FFBE70")}this script provides a rough verification of the stm32wba65\'s crystal trimming")
+print(f"{hexcolor("FFBE70")}by comparing the crystals to each other and to your host's clock{reset}\n")
+print(f"    {hexcolor("FF7070")}!!!before starting, please ensure your system clock frequency is as accurate as possible!!!{reset}\n")
+print(f"  {hexcolor("FF7070")}consider looping {hexcolor("CEA0EF")}chronyc makestep{hexcolor("FF7070")} every few seconds during this to avoid touching monotonic time{reset}\n")
 print_chrony_data()
-print(f"  {fg.rgb(255, 142, 242)}you can also override some programmed values while testing:")
-print(f"    {fg.rgb(220, 170, 242)}--time{reset}     – sets duration in seconds")
-print(f"    {fg.rgb(220, 170, 242)}--hsetrim{reset}  – sets {fg.rgb(70, 255, 70)}HSETRIM{reset} value from 0x0 to 0x63")
-print(f"    {fg.rgb(220, 170, 242)}--lsetrim{reset}  – sets {fg.rgb(70, 255, 70)}LSETRIM{reset} value from 0 to 3")
-print(f"    {fg.rgb(220, 170, 242)}--lsedrv{reset}   – sets {fg.rgb(70, 255, 70)}LSEDRV{reset} value from 1 to 3\n")
+print(f"  {hexcolor("FFABCE")}you can also override some programmed values while testing:")
+print(f"    {hexcolor("CEA0EF")}--time{reset}     – sets duration in seconds")
+print(f"    {hexcolor("CEA0EF")}--hsetrim{reset}  – sets {hexcolor("42FF54")}HSETRIM{reset} value from 0x0 to 0x63")
+print(f"    {hexcolor("CEA0EF")}--lsetrim{reset}  – sets {hexcolor("42FF54")}LSETRIM{reset} value from 0 to 3")
+print(f"    {hexcolor("CEA0EF")}--lsedrv{reset}   – sets {hexcolor("42FF54")}LSEDRV{reset} value from 1 to 3\n")
 
 def start_counter(target):
     for register in (RCC_APB1ENR1, RCC_APB1SMENR1):
@@ -116,6 +122,11 @@ def run_until_hse(target):
         time.sleep(0.01)
     target.halt()
     raise RuntimeError("firmware did not get its clocks ready within 10 seconds")
+
+def get_chip_id(target):
+    w0, w1 = target.read_memory_block32(0x0BFA0A00, 2)
+    chip_id = f"{w1 >> 8:06x}{w1 & 0xff:02x}{w0:08x}"
+    return chip_id
 
 @contextlib.contextmanager
 def error_logger(description):
@@ -256,8 +267,11 @@ def lse_counter(target, lsetrim=None, lsedrv=None):
             target.write32(LPTIM1_ICR, 1 << 4)
             target.write32(LPTIM1_CR, 5)
         bdcr = target.read32(RCC_BDCR1)
-        print(f"current {fg.rgb(70, 255, 70)}LSEDRV{reset}:  {(bdcr >> 3) & 3}")
-        print(f"current {fg.rgb(70, 255, 70)}LSETRIM{reset}: {(bdcr >> 13) & 3}")
+        print(
+            f"{hexcolor("DE70FF")}testing board ID {reset}{get_chip_id(target)} {hexcolor("DE70FF")}with settings:{reset}"
+        )
+        print(f"{hexcolor("42FF54")}LSEDRV{reset}:  {(bdcr >> 3) & 3}")
+        print(f"{hexcolor("42FF54")}LSETRIM{reset}: {(bdcr >> 13) & 3}")
         if lsetrim is not None or lsedrv is not None:
             time.sleep(4)
         yield
@@ -404,8 +418,8 @@ def main():
                 set_trim(target, trim)
                 time.sleep(4)
             with lse_counter(target, args.lsetrim, args.lsedrv):
-                print(f"current {fg.rgb(70, 255, 70)}HSETRIM{reset}: 0x{trim:02x}\n")
-                print(f"{fg.rgb(255, 255, 70)}crystal test starting, measuring for {args.time:g}s:{reset}")
+                print(f"{hexcolor("42FF54")}HSETRIM{reset}: 0x{trim:02x}\n")
+                print(f"{hexcolor("FFFF70")}crystal test starting, measuring for {args.time:g}s:{reset}")
                 lse, hse = measure(target, args.time, args.interval)
         finally:
             if args.hsetrim is not None:
@@ -416,8 +430,8 @@ def main():
         sys.exit("not enough samples, increase run time")
     (lse_ppm, lse_error), (hse_ppm, hse_error) = lse.ppm(), hse.ppm()
     elapsed = hse.samples[-1][0] - hse.samples[0][0]
-    print(f"\n                ✨💎🔮{fg.rgb(255, 108, 186)}crystal test run completed{reset}🔮💎✨")
-    print(f"\n{fg.rgb(255, 154, 208)}after comparing {len(hse.samples)} samples over {elapsed:.0f}s, the estimated error is:{reset}")
+    print(f"\n                         ✨💎🔮{hexcolor("FF64CA")}crystal test run completed{reset}🔮💎✨")
+    print(f"\n{hexcolor("FF86DE")}after comparing {len(hse.samples)} samples over {elapsed:.0f}s, the estimated error is:{reset}")
     print(f"LSE vs host: {lse_ppm:+.2f} ppm (sample fit error: {lse_error:.2f})")
     print(f"HSE vs host: {hse_ppm:+.2f} ppm (sample fit error: {hse_error:.2f})")
     print(f"LSE vs HSE:  {lse_ppm - hse_ppm:+.2f} ppm\n")
