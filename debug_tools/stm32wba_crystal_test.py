@@ -4,7 +4,17 @@
 # synced with chrony and running for some time to allow offset to be calculated
 # as accurately as possible. for 32.768 KHz LSE and 32 MHz HSE crystals.
 #
-# you'll need to have pyocd and colored installed, then run xtal_test.py
+# you'll need to have chrony, pyocd, and termcolor installed, then run xtal_test.py
+#
+# if you can accept the system risk, looping `chronyc makestep` in the background every few
+# seconds prevents chrony from adding slew to the kernel during the test, preventing monotonic
+# time from changing, and you can use the residual frequency to guess impact of system error
+#
+# I've also added the following directives to my `chrony.conf`:
+# corrtimeratio 10
+# maxslewrate 1
+#
+# these prioritize accurate kernel frequency at the expense of slower time corrections
 #
 # flags:
 # --time – duration in seconds
@@ -81,8 +91,8 @@ def print_chrony_data():
     fields = next(csv.reader([result.stdout.strip()]))
     if len(fields) != 14 or fields[13] == "Not synchronised":
         raise RuntimeError("chrony failed")
-    print(f"{hexcolor("7070FF")}    stratum:       {reset}{float(fields[2])}")
-    print(f"{hexcolor("7070FF")}    timestamp:     {reset}{float(fields[3])}")
+    print(f"{hexcolor("7070FF")}    stratum:       {reset}{float(fields[2]):.0f}")
+    print(f"{hexcolor("7070FF")}    timestamp:     {reset}{float(fields[3]):.0f}")
     print(f"{hexcolor("7070FF")}    frequency:     {reset}{float(fields[7])} ppm")
     print(f"{hexcolor("7070FF")}    residual freq: {reset}{float(fields[8])} ppm")
     print(f"{hexcolor("7070FF")}    skew:          {reset}{float(fields[9])} ppm\n")
@@ -94,8 +104,7 @@ print(f"                                    {hexcolor("FF86DE")}by eden ariel{re
 print(f"\n	                      {hexcolor("4200FF")}──────────────────────────\n")
 print(f"{hexcolor("FFBE70")}this script provides a rough verification of the stm32wba65\'s crystal trimming")
 print(f"{hexcolor("FFBE70")}by comparing the crystals to each other and to your host's clock{reset}\n")
-print(f"    {hexcolor("FF7070")}!!!before starting, please ensure your system clock frequency is as accurate as possible!!!{reset}\n")
-print(f"  {hexcolor("FF7070")}consider looping {hexcolor("CEA0EF")}chronyc makestep{hexcolor("FF7070")} every few seconds during this to avoid touching monotonic time{reset}\n")
+print(f"  {hexcolor("FF7070")}!!!before starting, please ensure your system clock frequency is as accurate as possible!!!{reset}\n")
 print_chrony_data()
 print(f"  {hexcolor("FFABCE")}you can also override some programmed values while testing:")
 print(f"    {hexcolor("CEA0EF")}--time{reset}     – sets duration in seconds")
