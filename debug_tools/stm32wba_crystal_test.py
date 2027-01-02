@@ -78,9 +78,9 @@ def print_chrony_data():
         raise RuntimeError("chrony failed")
     print(f"{fg.rgb(150, 150, 255)}    stratum:       {reset}{float(fields[2])}")
     print(f"{fg.rgb(150, 150, 255)}    timestamp:     {reset}{float(fields[3])}")
-    print(f"{fg.rgb(150, 150, 255)}    frequency:     {reset}{float(fields[7])}")
-    print(f"{fg.rgb(150, 150, 255)}    residual freq: {reset}{float(fields[8])}")
-    print(f"{fg.rgb(150, 150, 255)}    skew:          {reset}{float(fields[9])}\n")
+    print(f"{fg.rgb(150, 150, 255)}    frequency:     {reset}{float(fields[7])} ppm")
+    print(f"{fg.rgb(150, 150, 255)}    residual freq: {reset}{float(fields[8])} ppm")
+    print(f"{fg.rgb(150, 150, 255)}    skew:          {reset}{float(fields[9])} ppm\n")
     return
 
 print(f"\n	               {fg.rgb(108, 0, 255)}──────────────────────────")
