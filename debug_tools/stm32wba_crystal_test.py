@@ -19,7 +19,9 @@
 
 import argparse
 import contextlib
+import csv
 import math
+import subprocess
 import sys
 import time
 
@@ -65,17 +67,31 @@ DBG_LPTIM1 = 1 << 17
 LSETRIM_MASK = 3 << 13
 LSEDRV_MASK = 3 << 3
 
+def print_chrony_data():
+    print(f"{fg.rgb(255, 110, 170)}  system clock data from chrony:{reset}")
+    result = subprocess.run(
+        ["chronyc", "-n", "-c", "tracking"],
+        check=True, capture_output=True, text=True, timeout=5,
+    )
+    fields = next(csv.reader([result.stdout.strip()]))
+    if len(fields) != 14 or fields[13] == "Not synchronised":
+        raise RuntimeError("chrony failed")
+    print(f"{fg.rgb(150, 150, 255)}    stratum:       {reset}{float(fields[2])}")
+    print(f"{fg.rgb(150, 150, 255)}    timestamp:     {reset}{float(fields[3])}")
+    print(f"{fg.rgb(150, 150, 255)}    frequency:     {reset}{float(fields[7])}")
+    print(f"{fg.rgb(150, 150, 255)}    residual freq: {reset}{float(fields[8])}")
+    print(f"{fg.rgb(150, 150, 255)}    skew:          {reset}{float(fields[9])}\n")
+    return
+
 print(f"\n	               {fg.rgb(108, 0, 255)}──────────────────────────")
 print(f"\n               ✨💎🔮{fg.rgb(186, 122, 255)}stm32wba65 crystal test script{reset}🔮💎✨")
 print(f"                             {fg.rgb(255, 124, 220)}by eden ariel{reset}")
 print(f"\n	               {fg.rgb(108, 0, 255)}──────────────────────────\n")
 print(f"{fg.rgb(255, 186, 70)}this script provides a rough verification of the stm32wba65\'s crystal trimming")
 print(f"{fg.rgb(255, 186, 70)}by comparing the crystals to each other and to your host's clock{reset}\n")
-print(f"  {fg.rgb(255, 96, 36)}before starting, please ensure your system clock frequency is as accurate as")
-print(f"  possible – {fg.rgb(220, 170, 242)}chrony{fg.rgb(255, 96, 36)} can work well for this if you {fg.rgb(220, 170, 242)}makestep{fg.rgb(255, 96, 36)} every few seconds")
-print(f"  – for example, in another shell with {fg.rgb(220, 170, 242)}fish{fg.rgb(255, 96, 36)} you can run:\n")
-print(f"    {fg.rgb(220, 170, 242)}while true;sudo chronyc makestep;sleep 10;end{fg.rgb(255, 96, 36)}\n")
-print(f"{fg.rgb(255, 142, 242)}you can also override some programmed values while testing:")
+print(f"  {fg.rgb(255, 96, 36)}!!!before starting, please ensure your system clock frequency is as accurate as possible!!!{reset}\n")
+print_chrony_data()
+print(f"  {fg.rgb(255, 142, 242)}you can also override some programmed values while testing:")
 print(f"    {fg.rgb(220, 170, 242)}--time{reset}     – sets duration in seconds")
 print(f"    {fg.rgb(220, 170, 242)}--hsetrim{reset}  – sets {fg.rgb(70, 255, 70)}HSETRIM{reset} value from 0x0 to 0x63")
 print(f"    {fg.rgb(220, 170, 242)}--lsetrim{reset}  – sets {fg.rgb(70, 255, 70)}LSETRIM{reset} value from 0 to 3")
@@ -405,6 +421,7 @@ def main():
     print(f"LSE vs host: {lse_ppm:+.2f} ppm (sample fit error: {lse_error:.2f})")
     print(f"HSE vs host: {hse_ppm:+.2f} ppm (sample fit error: {hse_error:.2f})")
     print(f"LSE vs HSE:  {lse_ppm - hse_ppm:+.2f} ppm\n")
+    print_chrony_data()
 
 if __name__ == "__main__":
     main()
